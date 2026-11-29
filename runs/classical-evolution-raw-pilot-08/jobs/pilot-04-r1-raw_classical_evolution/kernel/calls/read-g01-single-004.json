@@ -1,0 +1,81 @@
+{
+  "request_sha256": "f7a7d200725d1a875b6e1eeaee68666c0529fcfda037e9c1c54bb85c7e4bd2fd",
+  "request": {
+    "system": "\n用典专项须单独核对创作目标：指出正文的实际锚点及典源关系；普通的梦、风雨、铁锈不足以单独证明用典。改稿后典故关系消失，应明确记录目标未实现。构思说明不能作为正文已表达的证据。\n先只从正文判断：这些意象、动作、声音与转折共同形成了什么体验、情感、思考或感知变化？\n指出至少一处具体字句怎样推进它；若只有漂亮描写并列而无相互作用，明确指出断裂处。\n不强求明说主题、结尾点题、线性故事或尖锐情绪；不可替作者编造诗中没有的动机来证明表达成立。\n诗可直接陈述、判断、抒情或议论，不要求每个判断另有动作证明；尘封不等于不能开启。指出矛盾须引用互不相容的正文事实，不能只凭未写出验证过程。\n审查用典是否实际减少了重复说明：典故承载的背景与关系是否又在别句原样重说？\n区分重复说明与有作用的推进、复沓。指出冗余必须引用具体字句，不按字数或典故数量评分。\n同时检查眼前处境是否仍可感知，不能把省去必要联系误称语言干净，也不能替作者补造故事。\n主题相似或道理相同不足以确认用典；缺少可辨的语意联系时，应保留为借典源启发的构思，不强贴用典标签。\n区分有可感支撑的省略与词组拼合：不要仅因非日常搭配就判错，也不要替生硬词组补造多种意思后判好。\n指出生硬时须说明正文中动作、句法或语义关系何处难以成立；不以改成白话顺畅作为唯一目标。\n\n这是独立盲读：只看原题、诗与可核典源，不看作者构思、代数、父子关系或生成理由。\n逐首判断全篇实际建立了什么体验，哪些字句推进它。含蓄不等于缺陷，不代补故事。\n例如衣服未做完仍可收起，不得凭此编造矛盾；石是否有感情可作为诗的判断，不要求另有动作证明。\n对比与判断可以直接写；若认为生硬，要指出句法、对象或语义关系哪里无法成立。\n题目每个requirement的id都须核对且仅核对一次，不把构思或资料变成新增硬要求。\n证据必须是正文单行内连续的短语，不能把两行用逗号拼接为引文。\nallusion.supported指正文存在可辨的典源关系，不是见到梦、风雨、锈迹就算。\n典故可用语典或事典，不限人名；无用典则source_id为null、anchors为空、supported为false。\n律诗另填parallelism：confirmed、unconfirmed或not_applicable，说明两联的实际对应，不假称程序认证。\n每项scores为0—4整数，分数只是本次模型判断，不是客观文学质量。4为很强，2为可读但普通，0为不成立。\n返回JSON {\"reviews\":[{\"id\":\"给定id\",\"experience\":\"从正文读到的体验\",\n\"evidence\":[\"原文短语\"],\"requirements\":[{\"id\":\"给定r1等\",\"status\":\"satisfied|violated|unknown\",\n\"evidence\":\"实际引文或空\",\"reason\":\"理由\"}],\n\"allusion\":{\"source_id\":null,\"anchors\":[],\"supported\":false,\"relation\":\"典源与眼前的关系或无\",\n\"compression\":\"实际省去什么或无\",\"redundancy\":\"重复说明或无\"},\n\"scores\":{\"expression\":2,\"progression\":2,\"diction\":2,\"allusion\":2},\n\"problem\":\"最重要问题或无\",\"suggestion\":\"下一步方向或保留理由\",\n\"decision\":\"keep|revise\",\"parallelism\":\"not_applicable\"}]}。\n全量返回，每个给定id恰好一项。不能用文学评分覆盖题意和格律失败。",
+    "user": {
+      "original_prompt": "写七绝一首：辞去待遇优厚却失去自主的差事后，第一次为生活费用发愁。至少一处用典，不得简单把辞职写成已经解决一切。",
+      "genre": "qijue",
+      "requirements": {
+        "r1": "写七绝一首",
+        "r2": "内容为辞去待遇优厚却失去自主的差事后，第一次为生活费用发愁",
+        "r3": "至少一处用典",
+        "r4": "不得简单把辞职写成已经解决一切"
+      },
+      "allusion_required": true,
+      "sources": {
+        "yewei": {
+          "title": "《庄子·秋水》曳尾涂中",
+          "url": "https://ctext.org/text.pl?if=gb&node=2826&show=parallel",
+          "text": "此龟者，宁其死为留骨而贵乎，宁其生而曳尾于涂中乎？",
+          "scope": "在死后尊贵与活着自在之间选择后者；不能把它泛化成凡贫穷都高尚，也不替眼前人抹掉选择的代价。",
+          "evidence_kind": "primary_text_search_excerpt",
+          "verified_on": "2026-11-27"
+        },
+        "hezhe": {
+          "title": "《庄子·外物》涸辙之鲋",
+          "url": "https://zh.wikisource.org/wiki/莊子/外物",
+          "text": "君岂有斗升之水而活我哉？",
+          "scope": "眼前只需少量及时救济，却得到遥远大水的承诺。不可反写成歌颂宏愿。",
+          "evidence_kind": "previous_local_source_card",
+          "local_evidence": "research/allusion-practice-20261127T042751Z/summary.json",
+          "verified_on": "2026-11-27"
+        }
+      },
+      "poems": [
+        {
+          "id": "c78e976ccb1bc",
+          "poem": {
+            "title": "辞禄初窘",
+            "lines": [
+              "辞丰禄后始知贫，",
+              "俯首多年愧此身。",
+              "此际量柴初觉窘，",
+              "谁倾斗水活枯鳞。"
+            ]
+          }
+        }
+      ]
+    },
+    "settings": {
+      "thinking": "disabled",
+      "max_tokens": 14000
+    },
+    "model": "deepseek-reasoner"
+  },
+  "response": {
+    "content": "{\"type\": \"json_object\", \"reviews\": [{\"id\": \"c78e976ccb1bc\", \"experience\": \"辞去厚禄后初尝贫穷，回望多年俯首任职而愧对自身；当下量柴度日已觉窘迫，末以枯鱼求斗水自喻，发出向谁求援的急切疑问，辞职的代价具体落在生计与自尊上。\", \"evidence_ids\": [\"p1\", \"p2\", \"p3\", \"p4\"], \"central_relation\": {\"status\": \"clear\", \"reading\": \"辞职者辞去优厚俸禄后陷入贫困，回想多年低头任职而自愧此身，此刻量柴为生初感窘迫，自比为枯鳞向人求少量活命之水。\", \"evidence_ids\": [\"p1\", \"p3\", \"p4\"], \"reason\": \"首句直陈辞禄致贫，第三句把贫穷落到量柴的具体窘境，第四句以枯鳞求斗水承接求援，人物、时间与动作关系可读。\", \"evidence\": [\"辞丰禄后始知贫，\", \"此际量柴初觉窘，\", \"谁倾斗水活枯鳞。\"]}, \"requirements\": [{\"id\": \"r1\", \"status\": \"satisfied\", \"evidence_id\": null, \"reason\": \"四句七言，共二十八言，符合七绝体式。\", \"evidence\": \"\"}, {\"id\": \"r2\", \"status\": \"satisfied\", \"evidence_id\": \"p1\", \"reason\": \"辞丰禄后知贫、量柴觉窘，正是辞去优厚差事后第一次为生活费用发愁。\", \"evidence\": \"辞丰禄后始知贫，\"}, {\"id\": \"r3\", \"status\": \"satisfied\", \"evidence_id\": \"p4\", \"reason\": \"末句用涸辙之鲋斗水活枯鳞的典故，关系落于眼前求援。\", \"evidence\": \"谁倾斗水活枯鳞。\"}, {\"id\": \"r4\", \"status\": \"satisfied\", \"evidence_id\": \"p3\", \"reason\": \"第三句写量柴初觉窘，困窘仍在，没有把辞职写成一切已解决。\", \"evidence\": \"此际量柴初觉窘，\"}], \"allusion\": {\"source_id\": \"hezhe\", \"anchor_ids\": [\"p4\"], \"supported\": true, \"integration\": \"natural\", \"source_quote\": \"君岂有斗升之水而活我哉？\", \"relation\": \"典源中涸辙之鲋向人求斗升之水活命，眼前人辞禄后贫困，自比枯鳞，问谁肯倾斗水相救，求助对象与所缺恰是少量及时之水。\", \"compression\": \"省去鲋鱼困于涸辙的具体情节与对方许诺远水的过程，只保留枯鳞求斗水的关系，使首句辞禄致贫直接落到末句求援。\", \"redundancy\": \"无重复说明；首句辞禄知贫与末句求水各承一层，未把典源故事另句重述。\", \"anchors\": [\"谁倾斗水活枯鳞。\"]}, \"scores\": {\"expression\": 3, \"progression\": 3, \"diction\": 2, \"allusion\": 3}, \"problem\": \"第二句“俯首多年愧此身”中“俯首”与“愧此身”衔接略显直露，但整体关系成立。\", \"suggestion\": \"可保留全篇骨节，重点润色第二句的自愧语气，使辞禄、量柴、求水之间的转折更紧凑。\", \"decision\": \"keep\", \"parallelism\": \"not_applicable\", \"evidence\": [\"辞丰禄后始知贫，\", \"俯首多年愧此身。\", \"此际量柴初觉窘，\", \"谁倾斗水活枯鳞。\"]}]}",
+    "usage": {
+      "prompt_tokens": 2544,
+      "completion_tokens": 742,
+      "total_tokens": 3286,
+      "prompt_tokens_details": {
+        "cached_tokens": 1920
+      },
+      "prompt_cache_hit_tokens": 1920,
+      "prompt_cache_miss_tokens": 624
+    },
+    "request_settings": {
+      "max_tokens": 14000,
+      "response_format": "json_object",
+      "thinking": "disabled",
+      "temperature": "service_default"
+    },
+    "provider": {
+      "id": "9a4ba735-4e35-4cdb-a715-4fb05d6a3664",
+      "model": "deepseek-flash",
+      "created": 1795839571,
+      "started_utc": "2026-11-28T04:19:30.680901+00:00",
+      "base_url": "https://api.deepseek.com"
+    }
+  }
+}

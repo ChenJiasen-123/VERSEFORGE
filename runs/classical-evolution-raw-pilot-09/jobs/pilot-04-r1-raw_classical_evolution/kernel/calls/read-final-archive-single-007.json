@@ -1,0 +1,81 @@
+{
+  "request_sha256": "e5c46e913cba60f562a3a07b80d7952f642c296f6cb9b84d73b855ffa31ba611",
+  "request": {
+    "system": "\n用典专项须单独核对创作目标：指出正文的实际锚点及典源关系；普通的梦、风雨、铁锈不足以单独证明用典。改稿后典故关系消失，应明确记录目标未实现。构思说明不能作为正文已表达的证据。\n先只从正文判断：这些意象、动作、声音与转折共同形成了什么体验、情感、思考或感知变化？\n指出至少一处具体字句怎样推进它；若只有漂亮描写并列而无相互作用，明确指出断裂处。\n不强求明说主题、结尾点题、线性故事或尖锐情绪；不可替作者编造诗中没有的动机来证明表达成立。\n诗可直接陈述、判断、抒情或议论，不要求每个判断另有动作证明；尘封不等于不能开启。指出矛盾须引用互不相容的正文事实，不能只凭未写出验证过程。\n审查用典是否实际减少了重复说明：典故承载的背景与关系是否又在别句原样重说？\n区分重复说明与有作用的推进、复沓。指出冗余必须引用具体字句，不按字数或典故数量评分。\n同时检查眼前处境是否仍可感知，不能把省去必要联系误称语言干净，也不能替作者补造故事。\n主题相似或道理相同不足以确认用典；缺少可辨的语意联系时，应保留为借典源启发的构思，不强贴用典标签。\n区分有可感支撑的省略与词组拼合：不要仅因非日常搭配就判错，也不要替生硬词组补造多种意思后判好。\n指出生硬时须说明正文中动作、句法或语义关系何处难以成立；不以改成白话顺畅作为唯一目标。\n\n这是独立盲读：只看原题、诗与可核典源，不看作者构思、代数、父子关系或生成理由。\n逐首判断全篇实际建立了什么体验，哪些字句推进它。含蓄不等于缺陷，不代补故事。\n例如衣服未做完仍可收起，不得凭此编造矛盾；石是否有感情可作为诗的判断，不要求另有动作证明。\n对比与判断可以直接写；若认为生硬，要指出句法、对象或语义关系哪里无法成立。\n题目每个requirement的id都须核对且仅核对一次，不把构思或资料变成新增硬要求。\n证据必须是正文单行内连续的短语，不能把两行用逗号拼接为引文。\nallusion.supported指正文存在可辨的典源关系，不是见到梦、风雨、锈迹就算。\n典故可用语典或事典，不限人名；无用典则source_id为null、anchors为空、supported为false。\n律诗另填parallelism：confirmed、unconfirmed或not_applicable，说明两联的实际对应，不假称程序认证。\n每项scores为0—4整数，分数只是本次模型判断，不是客观文学质量。4为很强，2为可读但普通，0为不成立。\n返回JSON {\"reviews\":[{\"id\":\"给定id\",\"experience\":\"从正文读到的体验\",\n\"evidence\":[\"原文短语\"],\"requirements\":[{\"id\":\"给定r1等\",\"status\":\"satisfied|violated|unknown\",\n\"evidence\":\"实际引文或空\",\"reason\":\"理由\"}],\n\"allusion\":{\"source_id\":null,\"anchors\":[],\"supported\":false,\"relation\":\"典源与眼前的关系或无\",\n\"compression\":\"实际省去什么或无\",\"redundancy\":\"重复说明或无\"},\n\"scores\":{\"expression\":2,\"progression\":2,\"diction\":2,\"allusion\":2},\n\"problem\":\"最重要问题或无\",\"suggestion\":\"下一步方向或保留理由\",\n\"decision\":\"keep|revise\",\"parallelism\":\"not_applicable\"}]}。\n全量返回，每个给定id恰好一项。不能用文学评分覆盖题意和格律失败。",
+    "user": {
+      "original_prompt": "写七绝一首：辞去待遇优厚却失去自主的差事后，第一次为生活费用发愁。至少一处用典，不得简单把辞职写成已经解决一切。",
+      "genre": "qijue",
+      "requirements": {
+        "r1": "写七绝一首",
+        "r2": "内容为辞去待遇优厚却失去自主的差事后，第一次为生活费用发愁",
+        "r3": "至少一处用典",
+        "r4": "不得简单把辞职写成已经解决一切"
+      },
+      "allusion_required": true,
+      "sources": {
+        "yewei": {
+          "title": "《庄子·秋水》曳尾涂中",
+          "url": "https://ctext.org/text.pl?if=gb&node=2826&show=parallel",
+          "text": "此龟者，宁其死为留骨而贵乎，宁其生而曳尾于涂中乎？",
+          "scope": "在死后尊贵与活着自在之间选择后者；不能把它泛化成凡贫穷都高尚，也不替眼前人抹掉选择的代价。",
+          "evidence_kind": "primary_text_search_excerpt",
+          "verified_on": "2026-11-27"
+        },
+        "hezhe": {
+          "title": "《庄子·外物》涸辙之鲋",
+          "url": "https://zh.wikisource.org/wiki/莊子/外物",
+          "text": "君岂有斗升之水而活我哉？",
+          "scope": "眼前只需少量及时救济，却得到遥远大水的承诺。不可反写成歌颂宏愿。",
+          "evidence_kind": "previous_local_source_card",
+          "local_evidence": "research/allusion-practice-20261127T042751Z/summary.json",
+          "verified_on": "2026-11-27"
+        }
+      },
+      "poems": [
+        {
+          "id": "c650aea1a8211",
+          "poem": {
+            "title": "辞旧职后",
+            "lines": [
+              "铃声乍歇意难宽，",
+              "旧友犹言厚禄安。",
+              "曳尾涂中吾自取，",
+              "灯前催单账未阑。"
+            ]
+          }
+        }
+      ]
+    },
+    "settings": {
+      "thinking": "disabled",
+      "max_tokens": 14000
+    },
+    "model": "deepseek-reasoner"
+  },
+  "response": {
+    "content": "{\"type\": \"json_object\", \"reviews\": [{\"id\": \"c650aea1a8211\", \"experience\": \"辞去差事后铃声乍歇却心绪难安，旧友仍以厚禄相劝；诗人自认选择如龟曳尾，甘愿自在，但夜深灯前催缴的单据与未清的账目让生计之忧具体浮现。\", \"evidence_ids\": [\"p1\", \"p3\", \"p4\"], \"central_relation\": {\"status\": \"clear\", \"reading\": \"诗人辞去旧职，旧友仍提厚禄；诗人自认选择了曳尾涂中的自在，而当夜灯前账单催缴，首次面临生活费用的压力。\", \"evidence_ids\": [\"p1\", \"p3\", \"p4\"], \"reason\": \"“铃声乍歇”点出辞职，“曳尾涂中吾自取”表明自主选择，“灯前催单账未阑”落实费用发愁，人物、动作与时间关系可辨。\", \"evidence\": [\"铃声乍歇意难宽，\", \"曳尾涂中吾自取，\", \"灯前催单账未阑。\"]}, \"requirements\": [{\"id\": \"r1\", \"status\": \"satisfied\", \"evidence_id\": null, \"reason\": \"四句七言，共二十八字，符合七绝形制。\", \"evidence\": \"\"}, {\"id\": \"r2\", \"status\": \"satisfied\", \"evidence_id\": \"p4\", \"reason\": \"“灯前催单账未阑”具体写出辞职后首次为生活费用发愁，旧友“厚禄安”也点出原职待遇优厚。\", \"evidence\": \"灯前催单账未阑。\"}, {\"id\": \"r3\", \"status\": \"satisfied\", \"evidence_id\": \"p3\", \"reason\": \"“曳尾涂中”用《庄子·秋水》典，以龟选择活着曳尾自比辞去厚禄而取自在。\", \"evidence\": \"曳尾涂中吾自取，\"}, {\"id\": \"r4\", \"status\": \"satisfied\", \"evidence_id\": \"p4\", \"reason\": \"结尾“催单账未阑”表明辞职并未解决一切，生计压力仍在，没有写成万事大吉。\", \"evidence\": \"灯前催单账未阑。\"}], \"allusion\": {\"source_id\": \"yewei\", \"anchor_ids\": [\"p3\"], \"supported\": true, \"integration\": \"natural\", \"source_quote\": \"此龟者，宁其死为留骨而贵乎，宁其生而曳尾于涂中乎？\", \"relation\": \"典源在死后尊贵与活着自在之间选择后者；诗中“曳尾涂中吾自取”把这一选择落到辞去厚禄、自甘自在的当下决定上，且与旧友“厚禄安”形成对照。\", \"compression\": \"省去了龟与庙堂的具体故事，只取“曳尾涂中”所承载的自在选择，并以“吾自取”点明这是诗人的主动取舍。\", \"redundancy\": \"旧友“厚禄安”与“曳尾涂中”的选择形成对照，不是重复说明；后句“催单账未阑”推进到代价，未原样复述典源。\", \"anchors\": [\"曳尾涂中吾自取，\"]}, \"scores\": {\"expression\": 3, \"progression\": 3, \"diction\": 2, \"allusion\": 3}, \"problem\": \"“铃声乍歇”稍显随手，但整体关系成立；末句“催单账未阑”略生硬，“催单”与“账未阑”搭配可再斟酌。\", \"suggestion\": \"保留“曳尾涂中吾自取”与“灯前催单账未阑”的对照结构；可微调末句使“催单”与“账”的语义关系更顺，但不改辞职后有代价的核心。\", \"decision\": \"keep\", \"parallelism\": \"not_applicable\", \"evidence\": [\"铃声乍歇意难宽，\", \"曳尾涂中吾自取，\", \"灯前催单账未阑。\"]}]}",
+    "usage": {
+      "prompt_tokens": 2543,
+      "completion_tokens": 724,
+      "total_tokens": 3267,
+      "prompt_tokens_details": {
+        "cached_tokens": 1920
+      },
+      "prompt_cache_hit_tokens": 1920,
+      "prompt_cache_miss_tokens": 623
+    },
+    "request_settings": {
+      "max_tokens": 14000,
+      "response_format": "json_object",
+      "thinking": "disabled",
+      "temperature": "service_default"
+    },
+    "provider": {
+      "id": "f96ece22-b00f-4b6c-9fb1-9d8840eb6ff5",
+      "model": "deepseek-flash",
+      "created": 1795840843,
+      "started_utc": "2026-11-28T04:40:42.336465+00:00",
+      "base_url": "https://api.deepseek.com"
+    }
+  }
+}

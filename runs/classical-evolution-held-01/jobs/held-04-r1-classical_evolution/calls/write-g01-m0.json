@@ -1,0 +1,303 @@
+{
+  "request_sha256": "2baef503896a8a3edd1e74cdc4e8b18ec509a0af2baf5c336636d72648113bdf",
+  "request": {
+    "system": "\n用户明确要求用典专项时，须把它作为本轮创作目标贯穿构思、写作、改稿和选稿；不能在构思里写过典源、正文却退回一般描写，就算完成。先探索典源中的关系如何参与眼前体验，再决定落笔。题目硬约束优先，不贴合时明确记录练习未完成，不以生硬贴典交差。\n用典可用少量文字承载已有的背景、关系与情感。先判断典故已经承担什么，再删去重复交代，\n把篇幅留给眼前独有、典源不能替代的处境。不先铺满意思再安放典故，也不逐句翻译典源故事。\n不为减少字数牺牲必要联系；绝句字数固定，减少的是冗余，不是越短越好。\n语言陌生不等于病句：允许能由动作、感官或语境直接领会的压缩；避免仅为押韵拼合词组。\n允许直抒、议论及有作用的复沓，不把解释性字句一概删去。典故不贴切时宁可不用。\n\n创作或改写一首古典诗词，遵守给定原题、体裁与指定基本谱。\nP为平、Z为仄；仄起不是押仄韵。优先用自然句法组织意义，不能逐字换到谱过为止。\nunknown是资料或义项待核，不是错字；不得自行挑选合谱读音充当已核实。\n构思可在写作中调整，但不能只靠构思说明声称有表达；最终由正文接受盲读。\n不要用空形、失步行、骨先知之类缺少句法或语意联系的词组充数。\n允许直抒和议论、必要复沓、留白；不把每句都改成动作，不强制结尾点题。\n给出的mutation指明本次操作；crossover只融合构思关系并重写完整作品，不拼接父诗句子。\n返回JSON {\"plan\":{与给定构思相同字段},\"poem\":{\"title\":\"\",\"lines\":[\"逐句正文\"]},\n\"change\":{\"problem_addressed\":\"本次处理的问题或初稿\",\"preserved\":\"保留什么\",\n\"changed\":\"如何改变或初始写法\",\"tradeoff\":\"代价与待核项\"}}。",
+    "user": {
+      "original_prompt": "写七绝一首：春日旧城遗址，一位农人正在播种。至少一处用典，不必写成兴亡议论。",
+      "requirements": [
+        "七绝一首，四句每句七字",
+        "旧城遗址与当下农人播种共同参与表达",
+        "至少一处用典"
+      ],
+      "task": {
+        "topic": "写七绝一首：春日旧城遗址，一位农人正在播种。至少一处用典，不必写成兴亡议论。",
+        "genre": "qijue",
+        "max_lines": 4,
+        "required_words": [],
+        "forbidden_words": [],
+        "extra_requirements": "",
+        "qijue_pattern": "ze_no_rhyme",
+        "ci_profile": null,
+        "wujue_pattern": null,
+        "lushi_pattern": null
+      },
+      "metrical_target": {
+        "id": "ze_no_rhyme",
+        "tones": [
+          "ZZPPPZZ",
+          "PPZZZPP",
+          "PPZZPPZ",
+          "ZZPPZZP"
+        ],
+        "rhyme_lines_1based": [
+          2,
+          4
+        ],
+        "source": "https://www.gongfa.com/wanglishilv.htm",
+        "scope": "exact_basic_target",
+        "limitations": [
+          "只要求本次生成遵循基本谱，不代表其他合法变格均出律",
+          "首句同韵；不在此目标内开放邻韵或拗救",
+          "P为平、Z为仄，须按所选旧韵辨音"
+        ]
+      },
+      "sources": {
+        "shuli": {
+          "title": "《诗经·黍离》及毛诗序",
+          "url": "https://zh.wikisource.org/zh/詩經/黍離",
+          "text": "彼黍离离，彼稷之苗。知我者，谓我心忧，不知我者，谓我何求。",
+          "scope": "毛诗序解释为周大夫过旧都故宗庙宫室尽为禾黍的悲感；区分诗正文与序的解释，不把凡见黍稷都当故国之悲。",
+          "evidence_kind": "primary_text_transcription",
+          "verified_on": "2026-11-27"
+        }
+      },
+      "expression_plan": {
+        "experience": "春风里农人清晨播种，弯腰覆土拍实；废垒枯草短，旧址黍稷离离。",
+        "movement": "先写废垒春风枯草，次写农人趁晨布种，转写弯腰覆土轻拍，合以旧址离离黍稷，让典故与眼前动作并置。",
+        "perspective": "在废垒与田地交界，由景物转向农人动作，末句拉回旧址。",
+        "source_id": "shuli",
+        "allusion_load": "用《诗经·黍离》‘离离黍稷’作旧址背景，不直接写‘心忧’；典故承担旧城的时间重量，农人动作承担当下。",
+        "omit": "不解释毛诗序兴亡义，不铺陈‘行迈靡靡’，不把农人写成凭吊者。",
+        "present_detail": "枯草短、清晨、弯腰覆土、轻拍声。",
+        "risk": "若末句只作黍离感慨会压过播种；以轻拍动作和清晨劳作保持当下，典故只作背景。"
+      },
+      "operator": "expression_rebuild",
+      "problem_to_address": "前两句到后两句推进较平；“轻轻拍”与“离离黍稷春”之间尚可，但整体用工稳而略少转折。",
+      "parent": {
+        "poem": {
+          "title": "春日旧城遗址见农人播种",
+          "lines": [
+            "废垒风吹枯草短",
+            "田家布种趁清晨",
+            "弯腰覆土轻轻拍",
+            "故址离离黍稷春"
+          ]
+        },
+        "review": {
+          "id": "g00-i2",
+          "experience": "废垒边风吹枯草，田家趁清晨播种，弯腰覆土轻拍，故址上黍稷在春天生长。眼前劳作与旧城残迹形成并置，结尾“黍稷春”带出一点故址与新生作物共存的意味，但没有展开兴亡议论。",
+          "evidence": [
+            "废垒风吹枯草短",
+            "田家布种趁清晨",
+            "弯腰覆土轻轻拍",
+            "故址离离黍稷春"
+          ],
+          "requirements": [
+            {
+              "id": "r1",
+              "status": "satisfied",
+              "evidence": "废垒风吹枯草短",
+              "reason": "四句均为七字，符合七绝。"
+            },
+            {
+              "id": "r2",
+              "status": "satisfied",
+              "evidence": "废垒风吹枯草短",
+              "reason": "“废垒”“故址”是旧城遗址，“田家布种”是当下农人播种，二者共同出现在诗中。"
+            },
+            {
+              "id": "r3",
+              "status": "satisfied",
+              "evidence": "故址离离黍稷春",
+              "reason": "“故址”“离离黍稷”与《黍离》的“彼黍离离，彼稷之苗”有可辨的语意联系，且“故址”把典源中的旧都禾黍关系拉到眼前遗址。"
+            }
+          ],
+          "allusion": {
+            "source_id": "shuli",
+            "anchors": [
+              "故址离离黍稷春"
+            ],
+            "supported": true,
+            "relation": "典源写旧都宗庙宫室尽为禾黍；本诗以“故址”对应旧城遗址，以“离离黍稷春”对应禾黍生长，构成旧城与农作并置的当代场景。",
+            "compression": "借“离离黍稷”点出故址与禾黍的关系，省去对《黍离》背景的复述；本诗也未展开兴亡议论。",
+            "redundancy": "“废垒”“故址”与典源旧都意象相近，但“故址”是眼前现场的必要落点，尚未构成原样重说。"
+          },
+          "scores": {
+            "expression": 2,
+            "progression": 2,
+            "diction": 2,
+            "allusion": 2
+          },
+          "problem": "前两句到后两句推进较平；“轻轻拍”与“离离黍稷春”之间尚可，但整体用工稳而略少转折。",
+          "suggestion": "保留用典关系，可让末句的“黍稷春”与播种动作产生更强的当下感知，而不必改成议论。",
+          "decision": "keep",
+          "parallelism": "not_applicable"
+        },
+        "checks": {
+          "hard_issues": [],
+          "meter_status": "unknown"
+        },
+        "metrical_feedback": {
+          "status": "unknown",
+          "rule_source": "https://www.gongfa.com/wanglishilv.htm",
+          "line_targets": [
+            {
+              "line": 1,
+              "current_text": "废垒风吹枯草短",
+              "required_tones": "ZZPPPZZ",
+              "required_tones_chinese": "仄／仄／平／平／平／仄／仄"
+            },
+            {
+              "line": 2,
+              "current_text": "田家布种趁清晨",
+              "required_tones": "PPZZZPP",
+              "required_tones_chinese": "平／平／仄／仄／仄／平／平"
+            },
+            {
+              "line": 3,
+              "current_text": "弯腰覆土轻轻拍",
+              "required_tones": "PPZZPPZ",
+              "required_tones_chinese": "平／平／仄／仄／平／平／仄"
+            },
+            {
+              "line": 4,
+              "current_text": "故址离离黍稷春",
+              "required_tones": "ZZPPZZP",
+              "required_tones_chinese": "仄／仄／平／平／仄／仄／平"
+            }
+          ],
+          "rhyme_lines_1based": [
+            2,
+            4
+          ],
+          "instruction": "P为平、Z为仄。failed是所选谱与当前资料下明确不符，修改时保护其他已通过位置并兼顾诗意。unknown仅表示缺字或读音、归部未决，不等于错字，不要为消除unknown而机械换字；不得自行选择合谱读音冒充语境核验。每稿仍须重新检查；不构成完整合律认证。",
+          "findings_to_review": [
+            {
+              "kind": "ambiguous_reading",
+              "status": "unknown",
+              "line": 1,
+              "character": 2,
+              "text": "垒",
+              "expected_tone": "Z",
+              "sources": [
+                "https://zh.wikisource.org/wiki/平水韻"
+              ]
+            },
+            {
+              "kind": "ambiguous_reading",
+              "status": "unknown",
+              "line": 1,
+              "character": 4,
+              "text": "吹",
+              "expected_tone": "P",
+              "sources": [
+                "https://zh.wikisource.org/wiki/平水韻"
+              ]
+            },
+            {
+              "kind": "incomplete_glyph_candidates",
+              "status": "unknown",
+              "line": 2,
+              "character": 2,
+              "text": "家",
+              "expected_tone": "P",
+              "sources": [
+                "https://zh.wikisource.org/wiki/平水韻"
+              ]
+            },
+            {
+              "kind": "incomplete_glyph_candidates",
+              "status": "unknown",
+              "line": 2,
+              "character": 3,
+              "text": "布",
+              "expected_tone": "Z",
+              "sources": [
+                "https://zh.wikisource.org/wiki/平水韻"
+              ]
+            },
+            {
+              "kind": "ambiguous_reading",
+              "status": "unknown",
+              "line": 2,
+              "character": 4,
+              "text": "种",
+              "expected_tone": "Z",
+              "sources": [
+                "https://zh.wikisource.org/wiki/平水韻"
+              ]
+            },
+            {
+              "kind": "ambiguous_reading",
+              "status": "unknown",
+              "line": 3,
+              "character": 5,
+              "text": "轻",
+              "expected_tone": "P",
+              "sources": [
+                "https://zh.wikisource.org/wiki/平水韻"
+              ]
+            },
+            {
+              "kind": "ambiguous_reading",
+              "status": "unknown",
+              "line": 3,
+              "character": 6,
+              "text": "轻",
+              "expected_tone": "P",
+              "sources": [
+                "https://zh.wikisource.org/wiki/平水韻"
+              ]
+            },
+            {
+              "kind": "ambiguous_reading",
+              "status": "unknown",
+              "line": 4,
+              "character": 3,
+              "text": "离",
+              "expected_tone": "P",
+              "sources": [
+                "https://zh.wikisource.org/wiki/平水韻"
+              ]
+            },
+            {
+              "kind": "ambiguous_reading",
+              "status": "unknown",
+              "line": 4,
+              "character": 4,
+              "text": "离",
+              "expected_tone": "P",
+              "sources": [
+                "https://zh.wikisource.org/wiki/平水韻"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "settings": {
+      "thinking": "enabled",
+      "max_tokens": 16384
+    },
+    "model": "deepseek-reasoner"
+  },
+  "response": {
+    "content": "{\"plan\":{\"allusion_load\":\"用《诗经·黍离》‘离离黍稷’作旧址背景，不直接写‘心忧’；典故承担旧城的时间重量，农人动作承担当下，并以‘新’点出眼前生长而非兴亡感慨。\",\"experience\":\"春风回到废垒，枯草短；农人清晨播种；弯腰覆土连声拍实；故址上黍稷离离而新。\",\"movement\":\"先写废垒春回枯草，次写农人趁晨布种，转写弯腰覆土连声拍，合以故址离离黍稷新，让典故与眼前动作并置，末句以‘新’形成故址与新生的对照。\",\"omit\":\"不解释毛诗序兴亡义，不铺陈‘行迈靡靡’，不把农人写成凭吊者。\",\"perspective\":\"在废垒与田地交界，由景物转向农人动作，末句拉回旧址与新黍。\",\"present_detail\":\"枯草短、清晨、弯腰覆土、连声拍、黍稷新。\",\"risk\":\"末句‘新’用于防止黍离感慨压过播种；若‘离离’与‘新’的张力不足，仍须靠‘连声拍’的动作保持当下。\",\"source_id\":\"shuli\"},\"poem\":{\"title\":\"春日旧城遗址见农人播种\",\"lines\":[\"废垒春回枯草短\",\"田家布种趁清晨\",\"弯腰覆土连声拍\",\"故址离离黍稷新\"]},\"change\":{\"problem_addressed\":\"初稿前两句到后两句推进较平，末句‘黍稷春’偏静态，用典与播种当下的转折不够。\",\"preserved\":\"保留废垒/故址的旧城背景、农人清晨播种、弯腰覆土动作，以及《黍离》‘离离黍稷’的用典关系；不写成兴亡议论。\",\"changed\":\"首句改‘风吹’为‘春回’，给枯草短一个时节转折；第三句改‘轻轻拍’为‘连声拍’，使动作有连续声息；末句‘黍稷春’改‘黍稷新’，以‘新’与故址对照，让劳作通向眼前生长。\",\"tradeoff\":\"‘连声拍’略强于‘轻轻拍’，牺牲一点轻细感，换取动作推进；末句‘新’是否足够承载典源与当下并置，仍需盲读检验；‘晨/新’同真韵按平水韵待核。\"}}",
+    "usage": {
+      "prompt_tokens": 2835,
+      "completion_tokens": 4911,
+      "total_tokens": 7746,
+      "prompt_tokens_details": {
+        "cached_tokens": 384
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 4351
+      },
+      "prompt_cache_hit_tokens": 384,
+      "prompt_cache_miss_tokens": 2451
+    },
+    "request_settings": {
+      "max_tokens": 16384,
+      "response_format": "json_object",
+      "thinking": "enabled",
+      "temperature": "service_default"
+    },
+    "provider": {
+      "id": "fc50bef0-fc00-46bc-bda4-d0fca4ee7c99",
+      "model": "deepseek-flash",
+      "created": 1795795063,
+      "started_utc": "2026-11-27T15:57:43.067327+00:00",
+      "base_url": "https://api.deepseek.com"
+    }
+  }
+}

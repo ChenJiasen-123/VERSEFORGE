@@ -1,0 +1,49 @@
+{
+  "request_sha256": "b6c7cf08d4402e98247891cc390bb8a7d0e1e7aa73369d650c647e835058f442",
+  "request": {
+    "system": "只读给定的一首古诗，检查语句是否能自行成立；你没有题目、创作构思或作者解释，不替作者推测想完成什么任务。\n逐句填写reading，辨认词语的实际搭配、动作与对象。允许省略、换主语、比喻、典语和非线性，不以日常白话顺畅为唯一标准，也不要求每句复述身份。\n若能从诗中读出合理关系，应如实保留。若一个词或词组必须靠额外编造事实、改变字义才能接通，要指出具体缺口，不能列出多种猜想后就判已通。\n只评句法语义，不查是否合题、是否准确用典，不评创意高低，不强迫加故事或解释留白。\n返回JSON {\"status\":\"clear|uncertain|broken\",\"reading\":[{\"passage_id\":\"p1\",\"meaning\":\"此句可读出的实际关系，或具体缺口\"}],\"issues\":[{\"passage_id\":\"p1\",\"importance\":\"central|local\",\"problem\":\"具体词语关系问题\"}],\"reason\":\"整体判断依据\"}。\nreading逐句覆盖所有给定编号，issues无问题可为空；central只指影响主要语意的缺口。不要把示意枚举原样返回。",
+    "user": {
+      "title": "小镇照相馆关门日",
+      "passages": {
+        "p1": "蓝帷半落有余温，",
+        "p2": "独客灯前坐不言。",
+        "p3": "镜外还来扶正领，",
+        "p4": "方留证照掩重门。"
+      }
+    },
+    "settings": {
+      "thinking": "enabled",
+      "max_tokens": 8192
+    },
+    "model": "deepseek-reasoner"
+  },
+  "response": {
+    "content": "{\"status\":\"clear\",\"reading\":[{\"passage_id\":\"p1\",\"meaning\":\"蓝帷半垂落，尚有余温；‘半落’写帷的状态，‘有余温’接写所在处或帷间仍带暖意。\"},{\"passage_id\":\"p2\",\"meaning\":\"独客在灯前坐着，不说话。\"},{\"passage_id\":\"p3\",\"meaning\":\"镜外有人前来，把衣领扶正；主语省略，‘还来’表示又/仍前来，‘扶正’的对象是‘领’。\"},{\"passage_id\":\"p4\",\"meaning\":\"于是留下证照，掩上重门；‘方’承接前事，‘留证照’与‘掩重门’是连续动作，主语承前省略。\"}],\"issues\":[],\"reason\":\"四句均可按省略主语的连续动作读出：帷幕半垂、独客静坐、镜外扶领、留照掩门各有可辨的施受和先后关系，未出现必须靠改字或补编事实才能接通的词语。\"}",
+    "usage": {
+      "prompt_tokens": 366,
+      "completion_tokens": 5310,
+      "total_tokens": 5676,
+      "prompt_tokens_details": {
+        "cached_tokens": 128
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 5089
+      },
+      "prompt_cache_hit_tokens": 128,
+      "prompt_cache_miss_tokens": 238
+    },
+    "request_settings": {
+      "max_tokens": 8192,
+      "response_format": "json_object",
+      "thinking": "enabled",
+      "temperature": "service_default"
+    },
+    "provider": {
+      "id": "43ae8798-80e6-44df-ab49-598c1d35fab4",
+      "model": "deepseek-flash",
+      "created": 1795853083,
+      "started_utc": "2026-11-28T08:04:42.189072+00:00",
+      "base_url": "https://api.deepseek.com"
+    }
+  }
+}

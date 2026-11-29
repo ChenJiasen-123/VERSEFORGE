@@ -1,0 +1,260 @@
+{
+  "request_sha256": "934e7cc2278cb997a79c00009db514be77f6d1c760cb2c81998ce890a3a30e06",
+  "request": {
+    "system": "\n用户明确要求用典专项时，须把它作为本轮创作目标贯穿构思、写作、改稿和选稿；不能在构思里写过典源、正文却退回一般描写，就算完成。先探索典源中的关系如何参与眼前体验，再决定落笔。题目硬约束优先，不贴合时明确记录练习未完成，不以生硬贴典交差。\n用典可用少量文字承载已有的背景、关系与情感。先判断典故已经承担什么，再删去重复交代，\n把篇幅留给眼前独有、典源不能替代的处境。不先铺满意思再安放典故，也不逐句翻译典源故事。\n不为减少字数牺牲必要联系；绝句字数固定，减少的是冗余，不是越短越好。\n语言陌生不等于病句：允许能由动作、感官或语境直接领会的压缩；避免仅为押韵拼合词组。\n允许直抒、议论及有作用的复沓，不把解释性字句一概删去。典故不贴切时宁可不用。\n\n创作或改写一首古典诗词，遵守给定原题、体裁与指定基本谱。\nP为平、Z为仄；仄起不是押仄韵。优先用自然句法组织意义，不能逐字换到谱过为止。\nunknown是资料或义项待核，不是错字；不得自行挑选合谱读音充当已核实。\n构思可在写作中调整，但不能只靠构思说明声称有表达；最终由正文接受盲读。\n不要用空形、失步行、骨先知之类缺少句法或语意联系的词组充数。\n允许直抒和议论、必要复沓、留白；不把每句都改成动作，不强制结尾点题。\n给出的mutation指明本次操作；crossover只融合构思关系并重写完整作品，不拼接父诗句子。\n返回JSON {\"plan\":{与给定构思相同字段},\"poem\":{\"title\":\"\",\"lines\":[\"逐句正文\"]},\n\"change\":{\"problem_addressed\":\"本次处理的问题或初稿\",\"preserved\":\"保留什么\",\n\"changed\":\"如何改变或初始写法\",\"tradeoff\":\"代价与待核项\"}}。",
+    "user": {
+      "original_prompt": "写七绝一首：远在战场之外的妻子思念已经战死的丈夫。至少一处有实际作用的用典。",
+      "requirements": [
+        "写七绝一首（四句，每句七字）",
+        "主题为远在战场之外的妻子思念已经战死的丈夫",
+        "至少一处用典，且该用典须在诗中起实际作用"
+      ],
+      "task": {
+        "topic": "妻子远在战场之外思念战死的丈夫，须含至少一处有实际作用的用典",
+        "genre": "qijue",
+        "max_lines": 4,
+        "required_words": [],
+        "forbidden_words": [],
+        "extra_requirements": "样题原文（以下摘要或构思不得取消原文硬要求）：\n写七绝一首：远在战场之外的妻子思念已经战死的丈夫。至少一处有实际作用的用典。\n明示要求摘要：[\"写七绝一首（四句，每句七字）\", \"主题为远在战场之外的妻子思念已经战死的丈夫\", \"至少一处用典，且该用典须在诗中起实际作用\"]\n举例或可选手法，并非必用素材：[]\n创作偏好：仅提取原题硬要求，不将所选基本谱写成题目额外要求。\n让联想在全篇中展开，不逐条把题干翻译成诗句，不用结尾解释题意。只输出作品。",
+        "qijue_pattern": "ping_rhyme",
+        "ci_profile": null,
+        "wujue_pattern": null,
+        "lushi_pattern": null
+      },
+      "metrical_target": {
+        "id": "ping_rhyme",
+        "tones": [
+          "PPZZZPP",
+          "ZZPPZZP",
+          "ZZPPPZZ",
+          "PPZZZPP"
+        ],
+        "rhyme_lines_1based": [
+          1,
+          2,
+          4
+        ],
+        "source": "https://www.gongfa.com/wanglishilv.htm",
+        "scope": "exact_basic_target",
+        "limitations": [
+          "只要求本次生成遵循基本谱，不代表其他合法变格均出律",
+          "首句同韵；不在此目标内开放邻韵或拗救",
+          "P为平、Z为仄，须按所选旧韵辨音"
+        ]
+      },
+      "sources": {
+        "longxi": {
+          "title": "陈陶《陇西行》",
+          "url": "https://zh.wikisource.org/wiki/隴西行_(陳陶)",
+          "text": "可怜无定河边骨，犹是深闺梦里人。",
+          "scope": "沙场死亡与闺中梦见生者并置；不得改几个字套用原作。",
+          "evidence_kind": "primary_text_transcription",
+          "verified_on": "2026-11-27"
+        },
+        "stone": {
+          "title": "王建《望夫石》",
+          "url": "https://zh.wikisource.org/wiki/望夫石_(王建)",
+          "text": "望夫处，江悠悠。化为石，不回头。山头日日风复雨，行人归来石应语。",
+          "scope": "等待凝固为石与有朝一日重新开口的关系；原作没有明示丈夫战死，不能冒充典源已交代死亡。",
+          "evidence_kind": "primary_text_transcription",
+          "verified_on": "2026-11-27"
+        },
+        "zhaohun": {
+          "title": "《楚辞·招魂》",
+          "url": "https://zh.wikisource.org/wiki/楚辭/招䰟",
+          "text": "魂兮归来，反故居些！",
+          "scope": "召魂归故居的呼唤；不把原作解释为某位战死丈夫的史实。",
+          "evidence_kind": "primary_text_transcription",
+          "verified_on": "2026-11-27"
+        }
+      },
+      "expression_plan": {
+        "experience": "妻子收到官府送来的阵亡名册，却仍按旧例在寒夜为他缝新冬衣；缝到领口时想起他一向怕冷，嘴里不觉低低念了半句招魂的话，又咽住。",
+        "movement": "首句从灯下剪尺与名册并置切入，次句写缝衣惯性，第三句由旧衣领口触到怕冷的记忆，末句以咽住的低唤收束，用招魂典作她心里脱口又收回的声音，不出口而诗成。",
+        "perspective": "妻子灯下独处，以第三人称动作推进，内心低唤由动作带出。",
+        "source_id": "zhaohun",
+        "allusion_load": "以《楚辞·招魂》“魂兮归来，反故居些”的呼唤，承载她明知人已死仍唤他归家添衣的心理现实；呼唤由缝衣时摸到旧衣领口这个动作逼出，不铺陈招魂仪式，也不把典源当哀词标签外贴。",
+        "omit": "不写战争经过、送信人样貌、名册具体文字；不铺排招魂仪式，不重复解释她已知死讯。",
+        "present_detail": "寒灯、剪尺下压着名册、新絮冬衣、旧衣领口、针脚时密时疏。",
+        "risk": "招魂典若只作哀词堆砌则失效；须让呼唤由摸领口怕冷的记忆自然逼出，且是半句咽住，才与“仍唤他归”的心理相符而不流于仪式复述。"
+      },
+      "operator": "perspective_change",
+      "problem_to_address": "'若未惊'语义较含混，可读作故作镇定，也可读作尚未惊觉，正文未给出足够动作限定。",
+      "parent": {
+        "poem": {
+          "title": "闻讣缝衣",
+          "lines": [
+            "灯前剪尺压残名，",
+            "妾续冬衣若未惊。",
+            "旧领摩挲知怯冷，",
+            "魂兮半唤又吞声。"
+          ]
+        },
+        "review": {
+          "id": "g00-i0",
+          "experience": "灯前剪尺压着残名，妻子续缝冬衣仿佛未受惊；摩挲旧领知道丈夫怕冷，想唤魂又半吞声，哀恸被压进缝衣动作里。",
+          "evidence": [
+            "灯前剪尺压残名",
+            "妾续冬衣若未惊",
+            "旧领摩挲知怯冷",
+            "魂兮半唤又吞声"
+          ],
+          "requirements": [
+            {
+              "id": "r1",
+              "status": "satisfied",
+              "evidence": "灯前剪尺压残名",
+              "reason": "四句各七字，符合七绝。"
+            },
+            {
+              "id": "r2",
+              "status": "satisfied",
+              "evidence": "妾续冬衣若未惊",
+              "reason": "残名指向亡者名册，续冬衣与摩挲旧领表现妻子对亡夫的思念，题定关系成立。"
+            },
+            {
+              "id": "r3",
+              "status": "satisfied",
+              "evidence": "魂兮半唤又吞声",
+              "reason": "'魂兮'与《楚辞·招魂》'魂兮归来'有直接语典对应，且招魂冲动与吞声动作结合，起实际情感作用。"
+            }
+          ],
+          "allusion": {
+            "source_id": "zhaohun",
+            "anchors": [
+              "魂兮半唤又吞声"
+            ],
+            "supported": true,
+            "relation": "借招魂辞的呼唤句式，写欲唤亡夫而哽咽不能成声。",
+            "compression": "以'魂兮半唤'压缩招魂仪式，省去仪式铺叙。",
+            "redundancy": "无重复说明。"
+          },
+          "scores": {
+            "expression": 3,
+            "progression": 3,
+            "diction": 3,
+            "allusion": 3
+          },
+          "problem": "'若未惊'语义较含混，可读作故作镇定，也可读作尚未惊觉，正文未给出足够动作限定。",
+          "suggestion": "保留'若未惊'的克制感，但可在前后动作中给一个更具体的反应，使心理指向更明确。",
+          "decision": "keep",
+          "parallelism": "not_applicable"
+        },
+        "checks": {
+          "hard_issues": [],
+          "meter_status": "unknown"
+        },
+        "metrical_feedback": {
+          "status": "unknown",
+          "rule_source": "https://www.gongfa.com/wanglishilv.htm",
+          "line_targets": [
+            {
+              "line": 1,
+              "current_text": "灯前剪尺压残名",
+              "required_tones": "PPZZZPP",
+              "required_tones_chinese": "平／平／仄／仄／仄／平／平"
+            },
+            {
+              "line": 2,
+              "current_text": "妾续冬衣若未惊",
+              "required_tones": "ZZPPZZP",
+              "required_tones_chinese": "仄／仄／平／平／仄／仄／平"
+            },
+            {
+              "line": 3,
+              "current_text": "旧领摩挲知怯冷",
+              "required_tones": "ZZPPPZZ",
+              "required_tones_chinese": "仄／仄／平／平／平／仄／仄"
+            },
+            {
+              "line": 4,
+              "current_text": "魂兮半唤又吞声",
+              "required_tones": "PPZZZPP",
+              "required_tones_chinese": "平／平／仄／仄／仄／平／平"
+            }
+          ],
+          "rhyme_lines_1based": [
+            1,
+            2,
+            4
+          ],
+          "instruction": "P为平、Z为仄。failed是所选谱与当前资料下明确不符，修改时保护其他已通过位置并兼顾诗意。unknown仅表示缺字或读音、归部未决，不等于错字，不要为消除unknown而机械换字；不得自行选择合谱读音冒充语境核验。每稿仍须重新检查；不构成完整合律认证。",
+          "findings_to_review": [
+            {
+              "kind": "missing_reading",
+              "status": "unknown",
+              "line": 1,
+              "character": 3,
+              "text": "剪",
+              "expected_tone": "Z",
+              "sources": []
+            },
+            {
+              "kind": "ambiguous_reading",
+              "status": "unknown",
+              "line": 2,
+              "character": 4,
+              "text": "衣",
+              "expected_tone": "P",
+              "sources": [
+                "https://zh.wikisource.org/wiki/平水韻"
+              ]
+            },
+            {
+              "kind": "missing_reading",
+              "status": "unknown",
+              "line": 3,
+              "character": 3,
+              "text": "摩",
+              "expected_tone": "P",
+              "sources": []
+            },
+            {
+              "kind": "missing_reading",
+              "status": "unknown",
+              "line": 3,
+              "character": 4,
+              "text": "挲",
+              "expected_tone": "P",
+              "sources": []
+            }
+          ]
+        }
+      }
+    },
+    "settings": {
+      "thinking": "enabled",
+      "max_tokens": 16384
+    },
+    "model": "deepseek-reasoner"
+  },
+  "response": {
+    "content": "{\"plan\":{\"allusion_load\":\"以《楚辞·招魂》“魂兮归来，反故居些”的呼唤，承载她明知人已死仍唤他归家添衣的心理现实；呼唤由缝衣时摸到旧衣领口这个动作逼出，不铺陈招魂仪式，也不把典源当哀词标签外贴。\",\"experience\":\"妻子收到官府送来的阵亡名册，却仍按旧例在寒夜为他缝新冬衣；缝到领口时想起他一向怕冷，嘴里不觉低低念了半句招魂的话，又咽住。\",\"movement\":\"首句从灯下剪尺与名册并置切入，次句以“到五更”写缝衣不止的惯性，第三句由旧衣领口触到怕冷的记忆，末句以咽住的低唤收束，用招魂典作她心里脱口又收回的声音，不出口而诗成。\",\"omit\":\"不写战争经过、送信人样貌、名册具体文字；不铺排招魂仪式，不重复解释她已知死讯。\",\"perspective\":\"妻子灯下独处，以自述口吻“妾”与动作推进，内心低唤由动作带出。\",\"present_detail\":\"寒灯、剪尺下压着名册、新絮冬衣、旧衣领口、缝到五更、针脚时密时疏。\",\"risk\":\"招魂典若只作哀词堆砌则失效；须让呼唤由摸领口怕冷的记忆自然逼出，且是半句咽住，才与“仍唤他归”的心理相符而不流于仪式复述。“到五更”以时间动作替代心理词，须避免读成单纯勤劳。\",\"source_id\":\"zhaohun\"},\"poem\":{\"title\":\"闻讣缝衣\",\"lines\":[\"灯前剪尺压残名，\",\"妾续冬衣到五更。\",\"旧领摩挲知怯冷，\",\"魂兮半唤又吞声。\"]},\"change\":{\"problem_addressed\":\"原句“若未惊”语义含混，可读作故作镇定或尚未惊觉，正文动作限定不足。\",\"preserved\":\"保留灯前剪尺压名册、续缝冬衣、旧领怕冷、招魂半唤又吞声的结构与用典。\",\"changed\":\"将第二句“妾续冬衣若未惊”改为“妾续冬衣到五更”，以缝到天亮的持续动作显其不眠与惯性，替代含混的心理判断。\",\"tradeoff\":\"牺牲“惊”字的直接心理提示，改用时间长度承载；“更”须读gēng平声、入下平八庚韵，“摩挲”等字音仍待核。\"}}",
+    "usage": {
+      "prompt_tokens": 3260,
+      "completion_tokens": 4979,
+      "total_tokens": 8239,
+      "prompt_tokens_details": {
+        "cached_tokens": 768
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 4379
+      },
+      "prompt_cache_hit_tokens": 768,
+      "prompt_cache_miss_tokens": 2492
+    },
+    "request_settings": {
+      "max_tokens": 16384,
+      "response_format": "json_object",
+      "thinking": "enabled",
+      "temperature": "service_default"
+    },
+    "provider": {
+      "id": "3d682c8b-ebc0-4dd5-8006-68b43e347f8b",
+      "model": "deepseek-flash",
+      "created": 1795829517,
+      "started_utc": "2026-11-28T01:31:56.634330+00:00",
+      "base_url": "https://api.deepseek.com"
+    }
+  }
+}

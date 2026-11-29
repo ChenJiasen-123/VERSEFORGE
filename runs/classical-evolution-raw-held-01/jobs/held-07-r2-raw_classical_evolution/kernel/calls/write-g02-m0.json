@@ -1,0 +1,359 @@
+{
+  "request_sha256": "3ee2cc4780c88a0aac3a56476fd222a9b0bda127b2d60131361ff8f8d09ba6da",
+  "request": {
+    "system": "\n用户明确要求用典专项时，须把它作为本轮创作目标贯穿构思、写作、改稿和选稿；不能在构思里写过典源、正文却退回一般描写，就算完成。先探索典源中的关系如何参与眼前体验，再决定落笔。题目硬约束优先，不贴合时明确记录练习未完成，不以生硬贴典交差。\n用典可用少量文字承载已有的背景、关系与情感。先判断典故已经承担什么，再删去重复交代，\n把篇幅留给眼前独有、典源不能替代的处境。不先铺满意思再安放典故，也不逐句翻译典源故事。\n不为减少字数牺牲必要联系；绝句字数固定，减少的是冗余，不是越短越好。\n语言陌生不等于病句：允许能由动作、感官或语境直接领会的压缩；避免仅为押韵拼合词组。\n允许直抒、议论及有作用的复沓，不把解释性字句一概删去。典故不贴切时宁可不用。\n\n创作或改写一首古典诗词，遵守给定原题、体裁与指定基本谱。\nP为平、Z为仄；仄起不是押仄韵。优先用自然句法组织意义，不能逐字换到谱过为止。\nunknown是资料或义项待核，不是错字；不得自行挑选合谱读音充当已核实。\n构思可在写作中调整，但不能只靠构思说明声称有表达；最终由正文接受盲读。\n不要用空形、失步行、骨先知之类缺少句法或语意联系的词组充数。\n允许直抒和议论、必要复沓、留白；不把每句都改成动作，不强制结尾点题。\n给出的mutation指明本次操作；crossover只融合构思关系并重写完整作品，不拼接父诗句子。\n返回JSON {\"plan\":{与给定构思相同字段},\"poem\":{\"title\":\"\",\"lines\":[\"逐句正文\"]},\n\"change\":{\"problem_addressed\":\"本次处理的问题或初稿\",\"preserved\":\"保留什么\",\n\"changed\":\"如何改变或初始写法\",\"tradeoff\":\"代价与待核项\"}}。",
+    "user": {
+      "original_prompt": "写七绝一首：来访者郑重求教，却只问祈福之事，不问近在眼前的水患。至少一处用典。",
+      "requirements": [
+        "写七绝一首",
+        "来访者郑重求教",
+        "来访者只问祈福之事",
+        "来访者不问近在眼前的水患",
+        "至少一处用典"
+      ],
+      "task": {
+        "topic": "写七绝一首：来访者郑重求教却只问祈福不问近在水患，至少一处用典。",
+        "genre": "qijue",
+        "max_lines": 4,
+        "required_words": [],
+        "forbidden_words": [],
+        "extra_requirements": "样题原文（以下摘要或构思不得取消原文硬要求）：\n写七绝一首：来访者郑重求教，却只问祈福之事，不问近在眼前的水患。至少一处用典。\n明示要求摘要：[\"写七绝一首\", \"来访者郑重求教\", \"来访者只问祈福之事\", \"来访者不问近在眼前的水患\", \"至少一处用典\"]\n举例或可选手法，并非必用素材：[]\n创作偏好：仅提取原题硬要求，不将所选基本谱写成题目额外要求。\n让联想在全篇中展开，不逐条把题干翻译成诗句，不用结尾解释题意。只输出作品。",
+        "qijue_pattern": "ping_rhyme",
+        "ci_profile": null,
+        "wujue_pattern": null,
+        "lushi_pattern": null
+      },
+      "metrical_target": {
+        "id": "ping_rhyme",
+        "tones": [
+          "PPZZZPP",
+          "ZZPPZZP",
+          "ZZPPPZZ",
+          "PPZZZPP"
+        ],
+        "rhyme_lines_1based": [
+          1,
+          2,
+          4
+        ],
+        "source": "https://www.gongfa.com/wanglishilv.htm",
+        "scope": "exact_basic_target",
+        "limitations": [
+          "只要求本次生成遵循基本谱，不代表其他合法变格均出律",
+          "首句同韵；不在此目标内开放邻韵或拗救",
+          "P为平、Z为仄，须按所选旧韵辨音"
+        ]
+      },
+      "sources": {
+        "hezhe": {
+          "title": "《庄子·外物》涸辙之鲋",
+          "url": "https://zh.wikisource.org/wiki/莊子/外物",
+          "text": "君岂有斗升之水而活我哉？",
+          "scope": "眼前只需少量及时救济，却得到遥远大水的承诺。不可反写成歌颂宏愿。",
+          "evidence_kind": "previous_local_source_card",
+          "local_evidence": "research/allusion-practice-20261127T042751Z/summary.json",
+          "verified_on": "2026-11-27"
+        },
+        "jiasheng": {
+          "title": "《史记》卷八十四贾生传",
+          "url": "https://zh.wikisource.org/wiki/史記/卷084",
+          "text": "文帝思贾生，征之。至，入见，问鬼神之本。至夜半，文帝前席。",
+          "scope": "宣室问鬼神、夜半前席有史传依据；“受到重视却非所期之事”是可迁移的关系解释，不是史传已直接作出的政治评价。不得抄“不问苍生问鬼神”。",
+          "evidence_kind": "previous_local_primary_transcription",
+          "local_evidence": "experiments/classical_expression/ALLUSION_SOURCES.md",
+          "verified_on": "2026-11-27"
+        }
+      },
+      "expression_plan": {
+        "experience": "夜谈中主人被郑重礼敬，来客俯身靠近、问的却只是祈福祷祠；主人心里记挂着堤外水情，远处堤锣断续入耳，对方仍兴致不减。",
+        "movement": "由灯下夜深起笔，写到来客倾身问祷祠，第三句以堤锣声转出水情，末句落在主人刚提水患便语迟，让受重视与所失之交叠。",
+        "perspective": "主人自述，兼写来客倾身问祷祠的姿态与灯下的热切。",
+        "source_id": "jiasheng",
+        "allusion_load": "借宣室问鬼神、夜半前席的旧事，承载“受礼敬甚深，所问却非眼前所急”的关系；只用“倾身问祷祠”这一动作侧写来客的热切与错位，不抄原句，不作朝政议论。",
+        "omit": "不交代贾生身世与文帝政治，不解释“问鬼神”典故来龙去脉；不将受礼敬写成被冷落。",
+        "present_detail": "灯花、倾身问祷祠、远处堤锣、主人提水患时的语迟。",
+        "risk": "典故只取“受重视而非所期”的关系，不能延伸为对朝政的讽刺议论，也不能写成来客被冷遇。"
+      },
+      "operator": "perspective_change",
+      "problem_to_address": "“才提水患语迟迟”中的“才提”可读为客人终于提起，但与前面只问祷祠构成转折时，主语略显含混；不过整体关系仍可成立。",
+      "parent": {
+        "poem": {
+          "title": "夜谈",
+          "lines": [
+            "灯花落尽夜何其，",
+            "客更倾身问祷祠。",
+            "远处堤锣频入耳，",
+            "才提水患语迟迟。"
+          ]
+        },
+        "review": {
+          "id": "g00-i1",
+          "experience": "夜已将尽，灯花落尽，来客倾身求问祷祠之事；堤锣声从远处传入耳中，水患真正被提起时反而语迟。全诗建立一个求教者所问非所急、近患与远祈错位的夜谈场景，结尾“语迟迟”让这一错位有了可感的迟疑。",
+          "evidence_ids": [
+            "p1",
+            "p2",
+            "p3",
+            "p4"
+          ],
+          "requirements": [
+            {
+              "id": "r1",
+              "status": "satisfied",
+              "evidence_id": null,
+              "reason": "四句七言，符合七绝句数与句式。",
+              "evidence": ""
+            },
+            {
+              "id": "r2",
+              "status": "satisfied",
+              "evidence_id": "p2",
+              "reason": "“客更倾身”写出访客郑重前倾、主动求问的姿态。",
+              "evidence": "客更倾身问祷祠。"
+            },
+            {
+              "id": "r3",
+              "status": "satisfied",
+              "evidence_id": "p2",
+              "reason": "“问祷祠”即只问祷祠祈福之事。",
+              "evidence": "客更倾身问祷祠。"
+            },
+            {
+              "id": "r4",
+              "status": "satisfied",
+              "evidence_id": "p3",
+              "reason": "堤锣入耳写水患近在眼前，而客人直到“才提水患”才迟迟开口，正见其所问不问水患，只以祷祠为急。",
+              "evidence": "远处堤锣频入耳，"
+            },
+            {
+              "id": "r5",
+              "status": "satisfied",
+              "evidence_id": "p2",
+              "reason": "“问祷祠”与《史记》贾生传文帝问鬼神之本相应；由灯花落尽、夜谈倾身可辨夜半前席式的关系，典故承载‘所重非所急’的背景。",
+              "evidence": "客更倾身问祷祠。"
+            }
+          ],
+          "allusion": {
+            "source_id": "jiasheng",
+            "anchor_ids": [
+              "p2"
+            ],
+            "supported": true,
+            "relation": "客倾身问祷祠，对应文帝夜半前席问鬼神之本；同是郑重相待而所问非苍生急务。",
+            "compression": "以‘问祷祠’省去文帝问鬼神、前席的完整叙述，将受重视却问非所急的关系压缩为一次夜谈求问。",
+            "redundancy": "后两句以堤锣与水患另作推进，未把‘不问苍生问鬼神’原样重说；但‘问祷祠’与‘才提水患’已足够，典故背景未被别句反复解释。",
+            "anchors": [
+              "客更倾身问祷祠。"
+            ]
+          },
+          "scores": {
+            "expression": 3,
+            "progression": 3,
+            "diction": 3,
+            "allusion": 3
+          },
+          "problem": "“才提水患语迟迟”中的“才提”可读为客人终于提起，但与前面只问祷祠构成转折时，主语略显含混；不过整体关系仍可成立。",
+          "suggestion": "保留夜谈、堤锣与语迟迟的错位结构；若修订，可让“才提水患”的主语或动作更明确，避免读者在客与主人之间犹豫。",
+          "decision": "keep",
+          "parallelism": "not_applicable",
+          "evidence": [
+            "灯花落尽夜何其，",
+            "客更倾身问祷祠。",
+            "远处堤锣频入耳，",
+            "才提水患语迟迟。"
+          ]
+        },
+        "checks": {
+          "hard_issues": [],
+          "meter_status": "unknown"
+        },
+        "metrical_feedback": {
+          "status": "unknown",
+          "rule_source": "https://www.gongfa.com/wanglishilv.htm",
+          "line_targets": [
+            {
+              "line": 1,
+              "current_text": "灯花落尽夜何其",
+              "required_tones": "PPZZZPP",
+              "required_tones_chinese": "平／平／仄／仄／仄／平／平"
+            },
+            {
+              "line": 2,
+              "current_text": "客更倾身问祷祠",
+              "required_tones": "ZZPPZZP",
+              "required_tones_chinese": "仄／仄／平／平／仄／仄／平"
+            },
+            {
+              "line": 3,
+              "current_text": "远处堤锣频入耳",
+              "required_tones": "ZZPPPZZ",
+              "required_tones_chinese": "仄／仄／平／平／平／仄／仄"
+            },
+            {
+              "line": 4,
+              "current_text": "才提水患语迟迟",
+              "required_tones": "PPZZZPP",
+              "required_tones_chinese": "平／平／仄／仄／仄／平／平"
+            }
+          ],
+          "rhyme_lines_1based": [
+            1,
+            2,
+            4
+          ],
+          "instruction": "P为平、Z为仄。failed是所选谱与当前资料下明确不符，修改时保护其他已通过位置并兼顾诗意。unknown仅表示缺字或读音、归部未决，不等于错字，不要为消除unknown而机械换字；不得自行选择合谱读音冒充语境核验。每稿仍须重新检查；不构成完整合律认证。",
+          "findings_to_review": [
+            {
+              "kind": "incomplete_glyph_candidates",
+              "status": "unknown",
+              "line": 1,
+              "character": 4,
+              "text": "尽",
+              "expected_tone": "Z",
+              "sources": [
+                "https://zh.wikisource.org/wiki/平水韻"
+              ]
+            },
+            {
+              "kind": "ambiguous_reading",
+              "status": "unknown",
+              "line": 1,
+              "character": 7,
+              "text": "其",
+              "expected_tone": "P",
+              "sources": [
+                "https://zh.wikisource.org/wiki/平水韻"
+              ]
+            },
+            {
+              "kind": "ambiguous_reading",
+              "status": "unknown",
+              "line": 2,
+              "character": 2,
+              "text": "更",
+              "expected_tone": "Z",
+              "sources": [
+                "https://zh.wikisource.org/wiki/平水韻"
+              ]
+            },
+            {
+              "kind": "missing_reading",
+              "status": "unknown",
+              "line": 2,
+              "character": 7,
+              "text": "祠",
+              "expected_tone": "P",
+              "sources": []
+            },
+            {
+              "kind": "incomplete_glyph_candidates",
+              "status": "unknown",
+              "line": 3,
+              "character": 3,
+              "text": "堤",
+              "expected_tone": "P",
+              "sources": [
+                "https://zh.wikisource.org/wiki/平水韻"
+              ]
+            },
+            {
+              "kind": "ambiguous_reading",
+              "status": "unknown",
+              "line": 4,
+              "character": 4,
+              "text": "患",
+              "expected_tone": "Z",
+              "sources": [
+                "https://zh.wikisource.org/wiki/平水韻"
+              ]
+            },
+            {
+              "kind": "ambiguous_reading",
+              "status": "unknown",
+              "line": 4,
+              "character": 6,
+              "text": "迟",
+              "expected_tone": "P",
+              "sources": [
+                "https://zh.wikisource.org/wiki/平水韻"
+              ]
+            },
+            {
+              "kind": "ambiguous_reading",
+              "status": "unknown",
+              "line": 4,
+              "character": 7,
+              "text": "迟",
+              "expected_tone": "P",
+              "sources": [
+                "https://zh.wikisource.org/wiki/平水韻"
+              ]
+            },
+            {
+              "kind": "rhyme",
+              "status": "unknown",
+              "groups": [
+                null,
+                null,
+                null
+              ],
+              "positions": [
+                {
+                  "line": 1,
+                  "character": 7,
+                  "text": "其",
+                  "resolved_group": null
+                },
+                {
+                  "line": 2,
+                  "character": 7,
+                  "text": "祠",
+                  "resolved_group": null
+                },
+                {
+                  "line": 4,
+                  "character": 7,
+                  "text": "迟",
+                  "resolved_group": null
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "settings": {
+      "thinking": "enabled",
+      "max_tokens": 16384
+    },
+    "model": "deepseek-reasoner"
+  },
+  "response": {
+    "content": "{\"plan\":{\"allusion_load\":\"借“夜半前席”的旧事，写来访者自己倾身求问的热切，使“郑重求教”有史传背景；只取郑重问对的关系，不展开朝政议论。\",\"experience\":\"来访者自述：灯前再拜求问灵祠，夜深仍前席问师；户外河声已喧到枕边，自己却只殷勤问岁丰，未问近在水患。\",\"movement\":\"由灯前求问起笔，次句以前席点出郑重与用典，第三句以户外河声转出近患，末句以只问岁丰收束错位。\",\"omit\":\"不交代贾生身世与文帝政治，不解释典故始末；不把来访者写成受冷遇，也不把祈福写成虚伪。\",\"perspective\":\"来访者自述，写自己倾身求问、听到河声后仍只问岁丰。\",\"present_detail\":\"灯前再拜、前席问师、户外河声、岁丰。\",\"risk\":\"前席典只取郑重问对的关系，不引申为朝政讽刺；末句“只问岁丰”须靠第三句河声显出未问水患。\",\"source_id\":\"jiasheng\"},\"poem\":{\"title\":\"夜问\",\"lines\":[\"灯前再拜问灵祠，\",\"夜半犹前席问师。\",\"户外河声喧到枕，\",\"殷勤只问岁丰时。\"]},\"change\":{\"problem_addressed\":\"初稿“才提水患语迟迟”中的“才提”主语含混；本次按 perspective_change 改为来访者自述，让“只问祈福、不问水患”由“我”的行动直接呈现。\",\"preserved\":\"七绝四句、平韵基本谱、夜谈场景、水患近在眼前、贾生事前席典所承载的“郑重而所问非急”关系。\",\"changed\":\"由主人观察来客改为来访者自述；用“再拜问灵祠”“前席问师”“只问岁丰”连成求问动作，删去“才提”的转折歧义。\",\"tradeoff\":\"“前席”典源只取前席问对关系，未复述文帝问鬼神全部背景；“问灵祠”较书面，靠“岁丰”补足祈福内容。\"}}",
+    "usage": {
+      "prompt_tokens": 3849,
+      "completion_tokens": 7435,
+      "total_tokens": 11284,
+      "prompt_tokens_details": {
+        "cached_tokens": 1152
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 6921
+      },
+      "prompt_cache_hit_tokens": 1152,
+      "prompt_cache_miss_tokens": 2697
+    },
+    "request_settings": {
+      "max_tokens": 16384,
+      "response_format": "json_object",
+      "thinking": "enabled",
+      "temperature": "service_default"
+    },
+    "provider": {
+      "id": "28abdc79-5c80-44d8-bfd5-4c0616b9fc97",
+      "model": "deepseek-flash",
+      "created": 1795835555,
+      "started_utc": "2026-11-28T03:12:34.813514+00:00",
+      "base_url": "https://api.deepseek.com"
+    }
+  }
+}

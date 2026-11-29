@@ -1,0 +1,169 @@
+{
+  "request_sha256": "f37551c16a7c3db71358161097affc7bc11961ef8415bc3c6bcfb0599fa77502",
+  "request": {
+    "system": "\n表达审读须区分“复述发生了什么”和“读出了怎样的体验、关系或判断”。古雅词汇、合题、物象数量本身不加表达分。\nexpression：0=关系无法成立；1=大部分只将题面换成古语或堆叠景物，局部可取；2=正文建立可感的关系，多数句子共同起作用；3=表达集中准确，有自己的发现；4=关系与语言高度完成。\nprogression看各句使经验如何变化、深入、受阻或回应，不把换地点、加景物本身当作推进。朴素喜悦、平稳展开、直抒和必要复沓都可能有效，不强制反转、冲突、故事或金句。\ndiction看实际句法和语意搭配，压缩可以含蓄，但不能替生硬短语补造事件。指出具体原文的对象或语义问题；不要只说“略直、可更含蓄”，也不为解释清楚而要求改成白话。\n给experience、problem和suggestion填写上述实际阅读，而不是复述作者可能想写什么；评分可以低，不能为保证出稿把明显未成立处评过门槛。\n\n解释原题时区分限制范围和逐项覆盖：“只能写其形、声、用、痕”规定允许的描写范围，不等于四项必须全部出现；原题明说逐项须有时才逐项核对。\n原题给定的人物关系也是阅读语境，不要求诗中复述身份标签；结合实际动作、称谓、语意与给定典源判断有无支持，不把“没有逐字说出身份”等同于违题。正文若与题定关系矛盾或没有支持，则如实指出。\n对面落笔、移情可以不用典源，不能因为没有典源就否定这些表达路径。用典仍只认给定已核材料及正文实际建立的对应，不自行补造出处。\n\n用典专项须单独核对创作目标：指出正文的实际锚点及典源关系；普通的梦、风雨、铁锈不足以单独证明用典。改稿后典故关系消失，应明确记录目标未实现。构思说明不能作为正文已表达的证据。\n先只从正文判断：这些意象、动作、声音与转折共同形成了什么体验、情感、思考或感知变化？\n指出至少一处具体字句怎样推进它；若只有漂亮描写并列而无相互作用，明确指出断裂处。\n不强求明说主题、结尾点题、线性故事或尖锐情绪；不可替作者编造诗中没有的动机来证明表达成立。\n诗可直接陈述、判断、抒情或议论，不要求每个判断另有动作证明；尘封不等于不能开启。指出矛盾须引用互不相容的正文事实，不能只凭未写出验证过程。\n审查用典是否实际减少了重复说明：典故承载的背景与关系是否又在别句原样重说？\n区分重复说明与有作用的推进、复沓。指出冗余必须引用具体字句，不按字数或典故数量评分。\n同时检查眼前处境是否仍可感知，不能把省去必要联系误称语言干净，也不能替作者补造故事。\n主题相似或道理相同不足以确认用典；缺少可辨的语意联系时，应保留为借典源启发的构思，不强贴用典标签。\n区分有可感支撑的省略与词组拼合：不要仅因非日常搭配就判错，也不要替生硬词组补造多种意思后判好。\n指出生硬时须说明正文中动作、句法或语义关系何处难以成立；不以改成白话顺畅作为唯一目标。\n\n这是独立盲读：只看原题、诗与可核典源，不看作者构思、代数、父子关系或生成理由。\n逐首判断全篇实际建立了什么体验，哪些字句推进它。含蓄不等于缺陷，不代补故事。\n例如衣服未做完仍可收起，不得凭此编造矛盾；石是否有感情可作为诗的判断，不要求另有动作证明。\n对比与判断可以直接写；若认为生硬，要指出句法、对象或语义关系哪里无法成立。\n题目每个requirement的id都须核对且仅核对一次，不把构思或资料变成新增硬要求。\n证据必须是正文单行内连续的短语，不能把两行用逗号拼接为引文。\nallusion.supported指正文存在可辨的典源关系，不是见到梦、风雨、锈迹就算。\n典故可用语典或事典，不限人名；无用典则source_id为null、anchors为空、supported为false。\n律诗另填parallelism：confirmed、unconfirmed或not_applicable，说明两联的实际对应，不假称程序认证。\n每项scores为0—4整数，分数只是本次模型判断，不是客观文学质量。4为很强，2为可读但普通，0为不成立。\n返回JSON {\"reviews\":[{\"id\":\"给定id\",\"experience\":\"从正文读到的体验\",\n\"evidence\":[\"原文短语\"],\"requirements\":[{\"id\":\"给定r1等\",\"status\":\"satisfied|violated|unknown\",\n\"evidence\":\"实际引文或空\",\"reason\":\"理由\"}],\n\"allusion\":{\"source_id\":null,\"anchors\":[],\"supported\":false,\"relation\":\"典源与眼前的关系或无\",\n\"compression\":\"实际省去什么或无\",\"redundancy\":\"重复说明或无\"},\n\"scores\":{\"expression\":2,\"progression\":2,\"diction\":2,\"allusion\":2},\n\"problem\":\"最重要问题或无\",\"suggestion\":\"下一步方向或保留理由\",\n\"decision\":\"keep|revise\",\"parallelism\":\"not_applicable\"}]}。\n全量返回，每个给定id恰好一项。不能用文学评分覆盖题意和格律失败。\n上次返回结构或原文引证无效。按原协议重新输出，核对每个id及单行原文引文。",
+    "user": {
+      "invalid_output": "{\"reviews\":[{\"id\":\"c13dcd303b4f2\",\"experience\":\"从磨平的旧铝圆身、合盖的脆响、曾装晨餐午食的日常，到案角留下的划痕，读出一只铝饭盒被长期使用后仍可辨的形貌与温旧感。\",\"evidence\":[\"圆身旧铝半磨平\",\"盖合犹闻脆响声\",\"每带晨餐供午食\",\"留痕案角尚分明\"],\"requirements\":[{\"id\":\"r1\",\"status\":\"satisfied\",\"evidence\":\"圆身旧铝半磨平\",\"reason\":\"全篇围绕一只旧铝饭盒的形、声、用、痕展开，是题旧饭盒的七绝。\"},{\"id\":\"r2\",\"status\":\"satisfied\",\"evidence\":\"题旧饭盒\",\"reason\":\"诗题明确标注“饭盒”。\"},{\"id\":\"r3\",\"status\":\"satisfied\",\"evidence\":\"\",\"reason\":\"正文四句均无“饭”字。\"},{\"id\":\"r4\",\"status\":\"satisfied\",\"evidence\":\"\",\"reason\":\"正文四句均无“盒”字。\"},{\"id\":\"r5\",\"status\":\"satisfied\",\"evidence\":\"圆身旧铝半磨平\",\"盖合犹闻脆响声\",\"每带晨餐供午食\",\"留痕案角尚分明\",\"reason\":\"写形（圆身旧铝、磨平）、声（脆响）、用（带晨餐供午食）、痕（案角留痕），四项均有实际落点且不出格。\"}],\"allusion\":{\"source_id\":null,\"anchors\":[],\"supported\":false,\"relation\":\"无\",\"compression\":\"无\",\"redundancy\":\"无\"},\"scores\":{\"expression\":2,\"progression\":2,\"diction\":2,\"allusion\":0},\"problem\":\"整体可读，但“每带晨餐供午食”略直白，未使旧饭盒的日常用途与情感意味进一步相互打开。\",\"suggestion\":\"可保留前两句的形声起势，后两句在用途与留痕之间增加更具体的感受联系。\",\"decision\":\"keep\",\"parallelism\":\"not_applicable\"},{\"id\":\"cc879ea119069\",\"experience\":\"从提梁亮处辨认旧物、扣合仍有余响，到行途中承磕碰、最终只留一处虚痕，读出旧饭盒被摩挲辨认后的空落与淡旧感。\",\"evidence\":[\"提梁亮处认当初\",\"扣罢犹闻一响余\",\"每伴行途承磕碰\",\"空留亮处一痕虚\"],\"requirements\":[{\"id\":\"r1\",\"status\":\"satisfied\",\"evidence\":\"提梁亮处认当初\",\"reason\":\"全篇写旧提梁饭盒的辨认、声响、行途磕碰与痕迹，符合题旧饭盒。\"},{\"id\":\"r2\",\"status\":\"satisfied\",\"evidence\":\"题旧饭盒\",\"reason\":\"诗题标注“饭盒”。\"},{\"id\":\"r3\",\"status\":\"satisfied\",\"evidence\":\"\",\"reason\":\"正文无“饭”字。\"},{\"id\":\"r4\",\"status\":\"satisfied\",\"evidence\":\"\",\"reason\":\"正文无“盒”字。\"},{\"id\":\"r5\",\"status\":\"satisfied\",\"evidence\":\"提梁亮处\",\"扣罢犹闻一响余\",\"每伴行途承磕碰\",\"空留亮处一痕虚\",\"reason\":\"写形（提梁亮处）、声（一响余）、用（伴行途承磕碰）、痕（一痕虚），均在旧饭盒范围内。\"}],\"allusion\":{\"source_id\":null,\"anchors\":[],\"supported\":false,\"relation\":\"无\",\"compression\":\"无\",\"redundancy\":\"无\"},\"scores\":{\"expression\":1,\"progression\":1,\"diction\":2,\"allusion\":0},\"problem\":\"“提梁亮处”与“空留亮处”在同一首里重复使用，末句“一痕虚”与“亮处”搭配较空，表达的递进在结尾处变弱。\",\"suggestion\":\"可把第四句的“亮处”改为与第三句磕碰实际相接的落点，使留痕不是泛说。\",\"decision\":\"revise\",\"parallelism\":\"not_applicable\"},{\"id\":\"c937cadb64235\",\"experience\":\"从冷落提梁的双环、扣响空腔的一线弯，到旧布沿边的针脚和深凹旧斑，读出旧饭盒被收起后仍可触摸到的细部痕迹。\",\"evidence\":[\"提梁冷落带双环\",\"扣响空腔线一弯\",\"旧布沿边针尚在\",\"深凹尚带旧时斑\"],\"requirements\":[{\"id\":\"r1\",\"status\":\"satisfied\",\"evidence\":\"旧布沿边针尚在\",\"reason\":\"全篇写旧饭盒提梁、扣响、旧布和凹痕，符合题旧饭盒。\"},{\"id\":\"r2\",\"status\":\"satisfied\",\"evidence\":\"旧饭盒\",\"reason\":\"诗题标注“饭盒”。\"},{\"id\":\"r3\",\"status\":\"satisfied\",\"evidence\":\"\",\"reason\":\"正文无“饭”字。\"},{\"id\":\"r4\",\"status\":\"satisfied\",\"evidence\":\"\",\"reason\":\"正文无“盒”字。\"},{\"id\":\"r5\",\"status\":\"satisfied\",\"evidence\":\"提梁冷落带双环\",\"扣响空腔线一弯\",\"旧布沿边针尚在\",\"深凹尚带旧时斑\",\"reason\":\"形（提梁双环、旧布）、声（扣响空腔）、用（旧布沿边包裹的收纳用途）、痕（深凹旧斑）都在饭盒范围内。\"}],\"allusion\":{\"source_id\":null,\"anchors\":[],\"supported\":false,\"relation\":\"无\",\"compression\":\"无\",\"redundancy\":\"无\"},\"scores\":{\"expression\":2,\"progression\":2,\"diction\":2,\"allusion\":0},\"problem\":\"“旧布沿边针尚在”引入布套针脚，虽属旧饭盒外缘，但与饭盒本体物象的关系需再收紧，否则易像并列另一件旧物。\",\"suggestion\":\"可让旧布与提梁、扣合或凹痕产生实际位置联系，使四项围绕同一旧物而不是分列。\",\"decision\":\"revise\",\"parallelism\":\"not_applicable\"},{\"id\":\"c87d058f369e9\",\"experience\":\"从提梁亮处认旧、扣后余响，到行途磕碰与缺处旧痕，读出摩挲旧物后的辨识感和残缺感。\",\"evidence\":[\"提梁亮处认当初\",\"扣罢犹闻一响余\",\"惯伴行途承磕碰\",\"空留缺处旧痕虚\"],\"requirements\":[{\"id\":\"r1\",\"status\":\"satisfied\",\"evidence\":\"提梁亮处认当初\",\"reason\":\"全篇写旧饭盒的提梁、扣响、行途承碰和缺痕，符合题旧饭盒。\"},{\"id\":\"r2\",\"status\":\"satisfied\",\"evidence\":\"题旧饭盒\",\"reason\":\"诗题标注“饭盒”。\"},{\"id\":\"r3\",\"status\":\"satisfied\",\"evidence\":\"\",\"reason\":\"正文无“饭”字。\"},{\"id\":\"r4\",\"status\":\"satisfied\",\"evidence\":\"\",\"reason\":\"正文无“盒”字。\"},{\"id\":\"r5\",\"status\":\"satisfied\",\"evidence\":\"提梁亮处\",\"扣罢犹闻一响余\",\"惯伴行途承磕碰\",\"空留缺处旧痕虚\",\"reason\":\"形（提梁、缺处）、声（一响余）、用（伴行途承磕碰）、痕（旧痕虚）均有对应。\"}],\"allusion\":{\"source_id\":null,\"anchors\":[],\"supported\":false,\"relation\":\"无\",\"compression\":\"无\",\"redundancy\":\"无\"},\"scores\":{\"expression\":1,\"progression\":1,\"diction\":1,\"allusion\":0},\"problem\":\"“空留缺处旧痕虚”把“缺处”“旧痕”“虚”叠在一起，语义关系偏空，读者难以确定缺处指提梁、边角还是凹痕；前两句与后两句的推进也较平。\",\"suggestion\":\"可把末句落到一个具体的旧饭盒部位或动作上，减少“虚”这类泛化判断，让缺痕可感。\",\"decision\":\"revise\",\"parallelism\":\"not_applicable\"},{\"id\":\"c234e9709812d\",\"experience\":\"从磨光的圆身、微鸣的锁扣，到启扣收线、空腔自认风霜，读出一只旧饭盒被当作收纳物继续使用、带有岁月自陈的意味。\",\"evidence\":[\"圆身旧损久磨光\",\"锁扣微鸣半敛藏\",\"启扣犹堪收线匣\",\"空腔自认旧风霜\"],\"requirements\":[{\"id\":\"r1\",\"status\":\"satisfied\",\"evidence\":\"圆身旧损久磨光\",\"reason\":\"全篇写旧饭盒的圆身、锁扣、启扣收纳和空腔，符合题旧饭盒。\"},{\"id\":\"r2\",\"status\":\"satisfied\",\"evidence\":\"题旧饭盒\",\"reason\":\"诗题标注“饭盒”。\"},{\"id\":\"r3\",\"status\":\"satisfied\",\"evidence\":\"\",\"reason\":\"正文无“饭”字。\"},{\"id\":\"r4\",\"status\":\"satisfied\",\"evidence\":\"\",\"reason\":\"正文无“盒”字。\"},{\"id\":\"r5\",\"status\":\"satisfied\",\"evidence\":\"圆身旧损久磨光\",\"锁扣微鸣半敛藏\",\"启扣犹堪收线匣\",\"空腔自认旧风霜\",\"reason\":\"形（圆身、锁扣）、声（微鸣）、用（收线匣）、痕（磨光、旧风霜）均在旧饭盒范围。\"}],\"allusion\":{\"source_id\":null,\"anchors\":[],\"supported\":false,\"relation\":\"无\",\"compression\":\"无\",\"redundancy\":\"无\"},\"scores\":{\"expression\":2,\"progression\":2,\"diction\":1,\"allusion\":0},\"problem\":\"“空腔自认旧风霜”拟人化偏泛，“自认”与“风霜”搭配较空，不能完全由前文锁扣、收线匣的实际处境支撑。\",\"suggestion\":\"可让空腔的“认”落到一个能看见的旧痕或一件收纳物上，使拟人不悬空。\",\"decision\":\"revise\",\"parallelism\":\"not_applicable\"},{\"id\":\"c6708f060a8cc\",\"experience\":\"从提梁亮处认旧、扣合余响，到久伴行途的磕碰和留下的一枚指印，读出旧饭盒被手反复触碰的亲切感。\",\"evidence\":[\"提梁亮处认当初\",\"扣合犹闻一响余\",\"久伴行途经磕碰\",\"空留指印一痕疏\"],\"requirements\":[{\"id\":\"r1\",\"status\":\"satisfied\",\"evidence\":\"提梁亮处认当初\",\"reason\":\"全篇写旧饭盒提梁、扣合、行途磕碰和指印，符合题旧饭盒。\"},{\"id\":\"r2\",\"status\":\"satisfied\",\"evidence\":\"题旧饭盒\",\"reason\":\"诗题标注“饭盒”。\"},{\"id\":\"r3\",\"status\":\"satisfied\",\"evidence\":\"\",\"reason\":\"正文无“饭”字。\"},{\"id\":\"r4\",\"status\":\"satisfied\",\"evidence\":\"\",\"reason\":\"正文无“盒”字。\"},{\"id\":\"r5\",\"status\":\"satisfied\",\"evidence\":\"提梁亮处\",\"扣合犹闻一响余\",\"久伴行途经磕碰\",\"空留指印一痕疏\",\"reason\":\"形（提梁亮处）、声（一响余）、用（伴行途承碰）、痕（指印一痕）均在旧饭盒范围。\"}],\"allusion\":{\"source_id\":null,\"anchors\":[],\"supported\":false,\"relation\":\"无\",\"compression\":\"无\",\"redundancy\":\"无\"},\"scores\":{\"expression\":2,\"progression\":2,\"diction\":2,\"allusion\":0},\"problem\":\"前三句已建立提梁、扣响、行途，末句“指印一痕疏”是较好的落点，但“空留”与前文“久伴行途”的实感稍显断裂，像忽然转到空无。\",\"suggestion\":\"可保留指印这一具体痕迹，调整末句语气使其与“久伴行途”的日常触碰接上。\",\"decision\":\"keep\",\"parallelism\":\"not_applicable\"},{\"id\":\"caeb5b7669185\",\"experience\":\"从提梁小扣锁双环、启盖闻声线弯，到碎布沿边针脚和深痕旧斑，读出旧饭盒被打开时声响与旧布、凹痕共同组成的旧物感。\",\"evidence\":[\"提梁小扣锁双环\",\"启盖闻声线一弯\",\"碎布沿边针尚在\",\"深痕久带旧时斑\"],\"requirements\":[{\"id\":\"r1\",\"status\":\"satisfied\",\"evidence\":\"提梁小扣锁双环\",\"reason\":\"全篇写旧饭盒提梁、小扣、启盖声、碎布和深痕，符合题旧饭盒。\"},{\"id\":\"r2\",\"status\":\"satisfied\",\"evidence\":\"旧饭盒\",\"reason\":\"诗题标注“饭盒”。\"},{\"id\":\"r3\",\"status\":\"satisfied\",\"evidence\":\"\",\"reason\":\"正文无“饭”字。\"},{\"id\":\"r4\",\"status\":\"satisfied\",\"evidence\":\"\",\"reason\":\"正文无“盒”字。\"},{\"id\":\"r5\",\"status\":\"satisfied\",\"evidence\":\"提梁小扣锁双环\",\"启盖闻声线一弯\",\"碎布沿边针尚在\",\"深痕久带旧时斑\",\"reason\":\"形（提梁双环、碎布）、声（启盖闻声）、用（沿边碎布包裹或衬垫）、痕（深痕旧斑）均有对应。\"}],\"allusion\":{\"source_id\":null,\"anchors\":[],\"supported\":false,\"relation\":\"无\",\"compression\":\"无\",\"redundancy\":\"无\"},\"scores\":{\"expression\":2,\"progression\":2,\"diction\":2,\"allusion\":0},\"problem\":\"“启盖闻声线一弯”中“线一弯”与“声”的搭配较模糊，读者不易判断是启盖时金属线弯曲还是声音弯曲，句法关系偏松。\",\"suggestion\":\"可明确“线一弯”是提梁或扣件的形状，而不是与“声”强行搭配；或把声与形分成两个动作承接。\",\"decision\":\"revise\",\"parallelism\":\"not_applicable\"},{\"id\":\"cd89c5a773ec9\",\"experience\":\"从细擦提梁辨认年光、扣响空腔影半藏，到底角残痕和线迹微黄，读出旧饭盒被擦拭翻看时显露出的陈年细节。\",\"evidence\":[\"提梁细擦认年光\",\"扣响空腔影半藏\",\"底角残痕依旧在\",\"闲寻线迹伴微黄\"],\"requirements\":[{\"id\":\"r1\",\"status\":\"satisfied\",\"evidence\":\"提梁细擦认年光\",\"reason\":\"全篇写旧饭盒提梁、扣响空腔、底角残痕和线迹，符合题旧饭盒。\"},{\"id\":\"r2\",\"status\":\"satisfied\",\"evidence\":\"旧饭盒\",\"reason\":\"诗题标注“饭盒”。\"},{\"id\":\"r3\",\"status\":\"satisfied\",\"evidence\":\"\",\"reason\":\"正文无“饭”字。\"},{\"id\":\"r4\",\"status\":\"satisfied\",\"evidence\":\"\",\"reason\":\"正文无“盒”字。\"},{\"id\":\"r5\",\"status\":\"satisfied\",\"evidence\":\"提梁细擦\",\"扣响空腔影半藏\",\"底角残痕依旧在\",\"闲寻线迹伴微黄\",\"reason\":\"形（提梁、底角）、声（扣响空腔）、用（细擦、闲寻线迹的检看）、痕（残痕、微黄）均可归于旧饭盒。\"}],\"allusion\":{\"source_id\":null,\"anchors\":[],\"supported\":false,\"relation\":\"无\",\"compression\":\"无\",\"redundancy\":\"无\"},\"scores\":{\"expression\":2,\"progression\":2,\"diction\":2,\"allusion\":0},\"problem\":\"“扣响空腔影半藏”中“影半藏”落在空腔上偏虚，前句细擦与后句底角残痕之间缺少让“影”成为具体旧物细节的支撑。\",\"suggestion\":\"可把“影半藏”换成由扣响带出的可见部位，如扣缝、内壁或底角，使细擦到残痕的推进更实。\",\"decision\":\"revise\",\"parallelism\":\"not_applicable\"}]}",
+      "original_input": {
+        "allusion_required": false,
+        "genre": "qijue",
+        "original_prompt": "为旧饭盒题七绝一首。诗题须标注饭盒，正文不得出现饭、盒二字，只能写它的形、声、用、痕。",
+        "poems": [
+          {
+            "id": "c13dcd303b4f2",
+            "poem": {
+              "lines": [
+                "圆身旧铝半磨平，",
+                "盖合犹闻脆响声。",
+                "每带晨餐供午食，",
+                "留痕案角尚分明。"
+              ],
+              "title": "题旧饭盒"
+            }
+          },
+          {
+            "id": "cc879ea119069",
+            "poem": {
+              "lines": [
+                "提梁亮处认当初",
+                "扣罢犹闻一响余",
+                "每伴行途承磕碰",
+                "空留亮处一痕虚"
+              ],
+              "title": "题旧饭盒"
+            }
+          },
+          {
+            "id": "c937cadb64235",
+            "poem": {
+              "lines": [
+                "提梁冷落带双环，",
+                "扣响空腔线一弯。",
+                "旧布沿边针尚在，",
+                "深凹尚带旧时斑。"
+              ],
+              "title": "旧饭盒"
+            }
+          },
+          {
+            "id": "c87d058f369e2",
+            "poem": {
+              "lines": [
+                "提梁亮处认当初",
+                "扣罢犹闻一响余",
+                "惯伴行途承磕碰",
+                "空留缺处旧痕虚"
+              ],
+              "title": "题旧饭盒"
+            }
+          },
+          {
+            "id": "c234e9709812d",
+            "poem": {
+              "lines": [
+                "圆身旧损久磨光，",
+                "锁扣微鸣半敛藏。",
+                "启扣犹堪收线匣，",
+                "空腔自认旧风霜。"
+              ],
+              "title": "题旧饭盒"
+            }
+          },
+          {
+            "id": "c6708f060a8cc",
+            "poem": {
+              "lines": [
+                "提梁亮处认当初",
+                "扣合犹闻一响余",
+                "久伴行途经磕碰",
+                "空留指印一痕疏"
+              ],
+              "title": "题旧饭盒"
+            }
+          },
+          {
+            "id": "caeb5b7669185",
+            "poem": {
+              "lines": [
+                "提梁小扣锁双环，",
+                "启盖闻声线一弯。",
+                "碎布沿边针尚在，",
+                "深痕久带旧时斑。"
+              ],
+              "title": "旧饭盒"
+            }
+          },
+          {
+            "id": "cd89c5a773ec9",
+            "poem": {
+              "lines": [
+                "提梁细擦认年光，",
+                "扣响空腔影半藏。",
+                "底角残痕依旧在，",
+                "闲寻线迹伴微黄。"
+              ],
+              "title": "旧饭盒"
+            }
+          }
+        ],
+        "requirements": {
+          "r1": "为旧饭盒题七绝一首",
+          "r2": "诗题须标注饭盒",
+          "r3": "正文不得出现“饭”字",
+          "r4": "正文不得出现“盒”字",
+          "r5": "正文只能写旧饭盒的形、声、用、痕"
+        },
+        "sources": {
+          "chibi": {
+            "evidence_kind": "primary_text_transcription",
+            "scope": "残存金属与磨洗辨认承载逝去时代；不可把钥匙写成戟，也不可仅有铁锈便声称用典。",
+            "text": "折戟沉沙铁未销，自将磨洗认前朝。",
+            "title": "杜牧《赤壁》",
+            "url": "https://zh.wikisource.org/zh-hant/赤壁",
+            "verified_on": "2026-11-27"
+          },
+          "shuli": {
+            "evidence_kind": "primary_text_transcription",
+            "scope": "毛诗序解释为周大夫过旧都故宗庙宫室尽为禾黍的悲感；区分诗正文与序的解释，不把凡见黍稷都当故国之悲。",
+            "text": "彼黍离离，彼稷之苗。知我者，谓我心忧，不知我者，谓我何求。",
+            "title": "《诗经·黍离》及毛诗序",
+            "url": "https://zh.wikisource.org/zh/詩經/黍離",
+            "verified_on": "2026-11-27"
+          }
+        }
+      },
+      "validation_error": "Expecting ':' delimiter: line 1 column 550 (char 549)"
+    },
+    "settings": {
+      "thinking": "disabled",
+      "max_tokens": 14000
+    },
+    "model": "deepseek-reasoner"
+  },
+  "response": {
+    "content": "{\"reviews\":[{\"id\":\"c13dcd303b4f2\",\"experience\":\"从磨平的旧铝圆身、合盖的脆响、曾装晨餐午食的日常，到案角留下的划痕，读出一只铝饭盒被长期使用后仍可辨的形貌与温旧感。\",\"evidence\":[\"圆身旧铝半磨平，\",\"盖合犹闻脆响声。\",\"每带晨餐供午食，\",\"留痕案角尚分明。\"],\"requirements\":[{\"id\":\"r1\",\"status\":\"satisfied\",\"evidence\":\"圆身旧铝半磨平，\",\"reason\":\"全篇围绕一只旧铝饭盒展开，是题旧饭盒的七绝。\"},{\"id\":\"r2\",\"status\":\"satisfied\",\"evidence\":\"\",\"reason\":\"诗题“题旧饭盒”标注了饭盒。\"},{\"id\":\"r3\",\"status\":\"satisfied\",\"evidence\":\"\",\"reason\":\"正文四句均无“饭”字。\"},{\"id\":\"r4\",\"status\":\"satisfied\",\"evidence\":\"\",\"reason\":\"正文四句均无“盒”字。\"},{\"id\":\"r5\",\"status\":\"satisfied\",\"evidence\":\"圆身旧铝半磨平，\",\"reason\":\"写形；末三句依次写声、用、痕，均在旧饭盒范围内。\"}],\"allusion\":{\"source_id\":null,\"anchors\":[],\"supported\":false,\"relation\":\"无\",\"compression\":\"无\",\"redundancy\":\"无\"},\"scores\":{\"expression\":2,\"progression\":2,\"diction\":2,\"allusion\":0},\"problem\":\"“每带晨餐供午食”略直白，未使旧饭盒的日常用途与情感意味进一步相互打开。\",\"suggestion\":\"可保留前两句的形声起势，后两句在用途与留痕之间增加更具体的感受联系。\",\"decision\":\"keep\",\"parallelism\":\"not_applicable\"},{\"id\":\"cc879ea119069\",\"experience\":\"从提梁亮处辨认旧物、扣合仍有余响，到行途中承磕碰、最终只留一处虚痕，读出旧饭盒被摩挲辨认后的空落与淡旧感。\",\"evidence\":[\"提梁亮处认当初\",\"扣罢犹闻一响余\",\"每伴行途承磕碰\",\"空留亮处一痕虚\"],\"requirements\":[{\"id\":\"r1\",\"status\":\"satisfied\",\"evidence\":\"提梁亮处认当初\",\"reason\":\"全篇写旧提梁饭盒的辨认、声响、行途磕碰与痕迹，符合题旧饭盒。\"},{\"id\":\"r2\",\"status\":\"satisfied\",\"evidence\":\"\",\"reason\":\"诗题“题旧饭盒”标注了饭盒。\"},{\"id\":\"r3\",\"status\":\"satisfied\",\"evidence\":\"\",\"reason\":\"正文无“饭”字。\"},{\"id\":\"r4\",\"status\":\"satisfied\",\"evidence\":\"\",\"reason\":\"正文无“盒”字。\"},{\"id\":\"r5\",\"status\":\"satisfied\",\"evidence\":\"提梁亮处认当初\",\"reason\":\"写形；其余三句依次写声、用、痕，均在旧饭盒范围内。\"}],\"allusion\":{\"source_id\":null,\"anchors\":[],\"supported\":false,\"relation\":\"无\",\"compression\":\"无\",\"redundancy\":\"无\"},\"scores\":{\"expression\":1,\"progression\":1,\"diction\":2,\"allusion\":0},\"problem\":\"“提梁亮处”与“空留亮处”在同一首里重复使用，末句“一痕虚”与“亮处”搭配较空，表达的递进在结尾处变弱。\",\"suggestion\":\"可把第四句的“亮处”改为与第三句磕碰实际相接的落点，使留痕不是泛说。\",\"decision\":\"revise\",\"parallelism\":\"not_applicable\"},{\"id\":\"c937cadb64235\",\"experience\":\"从冷落提梁的双环、扣响空腔的一线弯，到旧布沿边的针脚和深凹旧斑，读出旧饭盒被收起后仍可触摸到的细部痕迹。\",\"evidence\":[\"提梁冷落带双环，\",\"扣响空腔线一弯。\",\"旧布沿边针尚在，\",\"深凹尚带旧时斑。\"],\"requirements\":[{\"id\":\"r1\",\"status\":\"satisfied\",\"evidence\":\"提梁冷落带双环，\",\"reason\":\"全篇写旧饭盒提梁、扣响、旧布和凹痕，符合题旧饭盒。\"},{\"id\":\"r2\",\"status\":\"satisfied\",\"evidence\":\"\",\"reason\":\"诗题“旧饭盒”标注了饭盒。\"},{\"id\":\"r3\",\"status\":\"satisfied\",\"evidence\":\"\",\"reason\":\"正文无“饭”字。\"},{\"id\":\"r4\",\"status\":\"satisfied\",\"evidence\":\"\",\"reason\":\"正文无“盒”字。\"},{\"id\":\"r5\",\"status\":\"satisfied\",\"evidence\":\"提梁冷落带双环，\",\"reason\":\"写形；其余三句依次写声、用、痕，均在旧饭盒范围内。\"}],\"allusion\":{\"source_id\":null,\"anchors\":[],\"supported\":false,\"relation\":\"无\",\"compression\":\"无\",\"redundancy\":\"无\"},\"scores\":{\"expression\":2,\"progression\":2,\"diction\":2,\"allusion\":0},\"problem\":\"“旧布沿边针尚在”引入布套针脚，虽属旧饭盒外缘，但与饭盒本体物象的关系需再收紧，否则易像并列另一件旧物。\",\"suggestion\":\"可让旧布与提梁、扣合或凹痕产生实际位置联系，使四项围绕同一旧物而不是分列。\",\"decision\":\"revise\",\"parallelism\":\"not_applicable\"},{\"id\":\"c87d058f369e2\",\"experience\":\"从提梁亮处认旧、扣后余响，到行途磕碰与缺处旧痕，读出摩挲旧物后的辨识感和残缺感。\",\"evidence\":[\"提梁亮处认当初\",\"扣罢犹闻一响余\",\"惯伴行途承磕碰\",\"空留缺处旧痕虚\"],\"requirements\":[{\"id\":\"r1\",\"status\":\"satisfied\",\"evidence\":\"提梁亮处认当初\",\"reason\":\"全篇写旧饭盒的提梁、扣响、行途承碰和缺痕，符合题旧饭盒。\"},{\"id\":\"r2\",\"status\":\"satisfied\",\"evidence\":\"\",\"reason\":\"诗题“题旧饭盒”标注了饭盒。\"},{\"id\":\"r3\",\"status\":\"satisfied\",\"evidence\":\"\",\"reason\":\"正文无“饭”字。\"},{\"id\":\"r4\",\"status\":\"satisfied\",\"evidence\":\"\",\"reason\":\"正文无“盒”字。\"},{\"id\":\"r5\",\"status\":\"satisfied\",\"evidence\":\"提梁亮处认当初\",\"reason\":\"写形；其余三句依次写声、用、痕，均在旧饭盒范围内。\"}],\"allusion\":{\"source_id\":null,\"anchors\":[],\"supported\":false,\"relation\":\"无\",\"compression\":\"无\",\"redundancy\":\"无\"},\"scores\":{\"expression\":1,\"progression\":1,\"diction\":1,\"allusion\":0},\"problem\":\"“空留缺处旧痕虚”把“缺处”“旧痕”“虚”叠在一起，语义关系偏空，读者难以确定缺处指提梁、边角还是凹痕；前两句与后两句的推进也较平。\",\"suggestion\":\"可把末句落到一个具体的旧饭盒部位或动作上，减少“虚”这类泛化判断，让缺痕可感。\",\"decision\":\"revise\",\"parallelism\":\"not_applicable\"},{\"id\":\"c234e9709812d\",\"experience\":\"从磨光的圆身、微鸣的锁扣，到启扣收线、空腔自认风霜，读出一只旧饭盒被当作收纳物继续使用、带有岁月自陈的意味。\",\"evidence\":[\"圆身旧损久磨光，\",\"锁扣微鸣半敛藏。\",\"启扣犹堪收线匣，\",\"空腔自认旧风霜。\"],\"requirements\":[{\"id\":\"r1\",\"status\":\"satisfied\",\"evidence\":\"圆身旧损久磨光，\",\"reason\":\"全篇写旧饭盒的圆身、锁扣、启扣收纳和空腔，符合题旧饭盒。\"},{\"id\":\"r2\",\"status\":\"satisfied\",\"evidence\":\"\",\"reason\":\"诗题“题旧饭盒”标注了饭盒。\"},{\"id\":\"r3\",\"status\":\"satisfied\",\"evidence\":\"\",\"reason\":\"正文无“饭”字。\"},{\"id\":\"r4\",\"status\":\"satisfied\",\"evidence\":\"\",\"reason\":\"正文无“盒”字。\"},{\"id\":\"r5\",\"status\":\"satisfied\",\"evidence\":\"圆身旧损久磨光，\",\"reason\":\"写形；其余三句依次写声、用、痕，均在旧饭盒范围内。\"}],\"allusion\":{\"source_id\":null,\"anchors\":[],\"supported\":false,\"relation\":\"无\",\"compression\":\"无\",\"redundancy\":\"无\"},\"scores\":{\"expression\":2,\"progression\":2,\"diction\":1,\"allusion\":0},\"problem\":\"“空腔自认旧风霜”拟人化偏泛，“自认”与“风霜”搭配较空，不能完全由前文锁扣、收线匣的实际处境支撑。\",\"suggestion\":\"可让空腔的“认”落到一个能看见的旧痕或一件收纳物上，使拟人不悬空。\",\"decision\":\"revise\",\"parallelism\":\"not_applicable\"},{\"id\":\"c6708f060a8cc\",\"experience\":\"从提梁亮处认旧、扣合余响，到久伴行途的磕碰和留下的一枚指印，读出旧饭盒被手反复触碰的亲切感。\",\"evidence\":[\"提梁亮处认当初\",\"扣合犹闻一响余\",\"久伴行途经磕碰\",\"空留指印一痕疏\"],\"requirements\":[{\"id\":\"r1\",\"status\":\"satisfied\",\"evidence\":\"提梁亮处认当初\",\"reason\":\"全篇写旧饭盒提梁、扣合、行途磕碰和指印，符合题旧饭盒。\"},{\"id\":\"r2\",\"status\":\"satisfied\",\"evidence\":\"\",\"reason\":\"诗题“题旧饭盒”标注了饭盒。\"},{\"id\":\"r3\",\"status\":\"satisfied\",\"evidence\":\"\",\"reason\":\"正文无“饭”字。\"},{\"id\":\"r4\",\"status\":\"satisfied\",\"evidence\":\"\",\"reason\":\"正文无“盒”字。\"},{\"id\":\"r5\",\"status\":\"satisfied\",\"evidence\":\"提梁亮处认当初\",\"reason\":\"写形；其余三句依次写声、用、痕，均在旧饭盒范围内。\"}],\"allusion\":{\"source_id\":null,\"anchors\":[],\"supported\":false,\"relation\":\"无\",\"compression\":\"无\",\"redundancy\":\"无\"},\"scores\":{\"expression\":2,\"progression\":2,\"diction\":2,\"allusion\":0},\"problem\":\"前三句已建立提梁、扣响、行途，末句“指印一痕疏”是较好的落点，但“空留”与前文“久伴行途”的实感稍显断裂，像忽然转到空无。\",\"suggestion\":\"可保留指印这一具体痕迹，调整末句语气使其与“久伴行途”的日常触碰接上。\",\"decision\":\"keep\",\"parallelism\":\"not_applicable\"},{\"id\":\"caeb5b7669185\",\"experience\":\"从提梁小扣锁双环、启盖闻声线弯，到碎布沿边针脚和深痕旧斑，读出旧饭盒被打开时声响与旧布、凹痕共同组成的旧物感。\",\"evidence\":[\"提梁小扣锁双环，\",\"启盖闻声线一弯。\",\"碎布沿边针尚在，\",\"深痕久带旧时斑。\"],\"requirements\":[{\"id\":\"r1\",\"status\":\"satisfied\",\"evidence\":\"提梁小扣锁双环，\",\"reason\":\"全篇写旧饭盒提梁、小扣、启盖声、碎布和深痕，符合题旧饭盒。\"},{\"id\":\"r2\",\"status\":\"satisfied\",\"evidence\":\"\",\"reason\":\"诗题“旧饭盒”标注了饭盒。\"},{\"id\":\"r3\",\"status\":\"satisfied\",\"evidence\":\"\",\"reason\":\"正文无“饭”字。\"},{\"id\":\"r4\",\"status\":\"satisfied\",\"evidence\":\"\",\"reason\":\"正文无“盒”字。\"},{\"id\":\"r5\",\"status\":\"satisfied\",\"evidence\":\"提梁小扣锁双环，\",\"reason\":\"写形；其余三句依次写声、用、痕，均在旧饭盒范围内。\"}],\"allusion\":{\"source_id\":null,\"anchors\":[],\"supported\":false,\"relation\":\"无\",\"compression\":\"无\",\"redundancy\":\"无\"},\"scores\":{\"expression\":2,\"progression\":2,\"diction\":2,\"allusion\":0},\"problem\":\"“启盖闻声线一弯”中“线一弯”与“声”的搭配较模糊，读者不易判断是启盖时金属线弯曲还是声音弯曲，句法关系偏松。\",\"suggestion\":\"可明确“线一弯”是提梁或扣件的形状，而不是与“声”强行搭配；或把声与形分成两个动作承接。\",\"decision\":\"revise\",\"parallelism\":\"not_applicable\"},{\"id\":\"cd89c5a773ec9\",\"experience\":\"从细擦提梁辨认年光、扣响空腔影半藏，到底角残痕和线迹微黄，读出旧饭盒被擦拭翻看时显露出的陈年细节。\",\"evidence\":[\"提梁细擦认年光，\",\"扣响空腔影半藏。\",\"底角残痕依旧在，\",\"闲寻线迹伴微黄。\"],\"requirements\":[{\"id\":\"r1\",\"status\":\"satisfied\",\"evidence\":\"提梁细擦认年光，\",\"reason\":\"全篇写旧饭盒提梁、扣响空腔、底角残痕和线迹，符合题旧饭盒。\"},{\"id\":\"r2\",\"status\":\"satisfied\",\"evidence\":\"\",\"reason\":\"诗题“旧饭盒”标注了饭盒。\"},{\"id\":\"r3\",\"status\":\"satisfied\",\"evidence\":\"\",\"reason\":\"正文无“饭”字。\"},{\"id\":\"r4\",\"status\":\"satisfied\",\"evidence\":\"\",\"reason\":\"正文无“盒”字。\"},{\"id\":\"r5\",\"status\":\"satisfied\",\"evidence\":\"提梁细擦认年光，\",\"reason\":\"写形；其余三句依次写声、用、痕，均在旧饭盒范围内。\"}],\"allusion\":{\"source_id\":null,\"anchors\":[],\"supported\":false,\"relation\":\"无\",\"compression\":\"无\",\"redundancy\":\"无\"},\"scores\":{\"expression\":2,\"progression\":2,\"diction\":2,\"allusion\":0},\"problem\":\"“扣响空腔影半藏”中“影半藏”落在空腔上偏虚，前句细擦与后句底角残痕之间缺少让“影”成为具体旧物细节的支撑。\",\"suggestion\":\"可把“影半藏”换成由扣响带出的可见部位，如扣缝、内壁或底角，使细擦到残痕的推进更实。\",\"decision\":\"revise\",\"parallelism\":\"not_applicable\"}]}",
+    "usage": {
+      "prompt_tokens": 6572,
+      "completion_tokens": 3381,
+      "total_tokens": 9953,
+      "prompt_tokens_details": {
+        "cached_tokens": 1024
+      },
+      "prompt_cache_hit_tokens": 1024,
+      "prompt_cache_miss_tokens": 5548
+    },
+    "request_settings": {
+      "max_tokens": 14000,
+      "response_format": "json_object",
+      "thinking": "disabled",
+      "temperature": "service_default"
+    },
+    "provider": {
+      "id": "f3270954-1fec-4817-980f-d1f0cfdd793b",
+      "model": "deepseek-flash",
+      "created": 1795829583,
+      "started_utc": "2026-11-28T01:33:02.108767+00:00",
+      "base_url": "https://api.deepseek.com"
+    }
+  }
+}

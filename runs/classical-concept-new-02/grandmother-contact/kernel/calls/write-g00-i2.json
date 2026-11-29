@@ -1,0 +1,95 @@
+{
+  "request_sha256": "31b2a472a468f783d6f3e93f26e874e697f3daa9bbd5adf9b1879317da572545",
+  "request": {
+    "system": "\n用户明确要求用典专项时，须把它作为本轮创作目标贯穿构思、写作、改稿和选稿；不能在构思里写过典源、正文却退回一般描写，就算完成。先探索典源中的关系如何参与眼前体验，再决定落笔。题目硬约束优先，不贴合时明确记录练习未完成，不以生硬贴典交差。\n用典可用少量文字承载已有的背景、关系与情感。先判断典故已经承担什么，再删去重复交代，\n把篇幅留给眼前独有、典源不能替代的处境。不先铺满意思再安放典故，也不逐句翻译典源故事。\n不为减少字数牺牲必要联系；绝句字数固定，减少的是冗余，不是越短越好。\n语言陌生不等于病句：允许能由动作、感官或语境直接领会的压缩；避免仅为押韵拼合词组。\n允许直抒、议论及有作用的复沓，不把解释性字句一概删去。典故不贴切时宁可不用。\n\n创作或改写一首古典诗词，遵守给定原题、体裁与指定基本谱。\nP为平、Z为仄；仄起不是押仄韵。优先用自然句法组织意义，不能逐字换到谱过为止。\nunknown是资料或义项待核，不是错字；不得自行挑选合谱读音充当已核实。\n构思可在写作中调整，但不能只靠构思说明声称有表达；最终由正文接受盲读。\n不要用空形、失步行、骨先知之类缺少句法或语意联系的词组充数。\n允许直抒和议论、必要复沓、留白；不把每句都改成动作，不强制结尾点题。\n给出的mutation指明本次操作；crossover只融合构思关系并重写完整作品，不拼接父诗句子。\n返回JSON {\"plan\":{与给定构思相同字段},\"poem\":{\"title\":\"\",\"lines\":[\"逐句正文\"]},\n\"change\":{\"problem_addressed\":\"本次处理的问题或初稿\",\"preserved\":\"保留什么\",\n\"changed\":\"如何改变或初始写法\",\"tradeoff\":\"代价与待核项\"}}。",
+    "user": {
+      "original_prompt": "写七绝一首：孩子把祖母的姓名存进手机通讯录，祖母不识字，却先认出了自己的头像。不要把祖母写成等待技术拯救的人。",
+      "requirements": [
+        "写七绝一首",
+        "内容涉及孩子把祖母的姓名存进手机通讯录",
+        "内容涉及祖母不识字却先认出自己的头像",
+        "不要把祖母写成等待技术拯救的人"
+      ],
+      "task": {
+        "topic": "孩子将祖母姓名存入手机通讯录，不识字祖母先认出自己头像；避免把祖母写成等待技术拯救的人",
+        "genre": "qijue",
+        "max_lines": 4,
+        "required_words": [],
+        "forbidden_words": [],
+        "extra_requirements": "样题原文（以下摘要或构思不得取消原文硬要求）：\n写七绝一首：孩子把祖母的姓名存进手机通讯录，祖母不识字，却先认出了自己的头像。不要把祖母写成等待技术拯救的人。\n明示要求摘要：[\"写七绝一首\", \"内容涉及孩子把祖母的姓名存进手机通讯录\", \"内容涉及祖母不识字却先认出自己的头像\", \"不要把祖母写成等待技术拯救的人\"]\n举例或可选手法，并非必用素材：[]\n创作偏好：仅提取原题硬要求，不将所选基本谱写成题目额外要求。\n让联想在全篇中展开，不逐条把题干翻译成诗句，不用结尾解释题意。只输出作品。",
+        "qijue_pattern": "ping_rhyme",
+        "ci_profile": null,
+        "wujue_pattern": null,
+        "lushi_pattern": null
+      },
+      "metrical_target": {
+        "id": "ping_rhyme",
+        "tones": [
+          "PPZZZPP",
+          "ZZPPZZP",
+          "ZZPPPZZ",
+          "PPZZZPP"
+        ],
+        "rhyme_lines_1based": [
+          1,
+          2,
+          4
+        ],
+        "source": "https://www.gongfa.com/wanglishilv.htm",
+        "scope": "exact_basic_target",
+        "limitations": [
+          "只要求本次生成遵循基本谱，不代表其他合法变格均出律",
+          "首句同韵；不在此目标内开放邻韵或拗救",
+          "P为平、Z为仄，须按所选旧韵辨音"
+        ]
+      },
+      "sources": {},
+      "expression_plan": {
+        "experience": "存号码这件小事之后，祖母反而先认出照片里的自己，孩子意识到认人先于认字",
+        "movement": "由存姓名起笔，写祖母指头像认自己，再回到孩子心里对‘认’的重新理解",
+        "perspective": "孩子事后回想，仍以现场动作为主",
+        "source_id": null,
+        "allusion_load": "不用典；以‘认人先于认字’作为体验落点，不引出处",
+        "omit": "省略对技术隔阂的感慨和道理总结，把认识留在具体一瞬",
+        "present_detail": "屏幕上姓名与头像并排，祖母的手指落在头像上",
+        "risk": "结尾议论过多会削弱画面，须把领悟压在动作里"
+      },
+      "operator": "initial",
+      "problem_to_address": "初稿"
+    },
+    "settings": {
+      "thinking": "enabled",
+      "max_tokens": 16384
+    },
+    "model": "deepseek-reasoner"
+  },
+  "response": {
+    "content": "{\"plan\":{\"allusion_load\":\"不用典；以‘认人先于认字’作为体验落点，不引出处\",\"experience\":\"孩子把祖母姓名存入手机后，祖母不识字却先从头像认出自己；孩子记住这一指认的瞬间\",\"movement\":\"由存姓名起笔，写祖母从影像先认出，落到她指认自己容颜与相看一笑\",\"omit\":\"省略技术隔阂的感慨和道理总结，把认识留在具体动作里\",\"perspective\":\"孩子事后回想，仍以现场动作为主\",\"present_detail\":\"屏幕上姓名与头像并排，祖母的手指落在头像上并认出自家的容颜\",\"risk\":\"结尾议论过多会削弱画面，须把领悟压在动作里\",\"source_id\":null},\"poem\":{\"title\":\"代祖母存号码\",\"lines\":[\"新名指下入机中，\",\"未识先从影里通。\",\"指认容颜原是己，\",\"相看一笑旧时同。\"]},\"change\":{\"problem_addressed\":\"初稿：须把存姓名与祖母先认头像写成七绝，并避免把祖母写成等待技术拯救的人\",\"preserved\":\"保留存号码的现场动作、祖母主动指认头像、不识字而先认出人的关系，以及严格基本谱和一东韵\",\"changed\":\"用‘影里通’写先认人后认字，以‘指认容颜原是己’落实头像，以相看一笑收束而不作道理总结\",\"tradeoff\":\"一东韵限制选词，第二句‘影里通’略文；‘机中’有现代语感，但能与手机通讯录的现场相合\"}}",
+    "usage": {
+      "prompt_tokens": 1606,
+      "completion_tokens": 4635,
+      "total_tokens": 6241,
+      "prompt_tokens_details": {
+        "cached_tokens": 768
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 4285
+      },
+      "prompt_cache_hit_tokens": 768,
+      "prompt_cache_miss_tokens": 838
+    },
+    "request_settings": {
+      "max_tokens": 16384,
+      "response_format": "json_object",
+      "thinking": "enabled",
+      "temperature": "service_default"
+    },
+    "provider": {
+      "id": "a332fd4c-1b8a-4f1c-bd41-a339210961e9",
+      "model": "deepseek-flash",
+      "created": 1795859525,
+      "started_utc": "2026-11-28T09:52:04.126494+00:00",
+      "base_url": "https://api.deepseek.com"
+    }
+  }
+}

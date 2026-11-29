@@ -1,0 +1,132 @@
+{
+  "request_sha256": "d538333b0ad5c38675a7b160dec6976c5cc0f968955594e510cb84e6a19335e3",
+  "request": {
+    "system": "\n用典专项须单独核对创作目标：指出正文的实际锚点及典源关系；普通的梦、风雨、铁锈不足以单独证明用典。改稿后典故关系消失，应明确记录目标未实现。构思说明不能作为正文已表达的证据。\n先只从正文判断：这些意象、动作、声音与转折共同形成了什么体验、情感、思考或感知变化？\n指出至少一处具体字句怎样推进它；若只有漂亮描写并列而无相互作用，明确指出断裂处。\n不强求明说主题、结尾点题、线性故事或尖锐情绪；不可替作者编造诗中没有的动机来证明表达成立。\n诗可直接陈述、判断、抒情或议论，不要求每个判断另有动作证明；尘封不等于不能开启。指出矛盾须引用互不相容的正文事实，不能只凭未写出验证过程。\n审查用典是否实际减少了重复说明：典故承载的背景与关系是否又在别句原样重说？\n区分重复说明与有作用的推进、复沓。指出冗余必须引用具体字句，不按字数或典故数量评分。\n同时检查眼前处境是否仍可感知，不能把省去必要联系误称语言干净，也不能替作者补造故事。\n主题相似或道理相同不足以确认用典；缺少可辨的语意联系时，应保留为借典源启发的构思，不强贴用典标签。\n区分有可感支撑的省略与词组拼合：不要仅因非日常搭配就判错，也不要替生硬词组补造多种意思后判好。\n指出生硬时须说明正文中动作、句法或语义关系何处难以成立；不以改成白话顺畅作为唯一目标。\n\n这是独立盲读：只看原题、诗与可核典源，不看作者构思、代数、父子关系或生成理由。\n逐首判断全篇实际建立了什么体验，哪些字句推进它。含蓄不等于缺陷，不代补故事。\n例如衣服未做完仍可收起，不得凭此编造矛盾；石是否有感情可作为诗的判断，不要求另有动作证明。\n对比与判断可以直接写；若认为生硬，要指出句法、对象或语义关系哪里无法成立。\n题目每个requirement的id都须核对且仅核对一次，不把构思或资料变成新增硬要求。\n证据必须是正文单行内连续的短语，不能把两行用逗号拼接为引文。\nallusion.supported指正文存在可辨的典源关系，不是见到梦、风雨、锈迹就算。\n典故可用语典或事典，不限人名；无用典则source_id为null、anchors为空、supported为false。\n律诗另填parallelism：confirmed、unconfirmed或not_applicable，说明两联的实际对应，不假称程序认证。\n每项scores为0—4整数，分数只是本次模型判断，不是客观文学质量。4为很强，2为可读但普通，0为不成立。\n返回JSON {\"reviews\":[{\"id\":\"给定id\",\"experience\":\"从正文读到的体验\",\n\"evidence\":[\"原文短语\"],\"requirements\":[{\"id\":\"给定r1等\",\"status\":\"satisfied|violated|unknown\",\n\"evidence\":\"实际引文或空\",\"reason\":\"理由\"}],\n\"allusion\":{\"source_id\":null,\"anchors\":[],\"supported\":false,\"relation\":\"典源与眼前的关系或无\",\n\"compression\":\"实际省去什么或无\",\"redundancy\":\"重复说明或无\"},\n\"scores\":{\"expression\":2,\"progression\":2,\"diction\":2,\"allusion\":2},\n\"problem\":\"最重要问题或无\",\"suggestion\":\"下一步方向或保留理由\",\n\"decision\":\"keep|revise\",\"parallelism\":\"not_applicable\"}]}。\n全量返回，每个给定id恰好一项。不能用文学评分覆盖题意和格律失败。",
+    "user": {
+      "original_prompt": "写五绝一首：洪水后的村民今天缺粮，却听见来年大赈的许诺。至少一处用典。",
+      "genre": "wujue",
+      "requirements": {
+        "r1": "五绝一首，四句每句五字",
+        "r2": "今日缺粮与来年大赈的时间错位",
+        "r3": "至少一处用典"
+      },
+      "allusion_required": true,
+      "sources": {
+        "hezhe": {
+          "title": "《庄子·外物》涸辙之鲋",
+          "url": "https://zh.wikisource.org/wiki/莊子/外物",
+          "text": "君岂有斗升之水而活我哉？",
+          "scope": "眼前只需少量及时救济，却得到遥远大水的承诺。不可反写成歌颂宏愿。",
+          "evidence_kind": "previous_local_source_card",
+          "local_evidence": "research/allusion-practice-20261127T042751Z/summary.json",
+          "verified_on": "2026-11-27"
+        }
+      },
+      "poems": [
+        {
+          "id": "cf0150fe3e2da",
+          "poem": {
+            "title": "洪水后闻来年赈",
+            "lines": [
+              "朝来空腹立，",
+              "但许次年粮。",
+              "涸鲋求升斗，",
+              "何如半勺汤？"
+            ]
+          }
+        },
+        {
+          "id": "c8cda9774941d",
+          "poem": {
+            "title": "洪后闻来年大赈",
+            "lines": [
+              "空厨无粒米，",
+              "浊水漫春时。",
+              "涸鲋求升斗，",
+              "来年岂可期。"
+            ]
+          }
+        },
+        {
+          "id": "cd17d6a64274f",
+          "poem": {
+            "title": "洪水后闻来年大赈",
+            "lines": [
+              "空厨无粒米，",
+              "大赈许来期。",
+              "涸鲋求升斗，",
+              "来年恐已迟。"
+            ]
+          }
+        },
+        {
+          "id": "c83ace3fee08a",
+          "poem": {
+            "title": "洪水后闻来年赈",
+            "lines": [
+              "朝来空腹立，",
+              "但许次年粮。",
+              "涸鲋求升斗，",
+              "何如半勺汤？"
+            ]
+          }
+        },
+        {
+          "id": "c139a0aea7c09",
+          "poem": {
+            "title": "洪后闻来年大赈",
+            "lines": [
+              "空厨无粒米，",
+              "浊水漫春时。",
+              "涸鲋求升斗，",
+              "来年岂可期。"
+            ]
+          }
+        },
+        {
+          "id": "c5b48568b4070",
+          "poem": {
+            "title": "洪水后闻来年大赈",
+            "lines": [
+              "朝来空釜冷",
+              "许诺在何时",
+              "斗水何由活",
+              "来年岂可期"
+            ]
+          }
+        }
+      ]
+    },
+    "settings": {
+      "thinking": "disabled",
+      "max_tokens": 14000
+    },
+    "model": "deepseek-reasoner"
+  },
+  "response": {
+    "content": "{\"reviews\":[{\"id\":\"cf0150fe3e2da\",\"experience\":\"饥饿者清晨空腹而立，只得到“次年粮”的许诺；第三句转入涸辙之鲋的处境，末句以“半勺汤”与“升斗”对照，形成眼前急迫与远诺落空的锐利反讽。\",\"evidence\":[\"朝来空腹立\",\"但许次年粮\",\"涸鲋求升斗\",\"何如半勺汤？\"],\"requirements\":[{\"id\":\"r1\",\"status\":\"satisfied\",\"evidence\":\"朝来空腹立\",\"reason\":\"四句，每句五字，符合五绝。\"},{\"id\":\"r2\",\"status\":\"satisfied\",\"evidence\":\"朝来空腹立\",\"reason\":\"首句写今日空腹，次句写“次年粮”，时间错位明确。\"},{\"id\":\"r3\",\"status\":\"satisfied\",\"evidence\":\"涸鲋求升斗\",\"reason\":\"用《庄子·外物》涸辙之鲋典，鲋求升斗之水而不得，与眼前缺粮求赈相合。\"}],\"allusion\":{\"source_id\":\"hezhe\",\"anchors\":[\"涸鲋求升斗\"],\"supported\":true,\"relation\":\"以涸辙之鲋求斗升之水，喻灾民眼前只需少量及时救济，却只得到来年大赈的空诺。\",\"compression\":\"典源省去鲋鱼困于涸辙、急求斗升之水以活命的背景，只以“涸鲋求升斗”五字承载。\",\"redundancy\":\"无重复说明；首二句已写今日缺粮与来年许诺，第三句用典推进一层，末句以“半勺汤”反问收束，未原样重述典源。\"},\"scores\":{\"expression\":3,\"progression\":3,\"diction\":3,\"allusion\":3},\"problem\":\"无\",\"suggestion\":\"保留。\",\"decision\":\"keep\",\"parallelism\":\"not_applicable\"},{\"id\":\"c8cda9774941d\",\"experience\":\"空厨无米、浊水漫春，写洪后眼前困境；第三句用涸鲋典，末句“来年岂可期”直接质疑来年大赈，整体是困顿中的不信任。\",\"evidence\":[\"空厨无粒米\",\"浊水漫春时\",\"涸鲋求升斗\",\"来年岂可期\"],\"requirements\":[{\"id\":\"r1\",\"status\":\"satisfied\",\"evidence\":\"空厨无粒米\",\"reason\":\"四句，每句五字。\"},{\"id\":\"r2\",\"status\":\"satisfied\",\"evidence\":\"空厨无粒米\",\"reason\":\"首句今日无米，末句“来年”许诺，时间错位成立。\"},{\"id\":\"r3\",\"status\":\"satisfied\",\"evidence\":\"涸鲋求升斗\",\"reason\":\"用涸辙之鲋典，鲋求升斗之水，与灾民求赈相合。\"}],\"allusion\":{\"source_id\":\"hezhe\",\"anchors\":[\"涸鲋求升斗\"],\"supported\":true,\"relation\":\"以涸鲋求升斗之水，喻灾民急需眼前救济，而所许在来年。\",\"compression\":\"省去鲋鱼困涸辙、急求斗升之水活命的典源背景。\",\"redundancy\":\"“空厨无粒米”已写缺粮，“涸鲋求升斗”再用典说求水，末句又说来年不可期，三者有部分重叠，但用典仍承担了“急求少量”的语义，不算原样重述。\"},\"scores\":{\"expression\":2,\"progression\":2,\"diction\":2,\"allusion\":3},\"problem\":\"第二句“浊水漫春时”与“空厨无粒米”之间联系稍松，洪水后的现场感不够具体。\",\"suggestion\":\"可加强洪水与缺粮之间的直接因果。\",\"decision\":\"revise\",\"parallelism\":\"not_applicable\"},{\"id\":\"cd17d6a64274f\",\"experience\":\"空厨无米，来年大赈只是许诺；涸鲋求升斗，末句“来年恐已迟”点出远诺救不了眼前之急。\",\"evidence\":[\"空厨无粒米\",\"大赈许来期\",\"涸鲋求升斗\",\"来年恐已迟\"],\"requirements\":[{\"id\":\"r1\",\"status\":\"satisfied\",\"evidence\":\"空厨无粒米\",\"reason\":\"四句，每句五字。\"},{\"id\":\"r2\",\"status\":\"satisfied\",\"evidence\":\"大赈许来期\",\"reason\":\"首句今日无米，次句许来年大赈，末句“来年恐已迟”强化错位。\"},{\"id\":\"r3\",\"status\":\"satisfied\",\"evidence\":\"涸鲋求升斗\",\"reason\":\"涸辙之鲋典，鲋求升斗之水，与灾民求赈相合。\"}],\"allusion\":{\"source_id\":\"hezhe\",\"anchors\":[\"涸鲋求升斗\"],\"supported\":true,\"relation\":\"以涸鲋急求斗升之水，反衬来年大赈之远。\",\"compression\":\"省去涸辙鲋鱼濒死求水的典源细节。\",\"redundancy\":\"“大赈许来期”与“来年恐已迟”语义相近，次句与末句有重复说明之嫌；用典本身未减少此重复。\"},\"scores\":{\"expression\":2,\"progression\":2,\"diction\":2,\"allusion\":3},\"problem\":\"次句“大赈许来期”与末句“来年恐已迟”意思重复，缺少推进。\",\"suggestion\":\"可让末句从时间转向具体后果，避免同义复说。\",\"decision\":\"revise\",\"parallelism\":\"not_applicable\"},{\"id\":\"c83ace3fee08a\",\"experience\":\"与cf0150fe3e2da同文，饥饿者空腹而立，只得到次年粮许诺，涸鲋求升斗而不得，末句以半勺汤反问，形成紧迫与空诺的对照。\",\"evidence\":[\"朝来空腹立\",\"但许次年粮\",\"涸鲋求升斗\",\"何如半勺汤？\"],\"requirements\":[{\"id\":\"r1\",\"status\":\"satisfied\",\"evidence\":\"朝来空腹立\",\"reason\":\"四句，每句五字。\"},{\"id\":\"r2\",\"status\":\"satisfied\",\"evidence\":\"但许次年粮\",\"reason\":\"今日空腹与次年粮形成时间错位。\"},{\"id\":\"r3\",\"status\":\"satisfied\",\"evidence\":\"涸鲋求升斗\",\"reason\":\"用涸辙之鲋典。\"}],\"allusion\":{\"source_id\":\"hezhe\",\"anchors\":[\"涸鲋求升斗\"],\"supported\":true,\"relation\":\"涸鲋求斗升之水活命，喻灾民急求眼前小赈而不得。\",\"compression\":\"省去鲋鱼困于涸辙的背景。\",\"redundancy\":\"无重复说明；用典与末句反问共同推进。\"},\"scores\":{\"expression\":3,\"progression\":3,\"diction\":3,\"allusion\":3},\"problem\":\"无\",\"suggestion\":\"保留。\",\"decision\":\"keep\",\"parallelism\":\"not_applicable\"},{\"id\":\"c139a0aea7c09\",\"experience\":\"空厨无米、浊水漫春写洪后困境，涸鲋求升斗，末句“来年岂可期”表达对来年大赈的怀疑。\",\"evidence\":[\"空厨无粒米\",\"浊水漫春时\",\"涸鲋求升斗\",\"来年岂可期\"],\"requirements\":[{\"id\":\"r1\",\"status\":\"satisfied\",\"evidence\":\"空厨无粒米\",\"reason\":\"四句，每句五字。\"},{\"id\":\"r2\",\"status\":\"satisfied\",\"evidence\":\"空厨无粒米\",\"reason\":\"今日无米与末句来年许诺形成错位。\"},{\"id\":\"r3\",\"status\":\"satisfied\",\"evidence\":\"涸鲋求升斗\",\"reason\":\"用涸辙之鲋典。\"}],\"allusion\":{\"source_id\":\"hezhe\",\"anchors\":[\"涸鲋求升斗\"],\"supported\":true,\"relation\":\"涸鲋求斗升之水，喻灾民急需眼前救济。\",\"compression\":\"省去涸辙鲋鱼濒死求水的背景。\",\"redundancy\":\"“空厨无粒米”与“涸鲋求升斗”一写缺粮一写求水，有部分语义重叠，但用典尚承担急求少量之意。\"},\"scores\":{\"expression\":2,\"progression\":2,\"diction\":2,\"allusion\":3},\"problem\":\"第二句“浊水漫春时”与缺粮、来年赈济的关系不够直接，现场感偏弱。\",\"suggestion\":\"可强化洪水与眼前断粮的联系。\",\"decision\":\"revise\",\"parallelism\":\"not_applicable\"},{\"id\":\"c5b48568b4070\",\"experience\":\"空釜冷、许诺无时，斗水难活，来年不可期；四句写洪后断粮与远诺无望，末句直问来年。\",\"evidence\":[\"朝来空釜冷\",\"许诺在何时\",\"斗水何由活\",\"来年岂可期\"],\"requirements\":[{\"id\":\"r1\",\"status\":\"satisfied\",\"evidence\":\"朝来空釜冷\",\"reason\":\"四句，每句五字。\"},{\"id\":\"r2\",\"status\":\"satisfied\",\"evidence\":\"许诺在何时\",\"reason\":\"眼前空釜冷与末句来年形成时间错位。\"},{\"id\":\"r3\",\"status\":\"satisfied\",\"evidence\":\"斗水何由活\",\"reason\":\"“斗水”暗用涸辙之鲋典，鲋求斗升之水而活；虽未出“鲋”字，但“斗水何由活”与典源“斗升之水而活我”语意可辨。\"}],\"allusion\":{\"source_id\":\"hezhe\",\"anchors\":[\"斗水何由活\"],\"supported\":true,\"relation\":\"以斗升之水能否活鲋，喻灾民眼前急需少量救济。\",\"compression\":\"省去涸辙之鲋的完整故事，只以“斗水”“活”提示典源。\",\"redundancy\":\"“许诺在何时”与“来年岂可期”都指向来年许诺之远，语义有重复；用典未消解此重复。\"},\"scores\":{\"expression\":2,\"progression\":2,\"diction\":2,\"allusion\":2},\"problem\":\"“许诺在何时”与“来年岂可期”重复表达对来年的怀疑，第三句用典与前后联系不如前几首直接。\",\"suggestion\":\"可将“许诺在何时”改为具体眼前困境，让用典承担转折。\",\"decision\":\"revise\",\"parallelism\":\"not_applicable\"}]}",
+    "usage": {
+      "prompt_tokens": 1453,
+      "completion_tokens": 2417,
+      "total_tokens": 3870,
+      "prompt_tokens_details": {
+        "cached_tokens": 640
+      },
+      "prompt_cache_hit_tokens": 640,
+      "prompt_cache_miss_tokens": 813
+    },
+    "request_settings": {
+      "max_tokens": 14000,
+      "response_format": "json_object",
+      "thinking": "disabled",
+      "temperature": "service_default"
+    },
+    "provider": {
+      "id": "509603ef-7c1c-4669-a72c-73b75625b239",
+      "model": "deepseek-flash",
+      "created": 1795795089,
+      "started_utc": "2026-11-27T15:58:08.877336+00:00",
+      "base_url": "https://api.deepseek.com"
+    }
+  }
+}

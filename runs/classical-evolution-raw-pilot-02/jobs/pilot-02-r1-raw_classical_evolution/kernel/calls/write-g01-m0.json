@@ -1,0 +1,217 @@
+{
+  "request_sha256": "287e1be55a9aadc271b5d5d0e0051d1d0477031e33949600bf08ef572086c7e0",
+  "request": {
+    "system": "\n用户明确要求用典专项时，须把它作为本轮创作目标贯穿构思、写作、改稿和选稿；不能在构思里写过典源、正文却退回一般描写，就算完成。先探索典源中的关系如何参与眼前体验，再决定落笔。题目硬约束优先，不贴合时明确记录练习未完成，不以生硬贴典交差。\n用典可用少量文字承载已有的背景、关系与情感。先判断典故已经承担什么，再删去重复交代，\n把篇幅留给眼前独有、典源不能替代的处境。不先铺满意思再安放典故，也不逐句翻译典源故事。\n不为减少字数牺牲必要联系；绝句字数固定，减少的是冗余，不是越短越好。\n语言陌生不等于病句：允许能由动作、感官或语境直接领会的压缩；避免仅为押韵拼合词组。\n允许直抒、议论及有作用的复沓，不把解释性字句一概删去。典故不贴切时宁可不用。\n\n创作或改写一首古典诗词，遵守给定原题、体裁与指定基本谱。\nP为平、Z为仄；仄起不是押仄韵。优先用自然句法组织意义，不能逐字换到谱过为止。\nunknown是资料或义项待核，不是错字；不得自行挑选合谱读音充当已核实。\n构思可在写作中调整，但不能只靠构思说明声称有表达；最终由正文接受盲读。\n不要用空形、失步行、骨先知之类缺少句法或语意联系的词组充数。\n允许直抒和议论、必要复沓、留白；不把每句都改成动作，不强制结尾点题。\n给出的mutation指明本次操作；crossover只融合构思关系并重写完整作品，不拼接父诗句子。\n返回JSON {\"plan\":{与给定构思相同字段},\"poem\":{\"title\":\"\",\"lines\":[\"逐句正文\"]},\n\"change\":{\"problem_addressed\":\"本次处理的问题或初稿\",\"preserved\":\"保留什么\",\n\"changed\":\"如何改变或初始写法\",\"tradeoff\":\"代价与待核项\"}}。",
+    "user": {
+      "original_prompt": "写七绝一首：远在战场之外的妻子思念已经战死的丈夫。至少一处有实际作用的用典。",
+      "requirements": [
+        "写七绝一首（四句，每句七字）",
+        "主题为远在战场之外的妻子思念已经战死的丈夫",
+        "至少一处用典，且该用典须在诗中起实际作用"
+      ],
+      "task": {
+        "topic": "妻子远在战场之外思念战死的丈夫，须含至少一处有实际作用的用典",
+        "genre": "qijue",
+        "max_lines": 4,
+        "required_words": [],
+        "forbidden_words": [],
+        "extra_requirements": "样题原文（以下摘要或构思不得取消原文硬要求）：\n写七绝一首：远在战场之外的妻子思念已经战死的丈夫。至少一处有实际作用的用典。\n明示要求摘要：[\"写七绝一首（四句，每句七字）\", \"主题为远在战场之外的妻子思念已经战死的丈夫\", \"至少一处用典，且该用典须在诗中起实际作用\"]\n举例或可选手法，并非必用素材：[]\n创作偏好：仅提取原题硬要求，不将所选基本谱写成题目额外要求。\n让联想在全篇中展开，不逐条把题干翻译成诗句，不用结尾解释题意。只输出作品。",
+        "qijue_pattern": "ping_rhyme",
+        "ci_profile": null,
+        "wujue_pattern": null,
+        "lushi_pattern": null
+      },
+      "metrical_target": {
+        "id": "ping_rhyme",
+        "tones": [
+          "PPZZZPP",
+          "ZZPPZZP",
+          "ZZPPPZZ",
+          "PPZZZPP"
+        ],
+        "rhyme_lines_1based": [
+          1,
+          2,
+          4
+        ],
+        "source": "https://www.gongfa.com/wanglishilv.htm",
+        "scope": "exact_basic_target",
+        "limitations": [
+          "只要求本次生成遵循基本谱，不代表其他合法变格均出律",
+          "首句同韵；不在此目标内开放邻韵或拗救",
+          "P为平、Z为仄，须按所选旧韵辨音"
+        ]
+      },
+      "sources": {
+        "longxi": {
+          "title": "陈陶《陇西行》",
+          "url": "https://zh.wikisource.org/wiki/隴西行_(陳陶)",
+          "text": "可怜无定河边骨，犹是深闺梦里人。",
+          "scope": "沙场死亡与闺中梦见生者并置；不得改几个字套用原作。",
+          "evidence_kind": "primary_text_transcription",
+          "verified_on": "2026-11-27"
+        },
+        "stone": {
+          "title": "王建《望夫石》",
+          "url": "https://zh.wikisource.org/wiki/望夫石_(王建)",
+          "text": "望夫处，江悠悠。化为石，不回头。山头日日风复雨，行人归来石应语。",
+          "scope": "等待凝固为石与有朝一日重新开口的关系；原作没有明示丈夫战死，不能冒充典源已交代死亡。",
+          "evidence_kind": "primary_text_transcription",
+          "verified_on": "2026-11-27"
+        },
+        "zhaohun": {
+          "title": "《楚辞·招魂》",
+          "url": "https://zh.wikisource.org/wiki/楚辭/招䰟",
+          "text": "魂兮归来，反故居些！",
+          "scope": "召魂归故居的呼唤；不把原作解释为某位战死丈夫的史实。",
+          "evidence_kind": "primary_text_transcription",
+          "verified_on": "2026-11-27"
+        }
+      },
+      "expression_plan": {
+        "experience": "妻子日日到江边望归，久立如石；军中亡者名册已到，她却仍在石苔间发现丈夫旧衣留下的一截线头。",
+        "movement": "首句以“化石望君归”写等待凝固，次句写石苔深、音信久绝，第三句用亡者籍补足丈夫战死的事实，末句由苔中线头完成无声的回应，反用“石应语”。",
+        "perspective": "妻子自述，从自身立望写到石上发现；线头是丈夫留下的物证。",
+        "source_id": "stone",
+        "allusion_load": "取王建《望夫石》“化为石，不回头”与“石应语”的关系：先写江头化石望归，后让石终未语，而以苔中一截线头作更具体的回应；不搬原句，也不把典源未明示的死亡冒充为典源原有。死亡事实由“亡者籍”点出。",
+        "omit": "不铺叙望夫石故事全貌，不照搬“石应语”原句，不解释她为何不去战场。",
+        "present_detail": "江头、斜阳、石苔、亡者籍、苔中一截褪色线头。",
+        "risk": "典源没有交代丈夫战死，正文须靠“亡者籍”支持死亡事实；末句以线头承担回应，不能只作悲凉装饰。"
+      },
+      "operator": "topic_repair",
+      "problem_to_address": "检查题意与明确格律错误",
+      "parent": {
+        "poem": {
+          "title": "江头石",
+          "lines": [
+            "江头化石望君归",
+            "石上苔深信久违",
+            "昨到军中亡者籍",
+            "苔中一截线头微"
+          ]
+        },
+        "review": null,
+        "checks": {
+          "hard_issues": [],
+          "meter_status": "unknown"
+        },
+        "metrical_feedback": {
+          "status": "unknown",
+          "rule_source": "https://www.gongfa.com/wanglishilv.htm",
+          "line_targets": [
+            {
+              "line": 1,
+              "current_text": "江头化石望君归",
+              "required_tones": "PPZZZPP",
+              "required_tones_chinese": "平／平／仄／仄／仄／平／平"
+            },
+            {
+              "line": 2,
+              "current_text": "石上苔深信久违",
+              "required_tones": "ZZPPZZP",
+              "required_tones_chinese": "仄／仄／平／平／仄／仄／平"
+            },
+            {
+              "line": 3,
+              "current_text": "昨到军中亡者籍",
+              "required_tones": "ZZPPPZZ",
+              "required_tones_chinese": "仄／仄／平／平／平／仄／仄"
+            },
+            {
+              "line": 4,
+              "current_text": "苔中一截线头微",
+              "required_tones": "PPZZZPP",
+              "required_tones_chinese": "平／平／仄／仄／仄／平／平"
+            }
+          ],
+          "rhyme_lines_1based": [
+            1,
+            2,
+            4
+          ],
+          "instruction": "P为平、Z为仄。failed是所选谱与当前资料下明确不符，修改时保护其他已通过位置并兼顾诗意。unknown仅表示缺字或读音、归部未决，不等于错字，不要为消除unknown而机械换字；不得自行选择合谱读音冒充语境核验。每稿仍须重新检查；不构成完整合律认证。",
+          "findings_to_review": [
+            {
+              "kind": "ambiguous_reading",
+              "status": "unknown",
+              "line": 1,
+              "character": 5,
+              "text": "望",
+              "expected_tone": "Z",
+              "sources": [
+                "https://zh.wikisource.org/wiki/平水韻"
+              ]
+            },
+            {
+              "kind": "ambiguous_reading",
+              "status": "unknown",
+              "line": 2,
+              "character": 4,
+              "text": "深",
+              "expected_tone": "P",
+              "sources": [
+                "https://zh.wikisource.org/wiki/平水韻"
+              ]
+            },
+            {
+              "kind": "ambiguous_reading",
+              "status": "unknown",
+              "line": 3,
+              "character": 4,
+              "text": "中",
+              "expected_tone": "P",
+              "sources": [
+                "https://zh.wikisource.org/wiki/平水韻"
+              ]
+            },
+            {
+              "kind": "ambiguous_reading",
+              "status": "unknown",
+              "line": 4,
+              "character": 2,
+              "text": "中",
+              "expected_tone": "P",
+              "sources": [
+                "https://zh.wikisource.org/wiki/平水韻"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "settings": {
+      "thinking": "enabled",
+      "max_tokens": 16384
+    },
+    "model": "deepseek-reasoner"
+  },
+  "response": {
+    "content": "{\"plan\":{\"allusion_load\":\"取王建《望夫石》“化为石，不回头”与“石应语”的关系：首句以“化石待君归”写等待凝固，次句用“石上苔深语竟违”反用“石应语”，写归人未归、石终无语；死亡事实由“亡者籍”点出，不把典源未明示的死亡冒充为典源原有。末句以苔间旧线作更具体的无声回应。\",\"experience\":\"妻子日日到江边望归，久立如石；苔深石冷，期待中的“石语”终究没有出现；军中亡者名册已到，她却在石苔间发现丈夫旧衣留下的一截线头。\",\"movement\":\"首句以“化石待君归”写等待凝固，次句写石苔深而“石应语”落空，第三句用亡者籍补足丈夫战死的事实，末句由苔间旧线完成无声的回应，反用“石应语”。\",\"omit\":\"不铺叙望夫石故事全貌，不照搬“石应语”原句，不解释她为何不去战场。\",\"perspective\":\"妻子自述，从自身立望写到石上发现；旧线是丈夫留下的物证。\",\"present_detail\":\"江头、化石、苔深、军中亡者籍、苔间旧线。\",\"risk\":\"“语竟违”须靠首句“化石”与次句“石上”显出反用“石应语”，不能只作一般沉默；死亡事实由第三句支持，末句旧线须承担回应而非装饰。\",\"source_id\":\"stone\"},\"poem\":{\"title\":\"江头石\",\"lines\":[\"江头化石待君归\",\"石上苔深语竟违\",\"昨见军中亡者籍\",\"苔间旧线一痕微\"]},\"change\":{\"problem_addressed\":\"父本“江头化石望君归 / 石上苔深信久违 / 昨到军中亡者籍 / 苔中一截线头微”存在用典未充分在正文起反用作用、个别字词句法不够稳，以及“望”等多音字平仄待核的问题；本次按题意与基本谱修整。\",\"preserved\":\"保留妻子江头望夫、化石典故、军中亡者籍确认死亡、苔中旧线作无声回应；仍为七绝四句七字、平韵，韵脚在1、2、4句。\",\"changed\":\"首句“望”改“待”，消除多音待核并使句法更顺；次句“信久违”改“语竟违”，把“石应语”的反用落到正文；第三句“昨到”改“昨见”，使“亡者籍”出现更自然；末句“苔中一截线头微”改“苔间旧线一痕微”，保留线头意象而句法更顺。\",\"tradeoff\":\"“语竟违”比“雁信违”少了书信意象，但强化了用典的实际作用；末句“旧线”来源需由全篇语境体会，未再加“衣”字；基本谱按平水韵核对，“中”“深”等按语境取平声，仍非完整韵书认证。\"}}",
+    "usage": {
+      "prompt_tokens": 2746,
+      "completion_tokens": 8721,
+      "total_tokens": 11467,
+      "prompt_tokens_details": {
+        "cached_tokens": 768
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 8002
+      },
+      "prompt_cache_hit_tokens": 768,
+      "prompt_cache_miss_tokens": 1978
+    },
+    "request_settings": {
+      "max_tokens": 16384,
+      "response_format": "json_object",
+      "thinking": "enabled",
+      "temperature": "service_default"
+    },
+    "provider": {
+      "id": "ca12c396-ab87-46c7-97a0-8e5267c2db8d",
+      "model": "deepseek-flash",
+      "created": 1795829335,
+      "started_utc": "2026-11-28T01:28:53.858321+00:00",
+      "base_url": "https://api.deepseek.com"
+    }
+  }
+}

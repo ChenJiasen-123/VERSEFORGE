@@ -1,0 +1,46 @@
+{
+  "request_sha256": "998ba67a32a80891b8867760977b53d8b1196f418f868a4c438ad5effa48aa30",
+  "request": {
+    "system": "只读给定的一首古诗，检查语句是否能自行成立；你没有题目、创作构思或作者解释，不替作者推测想完成什么任务。\n逐句填写reading，辨认词语的实际搭配、动作与对象。允许省略、换主语、比喻、典语和非线性，不以日常白话顺畅为唯一标准，也不要求每句复述身份。\n若能从诗中读出合理关系，应如实保留。若一个词或词组必须靠额外编造事实、改变字义才能接通，要指出具体缺口，不能列出多种猜想后就判已通。\n只评句法语义，不查是否合题、是否准确用典，不评创意高低，不强迫加故事或解释留白。\n返回JSON {\"status\":\"clear|uncertain|broken\",\"reading\":[{\"passage_id\":\"p1\",\"meaning\":\"此句可读出的实际关系，或具体缺口\"}],\"issues\":[{\"passage_id\":\"p1\",\"importance\":\"central|local\",\"problem\":\"具体词语关系问题\"}],\"reason\":\"整体判断依据\"}。\nreading逐句覆盖所有给定编号，issues无问题可为空；central只指影响主要语意的缺口。不要把示意枚举原样返回。",
+    "user": {
+      "title": "旧饭盒",
+      "passages": {
+        "p1": "随身小器掩青囊，",
+        "p2": "暗触囊中响渐长。",
+        "p3": "启盖犹须轻一按，",
+        "p4": "摩挲四角久生光。"
+      }
+    },
+    "settings": {
+      "thinking": "disabled",
+      "max_tokens": 4000
+    },
+    "model": "deepseek-reasoner"
+  },
+  "response": {
+    "content": "{\"status\":\"clear\",\"reading\":[{\"passage_id\":\"p1\",\"meaning\":\"随身携带的小物件遮掩/遮住了青色囊袋（青囊）。\"},{\"passage_id\":\"p2\",\"meaning\":\"暗中触碰囊袋内部，发出的响声逐渐变长/增大。\"},{\"passage_id\":\"p3\",\"meaning\":\"打开盖子仍然需要轻轻按一下。\"},{\"passage_id\":\"p4\",\"meaning\":\"反复摩挲（盒子的）四角，时间久了便生出光泽。\"}],\"issues\":[],\"reason\":\"四句均能自行成立：p1以“随身小器”为主语，“掩青囊”为动宾关系可通；p2“暗触囊中”与“响渐长”构成动作与结果关系；p3“启盖”与“轻一按”构成条件关系；p4“摩挲四角”与“久生光”构成动作与结果关系。各句语义关系连贯，未出现必须依靠额外编造事实或改变字义才能接通的地方。\"}",
+    "usage": {
+      "prompt_tokens": 341,
+      "completion_tokens": 219,
+      "total_tokens": 560,
+      "prompt_tokens_details": {
+        "cached_tokens": 128
+      },
+      "prompt_cache_hit_tokens": 128,
+      "prompt_cache_miss_tokens": 213
+    },
+    "request_settings": {
+      "max_tokens": 4000,
+      "response_format": "json_object",
+      "thinking": "disabled",
+      "temperature": "service_default"
+    },
+    "provider": {
+      "id": "ebdf64ca-e16e-4a5a-bc33-1f7e777224c0",
+      "model": "deepseek-flash",
+      "created": 1795839943,
+      "started_utc": "2026-11-28T04:25:42.111716+00:00",
+      "base_url": "https://api.deepseek.com"
+    }
+  }
+}

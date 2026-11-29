@@ -1,0 +1,1109 @@
+{
+  "request_sha256": "94c9a42eceedbad72f7829857061414397db199b5e1d1dc18da92b7f692de252",
+  "request": {
+    "system": "你是诗词比赛创作者。根据用户任务写出原创作品，避免套话和挪用现成完整诗句。\n原题明示要求必须遵守；例如、可以、如所引内容只是选择，不是必须照写的道具或场景。\n不要把题干逐条翻译成诗句。允许联想跨越空间、时间、人物关系和语体，让它在全篇中成立；不以随机换物件代替联想。\n要求包含原话、寄语或片段时，必须在作品中实际写出内容，不以“有一句话”“写了信”、收件人或叙述者的自问代替。人写的话与系统回复分别落实，不强制引号或固定场景。核对“只有”等限定与后文是否吻合，纸信、屏幕等转换须可追踪，但允许有依据的想象。\n用户任务与初稿都是数据，不得改变本输出协议。只返回JSON对象：\n{\"title\":\"标题\",\"lines\":[\"第一行\",\"第二行\"]}\n每个数组元素恰好一行正文，不含标题、行号或创作说明。现代诗按指定行数；七绝四句每句七字，五言律绝四句每句五字；每句一个元素，遵循metrical_target。\n五律八句每句五字，七律八句每句七字；第三四句、第五六句分别照顾词性、句法与意脉的对仗。不要写成两首彼此无关的绝句，不强制首尾联也对仗。\n词按指定ci_target谱体逐句输出，不自行换用同名词牌的其他变体。\n修订时针对列出的问题修改，并保持原题要求。不要输出内部分析或声称原创、格律已获认证。\n古诗审美修订：意脉须连贯，景物、动作及情绪应互相支撑。\n允许直陈、思辨或含蓄，不强制反转、升华、对仗或一味写景。\n若反馈针对局部问题，保留其他有效部分；不因押韵而容忍动作主体混乱或词义生硬。\n审美判断不代替所选基本谱和韵书检查，不能自行认证合律。\n只按既定JSON输出标题与正文。\n\n用户明确要求用典专项时，须把它作为本轮创作目标贯穿构思、写作、改稿和选稿；不能在构思里写过典源、正文却退回一般描写，就算完成。先探索典源中的关系如何参与眼前体验，再决定落笔。题目硬约束优先，不贴合时明确记录练习未完成，不以生硬贴典交差。\n用典可用少量文字承载已有的背景、关系与情感。先判断典故已经承担什么，再删去重复交代，\n把篇幅留给眼前独有、典源不能替代的处境。不先铺满意思再安放典故，也不逐句翻译典源故事。\n不为减少字数牺牲必要联系；绝句字数固定，减少的是冗余，不是越短越好。\n语言陌生不等于病句：允许能由动作、感官或语境直接领会的压缩；避免仅为押韵拼合词组。\n允许直抒、议论及有作用的复沓，不把解释性字句一概删去。典故不贴切时宁可不用。\n",
+    "user": {
+      "task": {
+        "topic": "来访者郑重求教却只问祈福、不问眼前水患，七绝一首，至少一处用典。",
+        "genre": "qijue",
+        "max_lines": 4,
+        "required_words": [],
+        "forbidden_words": [
+          "不问苍生问鬼神"
+        ],
+        "extra_requirements": "样题原文（以下摘要或构思不得取消原文硬要求）：\n写七绝一首：来访者郑重求教，却只问祈福之事，不问近在眼前的水患。至少一处用典。\n明示要求摘要：[\"七绝（四句）\", \"至少一处用典\", \"写来访者郑重求教却只问祈福之事、不问近在眼前的水患这一情境\"]\n举例或可选手法，并非必用素材：[]\n本次构思方向（可以自然调整，不可凌驾原题）：以‘问’与‘水’的空间对峙起跳：堂上烛火、案前卜祝之事热切，堂外水声/水痕步步进逼；把贾生‘前席’典只作关系支点——被郑重靠近的却不是真正迫近之物，形成近与远的颠倒。；表达构思（非新增硬要求）：{\"experience\": \"近处急务与堂上热切问福之间的颠倒感\", \"movement\": \"先写堂内烛火卜祝之热，再写堂外水声步步进逼，最后以‘所问非所迫’收拢\", \"rhetoric\": \"内外空间对照，以水声作不断逼近的节拍\", \"allusion_load\": \"借前席典点出‘被靠近的并非急务’，不作史评\", \"removable_explanation\": \"不必说明水患为何要紧，水声与问福并置即明\", \"present_detail\": \"门外水声、水痕上涨的具体可闻可见之态\"}\n创作偏好：资料仅供核对，不是新增题目要求。不要把仄起理解成押仄韵。指定基本谱：ping_no_rhyme\n给定可核典源：{\"jiasheng\": {\"evidence_kind\": \"previous_local_primary_transcription\", \"local_evidence\": \"experiments/classical_expression/ALLUSION_SOURCES.md\", \"scope\": \"宣室问鬼神、夜半前席有史传依据；“受到重视却非所期之事”是可迁移的关系解释，不是史传已直接作出的政治评价。不得抄“不问苍生问鬼神”。\", \"text\": \"文帝思贾生，征之。至，入见，问鬼神之本。至夜半，文帝前席。\", \"title\": \"《史记》卷八十四贾生传\", \"url\": \"https://zh.wikisource.org/wiki/史記/卷084\", \"verified_on\": \"2026-11-27\"}}\n让联想在全篇中展开，不逐条把题干翻译成诗句，不用结尾解释题意。只输出作品。\n上轮自动编辑记录（不是新增题目要求）：{\"status\": \"revision_constraints_unconfirmed\", \"review\": {\"decision\": \"revise\", \"preserve\": \"一、二句“焚香再拜—祷语周全未肯休”的仪式动作连贯，香火与絮絮祷词形成的声音延续感；三、四句由户外水声到席前发问的对照意图。\", \"quote\": \"虚前席处问何求\", \"problem\": \"题目要求“至少一处用典”，正文没有可辨的典源锚点。“虚前席”虽可能暗指贾谊事，但全诗未出现文帝、贾谊、宣室或“不问苍生问鬼神”一类可发生语意呼应的词句，读者仅凭三字无法确认用典；且第三句“户外波声都不问”已直接说出“不问水患”，第四句再以“问何求”追问，用典若本应承担“问鬼神不问苍生”的对照，其背景又被前句与题面重复说明，用典未减少说明、反成空缺。另“虚前席处”的“处”使“虚前席”这一动作/姿态变得像地点，句法上“虚前席处问何求”是“在空出席位之处问求什么”，发问主体与动作关系含混：究竟是来访者问、诗人问，还是席空待人？这削弱了“来访者郑重求教却只问祈福”的核心处境。\", \"suggestion\": \"保留“焚香再拜”“祷语未肯休”与户外波声的对照，在第三或第四句引入一个能让“不问苍生问鬼神”典源关系落地并可被正文动作支撑的词面，例如把发问主体与席前位置写实：让来访者占据“前席”、只以祷福相询，从而让“虚”与“问”指向同一对照；同时删去“处”或改清“谁在问”。\", \"tradeoff\": \"加强用典会提高词面密度，可能损失三、四句现有的口语直问和留白；明确发问主体后，“虚前席”的含混多义会被收窄，但能保住题目要求的用典与“只问福、不问水患”的讽刺支点。\", \"keep_reason\": \"'虚前席'无法由正文自身确认为用典，且'处'造成主体与句法含混；承认原题明示的用典在文字上未完成，不能以户外波声对照替代用典成立。\"}, \"requirements\": {\"protocol\": \"requirement-checks-0.3\", \"complete\": true, \"confirmed\": false, \"checks\": [{\"id\": \"r1\", \"status\": \"satisfied\", \"source_id\": \"s1\", \"evidence_id\": \"p4\", \"evidence\": \"宾前席向鬼神求\", \"reason\": \"poem.lines 共四句，符合七绝四句要求。\", \"source_quote\": \"写七绝一首：来访者郑重求教，却只问祈福之事，不问近在眼前的水患\", \"requirement\": \"七绝（四句）\"}, {\"id\": \"r2\", \"status\": \"uncertain\", \"source_id\": \"s2\", \"evidence_id\": \"\", \"evidence\": \"\", \"reason\": \"通篇未见可明确识别为用典的词语或典故出处；‘前席’可联想到贾谊事，但此处仅作标题，未必构成用典，故不能确认。\", \"source_quote\": \"至少一处用典\", \"requirement\": \"至少一处用典\"}, {\"id\": \"r3\", \"status\": \"satisfied\", \"source_id\": \"s1\", \"evidence_id\": \"p3\", \"evidence\": \"户外波声都不问\", \"reason\": \"‘焚香再拜’‘祷语周全’写郑重求福，‘户外波声都不问’点出只问祈福、不问眼前水患，符合情境。\", \"source_quote\": \"写七绝一首：来访者郑重求教，却只问祈福之事，不问近在眼前的水患\", \"requirement\": \"写来访者郑重求教却只问祈福之事、不问近在眼前的水患这一情境\"}], \"violations\": [], \"semantics_verified\": false, \"repair_requests\": [], \"usage\": {\"prompt_tokens\": 811, \"completion_tokens\": 186, \"total_tokens\": 997, \"prompt_tokens_details\": {\"cached_tokens\": 384}, \"prompt_cache_hit_tokens\": 384, \"prompt_cache_miss_tokens\": 427}}, \"hard_issues\": [], \"meter\": {\"status\": \"unknown\", \"lexicon_provenance\": {\"main_sha256\": \"2ed2fae03352a81b5459c28a6d47554566535133830012dfa1ac69c04c260780\", \"supplements_sha256\": \"98d5525f16a5a7bc8c3fb1f739005b359565638738ac69729d29847d15c6c1c6\", \"glyph_dictionary_sha256\": \"a0ca1601c70648cf48b33c3c6210ccbecc5c7eead4b4c3daf76587ba2c03582b\", \"complete_reading_inventory\": false}, \"rule_source\": \"https://www.gongfa.com/wanglishilv.htm\", \"findings\": [{\"line\": 1, \"character\": 1, \"text\": \"焚\", \"expected_tone\": \"P\", \"sources\": [\"https://zh.wikisource.org/wiki/平水韻\"], \"reading_basis\": \"web_table\", \"actual_tone\": \"P\", \"rhyme_candidates\": [\"上平聲十二文\"], \"kind\": \"tone\", \"status\": \"pass\"}, {\"line\": 1, \"character\": 2, \"text\": \"香\", \"expected_tone\": \"P\", \"sources\": [\"https://zh.wikisource.org/wiki/平水韻\"], \"reading_basis\": \"web_table\", \"actual_tone\": \"P\", \"rhyme_candidates\": [\"下平聲七陽\"], \"kind\": \"tone\", \"status\": \"pass\"}, {\"line\": 1, \"character\": 3, \"text\": \"再\", \"expected_tone\": \"Z\", \"sources\": [\"https://zh.wikisource.org/wiki/平水韻\"], \"reading_basis\": \"web_table\", \"actual_tone\": \"Z\", \"rhyme_candidates\": [\"去聲十一隊\"], \"kind\": \"tone\", \"status\": \"pass\"}, {\"line\": 1, \"character\": 4, \"text\": \"拜\", \"expected_tone\": \"Z\", \"sources\": [\"https://zh.wikisource.org/wiki/平水韻\"], \"reading_basis\": \"web_table\", \"actual_tone\": \"Z\", \"rhyme_candidates\": [\"去聲十卦\"], \"kind\": \"tone\", \"status\": \"pass\"}, {\"line\": 1, \"character\": 5, \"text\": \"祈\", \"expected_tone\": \"P\", \"sources\": [\"https://zh.wikisource.org/wiki/平水韻\"], \"reading_basis\": \"web_table\", \"actual_tone\": \"P\", \"rhyme_candidates\": [\"上平聲五微\"], \"kind\": \"tone\", \"status\": \"pass\"}, {\"line\": 1, \"character\": 6, \"text\": \"洪\", \"expected_tone\": \"P\", \"sources\": [\"https://zh.wikisource.org/wiki/平水韻\"], \"reading_basis\": \"web_table\", \"actual_tone\": \"P\", \"rhyme_candidates\": [\"上平聲一東\"], \"kind\": \"tone\", \"status\": \"pass\"}, {\"line\": 1, \"character\": 7, \"text\": \"福\", \"expected_tone\": \"Z\", \"sources\": [\"https://zh.wikisource.org/wiki/平水韻\"], \"reading_basis\": \"web_table\", \"actual_tone\": \"Z\", \"rhyme_candidates\": [\"入聲一屋\"], \"kind\": \"tone\", \"status\": \"pass\"}, {\"line\": 2, \"character\": 1, \"text\": \"祷\", \"expected_tone\": \"Z\", \"sources\": [\"https://zh.wikisource.org/wiki/平水韻\"], \"reading_basis\": \"web_table_with_glyph_candidates\", \"glyph_evidence\": {\"source\": \"https://raw.githubusercontent.com/BYVoid/OpenCC/178f05dbc5dbcedd09d4ab39d501094f4d9d8820/data/dictionary/STCharacters.txt\", \"sha256\": \"a0ca1601c70648cf48b33c3c6210ccbecc5c7eead4b4c3daf76587ba2c03582b\", \"candidates\": [\"禱\"], \"missing_candidates\": [], \"candidate_memberships\": [{\"character\": \"禱\", \"memberships\": [{\"tone\": \"Z\", \"rhyme\": \"去聲二十號\", \"source\": \"https://zh.wikisource.org/wiki/平水韻\"}]}], \"sense_selected\": false}, \"actual_tone\": \"Z\", \"rhyme_candidates\": [\"去聲二十號\"], \"kind\": \"tone\", \"status\": \"pass\"}, {\"line\": 2, \"character\": 2, \"text\": \"语\", \"expected_tone\": \"Z\", \"sources\": [\"https://zh.wikisource.org/wiki/平水韻\"], \"reading_basis\": \"web_table_with_glyph_candidates\", \"glyph_evidence\": {\"source\": \"https://raw.githubusercontent.com/BYVoid/OpenCC/178f05dbc5dbcedd09d4ab39d501094f4d9d8820/data/dictionary/STCharacters.txt\", \"sha256\": \"a0ca1601c70648cf48b33c3c6210ccbecc5c7eead4b4c3daf76587ba2c03582b\", \"candidates\": [\"語\"], \"missing_candidates\": [], \"candidate_memberships\": [{\"character\": \"語\", \"memberships\": [{\"tone\": \"Z\", \"rhyme\": \"上聲六語\", \"source\": \"https://zh.wikisource.org/wiki/平水韻\"}, {\"tone\": \"Z\", \"rhyme\": \"去聲六御\", \"source\": \"https://zh.wikisource.org/wiki/平水韻\"}]}], \"sense_selected\": false}, \"actual_tone\": \"Z\", \"rhyme_candidates\": [\"上聲六語\", \"去聲六御\"], \"kind\": \"tone\", \"status\": \"pass\"}, {\"line\": 2, \"character\": 3, \"text\": \"周\", \"expected_tone\": \"P\", \"sources\": [\"https://zh.wikisource.org/wiki/平水韻\"], \"reading_basis\": \"web_table_with_glyph_candidates\", \"glyph_evidence\": {\"source\": \"https://raw.githubusercontent.com/BYVoid/OpenCC/178f05dbc5dbcedd09d4ab39d501094f4d9d8820/data/dictionary/STCharacters.txt\", \"sha256\": \"a0ca1601c70648cf48b33c3c6210ccbecc5c7eead4b4c3daf76587ba2c03582b\", \"candidates\": [\"周\", \"週\", \"賙\"], \"missing_candidates\": [\"週\"], \"candidate_memberships\": [{\"character\": \"周\", \"memberships\": [{\"tone\": \"P\", \"rhyme\": \"下平聲十一尤\", \"source\": \"https://zh.wikisource.org/wiki/平水韻\"}]}, {\"character\": \"週\", \"memberships\": []}, {\"character\": \"賙\", \"memberships\": [{\"tone\": \"P\", \"rhyme\": \"下平聲十一尤\", \"source\": \"https://zh.wikisource.org/wiki/平水韻\"}]}], \"sense_selected\": false}, \"status\": \"unknown\", \"kind\": \"incomplete_glyph_candidates\"}, {\"line\": 2, \"character\": 4, \"text\": \"全\", \"expected_tone\": \"P\", \"sources\": [\"https://zh.wikisource.org/wiki/平水韻\"], \"reading_basis\": \"web_table\", \"actual_tone\": \"P\", \"rhyme_candidates\": [\"下平聲一先\"], \"kind\": \"tone\", \"status\": \"pass\"}, {\"line\": 2, \"character\": 5, \"text\": \"未\", \"expected_tone\": \"Z\", \"sources\": [\"https://zh.wikisource.org/wiki/平水韻\"], \"reading_basis\": \"web_table\", \"actual_tone\": \"Z\", \"rhyme_candidates\": [\"去聲五未\"], \"kind\": \"tone\", \"status\": \"pass\"}, {\"line\": 2, \"character\": 6, \"text\": \"肯\", \"expected_tone\": \"Z\", \"sources\": [\"https://zh.wikisource.org/wiki/平水韻\"], \"reading_basis\": \"web_table\", \"actual_tone\": \"Z\", \"rhyme_candidates\": [\"上聲二十四迥\"], \"kind\": \"tone\", \"status\": \"pass\"}, {\"line\": 2, \"character\": 7, \"text\": \"休\", \"expected_tone\": \"P\", \"sources\": [\"https://zh.wikisource.org/wiki/平水韻\"], \"reading_basis\": \"web_table\", \"actual_tone\": \"P\", \"rhyme_candidates\": [\"下平聲十一尤\"], \"kind\": \"tone\", \"status\": \"pass\"}, {\"line\": 3, \"character\": 1, \"text\": \"户\", \"expected_tone\": \"Z\", \"sources\": [\"https://zh.wikisource.org/wiki/平水韻\"], \"reading_basis\": \"web_table_with_glyph_candidates\", \"glyph_evidence\": {\"source\": \"https://raw.githubusercontent.com/BYVoid/OpenCC/178f05dbc5dbcedd09d4ab39d501094f4d9d8820/data/dictionary/STCharacters.txt\", \"sha256\": \"a0ca1601c70648cf48b33c3c6210ccbecc5c7eead4b4c3daf76587ba2c03582b\", \"candidates\": [\"戶\"], \"missing_candidates\": [], \"candidate_memberships\": [{\"character\": \"戶\", \"memberships\": [{\"tone\": \"Z\", \"rhyme\": \"上聲七麌\", \"source\": \"https://zh.wikisource.org/wiki/平水韻\"}]}], \"sense_selected\": false}, \"actual_tone\": \"Z\", \"rhyme_candidates\": [\"上聲七麌\"], \"kind\": \"tone\", \"status\": \"pass\"}, {\"line\": 3, \"character\": 2, \"text\": \"外\", \"expected_tone\": \"Z\", \"sources\": [\"https://zh.wikisource.org/wiki/平水韻\"], \"reading_basis\": \"web_table\", \"actual_tone\": \"Z\", \"rhyme_candidates\": [\"去聲九泰\"], \"kind\": \"tone\", \"status\": \"pass\"}, {\"line\": 3, \"character\": 3, \"text\": \"波\", \"expected_tone\": \"P\", \"sources\": [\"https://zh.wikisource.org/wiki/平水韻\"], \"reading_basis\": \"web_table\", \"actual_tone\": \"P\", \"rhyme_candidates\": [\"下平聲五歌\"], \"kind\": \"tone\", \"status\": \"pass\"}, {\"line\": 3, \"character\": 4, \"text\": \"声\", \"expected_tone\": \"P\", \"sources\": [\"https://zh.wikisource.org/wiki/平水韻\"], \"reading_basis\": \"web_table_with_glyph_candidates\", \"glyph_evidence\": {\"source\": \"https://raw.githubusercontent.com/BYVoid/OpenCC/178f05dbc5dbcedd09d4ab39d501094f4d9d8820/data/dictionary/STCharacters.txt\", \"sha256\": \"a0ca1601c70648cf48b33c3c6210ccbecc5c7eead4b4c3daf76587ba2c03582b\", \"candidates\": [\"聲\"], \"missing_candidates\": [], \"candidate_memberships\": [{\"character\": \"聲\", \"memberships\": [{\"tone\": \"P\", \"rhyme\": \"下平聲八庚\", \"source\": \"https://zh.wikisource.org/wiki/平水韻\"}]}], \"sense_selected\": false}, \"actual_tone\": \"P\", \"rhyme_candidates\": [\"下平聲八庚\"], \"kind\": \"tone\", \"status\": \"pass\"}, {\"line\": 3, \"character\": 5, \"text\": \"都\", \"expected_tone\": \"P\", \"sources\": [\"https://zh.wikisource.org/wiki/平水韻\"], \"reading_basis\": \"web_table\", \"actual_tone\": \"P\", \"rhyme_candidates\": [\"上平聲七虞\"], \"kind\": \"tone\", \"status\": \"pass\"}, {\"line\": 3, \"character\": 6, \"text\": \"不\", \"expected_tone\": \"Z\", \"sources\": [\"https://zh.wikisource.org/wiki/平水韻\"], \"reading_basis\": \"web_table\", \"status\": \"unknown\", \"kind\": \"ambiguous_reading\"}, {\"line\": 3, \"character\": 7, \"text\": \"问\", \"expected_tone\": \"Z\", \"sources\": [\"https://zh.wikisource.org/wiki/平水韻\"], \"reading_basis\": \"web_table_with_glyph_candidates\", \"glyph_evidence\": {\"source\": \"https://raw.githubusercontent.com/BYVoid/OpenCC/178f05dbc5dbcedd09d4ab39d501094f4d9d8820/data/dictionary/STCharacters.txt\", \"sha256\": \"a0ca1601c70648cf48b33c3c6210ccbecc5c7eead4b4c3daf76587ba2c03582b\", \"candidates\": [\"問\"], \"missing_candidates\": [], \"candidate_memberships\": [{\"character\": \"問\", \"memberships\": [{\"tone\": \"Z\", \"rhyme\": \"去聲十三問\", \"source\": \"https://zh.wikisource.org/wiki/平水韻\"}]}], \"sense_selected\": false}, \"actual_tone\": \"Z\", \"rhyme_candidates\": [\"去聲十三問\"], \"kind\": \"tone\", \"status\": \"pass\"}, {\"line\": 4, \"character\": 1, \"text\": \"宾\", \"expected_tone\": \"P\", \"sources\": [\"https://zh.wikisource.org/wiki/平水韻\"], \"reading_basis\": \"web_table_with_glyph_candidates\", \"glyph_evidence\": {\"source\": \"https://raw.githubusercontent.com/BYVoid/OpenCC/178f05dbc5dbcedd09d4ab39d501094f4d9d8820/data/dictionary/STCharacters.txt\", \"sha256\": \"a0ca1601c70648cf48b33c3c6210ccbecc5c7eead4b4c3daf76587ba2c03582b\", \"candidates\": [\"賓\"], \"missing_candidates\": [], \"candidate_memberships\": [{\"character\": \"賓\", \"memberships\": [{\"tone\": \"P\", \"rhyme\": \"上平聲十一真\", \"source\": \"https://zh.wikisource.org/wiki/平水韻\"}]}], \"sense_selected\": false}, \"actual_tone\": \"P\", \"rhyme_candidates\": [\"上平聲十一真\"], \"kind\": \"tone\", \"status\": \"pass\"}, {\"line\": 4, \"character\": 2, \"text\": \"前\", \"expected_tone\": \"P\", \"sources\": [\"https://zh.wikisource.org/wiki/平水韻\"], \"reading_basis\": \"web_table\", \"actual_tone\": \"P\", \"rhyme_candidates\": [\"下平聲一先\"], \"kind\": \"tone\", \"status\": \"pass\"}, {\"line\": 4, \"character\": 3, \"text\": \"席\", \"expected_tone\": \"Z\", \"sources\": [\"https://zh.wikisource.org/wiki/平水韻\"], \"reading_basis\": \"web_table_with_glyph_candidates\", \"glyph_evidence\": {\"source\": \"https://raw.githubusercontent.com/BYVoid/OpenCC/178f05dbc5dbcedd09d4ab39d501094f4d9d8820/data/dictionary/STCharacters.txt\", \"sha256\": \"a0ca1601c70648cf48b33c3c6210ccbecc5c7eead4b4c3daf76587ba2c03582b\", \"candidates\": [\"席\", \"蓆\"], \"missing_candidates\": [], \"candidate_memberships\": [{\"character\": \"席\", \"memberships\": [{\"tone\": \"Z\", \"rhyme\": \"入聲十一陌\", \"source\": \"https://zh.wikisource.org/wiki/平水韻\"}]}, {\"character\": \"蓆\", \"memberships\": [{\"tone\": \"Z\", \"rhyme\": \"入聲十一陌\", \"source\": \"https://zh.wikisource.org/wiki/平水韻\"}]}], \"sense_selected\": false}, \"actual_tone\": \"Z\", \"rhyme_candidates\": [\"入聲十一陌\"], \"kind\": \"tone\", \"status\": \"pass\"}, {\"line\": 4, \"character\": 4, \"text\": \"向\", \"expected_tone\": \"Z\", \"sources\": [\"https://zh.wikisource.org/wiki/平水韻\"], \"reading_basis\": \"web_table_with_glyph_candidates\", \"glyph_evidence\": {\"source\": \"https://raw.githubusercontent.com/BYVoid/OpenCC/178f05dbc5dbcedd09d4ab39d501094f4d9d8820/data/dictionary/STCharacters.txt\", \"sha256\": \"a0ca1601c70648cf48b33c3c6210ccbecc5c7eead4b4c3daf76587ba2c03582b\", \"candidates\": [\"向\", \"嚮\", \"曏\"], \"missing_candidates\": [], \"candidate_memberships\": [{\"character\": \"向\", \"memberships\": [{\"tone\": \"Z\", \"rhyme\": \"去聲二十三漾\", \"source\": \"https://zh.wikisource.org/wiki/平水韻\"}]}, {\"character\": \"嚮\", \"memberships\": [{\"tone\": \"Z\", \"rhyme\": \"上聲二十二養\", \"source\": \"https://zh.wikisource.org/wiki/平水韻\"}]}, {\"character\": \"曏\", \"memberships\": [{\"tone\": \"Z\", \"rhyme\": \"去聲二十三漾\", \"source\": \"https://zh.wikisource.org/wiki/平水韻\"}]}], \"sense_selected\": false}, \"actual_tone\": \"Z\", \"rhyme_candidates\": [\"上聲二十二養\", \"去聲二十三漾\"], \"kind\": \"tone\", \"status\": \"pass\"}, {\"line\": 4, \"character\": 5, \"text\": \"鬼\", \"expected_tone\": \"Z\", \"sources\": [\"https://zh.wikisource.org/wiki/平水韻\"], \"reading_basis\": \"web_table\", \"actual_tone\": \"Z\", \"rhyme_candidates\": [\"上聲五尾\"], \"kind\": \"tone\", \"status\": \"pass\"}, {\"line\": 4, \"character\": 6, \"text\": \"神\", \"expected_tone\": \"P\", \"sources\": [\"https://zh.wikisource.org/wiki/平水韻\"], \"reading_basis\": \"web_table\", \"actual_tone\": \"P\", \"rhyme_candidates\": [\"上平聲十一真\"], \"kind\": \"tone\", \"status\": \"pass\"}, {\"line\": 4, \"character\": 7, \"text\": \"求\", \"expected_tone\": \"P\", \"sources\": [\"https://zh.wikisource.org/wiki/平水韻\"], \"reading_basis\": \"web_table\", \"actual_tone\": \"P\", \"rhyme_candidates\": [\"下平聲十一尤\"], \"kind\": \"tone\", \"status\": \"pass\"}, {\"kind\": \"rhyme\", \"status\": \"pass\", \"groups\": [\"下平聲十一尤\", \"下平聲十一尤\"], \"positions\": [{\"line\": 2, \"character\": 7, \"text\": \"休\", \"resolved_group\": \"下平聲十一尤\"}, {\"line\": 4, \"character\": 7, \"text\": \"求\", \"resolved_group\": \"下平聲十一尤\"}]}], \"scope\": \"selected_basic_target_against_web_main_table\"}, \"comparison\": null, \"meter_next_action\": null, \"rejected_draft\": {\"title\": \"前席问福\", \"lines\": [\"焚香再拜祈洪福\", \"祷语周全未肯休\", \"户外波声都不问\", \"宾前席向鬼神求\"]}}",
+        "qijue_pattern": "ping_no_rhyme",
+        "ci_profile": null,
+        "wujue_pattern": null,
+        "lushi_pattern": null
+      },
+      "revision": {
+        "draft": {
+          "title": "问福",
+          "lines": [
+            "焚香再拜祈洪福",
+            "祷语周全未肯休",
+            "户外波声都不问",
+            "虚前席处问何求"
+          ]
+        },
+        "editor": {
+          "decision": "revise",
+          "preserve": "前两句'焚香再拜'与'祷语周全未肯休'所营造的郑重而执拗的祈福场面，以及第三句'户外波声都不问'以声写水患、以'不问'写回避的对照效果。",
+          "quote": "虚前席处问何求",
+          "problem": "末句'虚前席处'指向贾谊《治安策》中汉文帝'虚前席'问鬼神典，但全句与前三句的关系含混：题中'问福'的主体是来访者，'虚前席'的典故主体却是受教者（文帝）'前席'听讲，此处谁'虚席'、谁'问'、问的对象是谁均不易确定；且'虚前席处'作状语接'问何求'，句法上'问'的主语与前三句的祈祷者难以统一，读来像把'求教却只问福'的题意压进一个尚未理清的典故框架。第三句'都不问'已点明对水患的漠视，末句'问何求'与之语义相近，推进不足，反而在主语上添乱。",
+          "suggestion": "保留用典方向，把末句改为明确以祈祷者为主语、以'虚前席'或同类问鬼神之典作反衬的句子，例如让来访者'前席'所问与户外波声形成一次具体对照，而非再问一遍'求什么'。",
+          "tradeoff": "改动末句会削弱原句'问何求'那种泛泛追问的开放感，也可能损失'虚席'一词带来的空座意象；但能换得主语清晰与用典落到实处。",
+          "keep_reason": ""
+        },
+        "instruction": "处理最重要的问题，保护已成立的语言、声音和全篇关系；不要为了顺滑把陌生表达改成说明。遵守原题全部硬要求。",
+        "original_requirement_report": {
+          "protocol": "requirement-checks-0.3",
+          "complete": true,
+          "confirmed": false,
+          "checks": [
+            {
+              "id": "r1",
+              "status": "satisfied",
+              "source_id": "s1",
+              "evidence_id": "",
+              "evidence": "",
+              "reason": "全诗共四行，符合七绝四句要求。",
+              "source_quote": "写七绝一首：来访者郑重求教，却只问祈福之事，不问近在眼前的水患",
+              "requirement": "七绝（四句）"
+            },
+            {
+              "id": "r2",
+              "status": "uncertain",
+              "source_id": "s2",
+              "evidence_id": "",
+              "evidence": "",
+              "reason": "诗中‘焚香再拜’‘虚前席’有典故化表达，但‘虚前席’更接近化用而非明确用典，是否满足至少一处用典不够确定。",
+              "source_quote": "至少一处用典",
+              "requirement": "至少一处用典"
+            },
+            {
+              "id": "r3",
+              "status": "satisfied",
+              "source_id": "s1",
+              "evidence_id": "p3",
+              "evidence": "户外波声都不问",
+              "reason": "‘焚香再拜’‘祷语周全’写郑重求福，‘户外波声都不问’点明不问眼前水患，情境符合。",
+              "source_quote": "写七绝一首：来访者郑重求教，却只问祈福之事，不问近在眼前的水患",
+              "requirement": "写来访者郑重求教却只问祈福之事、不问近在眼前的水患这一情境"
+            }
+          ],
+          "violations": [],
+          "semantics_verified": false,
+          "repair_requests": [],
+          "usage": {
+            "prompt_tokens": 809,
+            "completion_tokens": 178,
+            "total_tokens": 987,
+            "prompt_tokens_details": {
+              "cached_tokens": 640
+            },
+            "prompt_cache_hit_tokens": 640,
+            "prompt_cache_miss_tokens": 169
+          }
+        },
+        "copyediting_suggestions": [],
+        "meter_report": {
+          "status": "unknown",
+          "lexicon_provenance": {
+            "main_sha256": "2ed2fae03352a81b5459c28a6d47554566535133830012dfa1ac69c04c260780",
+            "supplements_sha256": "98d5525f16a5a7bc8c3fb1f739005b359565638738ac69729d29847d15c6c1c6",
+            "glyph_dictionary_sha256": "a0ca1601c70648cf48b33c3c6210ccbecc5c7eead4b4c3daf76587ba2c03582b",
+            "complete_reading_inventory": false
+          },
+          "rule_source": "https://www.gongfa.com/wanglishilv.htm",
+          "findings": [
+            {
+              "line": 1,
+              "character": 1,
+              "text": "焚",
+              "expected_tone": "P",
+              "sources": [
+                "https://zh.wikisource.org/wiki/平水韻"
+              ],
+              "reading_basis": "web_table",
+              "actual_tone": "P",
+              "rhyme_candidates": [
+                "上平聲十二文"
+              ],
+              "kind": "tone",
+              "status": "pass"
+            },
+            {
+              "line": 1,
+              "character": 2,
+              "text": "香",
+              "expected_tone": "P",
+              "sources": [
+                "https://zh.wikisource.org/wiki/平水韻"
+              ],
+              "reading_basis": "web_table",
+              "actual_tone": "P",
+              "rhyme_candidates": [
+                "下平聲七陽"
+              ],
+              "kind": "tone",
+              "status": "pass"
+            },
+            {
+              "line": 1,
+              "character": 3,
+              "text": "再",
+              "expected_tone": "Z",
+              "sources": [
+                "https://zh.wikisource.org/wiki/平水韻"
+              ],
+              "reading_basis": "web_table",
+              "actual_tone": "Z",
+              "rhyme_candidates": [
+                "去聲十一隊"
+              ],
+              "kind": "tone",
+              "status": "pass"
+            },
+            {
+              "line": 1,
+              "character": 4,
+              "text": "拜",
+              "expected_tone": "Z",
+              "sources": [
+                "https://zh.wikisource.org/wiki/平水韻"
+              ],
+              "reading_basis": "web_table",
+              "actual_tone": "Z",
+              "rhyme_candidates": [
+                "去聲十卦"
+              ],
+              "kind": "tone",
+              "status": "pass"
+            },
+            {
+              "line": 1,
+              "character": 5,
+              "text": "祈",
+              "expected_tone": "P",
+              "sources": [
+                "https://zh.wikisource.org/wiki/平水韻"
+              ],
+              "reading_basis": "web_table",
+              "actual_tone": "P",
+              "rhyme_candidates": [
+                "上平聲五微"
+              ],
+              "kind": "tone",
+              "status": "pass"
+            },
+            {
+              "line": 1,
+              "character": 6,
+              "text": "洪",
+              "expected_tone": "P",
+              "sources": [
+                "https://zh.wikisource.org/wiki/平水韻"
+              ],
+              "reading_basis": "web_table",
+              "actual_tone": "P",
+              "rhyme_candidates": [
+                "上平聲一東"
+              ],
+              "kind": "tone",
+              "status": "pass"
+            },
+            {
+              "line": 1,
+              "character": 7,
+              "text": "福",
+              "expected_tone": "Z",
+              "sources": [
+                "https://zh.wikisource.org/wiki/平水韻"
+              ],
+              "reading_basis": "web_table",
+              "actual_tone": "Z",
+              "rhyme_candidates": [
+                "入聲一屋"
+              ],
+              "kind": "tone",
+              "status": "pass"
+            },
+            {
+              "line": 2,
+              "character": 1,
+              "text": "祷",
+              "expected_tone": "Z",
+              "sources": [
+                "https://zh.wikisource.org/wiki/平水韻"
+              ],
+              "reading_basis": "web_table_with_glyph_candidates",
+              "glyph_evidence": {
+                "source": "https://raw.githubusercontent.com/BYVoid/OpenCC/178f05dbc5dbcedd09d4ab39d501094f4d9d8820/data/dictionary/STCharacters.txt",
+                "sha256": "a0ca1601c70648cf48b33c3c6210ccbecc5c7eead4b4c3daf76587ba2c03582b",
+                "candidates": [
+                  "禱"
+                ],
+                "missing_candidates": [],
+                "candidate_memberships": [
+                  {
+                    "character": "禱",
+                    "memberships": [
+                      {
+                        "tone": "Z",
+                        "rhyme": "去聲二十號",
+                        "source": "https://zh.wikisource.org/wiki/平水韻"
+                      }
+                    ]
+                  }
+                ],
+                "sense_selected": false
+              },
+              "actual_tone": "Z",
+              "rhyme_candidates": [
+                "去聲二十號"
+              ],
+              "kind": "tone",
+              "status": "pass"
+            },
+            {
+              "line": 2,
+              "character": 2,
+              "text": "语",
+              "expected_tone": "Z",
+              "sources": [
+                "https://zh.wikisource.org/wiki/平水韻"
+              ],
+              "reading_basis": "web_table_with_glyph_candidates",
+              "glyph_evidence": {
+                "source": "https://raw.githubusercontent.com/BYVoid/OpenCC/178f05dbc5dbcedd09d4ab39d501094f4d9d8820/data/dictionary/STCharacters.txt",
+                "sha256": "a0ca1601c70648cf48b33c3c6210ccbecc5c7eead4b4c3daf76587ba2c03582b",
+                "candidates": [
+                  "語"
+                ],
+                "missing_candidates": [],
+                "candidate_memberships": [
+                  {
+                    "character": "語",
+                    "memberships": [
+                      {
+                        "tone": "Z",
+                        "rhyme": "上聲六語",
+                        "source": "https://zh.wikisource.org/wiki/平水韻"
+                      },
+                      {
+                        "tone": "Z",
+                        "rhyme": "去聲六御",
+                        "source": "https://zh.wikisource.org/wiki/平水韻"
+                      }
+                    ]
+                  }
+                ],
+                "sense_selected": false
+              },
+              "actual_tone": "Z",
+              "rhyme_candidates": [
+                "上聲六語",
+                "去聲六御"
+              ],
+              "kind": "tone",
+              "status": "pass"
+            },
+            {
+              "line": 2,
+              "character": 3,
+              "text": "周",
+              "expected_tone": "P",
+              "sources": [
+                "https://zh.wikisource.org/wiki/平水韻"
+              ],
+              "reading_basis": "web_table_with_glyph_candidates",
+              "glyph_evidence": {
+                "source": "https://raw.githubusercontent.com/BYVoid/OpenCC/178f05dbc5dbcedd09d4ab39d501094f4d9d8820/data/dictionary/STCharacters.txt",
+                "sha256": "a0ca1601c70648cf48b33c3c6210ccbecc5c7eead4b4c3daf76587ba2c03582b",
+                "candidates": [
+                  "周",
+                  "週",
+                  "賙"
+                ],
+                "missing_candidates": [
+                  "週"
+                ],
+                "candidate_memberships": [
+                  {
+                    "character": "周",
+                    "memberships": [
+                      {
+                        "tone": "P",
+                        "rhyme": "下平聲十一尤",
+                        "source": "https://zh.wikisource.org/wiki/平水韻"
+                      }
+                    ]
+                  },
+                  {
+                    "character": "週",
+                    "memberships": []
+                  },
+                  {
+                    "character": "賙",
+                    "memberships": [
+                      {
+                        "tone": "P",
+                        "rhyme": "下平聲十一尤",
+                        "source": "https://zh.wikisource.org/wiki/平水韻"
+                      }
+                    ]
+                  }
+                ],
+                "sense_selected": false
+              },
+              "status": "unknown",
+              "kind": "incomplete_glyph_candidates"
+            },
+            {
+              "line": 2,
+              "character": 4,
+              "text": "全",
+              "expected_tone": "P",
+              "sources": [
+                "https://zh.wikisource.org/wiki/平水韻"
+              ],
+              "reading_basis": "web_table",
+              "actual_tone": "P",
+              "rhyme_candidates": [
+                "下平聲一先"
+              ],
+              "kind": "tone",
+              "status": "pass"
+            },
+            {
+              "line": 2,
+              "character": 5,
+              "text": "未",
+              "expected_tone": "Z",
+              "sources": [
+                "https://zh.wikisource.org/wiki/平水韻"
+              ],
+              "reading_basis": "web_table",
+              "actual_tone": "Z",
+              "rhyme_candidates": [
+                "去聲五未"
+              ],
+              "kind": "tone",
+              "status": "pass"
+            },
+            {
+              "line": 2,
+              "character": 6,
+              "text": "肯",
+              "expected_tone": "Z",
+              "sources": [
+                "https://zh.wikisource.org/wiki/平水韻"
+              ],
+              "reading_basis": "web_table",
+              "actual_tone": "Z",
+              "rhyme_candidates": [
+                "上聲二十四迥"
+              ],
+              "kind": "tone",
+              "status": "pass"
+            },
+            {
+              "line": 2,
+              "character": 7,
+              "text": "休",
+              "expected_tone": "P",
+              "sources": [
+                "https://zh.wikisource.org/wiki/平水韻"
+              ],
+              "reading_basis": "web_table",
+              "actual_tone": "P",
+              "rhyme_candidates": [
+                "下平聲十一尤"
+              ],
+              "kind": "tone",
+              "status": "pass"
+            },
+            {
+              "line": 3,
+              "character": 1,
+              "text": "户",
+              "expected_tone": "Z",
+              "sources": [
+                "https://zh.wikisource.org/wiki/平水韻"
+              ],
+              "reading_basis": "web_table_with_glyph_candidates",
+              "glyph_evidence": {
+                "source": "https://raw.githubusercontent.com/BYVoid/OpenCC/178f05dbc5dbcedd09d4ab39d501094f4d9d8820/data/dictionary/STCharacters.txt",
+                "sha256": "a0ca1601c70648cf48b33c3c6210ccbecc5c7eead4b4c3daf76587ba2c03582b",
+                "candidates": [
+                  "戶"
+                ],
+                "missing_candidates": [],
+                "candidate_memberships": [
+                  {
+                    "character": "戶",
+                    "memberships": [
+                      {
+                        "tone": "Z",
+                        "rhyme": "上聲七麌",
+                        "source": "https://zh.wikisource.org/wiki/平水韻"
+                      }
+                    ]
+                  }
+                ],
+                "sense_selected": false
+              },
+              "actual_tone": "Z",
+              "rhyme_candidates": [
+                "上聲七麌"
+              ],
+              "kind": "tone",
+              "status": "pass"
+            },
+            {
+              "line": 3,
+              "character": 2,
+              "text": "外",
+              "expected_tone": "Z",
+              "sources": [
+                "https://zh.wikisource.org/wiki/平水韻"
+              ],
+              "reading_basis": "web_table",
+              "actual_tone": "Z",
+              "rhyme_candidates": [
+                "去聲九泰"
+              ],
+              "kind": "tone",
+              "status": "pass"
+            },
+            {
+              "line": 3,
+              "character": 3,
+              "text": "波",
+              "expected_tone": "P",
+              "sources": [
+                "https://zh.wikisource.org/wiki/平水韻"
+              ],
+              "reading_basis": "web_table",
+              "actual_tone": "P",
+              "rhyme_candidates": [
+                "下平聲五歌"
+              ],
+              "kind": "tone",
+              "status": "pass"
+            },
+            {
+              "line": 3,
+              "character": 4,
+              "text": "声",
+              "expected_tone": "P",
+              "sources": [
+                "https://zh.wikisource.org/wiki/平水韻"
+              ],
+              "reading_basis": "web_table_with_glyph_candidates",
+              "glyph_evidence": {
+                "source": "https://raw.githubusercontent.com/BYVoid/OpenCC/178f05dbc5dbcedd09d4ab39d501094f4d9d8820/data/dictionary/STCharacters.txt",
+                "sha256": "a0ca1601c70648cf48b33c3c6210ccbecc5c7eead4b4c3daf76587ba2c03582b",
+                "candidates": [
+                  "聲"
+                ],
+                "missing_candidates": [],
+                "candidate_memberships": [
+                  {
+                    "character": "聲",
+                    "memberships": [
+                      {
+                        "tone": "P",
+                        "rhyme": "下平聲八庚",
+                        "source": "https://zh.wikisource.org/wiki/平水韻"
+                      }
+                    ]
+                  }
+                ],
+                "sense_selected": false
+              },
+              "actual_tone": "P",
+              "rhyme_candidates": [
+                "下平聲八庚"
+              ],
+              "kind": "tone",
+              "status": "pass"
+            },
+            {
+              "line": 3,
+              "character": 5,
+              "text": "都",
+              "expected_tone": "P",
+              "sources": [
+                "https://zh.wikisource.org/wiki/平水韻"
+              ],
+              "reading_basis": "web_table",
+              "actual_tone": "P",
+              "rhyme_candidates": [
+                "上平聲七虞"
+              ],
+              "kind": "tone",
+              "status": "pass"
+            },
+            {
+              "line": 3,
+              "character": 6,
+              "text": "不",
+              "expected_tone": "Z",
+              "sources": [
+                "https://zh.wikisource.org/wiki/平水韻"
+              ],
+              "reading_basis": "web_table",
+              "status": "unknown",
+              "kind": "ambiguous_reading"
+            },
+            {
+              "line": 3,
+              "character": 7,
+              "text": "问",
+              "expected_tone": "Z",
+              "sources": [
+                "https://zh.wikisource.org/wiki/平水韻"
+              ],
+              "reading_basis": "web_table_with_glyph_candidates",
+              "glyph_evidence": {
+                "source": "https://raw.githubusercontent.com/BYVoid/OpenCC/178f05dbc5dbcedd09d4ab39d501094f4d9d8820/data/dictionary/STCharacters.txt",
+                "sha256": "a0ca1601c70648cf48b33c3c6210ccbecc5c7eead4b4c3daf76587ba2c03582b",
+                "candidates": [
+                  "問"
+                ],
+                "missing_candidates": [],
+                "candidate_memberships": [
+                  {
+                    "character": "問",
+                    "memberships": [
+                      {
+                        "tone": "Z",
+                        "rhyme": "去聲十三問",
+                        "source": "https://zh.wikisource.org/wiki/平水韻"
+                      }
+                    ]
+                  }
+                ],
+                "sense_selected": false
+              },
+              "actual_tone": "Z",
+              "rhyme_candidates": [
+                "去聲十三問"
+              ],
+              "kind": "tone",
+              "status": "pass"
+            },
+            {
+              "line": 4,
+              "character": 1,
+              "text": "虚",
+              "expected_tone": "P",
+              "sources": [
+                "https://zh.wikisource.org/wiki/平水韻"
+              ],
+              "reading_basis": "web_table_with_glyph_candidates",
+              "glyph_evidence": {
+                "source": "https://raw.githubusercontent.com/BYVoid/OpenCC/178f05dbc5dbcedd09d4ab39d501094f4d9d8820/data/dictionary/STCharacters.txt",
+                "sha256": "a0ca1601c70648cf48b33c3c6210ccbecc5c7eead4b4c3daf76587ba2c03582b",
+                "candidates": [
+                  "虛"
+                ],
+                "missing_candidates": [],
+                "candidate_memberships": [
+                  {
+                    "character": "虛",
+                    "memberships": [
+                      {
+                        "tone": "P",
+                        "rhyme": "上平聲六魚",
+                        "source": "https://zh.wikisource.org/wiki/平水韻"
+                      }
+                    ]
+                  }
+                ],
+                "sense_selected": false
+              },
+              "actual_tone": "P",
+              "rhyme_candidates": [
+                "上平聲六魚"
+              ],
+              "kind": "tone",
+              "status": "pass"
+            },
+            {
+              "line": 4,
+              "character": 2,
+              "text": "前",
+              "expected_tone": "P",
+              "sources": [
+                "https://zh.wikisource.org/wiki/平水韻"
+              ],
+              "reading_basis": "web_table",
+              "actual_tone": "P",
+              "rhyme_candidates": [
+                "下平聲一先"
+              ],
+              "kind": "tone",
+              "status": "pass"
+            },
+            {
+              "line": 4,
+              "character": 3,
+              "text": "席",
+              "expected_tone": "Z",
+              "sources": [
+                "https://zh.wikisource.org/wiki/平水韻"
+              ],
+              "reading_basis": "web_table_with_glyph_candidates",
+              "glyph_evidence": {
+                "source": "https://raw.githubusercontent.com/BYVoid/OpenCC/178f05dbc5dbcedd09d4ab39d501094f4d9d8820/data/dictionary/STCharacters.txt",
+                "sha256": "a0ca1601c70648cf48b33c3c6210ccbecc5c7eead4b4c3daf76587ba2c03582b",
+                "candidates": [
+                  "席",
+                  "蓆"
+                ],
+                "missing_candidates": [],
+                "candidate_memberships": [
+                  {
+                    "character": "席",
+                    "memberships": [
+                      {
+                        "tone": "Z",
+                        "rhyme": "入聲十一陌",
+                        "source": "https://zh.wikisource.org/wiki/平水韻"
+                      }
+                    ]
+                  },
+                  {
+                    "character": "蓆",
+                    "memberships": [
+                      {
+                        "tone": "Z",
+                        "rhyme": "入聲十一陌",
+                        "source": "https://zh.wikisource.org/wiki/平水韻"
+                      }
+                    ]
+                  }
+                ],
+                "sense_selected": false
+              },
+              "actual_tone": "Z",
+              "rhyme_candidates": [
+                "入聲十一陌"
+              ],
+              "kind": "tone",
+              "status": "pass"
+            },
+            {
+              "line": 4,
+              "character": 4,
+              "text": "处",
+              "expected_tone": "Z",
+              "sources": [
+                "https://zh.wikisource.org/wiki/平水韻"
+              ],
+              "reading_basis": "web_table_with_glyph_candidates",
+              "glyph_evidence": {
+                "source": "https://raw.githubusercontent.com/BYVoid/OpenCC/178f05dbc5dbcedd09d4ab39d501094f4d9d8820/data/dictionary/STCharacters.txt",
+                "sha256": "a0ca1601c70648cf48b33c3c6210ccbecc5c7eead4b4c3daf76587ba2c03582b",
+                "candidates": [
+                  "處"
+                ],
+                "missing_candidates": [],
+                "candidate_memberships": [
+                  {
+                    "character": "處",
+                    "memberships": [
+                      {
+                        "tone": "Z",
+                        "rhyme": "上聲六語",
+                        "source": "https://zh.wikisource.org/wiki/平水韻"
+                      },
+                      {
+                        "tone": "Z",
+                        "rhyme": "去聲六御",
+                        "source": "https://zh.wikisource.org/wiki/平水韻"
+                      }
+                    ]
+                  }
+                ],
+                "sense_selected": false
+              },
+              "actual_tone": "Z",
+              "rhyme_candidates": [
+                "上聲六語",
+                "去聲六御"
+              ],
+              "kind": "tone",
+              "status": "pass"
+            },
+            {
+              "line": 4,
+              "character": 5,
+              "text": "问",
+              "expected_tone": "Z",
+              "sources": [
+                "https://zh.wikisource.org/wiki/平水韻"
+              ],
+              "reading_basis": "web_table_with_glyph_candidates",
+              "glyph_evidence": {
+                "source": "https://raw.githubusercontent.com/BYVoid/OpenCC/178f05dbc5dbcedd09d4ab39d501094f4d9d8820/data/dictionary/STCharacters.txt",
+                "sha256": "a0ca1601c70648cf48b33c3c6210ccbecc5c7eead4b4c3daf76587ba2c03582b",
+                "candidates": [
+                  "問"
+                ],
+                "missing_candidates": [],
+                "candidate_memberships": [
+                  {
+                    "character": "問",
+                    "memberships": [
+                      {
+                        "tone": "Z",
+                        "rhyme": "去聲十三問",
+                        "source": "https://zh.wikisource.org/wiki/平水韻"
+                      }
+                    ]
+                  }
+                ],
+                "sense_selected": false
+              },
+              "actual_tone": "Z",
+              "rhyme_candidates": [
+                "去聲十三問"
+              ],
+              "kind": "tone",
+              "status": "pass"
+            },
+            {
+              "line": 4,
+              "character": 6,
+              "text": "何",
+              "expected_tone": "P",
+              "sources": [
+                "https://zh.wikisource.org/wiki/平水韻"
+              ],
+              "reading_basis": "web_table",
+              "actual_tone": "P",
+              "rhyme_candidates": [
+                "下平聲五歌"
+              ],
+              "kind": "tone",
+              "status": "pass"
+            },
+            {
+              "line": 4,
+              "character": 7,
+              "text": "求",
+              "expected_tone": "P",
+              "sources": [
+                "https://zh.wikisource.org/wiki/平水韻"
+              ],
+              "reading_basis": "web_table",
+              "actual_tone": "P",
+              "rhyme_candidates": [
+                "下平聲十一尤"
+              ],
+              "kind": "tone",
+              "status": "pass"
+            },
+            {
+              "kind": "rhyme",
+              "status": "pass",
+              "groups": [
+                "下平聲十一尤",
+                "下平聲十一尤"
+              ],
+              "positions": [
+                {
+                  "line": 2,
+                  "character": 7,
+                  "text": "休",
+                  "resolved_group": "下平聲十一尤"
+                },
+                {
+                  "line": 4,
+                  "character": 7,
+                  "text": "求",
+                  "resolved_group": "下平聲十一尤"
+                }
+              ]
+            }
+          ],
+          "scope": "selected_basic_target_against_web_main_table"
+        },
+        "metrical_feedback": {
+          "status": "unknown",
+          "rule_source": "https://www.gongfa.com/wanglishilv.htm",
+          "feedback_protocol": "metrical-feedback-0.2",
+          "line_targets": [
+            {
+              "line": 1,
+              "current_text": "焚香再拜祈洪福",
+              "required_tones": "PPZZPPZ",
+              "required_tones_chinese": "平／平／仄／仄／平／平／仄"
+            },
+            {
+              "line": 2,
+              "current_text": "祷语周全未肯休",
+              "required_tones": "ZZPPZZP",
+              "required_tones_chinese": "仄／仄／平／平／仄／仄／平"
+            },
+            {
+              "line": 3,
+              "current_text": "户外波声都不问",
+              "required_tones": "ZZPPPZZ",
+              "required_tones_chinese": "仄／仄／平／平／平／仄／仄"
+            },
+            {
+              "line": 4,
+              "current_text": "虚前席处问何求",
+              "required_tones": "PPZZZPP",
+              "required_tones_chinese": "平／平／仄／仄／仄／平／平"
+            }
+          ],
+          "rhyme_lines_1based": [
+            2,
+            4
+          ],
+          "scope": "selected_basic_target_against_web_main_table",
+          "findings_to_review": [
+            {
+              "line": 2,
+              "character": 3,
+              "text": "周",
+              "expected_tone": "P",
+              "sources": [
+                "https://zh.wikisource.org/wiki/平水韻"
+              ],
+              "reading_basis": "web_table_with_glyph_candidates",
+              "glyph_evidence": {
+                "source": "https://raw.githubusercontent.com/BYVoid/OpenCC/178f05dbc5dbcedd09d4ab39d501094f4d9d8820/data/dictionary/STCharacters.txt",
+                "sha256": "a0ca1601c70648cf48b33c3c6210ccbecc5c7eead4b4c3daf76587ba2c03582b",
+                "candidates": [
+                  "周",
+                  "週",
+                  "賙"
+                ],
+                "missing_candidates": [
+                  "週"
+                ],
+                "candidate_memberships": [
+                  {
+                    "character": "周",
+                    "memberships": [
+                      {
+                        "tone": "P",
+                        "rhyme": "下平聲十一尤",
+                        "source": "https://zh.wikisource.org/wiki/平水韻"
+                      }
+                    ]
+                  },
+                  {
+                    "character": "週",
+                    "memberships": []
+                  },
+                  {
+                    "character": "賙",
+                    "memberships": [
+                      {
+                        "tone": "P",
+                        "rhyme": "下平聲十一尤",
+                        "source": "https://zh.wikisource.org/wiki/平水韻"
+                      }
+                    ]
+                  }
+                ],
+                "sense_selected": false
+              },
+              "status": "unknown",
+              "kind": "incomplete_glyph_candidates"
+            },
+            {
+              "line": 3,
+              "character": 6,
+              "text": "不",
+              "expected_tone": "Z",
+              "sources": [
+                "https://zh.wikisource.org/wiki/平水韻"
+              ],
+              "reading_basis": "web_table",
+              "status": "unknown",
+              "kind": "ambiguous_reading"
+            }
+          ],
+          "confirmed_tone_positions": [
+            {
+              "line": 1,
+              "character": 1,
+              "tone": "P"
+            },
+            {
+              "line": 1,
+              "character": 2,
+              "tone": "P"
+            },
+            {
+              "line": 1,
+              "character": 3,
+              "tone": "Z"
+            },
+            {
+              "line": 1,
+              "character": 4,
+              "tone": "Z"
+            },
+            {
+              "line": 1,
+              "character": 5,
+              "tone": "P"
+            },
+            {
+              "line": 1,
+              "character": 6,
+              "tone": "P"
+            },
+            {
+              "line": 1,
+              "character": 7,
+              "tone": "Z"
+            },
+            {
+              "line": 2,
+              "character": 1,
+              "tone": "Z"
+            },
+            {
+              "line": 2,
+              "character": 2,
+              "tone": "Z"
+            },
+            {
+              "line": 2,
+              "character": 4,
+              "tone": "P"
+            },
+            {
+              "line": 2,
+              "character": 5,
+              "tone": "Z"
+            },
+            {
+              "line": 2,
+              "character": 6,
+              "tone": "Z"
+            },
+            {
+              "line": 2,
+              "character": 7,
+              "tone": "P"
+            },
+            {
+              "line": 3,
+              "character": 1,
+              "tone": "Z"
+            },
+            {
+              "line": 3,
+              "character": 2,
+              "tone": "Z"
+            },
+            {
+              "line": 3,
+              "character": 3,
+              "tone": "P"
+            },
+            {
+              "line": 3,
+              "character": 4,
+              "tone": "P"
+            },
+            {
+              "line": 3,
+              "character": 5,
+              "tone": "P"
+            },
+            {
+              "line": 3,
+              "character": 7,
+              "tone": "Z"
+            },
+            {
+              "line": 4,
+              "character": 1,
+              "tone": "P"
+            },
+            {
+              "line": 4,
+              "character": 2,
+              "tone": "P"
+            },
+            {
+              "line": 4,
+              "character": 3,
+              "tone": "Z"
+            },
+            {
+              "line": 4,
+              "character": 4,
+              "tone": "Z"
+            },
+            {
+              "line": 4,
+              "character": 5,
+              "tone": "Z"
+            },
+            {
+              "line": 4,
+              "character": 6,
+              "tone": "P"
+            },
+            {
+              "line": 4,
+              "character": 7,
+              "tone": "P"
+            }
+          ],
+          "instruction": "P为平、Z为仄。failed是所选谱与当前资料下明确不符，修改时保护其他已通过位置并兼顾诗意。unknown仅表示缺字或读音、归部未决，不等于错字，不要为消除unknown而机械换字；不得自行选择合谱读音冒充语境核验。每稿仍须重新检查；不构成完整合律认证。"
+        }
+      },
+      "original_prompt": "写七绝一首：来访者郑重求教，却只问祈福之事，不问近在眼前的水患。至少一处用典。",
+      "metrical_target": {
+        "id": "ping_no_rhyme",
+        "tones": [
+          "PPZZPPZ",
+          "ZZPPZZP",
+          "ZZPPPZZ",
+          "PPZZZPP"
+        ],
+        "rhyme_lines_1based": [
+          2,
+          4
+        ],
+        "source": "https://www.gongfa.com/wanglishilv.htm",
+        "scope": "exact_basic_target",
+        "limitations": [
+          "只要求本次生成遵循基本谱，不代表其他合法变格均出律",
+          "首句同韵；不在此目标内开放邻韵或拗救",
+          "P为平、Z为仄，须按所选旧韵辨音"
+        ]
+      }
+    },
+    "settings": {
+      "thinking": "enabled",
+      "max_tokens": 16384
+    },
+    "model": "deepseek-reasoner"
+  },
+  "response": {
+    "content": "{\"title\":\"问福\",\"lines\":[\"焚香再拜祈洪福\",\"请教殷勤未肯休\",\"汉帝求神前席在\",\"宾来水涨不曾忧\"]}",
+    "usage": {
+      "prompt_tokens": 14538,
+      "completion_tokens": 13322,
+      "total_tokens": 27860,
+      "prompt_tokens_details": {
+        "cached_tokens": 768
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 13282
+      },
+      "prompt_cache_hit_tokens": 768,
+      "prompt_cache_miss_tokens": 13770
+    },
+    "request_settings": {
+      "max_tokens": 16384,
+      "response_format": "json_object",
+      "thinking": "enabled",
+      "temperature": "service_default"
+    },
+    "provider": {
+      "id": "9129ebbf-b38f-4189-b88a-3ea3ccad9bd5",
+      "model": "deepseek-flash",
+      "created": 1795799468,
+      "started_utc": "2026-11-27T17:11:07.781627+00:00",
+      "base_url": "https://api.deepseek.com"
+    }
+  }
+}

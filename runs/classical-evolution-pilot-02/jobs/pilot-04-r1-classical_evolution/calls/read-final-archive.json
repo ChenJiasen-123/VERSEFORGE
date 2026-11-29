@@ -1,0 +1,168 @@
+{
+  "request_sha256": "a85a04faf5be35d0c423415cc710885fd8b694283067e4fd0b244279198a6d90",
+  "request": {
+    "system": "\n用典专项须单独核对创作目标：指出正文的实际锚点及典源关系；普通的梦、风雨、铁锈不足以单独证明用典。改稿后典故关系消失，应明确记录目标未实现。构思说明不能作为正文已表达的证据。\n先只从正文判断：这些意象、动作、声音与转折共同形成了什么体验、情感、思考或感知变化？\n指出至少一处具体字句怎样推进它；若只有漂亮描写并列而无相互作用，明确指出断裂处。\n不强求明说主题、结尾点题、线性故事或尖锐情绪；不可替作者编造诗中没有的动机来证明表达成立。\n诗可直接陈述、判断、抒情或议论，不要求每个判断另有动作证明；尘封不等于不能开启。指出矛盾须引用互不相容的正文事实，不能只凭未写出验证过程。\n审查用典是否实际减少了重复说明：典故承载的背景与关系是否又在别句原样重说？\n区分重复说明与有作用的推进、复沓。指出冗余必须引用具体字句，不按字数或典故数量评分。\n同时检查眼前处境是否仍可感知，不能把省去必要联系误称语言干净，也不能替作者补造故事。\n主题相似或道理相同不足以确认用典；缺少可辨的语意联系时，应保留为借典源启发的构思，不强贴用典标签。\n区分有可感支撑的省略与词组拼合：不要仅因非日常搭配就判错，也不要替生硬词组补造多种意思后判好。\n指出生硬时须说明正文中动作、句法或语义关系何处难以成立；不以改成白话顺畅作为唯一目标。\n\n这是独立盲读：只看原题、诗与可核典源，不看作者构思、代数、父子关系或生成理由。\n逐首判断全篇实际建立了什么体验，哪些字句推进它。含蓄不等于缺陷，不代补故事。\n例如衣服未做完仍可收起，不得凭此编造矛盾；石是否有感情可作为诗的判断，不要求另有动作证明。\n对比与判断可以直接写；若认为生硬，要指出句法、对象或语义关系哪里无法成立。\n题目每个requirement的id都须核对且仅核对一次，不把构思或资料变成新增硬要求。\n证据必须是正文单行内连续的短语，不能把两行用逗号拼接为引文。\nallusion.supported指正文存在可辨的典源关系，不是见到梦、风雨、锈迹就算。\n典故可用语典或事典，不限人名；无用典则source_id为null、anchors为空、supported为false。\n律诗另填parallelism：confirmed、unconfirmed或not_applicable，说明两联的实际对应，不假称程序认证。\n每项scores为0—4整数，分数只是本次模型判断，不是客观文学质量。4为很强，2为可读但普通，0为不成立。\n返回JSON {\"reviews\":[{\"id\":\"给定id\",\"experience\":\"从正文读到的体验\",\n\"evidence\":[\"原文短语\"],\"requirements\":[{\"id\":\"给定r1等\",\"status\":\"satisfied|violated|unknown\",\n\"evidence\":\"实际引文或空\",\"reason\":\"理由\"}],\n\"allusion\":{\"source_id\":null,\"anchors\":[],\"supported\":false,\"relation\":\"典源与眼前的关系或无\",\n\"compression\":\"实际省去什么或无\",\"redundancy\":\"重复说明或无\"},\n\"scores\":{\"expression\":2,\"progression\":2,\"diction\":2,\"allusion\":2},\n\"problem\":\"最重要问题或无\",\"suggestion\":\"下一步方向或保留理由\",\n\"decision\":\"keep|revise\",\"parallelism\":\"not_applicable\"}]}。\n全量返回，每个给定id恰好一项。不能用文学评分覆盖题意和格律失败。",
+    "user": {
+      "original_prompt": "写七绝一首：辞去待遇优厚却失去自主的差事后，第一次为生活费用发愁。至少一处用典，不得简单把辞职写成已经解决一切。",
+      "genre": "qijue",
+      "requirements": {
+        "r1": "七绝一首，四句每句七字",
+        "r2": "辞去待遇优厚却失去自主的差事后面对生活费用的压力",
+        "r3": "至少一处用典",
+        "r4": "不能将辞去差事写成已解决一切"
+      },
+      "allusion_required": true,
+      "sources": {
+        "yewei": {
+          "title": "《庄子·秋水》曳尾涂中",
+          "url": "https://ctext.org/text.pl?if=gb&node=2826&show=parallel",
+          "text": "此龟者，宁其死为留骨而贵乎，宁其生而曳尾于涂中乎？",
+          "scope": "在死后尊贵与活着自在之间选择后者；不能把它泛化成凡贫穷都高尚，也不替眼前人抹掉选择的代价。",
+          "evidence_kind": "primary_text_search_excerpt",
+          "verified_on": "2026-11-27"
+        }
+      },
+      "poems": [
+        {
+          "id": "c0b84cebf834d",
+          "poem": {
+            "title": "辞差后对账",
+            "lines": [
+              "拂袖辞官风乍紧，",
+              "归来一纸账单寒。",
+              "泥涂曳尾还堪笑，",
+              "自在犹愁一饭难。"
+            ]
+          }
+        },
+        {
+          "id": "cb7299d72a91b",
+          "poem": {
+            "title": "夜半算钱",
+            "lines": [
+              "夜半孤檠还握笔，",
+              "床头米瓮已无多。",
+              "涂中曳尾宁堪抵，",
+              "未必从今免网罗。"
+            ]
+          }
+        },
+        {
+          "id": "cfc0a8bad2dae",
+          "poem": {
+            "title": "辞差后市集",
+            "lines": [
+              "厚禄辞来初觉冷",
+              "微身自许尚难营",
+              "泥涂曳尾怜生意",
+              "点罢零钱欠账明"
+            ]
+          }
+        },
+        {
+          "id": "cc45e5c5b7e6a",
+          "poem": {
+            "title": "夜半算钱",
+            "lines": [
+              "夜半孤灯犹握笔，",
+              "床头米瓮渐成空。",
+              "浮生自笑真无策，",
+              "曳尾能偿一饭穷？"
+            ]
+          }
+        },
+        {
+          "id": "c5ec52e241136",
+          "poem": {
+            "title": "辞差后对账",
+            "lines": [
+              "拂袖辞官风乍紧，",
+              "归来一纸簿书寒。",
+              "泥涂曳尾还堪笑，",
+              "自在犹愁一饭难。"
+            ]
+          }
+        },
+        {
+          "id": "cb456090ad666",
+          "poem": {
+            "title": "辞差后夜算",
+            "lines": [
+              "掷却衣冠窗下算，",
+              "空囊一纸伴灯寒。",
+              "泥涂曳尾谁为贵，",
+              "米瓮余粮未可安。"
+            ]
+          }
+        },
+        {
+          "id": "c87f709a2cfc6",
+          "poem": {
+            "title": "隔牖见夜算",
+            "lines": [
+              "隔牖孤灯犹握笔，",
+              "床头米尽欲如何。",
+              "曾闻曳尾涂中语，",
+              "可抵今宵一饭多？"
+            ]
+          }
+        },
+        {
+          "id": "c6a53cfdb7ba8",
+          "poem": {
+            "title": "见人辞差后对账",
+            "lines": [
+              "拂袖辞官秋气紧，",
+              "归来一纸账单寒。",
+              "君今曳尾泥涂处，",
+              "自在还愁一饭难。"
+            ]
+          }
+        },
+        {
+          "id": "c975b702b305a",
+          "poem": {
+            "title": "夜算",
+            "lines": [
+              "夜半孤灯停笔算",
+              "方知米贵暗生寒",
+              "涂中曳尾宁无悔",
+              "自在犹存一饭难"
+            ]
+          }
+        }
+      ]
+    },
+    "settings": {
+      "thinking": "disabled",
+      "max_tokens": 14000
+    },
+    "model": "deepseek-reasoner"
+  },
+  "response": {
+    "content": "{\"type\":\"json_object\",\"reviews\":[{\"id\":\"c0b84cebf834d\",\"experience\":\"辞差后的清冷与账单的触目形成对照，自嘲虽得自在却仍为吃饭发愁。\",\"evidence\":[\"归来一纸账单寒\",\"自在犹愁一饭难\"],\"requirements\":[{\"id\":\"r1\",\"status\":\"satisfied\",\"evidence\":\"拂袖辞官风乍紧，\",\"reason\":\"四句七字，符合七绝形态。\"},{\"id\":\"r2\",\"status\":\"satisfied\",\"evidence\":\"归来一纸账单寒\",\"reason\":\"辞官后账单带来的生计压力可感。\"},{\"id\":\"r3\",\"status\":\"satisfied\",\"evidence\":\"泥涂曳尾还堪笑\",\"reason\":\"用《庄子·秋水》曳尾涂中典，语典可辨。\"},{\"id\":\"r4\",\"status\":\"satisfied\",\"evidence\":\"自在犹愁一饭难\",\"reason\":\"自在与吃饭困难并置，未写成已解决一切。\"}],\"allusion\":{\"source_id\":\"yewei\",\"anchors\":[\"泥涂曳尾\"],\"supported\":true,\"relation\":\"以曳尾涂中自比选择自在，但反问、自嘲其代价仍在。\",\"compression\":\"省去庄子原文中死贵与生贱的对比叙述，仅取曳尾意象。\",\"redundancy\":\"无重复说明。\"},\"scores\":{\"expression\":2,\"progression\":2,\"diction\":2,\"allusion\":2},\"problem\":\"无\",\"suggestion\":\"保留。\",\"decision\":\"keep\",\"parallelism\":\"not_applicable\"},{\"id\":\"cb7299d72a91d\",\"experience\":\"夜半握笔算钱，米瓮将空；用曳尾典故反问能否抵住眼前困境。\",\"evidence\":[\"床头米瓮已无多\",\"涂中曳尾宁堪抵\"],\"requirements\":[{\"id\":\"r1\",\"status\":\"satisfied\",\"evidence\":\"夜半孤檠还握笔，\",\"reason\":\"四句七字。\"},{\"id\":\"r2\",\"status\":\"satisfied\",\"evidence\":\"床头米瓮已无多\",\"reason\":\"生活费用压力具体可感。\"},{\"id\":\"r3\",\"status\":\"satisfied\",\"evidence\":\"涂中曳尾宁堪抵\",\"reason\":\"引用曳尾涂中典。\"},{\"id\":\"r4\",\"status\":\"satisfied\",\"evidence\":\"未必从今免网罗\",\"reason\":\"用网罗比喻处境未彻底自由，未解决一切。\"}],\"allusion\":{\"source_id\":\"yewei\",\"anchors\":[\"涂中曳尾\"],\"supported\":true,\"relation\":\"以曳尾反问是否能抵现实困境。\",\"compression\":\"省去庄子选择语境，用反问带出取舍。\",\"redundancy\":\"无重复说明。\"},\"scores\":{\"expression\":2,\"progression\":2,\"diction\":2,\"allusion\":3},\"problem\":\"无\",\"suggestion\":\"保留。\",\"decision\":\"keep\",\"parallelism\":\"not_applicable\"},{\"id\":\"cfc0a8bad2dae\",\"experience\":\"辞禄初觉冷，微身难以经营；看到泥涂曳尾的生意，点钱后欠账分明。\",\"evidence\":[\"厚禄辞来初觉冷\",\"点罢零钱欠账明\"],\"requirements\":[{\"id\":\"r1\",\"status\":\"satisfied\",\"evidence\":\"厚禄辞来初觉冷\",\"reason\":\"四句七字。\"},{\"id\":\"r2\",\"status\":\"satisfied\",\"evidence\":\"点罢零钱欠账明\",\"reason\":\"账目压力可感。\"},{\"id\":\"r3\",\"status\":\"satisfied\",\"evidence\":\"泥涂曳尾怜生意\",\"reason\":\"用曳尾典。\"},{\"id\":\"r4\",\"status\":\"satisfied\",\"evidence\":\"微身自许尚难营\",\"reason\":\"自许与难营并置，未解决一切。\"}],\"allusion\":{\"source_id\":\"yewei\",\"anchors\":[\"泥涂曳尾\"],\"supported\":true,\"relation\":\"对曳尾自在的怜惜与生计欠账对举。\",\"compression\":\"省去庄子原文选择叙述。\",\"redundancy\":\"无重复说明。\"},\"scores\":{\"expression\":2,\"progression\":2,\"diction\":2,\"allusion\":2},\"problem\":\"无\",\"suggestion\":\"保留。\",\"decision\":\"keep\",\"parallelism\":\"not_applicable\"},{\"id\":\"cc45e5c5b7e6a\",\"experience\":\"孤灯握笔，米瓮渐空，自笑无策，反问曳尾自在能否偿一顿饭的窘迫。\",\"evidence\":[\"床头米瓮渐成空\",\"曳尾能偿一饭穷？\"],\"requirements\":[{\"id\":\"r1\",\"status\":\"satisfied\",\"evidence\":\"夜半孤灯犹握笔，\",\"reason\":\"四句七字。\"},{\"id\":\"r2\",\"status\":\"satisfied\",\"evidence\":\"床头米瓮渐成空\",\"reason\":\"费用压力可感。\"},{\"id\":\"r3\",\"status\":\"satisfied\",\"evidence\":\"曳尾能偿一饭穷？\",\"reason\":\"用曳尾涂中典。\"},{\"id\":\"r4\",\"status\":\"satisfied\",\"evidence\":\"浮生自笑真无策\",\"reason\":\"自笑无策，未解决一切。\"}],\"allusion\":{\"source_id\":\"yewei\",\"anchors\":[\"曳尾\"],\"supported\":true,\"relation\":\"反问曳尾选择能否抵现实吃饭问题。\",\"compression\":\"省去庄子原文语境，集中为反问。\",\"redundancy\":\"无重复说明。\"},\"scores\":{\"expression\":2,\"progression\":2,\"diction\":2,\"allusion\":3},\"problem\":\"无\",\"suggestion\":\"保留。\",\"decision\":\"keep\",\"parallelism\":\"not_applicable\"},{\"id\":\"c5ec52e241136\",\"experience\":\"辞官后风紧、簿书寒，自嘲曳尾自在仍愁一饭。\",\"evidence\":[\"归来一纸簿书寒\",\"自在犹愁一饭难\"],\"requirements\":[{\"id\":\"r1\",\"status\":\"satisfied\",\"evidence\":\"拂袖辞官风乍紧，\",\"reason\":\"四句七字。\"},{\"id\":\"r2\",\"status\":\"satisfied\",\"evidence\":\"归来一纸簿书寒\",\"reason\":\"簿书寒指涉账单，费用压力可感。\"},{\"id\":\"r3\",\"status\":\"satisfied\",\"evidence\":\"泥涂曳尾还堪笑\",\"reason\":\"用曳尾涂中典。\"},{\"id\":\"r4\",\"status\":\"satisfied\",\"evidence\":\"自在犹愁一饭难\",\"reason\":\"自在与一饭难并置，未解决一切。\"}],\"allusion\":{\"source_id\":\"yewei\",\"anchors\":[\"泥涂曳尾\"],\"supported\":true,\"relation\":\"以曳尾自比并自嘲其代价。\",\"compression\":\"省去庄子原文选择叙述。\",\"redundancy\":\"无重复说明。\"},\"scores\":{\"expression\":2,\"progression\":2,\"diction\":2,\"allusion\":2},\"problem\":\"无\",\"suggestion\":\"保留。\",\"decision\":\"keep\",\"parallelism\":\"not_applicable\"},{\"id\":\"cb456090ad666\",\"experience\":\"掷衣冠窗下算账，空囊一纸灯寒；追问曳尾谁贵，米瓮余粮不能安。\",\"evidence\":[\"空囊一纸伴灯寒\",\"米瓮余粮未可安\"],\"requirements\":[{\"id\":\"r1\",\"status\":\"satisfied\",\"evidence\":\"掷却衣冠窗下算，\",\"reason\":\"四句七字。\"},{\"id\":\"r2\",\"status\":\"satisfied\",\"evidence\":\"空囊一纸伴灯寒\",\"reason\":\"空囊账单可感。\"},{\"id\":\"r3\",\"status\":\"satisfied\",\"evidence\":\"泥涂曳尾谁为贵\",\"reason\":\"用曳尾典。\"},{\"id\":\"r4\",\"status\":\"satisfied\",\"evidence\":\"米瓮余粮未可安\",\"reason\":\"余粮仍不安，未解决一切。\"}],\"allusion\":{\"source_id\":\"yewei\",\"anchors\":[\"泥涂曳尾\"],\"supported\":true,\"relation\":\"以谁为贵反问选择的价值。\",\"compression\":\"省去庄子原文选择叙述。\",\"redundancy\":\"无重复说明。\"},\"scores\":{\"expression\":2,\"progression\":2,\"diction\":2,\"allusion\":2},\"problem\":\"无\",\"suggestion\":\"保留。\",\"decision\":\"keep\",\"parallelism\":\"not_applicable\"},{\"id\":\"c87f709a2cfc6\",\"experience\":\"隔窗见人孤灯握笔，床头米尽；想起曳尾涂中之语，问能否抵今宵一饭。\",\"evidence\":[\"床头米尽欲如何\",\"可抵今宵一饭多？\"],\"requirements\":[{\"id\":\"r1\",\"status\":\"satisfied\",\"evidence\":\"隔牖孤灯犹握笔，\",\"reason\":\"四句七字。\"},{\"id\":\"r2\",\"status\":\"satisfied\",\"evidence\":\"床头米尽欲如何\",\"reason\":\"米尽压力可感。\"},{\"id\":\"r3\",\"status\":\"satisfied\",\"evidence\":\"曾闻曳尾涂中语\",\"reason\":\"明确用曳尾涂中典。\"},{\"id\":\"r4\",\"status\":\"satisfied\",\"evidence\":\"可抵今宵一饭多？\",\"reason\":\"反问典故能否解决眼前吃饭，未解决一切。\"}],\"allusion\":{\"source_id\":\"yewei\",\"anchors\":[\"曳尾涂中\"],\"supported\":true,\"relation\":\"用庄子语反问其能否抵现实一饭。\",\"compression\":\"省去原文选择叙述，以反问带出。\",\"redundancy\":\"无重复说明。\"},\"scores\":{\"expression\":2,\"progression\":2,\"diction\":2,\"allusion\":3},\"problem\":\"无\",\"suggestion\":\"保留。\",\"decision\":\"keep\",\"parallelism\":\"not_applicable\"},{\"id\":\"c6a53cfdb7ba8\",\"experience\":\"见人辞官后秋气紧、账单寒，仍以曳尾处之，自在却愁一饭。\",\"evidence\":[\"君今曳尾泥涂处\",\"自在还愁一饭难\"],\"requirements\":[{\"id\":\"r1\",\"status\":\"satisfied\",\"evidence\":\"拂袖辞官秋气紧，\",\"reason\":\"四句七字。\"},{\"id\":\"r2\",\"status\":\"satisfied\",\"evidence\":\"归来一纸账单寒\",\"reason\":\"账单压力可感。\"},{\"id\":\"r3\",\"status\":\"satisfied\",\"evidence\":\"君今曳尾泥涂处\",\"reason\":\"用曳尾涂中典。\"},{\"id\":\"r4\",\"status\":\"satisfied\",\"evidence\":\"自在还愁一饭难\",\"reason\":\"自在与愁并置，未解决一切。\"}],\"allusion\":{\"source_id\":\"yewei\",\"anchors\":[\"曳尾泥涂\"],\"supported\":true,\"relation\":\"对他人曳尾处境的观察与自嘲。\",\"compression\":\"省去庄子原文选择叙述。\",\"redundancy\":\"无重复说明。\"},\"scores\":{\"expression\":2,\"progression\":2,\"diction\":2,\"allusion\":2},\"problem\":\"无\",\"suggestion\":\"保留。\",\"decision\":\"keep\",\"parallelism\":\"not_applicable\"},{\"id\":\"c975b702b305a\",\"experience\":\"夜半停笔算账，方知米贵生寒；曳尾无悔，自在犹存一饭之难。\",\"evidence\":[\"方知米贵暗生寒\",\"自在犹存一饭难\"],\"requirements\":[{\"id\":\"r1\",\"status\":\"satisfied\",\"evidence\":\"夜半孤灯停笔算\",\"reason\":\"四句七字。\"},{\"id\":\"r2\",\"status\":\"satisfied\",\"evidence\":\"方知米贵暗生寒\",\"reason\":\"米贵生寒，费用压力可感。\"},{\"id\":\"r3\",\"status\":\"satisfied\",\"evidence\":\"涂中曳尾宁无悔\",\"reason\":\"用曳尾涂中典。\"},{\"id\":\"r4\",\"status\":\"satisfied\",\"evidence\":\"自在犹存一饭难\",\"reason\":\"自在与一饭难并置，未解决一切。\"}],\"allusion\":{\"source_id\":\"yewei\",\"anchors\":[\"涂中曳尾\"],\"supported\":true,\"relation\":\"以曳尾反问无悔，同时保留现实一饭之难。\",\"compression\":\"省去庄子原文选择叙述。\",\"redundancy\":\"无重复说明。\"},\"scores\":{\"expression\":2,\"progression\":2,\"diction\":2,\"allusion\":2},\"problem\":\"无\",\"suggestion\":\"保留。\",\"decision\":\"keep\",\"parallelism\":\"not_applicable\"}]}",
+    "usage": {
+      "prompt_tokens": 1716,
+      "completion_tokens": 2705,
+      "total_tokens": 4421,
+      "prompt_tokens_details": {
+        "cached_tokens": 768
+      },
+      "prompt_cache_hit_tokens": 768,
+      "prompt_cache_miss_tokens": 948
+    },
+    "request_settings": {
+      "max_tokens": 14000,
+      "response_format": "json_object",
+      "thinking": "disabled",
+      "temperature": "service_default"
+    },
+    "provider": {
+      "id": "864d2dbc-7304-4541-9119-079b49c23a5e",
+      "model": "deepseek-flash",
+      "created": 1795794508,
+      "started_utc": "2026-11-27T15:48:27.107453+00:00",
+      "base_url": "https://api.deepseek.com"
+    }
+  }
+}

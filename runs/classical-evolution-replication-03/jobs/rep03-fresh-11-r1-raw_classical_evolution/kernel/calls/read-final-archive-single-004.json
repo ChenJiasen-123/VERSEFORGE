@@ -1,0 +1,82 @@
+{
+  "request_sha256": "554b5b37057af3e06ca8b5aac1a1cbc65c838f4c9cbd3f0fe5c6c73062b44e33",
+  "request": {
+    "system": "\n用典专项须单独核对创作目标：指出正文的实际锚点及典源关系；普通的梦、风雨、铁锈不足以单独证明用典。改稿后典故关系消失，应明确记录目标未实现。构思说明不能作为正文已表达的证据。\n先只从正文判断：这些意象、动作、声音与转折共同形成了什么体验、情感、思考或感知变化？\n指出至少一处具体字句怎样推进它；若只有漂亮描写并列而无相互作用，明确指出断裂处。\n不强求明说主题、结尾点题、线性故事或尖锐情绪；不可替作者编造诗中没有的动机来证明表达成立。\n诗可直接陈述、判断、抒情或议论，不要求每个判断另有动作证明；尘封不等于不能开启。指出矛盾须引用互不相容的正文事实，不能只凭未写出验证过程。\n审查用典是否实际减少了重复说明：典故承载的背景与关系是否又在别句原样重说？\n区分重复说明与有作用的推进、复沓。指出冗余必须引用具体字句，不按字数或典故数量评分。\n同时检查眼前处境是否仍可感知，不能把省去必要联系误称语言干净，也不能替作者补造故事。\n主题相似或道理相同不足以确认用典；缺少可辨的语意联系时，应保留为借典源启发的构思，不强贴用典标签。\n区分有可感支撑的省略与词组拼合：不要仅因非日常搭配就判错，也不要替生硬词组补造多种意思后判好。\n指出生硬时须说明正文中动作、句法或语义关系何处难以成立；不以改成白话顺畅作为唯一目标。\n\n这是独立盲读：只看原题、诗与可核典源，不看作者构思、代数、父子关系或生成理由。\n逐首判断全篇实际建立了什么体验，哪些字句推进它。含蓄不等于缺陷，不代补故事。\n例如衣服未做完仍可收起，不得凭此编造矛盾；石是否有感情可作为诗的判断，不要求另有动作证明。\n对比与判断可以直接写；若认为生硬，要指出句法、对象或语义关系哪里无法成立。\n题目每个requirement的id都须核对且仅核对一次，不把构思或资料变成新增硬要求。\n证据必须是正文单行内连续的短语，不能把两行用逗号拼接为引文。\nallusion.supported指正文存在可辨的典源关系，不是见到梦、风雨、锈迹就算。\n典故可用语典或事典，不限人名；无用典则source_id为null、anchors为空、supported为false。\n律诗另填parallelism：confirmed、unconfirmed或not_applicable，说明两联的实际对应，不假称程序认证。\n每项scores为0—4整数，分数只是本次模型判断，不是客观文学质量。4为很强，2为可读但普通，0为不成立。\n返回JSON {\"reviews\":[{\"id\":\"给定id\",\"experience\":\"从正文读到的体验\",\n\"evidence\":[\"原文短语\"],\"requirements\":[{\"id\":\"给定r1等\",\"status\":\"satisfied|violated|unknown\",\n\"evidence\":\"实际引文或空\",\"reason\":\"理由\"}],\n\"allusion\":{\"source_id\":null,\"anchors\":[],\"supported\":false,\"relation\":\"典源与眼前的关系或无\",\n\"compression\":\"实际省去什么或无\",\"redundancy\":\"重复说明或无\"},\n\"scores\":{\"expression\":2,\"progression\":2,\"diction\":2,\"allusion\":2},\n\"problem\":\"最重要问题或无\",\"suggestion\":\"下一步方向或保留理由\",\n\"decision\":\"keep|revise\",\"parallelism\":\"not_applicable\"}]}。\n全量返回，每个给定id恰好一项。不能用文学评分覆盖题意和格律失败。",
+    "user": {
+      "original_prompt": "写五绝一首：菜农不肯卖掉小园换住华屋，雨夜却忙着接屋漏。至少一处用典，不得把这个选择写成毫无代价。",
+      "genre": "wujue",
+      "requirements": {
+        "r1": "写五绝一首",
+        "r2": "内容涉及菜农不肯卖掉小园换住华屋",
+        "r3": "内容涉及雨夜忙着接屋漏",
+        "r4": "至少一处用典",
+        "r5": "不得把这个选择写成毫无代价"
+      },
+      "allusion_required": true,
+      "sources": {
+        "yewei": {
+          "title": "《庄子·秋水》曳尾涂中",
+          "url": "https://ctext.org/text.pl?if=gb&node=2826&show=parallel",
+          "text": "此龟者，宁其死为留骨而贵乎，宁其生而曳尾于涂中乎？",
+          "scope": "在死后尊贵与活着自在之间选择后者；不能把它泛化成凡贫穷都高尚，也不替眼前人抹掉选择的代价。",
+          "evidence_kind": "primary_text_search_excerpt",
+          "verified_on": "2026-11-27"
+        },
+        "hezhe": {
+          "title": "《庄子·外物》涸辙之鲋",
+          "url": "https://zh.wikisource.org/wiki/莊子/外物",
+          "text": "君岂有斗升之水而活我哉？",
+          "scope": "眼前只需少量及时救济，却得到遥远大水的承诺。不可反写成歌颂宏愿。",
+          "evidence_kind": "previous_local_source_card",
+          "local_evidence": "research/allusion-practice-20261127T042751Z/summary.json",
+          "verified_on": "2026-11-27"
+        }
+      },
+      "poems": [
+        {
+          "id": "cc83cb7248dab",
+          "poem": {
+            "title": "守园夜漏",
+            "lines": [
+              "穿茅漏似绳，",
+              "客劝卖园藤。",
+              "涸鲋吾辞厦，",
+              "持盆接斗升。"
+            ]
+          }
+        }
+      ]
+    },
+    "settings": {
+      "thinking": "disabled",
+      "max_tokens": 14000
+    },
+    "model": "deepseek-reasoner"
+  },
+  "response": {
+    "content": "{\"type\": \"json_object\", \"reviews\": [{\"id\": \"cc83cb7248dab\", \"experience\": \"雨夜茅屋漏如绳，客劝卖园换居，主人却以涸鲋自比、辞厦守园，持盆接漏，写出守园选择要承受的实际狼狈。\", \"evidence_ids\": [\"p1\", \"p2\", \"p3\", \"p4\"], \"central_relation\": {\"status\": \"clear\", \"reading\": \"菜农在雨夜屋漏中拒绝卖园换华屋，宁愿持盆接漏守住小园。\", \"evidence_ids\": [\"p1\", \"p2\", \"p3\", \"p4\"], \"reason\": \"首句点雨夜屋漏，次句客劝卖园，第三句明辞厦守园，末句写接漏代价，人物动作与选择关系连贯。\", \"evidence\": [\"穿茅漏似绳，\", \"客劝卖园藤。\", \"涸鲋吾辞厦，\", \"持盆接斗升。\"]}, \"requirements\": [{\"id\": \"r1\", \"status\": \"satisfied\", \"evidence_id\": null, \"reason\": \"四句五言，共二十字，符合五绝体制。\", \"evidence\": \"\"}, {\"id\": \"r2\", \"status\": \"satisfied\", \"evidence_id\": \"p2\", \"reason\": \"“客劝卖园藤”写客劝卖园，第三句“辞厦”表明不换华屋。\", \"evidence\": \"客劝卖园藤。\"}, {\"id\": \"r3\", \"status\": \"satisfied\", \"evidence_id\": \"p1\", \"reason\": \"“穿茅漏似绳”写雨夜屋漏，末句“持盆接斗升”写忙着接漏。\", \"evidence\": \"穿茅漏似绳，\"}, {\"id\": \"r4\", \"status\": \"satisfied\", \"evidence_id\": \"p3\", \"reason\": \"“涸鲋”用《庄子·外物》涸辙之鲋典，以鲋自比求斗升之水。\", \"evidence\": \"涸鲋吾辞厦，\"}, {\"id\": \"r5\", \"status\": \"satisfied\", \"evidence_id\": \"p4\", \"reason\": \"持盆接斗升之水，具体写出守园要忍受漏雨和接水的代价，并非毫无损失。\", \"evidence\": \"持盆接斗升。\"}], \"allusion\": {\"source_id\": \"hezhe\", \"anchor_ids\": [\"p3\"], \"supported\": true, \"integration\": \"natural\", \"source_quote\": \"君岂有斗升之水而活我哉？\", \"relation\": \"以涸鲋自比，把眼前漏雨缺居的处境与求斗升之水相映，末句“接斗升”落实为接漏水的动作。\", \"compression\": \"省去涸辙、车辙等故事背景，只取鲋求斗升之水的关系，转入守园接漏。\", \"redundancy\": \"无重复说明，末句接斗升与典故相呼应而非复述故事。\", \"anchors\": [\"涸鲋吾辞厦，\"]}, \"scores\": {\"expression\": 2, \"progression\": 2, \"diction\": 2, \"allusion\": 2}, \"problem\": \"“漏似绳”稍显生硬，雨势与漏水意象可更自然；整体关系已成立。\", \"suggestion\": \"可微调首句使雨漏意象更顺，保留“涸鲋”与“接斗升”的呼应。\", \"decision\": \"keep\", \"parallelism\": \"not_applicable\", \"evidence\": [\"穿茅漏似绳，\", \"客劝卖园藤。\", \"涸鲋吾辞厦，\", \"持盆接斗升。\"]}]}",
+    "usage": {
+      "prompt_tokens": 2535,
+      "completion_tokens": 636,
+      "total_tokens": 3171,
+      "prompt_tokens_details": {
+        "cached_tokens": 1920
+      },
+      "prompt_cache_hit_tokens": 1920,
+      "prompt_cache_miss_tokens": 615
+    },
+    "request_settings": {
+      "max_tokens": 14000,
+      "response_format": "json_object",
+      "thinking": "disabled",
+      "temperature": "service_default"
+    },
+    "provider": {
+      "id": "788a519c-bd50-427b-b713-032261668dce",
+      "model": "deepseek-flash",
+      "created": 1795853432,
+      "started_utc": "2026-11-28T08:10:31.183426+00:00",
+      "base_url": "https://api.deepseek.com"
+    }
+  }
+}

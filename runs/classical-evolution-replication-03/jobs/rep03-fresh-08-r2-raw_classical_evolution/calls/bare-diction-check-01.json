@@ -1,0 +1,49 @@
+{
+  "request_sha256": "3b31757c76589a2f8dc26dc4075024cf1ec7239b80a0c9c02cac296d90e78848",
+  "request": {
+    "system": "只读给定的一首古诗，检查语句是否能自行成立；你没有题目、创作构思或作者解释，不替作者推测想完成什么任务。\n逐句填写reading，辨认词语的实际搭配、动作与对象。允许省略、换主语、比喻、典语和非线性，不以日常白话顺畅为唯一标准，也不要求每句复述身份。\n若能从诗中读出合理关系，应如实保留。若一个词或词组必须靠额外编造事实、改变字义才能接通，要指出具体缺口，不能列出多种猜想后就判已通。\n只评句法语义，不查是否合题、是否准确用典，不评创意高低，不强迫加故事或解释留白。\n返回JSON {\"status\":\"clear|uncertain|broken\",\"reading\":[{\"passage_id\":\"p1\",\"meaning\":\"此句可读出的实际关系，或具体缺口\"}],\"issues\":[{\"passage_id\":\"p1\",\"importance\":\"central|local\",\"problem\":\"具体词语关系问题\"}],\"reason\":\"整体判断依据\"}。\nreading逐句覆盖所有给定编号，issues无问题可为空；central只指影响主要语意的缺口。不要把示意枚举原样返回。",
+    "user": {
+      "title": "小镇照相馆关门日",
+      "passages": {
+        "p1": "招牌摘下字犹新",
+        "p2": "独客端然待写真",
+        "p3": "袖底仍扶衣领正",
+        "p4": "抽身取景镜中人"
+      }
+    },
+    "settings": {
+      "thinking": "enabled",
+      "max_tokens": 8192
+    },
+    "model": "deepseek-reasoner"
+  },
+  "response": {
+    "content": "{\"status\":\"clear\",\"reading\":[{\"passage_id\":\"p1\",\"meaning\":\"招牌被摘下，招牌上的字迹仍然新亮；“摘下”支配“招牌”，“字犹新”另作状态说明。\"},{\"passage_id\":\"p2\",\"meaning\":\"一名独客端坐着等待写真（拍摄或绘制肖像）；“端然”写姿态，“待”带“写真”这一目标。\"},{\"passage_id\":\"p3\",\"meaning\":\"承前省略动作发出者，写袖底的手仍在扶住衣领，使之端正；“扶”的对象是“衣领”，“正”为结果。\"},{\"passage_id\":\"p4\",\"meaning\":\"承前省略拍摄者，退身取景，取景框或镜头中的人成为画面对象；“取景”与“镜中人”可连为拍摄关系。\"}],\"issues\":[],\"reason\":\"四句均能从句内词语关系成立：p1为招牌摘下后的字迹状态；p2为独客端坐等候写真；p3虽省略主语，但“袖底—扶—衣领—正”关系可通；p4“抽身取景”与“镜中人”可读为拍摄者退身取景、镜中人在画面中。未出现必须编造事实或改变字义才能接通的主要缺口。\"}",
+    "usage": {
+      "prompt_tokens": 360,
+      "completion_tokens": 5506,
+      "total_tokens": 5866,
+      "prompt_tokens_details": {
+        "cached_tokens": 128
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 5228
+      },
+      "prompt_cache_hit_tokens": 128,
+      "prompt_cache_miss_tokens": 232
+    },
+    "request_settings": {
+      "max_tokens": 8192,
+      "response_format": "json_object",
+      "thinking": "enabled",
+      "temperature": "service_default"
+    },
+    "provider": {
+      "id": "223fde38-7139-45e5-aa01-ff8d0e07786e",
+      "model": "deepseek-flash",
+      "created": 1795854684,
+      "started_utc": "2026-11-28T08:31:23.582576+00:00",
+      "base_url": "https://api.deepseek.com"
+    }
+  }
+}

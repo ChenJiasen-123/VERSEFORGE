@@ -1,0 +1,107 @@
+{
+  "request_sha256": "b93b4b88ca72e0eb43b5b0896e093bec580000b11da88a2a2603af676ef5c29a",
+  "request": {
+    "system": "\n用典专项须单独核对创作目标：指出正文的实际锚点及典源关系；普通的梦、风雨、铁锈不足以单独证明用典。改稿后典故关系消失，应明确记录目标未实现。构思说明不能作为正文已表达的证据。\n先只从正文判断：这些意象、动作、声音与转折共同形成了什么体验、情感、思考或感知变化？\n指出至少一处具体字句怎样推进它；若只有漂亮描写并列而无相互作用，明确指出断裂处。\n不强求明说主题、结尾点题、线性故事或尖锐情绪；不可替作者编造诗中没有的动机来证明表达成立。\n诗可直接陈述、判断、抒情或议论，不要求每个判断另有动作证明；尘封不等于不能开启。指出矛盾须引用互不相容的正文事实，不能只凭未写出验证过程。\n审查用典是否实际减少了重复说明：典故承载的背景与关系是否又在别句原样重说？\n区分重复说明与有作用的推进、复沓。指出冗余必须引用具体字句，不按字数或典故数量评分。\n同时检查眼前处境是否仍可感知，不能把省去必要联系误称语言干净，也不能替作者补造故事。\n主题相似或道理相同不足以确认用典；缺少可辨的语意联系时，应保留为借典源启发的构思，不强贴用典标签。\n区分有可感支撑的省略与词组拼合：不要仅因非日常搭配就判错，也不要替生硬词组补造多种意思后判好。\n指出生硬时须说明正文中动作、句法或语义关系何处难以成立；不以改成白话顺畅作为唯一目标。\n\n这是独立盲读：只看原题、诗与可核典源，不看作者构思、代数、父子关系或生成理由。\n逐首判断全篇实际建立了什么体验，哪些字句推进它。含蓄不等于缺陷，不代补故事。\n例如衣服未做完仍可收起，不得凭此编造矛盾；石是否有感情可作为诗的判断，不要求另有动作证明。\n对比与判断可以直接写；若认为生硬，要指出句法、对象或语义关系哪里无法成立。\n题目每个requirement的id都须核对且仅核对一次，不把构思或资料变成新增硬要求。\n证据必须是正文单行内连续的短语，不能把两行用逗号拼接为引文。\nallusion.supported指正文存在可辨的典源关系，不是见到梦、风雨、锈迹就算。\n典故可用语典或事典，不限人名；无用典则source_id为null、anchors为空、supported为false。\n律诗另填parallelism：confirmed、unconfirmed或not_applicable，说明两联的实际对应，不假称程序认证。\n每项scores为0—4整数，分数只是本次模型判断，不是客观文学质量。4为很强，2为可读但普通，0为不成立。\n返回JSON {\"reviews\":[{\"id\":\"给定id\",\"experience\":\"从正文读到的体验\",\n\"evidence\":[\"原文短语\"],\"requirements\":[{\"id\":\"给定r1等\",\"status\":\"satisfied|violated|unknown\",\n\"evidence\":\"实际引文或空\",\"reason\":\"理由\"}],\n\"allusion\":{\"source_id\":null,\"anchors\":[],\"supported\":false,\"relation\":\"典源与眼前的关系或无\",\n\"compression\":\"实际省去什么或无\",\"redundancy\":\"重复说明或无\"},\n\"scores\":{\"expression\":2,\"progression\":2,\"diction\":2,\"allusion\":2},\n\"problem\":\"最重要问题或无\",\"suggestion\":\"下一步方向或保留理由\",\n\"decision\":\"keep|revise\",\"parallelism\":\"not_applicable\"}]}。\n全量返回，每个给定id恰好一项。不能用文学评分覆盖题意和格律失败。\n上次返回结构或原文引证无效。按原协议重新输出，核对每个id及单行原文引文。",
+    "user": {
+      "invalid_output": "{\"type\":\"json_object\",\"reviews\":[{\"id\":\"c988663b0fa0c\",\"experience\":\"妻子收到边城驿使送回的衣服，封题不忍拆开；夜里仍铺双枕，而河边骨入梦来——由物件触发的拒认与梦中相见，构成思念的隐忍与自欺。\",\"evidence\":[\"一纸封题忍不开\",\"夜夜犹铺双枕席\",\"河边骨入梦中来\"],\"requirements\":[{\"id\":\"r1\",\"status\":\"satisfied\",\"evidence\":\"全篇四句七言，押平声灰韵\",\"reason\":\"四句七言绝句，符合七绝体制。\"},{\"id\":\"r2\",\"status\":\"satisfied\",\"evidence\":\"边城驿使送衣回\",\"一纸封题忍不开\",\"河边骨入梦中来\",\"reason\":\"驿使送衣、封题不忍开与河边骨入梦，可读出妻子在远方收到亡夫遗物而思念。\"},{\"id\":\"r3\",\"status\":\"satisfied\",\"evidence\":\"河边骨入梦中来\",\"reason\":\"化用陈陶“可怜无定河边骨，犹是深闺梦里人”，将河边骨与梦中人并置，是本诗转折的实际支点，非仅借用词面。\"}],\"allusion\":{\"source_id\":\"longxi\",\"anchors\":[\"河边骨入梦中来\"],\"supported\":true,\"relation\":\"以“河边骨”指战死者，以“入梦中来”代闺中梦见，典源的沙场死亡与闺梦并置关系在此承担全诗转折。\",\"compression\":\"用典省去交代丈夫战死与妻子远居两地的大段背景，直接由枕席转入梦境。\",\"redundancy\":\"前两句的驿使送衣、封题不开是独立推进，并非重复典源；末句以典作结，未在原句外另作同义说明。\"}],\"scores\":{\"expression\":3,\"progression\":3,\"diction\":3,\"allusion\":3},\"problem\":\"“一纸封题忍不开”略拗，但整体可读；主要问题不大。\",\"suggestion\":\"保留末句用典作转折，可微调第二句句法使“忍不开”更顺。\",\"decision\":\"keep\",\"parallelism\":\"not_applicable\"},{\"id\":\"c122c198afc68\",\"experience\":\"妻子久坐门前石上，石面坐出纹痕；她认定塞北沙中之骨就是丈夫，夜夜风来衣冷，待归来石语才可闻——由等待的凝固写到不可能的回音。\",\"evidence\":[\"门前石上坐成纹\",\"塞北沙中骨即君\",\"归来石语始堪闻\"],\"requirements\":[{\"id\":\"r1\",\"status\":\"satisfied\",\"evidence\":\"门前石上坐成纹，塞北沙中骨即君。\",\"reason\":\"四句七言，押平声文韵，符合七绝。\"},{\"id\":\"r2\",\"status\":\"satisfied\",\"evidence\":\"塞北沙中骨即君\",\"夜夜风来衣角冷\",\"reason\":\"“骨即君”直指丈夫已死塞北，女子坐石夜风，思念战死丈夫的主题可辨。\"},{\"id\":\"r3\",\"status\":\"satisfied\",\"evidence\":\"门前石上坐成纹\",\"归来石语始堪闻\",\"reason\":\"化用王建《望夫石》“化为石，不回头”“行人归来石应语”，以坐石成纹与石语待归来构成等待凝固与回音的关系，有实际结构作用。\"}],\"allusion\":{\"source_id\":\"stone\",\"anchors\":[\"门前石上坐成纹\",\"归来石语始堪闻\"],\"supported\":true,\"relation\":\"以望夫石典的“坐化为石”与“石应语”为骨架，前写坐成纹，后写石语始堪闻，典源关系清楚。\",\"compression\":\"省去望夫石传说来历与长期等待的铺叙，用“坐成纹”“石语”直接呈现等待的凝固与不可能的回音。\",\"redundancy\":\"“塞北沙中骨即君”另行交代死亡，是典源未明示的必要信息，不算重复；前后石意象有推进，非原样重说。\"}],\"scores\":{\"expression\":3,\"progression\":3,\"diction\":2,\"allusion\":3},\"problem\":\"“塞北沙中骨即君”句法略硬，“骨即君”的判断直露，与前句石上坐纹的含蓄稍脱。\",\"suggestion\":\"可保留石典结构，调整“骨即君”的表达使死亡信息更自然融入。\",\"decision\":\"revise\",\"parallelism\":\"not_applicable\"},{\"id\":\"c632cc8fbc069\",\"experience\":\"妻子拆洗征衣，残沙落下，便认定是河边骨返家；紧握拳心却漏尽，指缝间只剩天涯——由遗物触发的认领与抓不住的失落。\",\"evidence\":[\"征衣拆洗落残沙\",\"定是河边骨返家\",\"紧握拳心偏漏尽\",\"犹留指缝是天涯\"],\"requirements\":[{\"id\":\"r1\",\"status\":\"satisfied\",\"evidence\":\"征衣拆洗落残沙，定是河边骨返家。\",\"reason\":\"四句七言，押平声麻韵，符合七绝。\"},{\"id\":\"r2\",\"status\":\"satisfied\",\"evidence\":\"征衣拆洗落残沙\",\"定是河边骨返家\",\"犹留指缝是天涯\",\"reason\":\"拆洗征衣、残沙与“河边骨返家”可读出妻子处理亡夫遗物而思念。\"},{\"id\":\"r3\",\"status\":\"satisfied\",\"evidence\":\"定是河边骨返家\",\"reason\":\"化用陈陶“无定河边骨”，以残沙附会骨返家，典源为全诗触发点；但“定是”将典面直接说出，压缩作用较弱。\"}],\"allusion\":{\"source_id\":\"longxi\",\"anchors\":[\"定是河边骨返家\"],\"supported\":true,\"relation\":\"借“河边骨”指战死者，由征衣残沙联想到骨返家，典源与眼前遗物形成联系。\",\"compression\":\"省去丈夫战死沙场的正面交代，用“河边骨返家”一句带出。\",\"redundancy\":\"“定是河边骨返家”把典源信息直接重说为判断，后面“紧握拳心”“指缝天涯”才是推进；用典压缩被这句判断部分抵消。\"}],\"scores\":{\"expression\":3,\"progression\":3,\"diction\":2,\"allusion\":2},\"problem\":\"“定是河边骨返家”将用典关系直白说出，压缩不足，且“骨返家”语义略生硬。\",\"suggestion\":\"保留拆衣、握拳、指缝天涯的推进，将“河边骨返家”改得更含蓄或让残沙本身承载典源。\",\"decision\":\"revise\",\"parallelism\":\"not_applicable\"}]}",
+      "original_input": {
+        "allusion_required": true,
+        "genre": "qijue",
+        "original_prompt": "写七绝一首：远在战场之外的妻子思念已经战死的丈夫。至少一处有实际作用的用典。",
+        "poems": [
+          {
+            "id": "c988663b0fa0c",
+            "poem": {
+              "lines": [
+                "边城驿使送衣回",
+                "一纸封题忍不开",
+                "夜夜犹铺双枕席",
+                "河边骨入梦中来"
+              ],
+              "title": "夜铺双枕"
+            }
+          },
+          {
+            "id": "c122c198afc68",
+            "poem": {
+              "lines": [
+                "门前石上坐成纹，",
+                "塞北沙中骨即君。",
+                "夜夜风来衣角冷，",
+                "归来石语始堪闻。"
+              ],
+              "title": "望石"
+            }
+          },
+          {
+            "id": "c632cc8fbc069",
+            "poem": {
+              "lines": [
+                "征衣拆洗落残沙，",
+                "定是河边骨返家。",
+                "紧握拳心偏漏尽，",
+                "犹留指缝是天涯。"
+              ],
+              "title": "拆征衣"
+            }
+          }
+        ],
+        "requirements": {
+          "r1": "写七绝一首",
+          "r2": "主题为远在战场之外的妻子思念已战死的丈夫",
+          "r3": "至少一处有实际作用的用典"
+        },
+        "sources": {
+          "longxi": {
+            "evidence_kind": "primary_text_transcription",
+            "scope": "沙场死亡与闺中梦见生者并置；不得改几个字套用原作。",
+            "text": "可怜无定河边骨，犹是深闺梦里人。",
+            "title": "陈陶《陇西行》",
+            "url": "https://zh.wikisource.org/wiki/隴西行_(陳陶)",
+            "verified_on": "2026-11-27"
+          },
+          "stone": {
+            "evidence_kind": "primary_text_transcription",
+            "scope": "等待凝固为石与有朝一日重新开口的关系；原作没有明示丈夫战死，不能冒充典源已交代死亡。",
+            "text": "望夫处，江悠悠。化为石，不回头。山头日日风复雨，行人归来石应语。",
+            "title": "王建《望夫石》",
+            "url": "https://zh.wikisource.org/wiki/望夫石_(王建)",
+            "verified_on": "2026-11-27"
+          }
+        }
+      },
+      "validation_error": "Expecting ':' delimiter: line 1 column 340 (char 339)"
+    },
+    "settings": {
+      "thinking": "disabled",
+      "max_tokens": 14000
+    },
+    "model": "deepseek-reasoner"
+  },
+  "response": {
+    "content": "{\"type\":\"json_object\",\"reviews\":[{\"id\":\"c988663b0fa0c\",\"experience\":\"边城驿使送回衣物，封题不忍拆开；夜里仍铺双枕，而“河边骨”入梦来——由遗物触发的拒认与梦中共现，形成思念中隐忍的自欺与刺入。\",\"evidence\":[\"一纸封题忍不开\",\"夜夜犹铺双枕席\",\"河边骨入梦中来\"],\"requirements\":[{\"id\":\"r1\",\"status\":\"satisfied\",\"evidence\":\"一纸封题忍不开\",\"reason\":\"全篇四句七言，第二、四句押平声灰韵（开、来），符合七绝体制。\"},{\"id\":\"r2\",\"status\":\"satisfied\",\"evidence\":\"边城驿使送衣回\",\"reason\":\"驿使送衣回，妻子封题不忍拆，夜铺双枕，河边骨入梦，可读出妻子在战场之外思念已战死的丈夫。\"},{\"id\":\"r3\",\"status\":\"satisfied\",\"evidence\":\"河边骨入梦中来\",\"reason\":\"与陈陶“可怜无定河边骨，犹是深闺梦里人”有可辨的语意联系：以“河边骨”指战死者，以“入梦中来”写闺中梦见，典源关系在正文中实际承担末句转折。\"}],\"allusion\":{\"source_id\":\"longxi\",\"anchors\":[\"河边骨入梦中来\"],\"supported\":true,\"relation\":\"借陈陶诗中“河边骨”与“深闺梦里人”的并置关系，将战死者与妻子之梦直接叠合。\",\"compression\":\"省去交代丈夫战死沙场与妻子远居两地的背景，由驿使送衣、封题不开直接转入梦中骨来。\",\"redundancy\":\"前两句驿使送衣、封题不开是独立推进；末句用典作结，未在别句原样重说“骨”与“梦”的关系。\"}],\"scores\":{\"expression\":3,\"progression\":3,\"diction\":3,\"allusion\":3},\"problem\":\"“一纸封题忍不开”句法略紧，但整体可读，主要表达成立。\",\"suggestion\":\"保留末句用典作转折；若求更顺，可微调第二句句法，不必改动整体结构。\",\"decision\":\"keep\",\"parallelism\":\"not_applicable\"},{\"id\":\"c122c198afc68\",\"experience\":\"妻子久坐门前石上，石面坐出纹痕；她认定塞北沙中之骨就是丈夫，夜夜风来衣冷，待归来石语才可闻——等待凝固为石，而石语指向不可能的回音。\",\"evidence\":[\"门前石上坐成纹\",\"塞北沙中骨即君\",\"归来石语始堪闻\"],\"requirements\":[{\"id\":\"r1\",\"status\":\"satisfied\",\"evidence\":\"门前石上坐成纹\",\"reason\":\"四句七言，第二、四句押平声文韵（君、闻），符合七绝。\"},{\"id\":\"r2\",\"status\":\"satisfied\",\"evidence\":\"塞北沙中骨即君\",\"reason\":\"“骨即君”直指丈夫已死塞北，女子坐石夜风，可读出妻子在战场之外思念战死的丈夫。\"},{\"id\":\"r3\",\"status\":\"satisfied\",\"evidence\":\"门前石上坐成纹\",\"reason\":\"与王建《望夫石》“化为石，不回头”“行人归来石应语”有可辨联系：前写坐石成纹，后写石语待归来，典源关系在正文中承担等待凝固与回音的结构。\"}],\"allusion\":{\"source_id\":\"stone\",\"anchors\":[\"门前石上坐成纹\",\"归来石语始堪闻\"],\"supported\":true,\"relation\":\"以望夫石典的“坐化为石”与“石应语”为骨架，前写坐成纹，后写石语始堪闻。\",\"compression\":\"省去望夫石传说的来历与长期等待的铺叙，用“坐成纹”“石语”直接呈现等待的凝固与不可能的回音。\",\"redundancy\":\"“塞北沙中骨即君”另行交代死亡，是典源未明示的必要信息，不算重复；前后石意象有推进，非原样重说。\"}],\"scores\":{\"expression\":3,\"progression\":3,\"diction\":2,\"allusion\":3},\"problem\":\"“塞北沙中骨即君”句法略硬，“骨即君”的判断直露，与前句石上坐纹的含蓄稍脱。\",\"suggestion\":\"保留石典结构，调整“骨即君”的表达，使死亡信息更自然融入前后石意象。\",\"decision\":\"revise\",\"parallelism\":\"not_applicable\"},{\"id\":\"c632cc8fbc069\",\"experience\":\"妻子拆洗征衣，残沙落下，便认定是河边骨返家；紧握拳心却漏尽，指缝间只剩天涯——由遗物触发的认领与抓不住的失落。\",\"evidence\":[\"征衣拆洗落残沙\",\"定是河边骨返家\",\"紧握拳心偏漏尽\",\"犹留指缝是天涯\"],\"requirements\":[{\"id\":\"r1\",\"status\":\"satisfied\",\"evidence\":\"征衣拆洗落残沙\",\"reason\":\"四句七言，第二、四句押平声麻韵（家、涯），符合七绝。\"},{\"id\":\"r2\",\"status\":\"satisfied\",\"evidence\":\"征衣拆洗落残沙\",\"reason\":\"拆洗征衣、残沙与“河边骨返家”可读出妻子在战场之外处理亡夫遗物而思念战死的丈夫。\"},{\"id\":\"r3\",\"status\":\"satisfied\",\"evidence\":\"定是河边骨返家\",\"reason\":\"化用陈陶“无定河边骨”，以残沙附会骨返家，典源与眼前遗物有可辨联系；但“定是”将典面直接说出，压缩作用较弱。\"}],\"allusion\":{\"source_id\":\"longxi\",\"anchors\":[\"定是河边骨返家\"],\"supported\":true,\"relation\":\"借“河边骨”指战死者，由征衣残沙联想到骨返家，典源与眼前遗物形成联系。\",\"compression\":\"省去丈夫战死沙场的正面交代，用“河边骨返家”一句带出。\",\"redundancy\":\"“定是河边骨返家”把典源信息直接重说为判断，后面“紧握拳心”“指缝天涯”才是推进；用典压缩被这句判断部分抵消。\"}],\"scores\":{\"expression\":3,\"progression\":3,\"diction\":2,\"allusion\":2},\"problem\":\"“定是河边骨返家”将用典关系直白说出，压缩不足，且“骨返家”语义略生硬。\",\"suggestion\":\"保留拆衣、握拳、指缝天涯的推进，将“河边骨返家”改得更含蓄，或让残沙本身承载典源。\",\"decision\":\"revise\",\"parallelism\":\"not_applicable\"}]}",
+    "usage": {
+      "prompt_tokens": 3141,
+      "completion_tokens": 1542,
+      "total_tokens": 4683,
+      "prompt_tokens_details": {
+        "cached_tokens": 640
+      },
+      "prompt_cache_hit_tokens": 640,
+      "prompt_cache_miss_tokens": 2501
+    },
+    "request_settings": {
+      "max_tokens": 14000,
+      "response_format": "json_object",
+      "thinking": "disabled",
+      "temperature": "service_default"
+    },
+    "provider": {
+      "id": "2db9c2bf-8e76-4022-9b77-7e6d90b49340",
+      "model": "deepseek-flash",
+      "created": 1795798114,
+      "started_utc": "2026-11-27T16:48:33.725901+00:00",
+      "base_url": "https://api.deepseek.com"
+    }
+  }
+}

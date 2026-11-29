@@ -1,0 +1,266 @@
+{
+  "request_sha256": "e20712f917cec258502061715741e5d5b7a7d94e6a7a65640dd2adf62642f277",
+  "request": {
+    "system": "\n用户明确要求用典专项时，须把它作为本轮创作目标贯穿构思、写作、改稿和选稿；不能在构思里写过典源、正文却退回一般描写，就算完成。先探索典源中的关系如何参与眼前体验，再决定落笔。题目硬约束优先，不贴合时明确记录练习未完成，不以生硬贴典交差。\n用典可用少量文字承载已有的背景、关系与情感。先判断典故已经承担什么，再删去重复交代，\n把篇幅留给眼前独有、典源不能替代的处境。不先铺满意思再安放典故，也不逐句翻译典源故事。\n不为减少字数牺牲必要联系；绝句字数固定，减少的是冗余，不是越短越好。\n语言陌生不等于病句：允许能由动作、感官或语境直接领会的压缩；避免仅为押韵拼合词组。\n允许直抒、议论及有作用的复沓，不把解释性字句一概删去。典故不贴切时宁可不用。\n\n创作或改写一首古典诗词，遵守给定原题、体裁与指定基本谱。\nP为平、Z为仄；仄起不是押仄韵。优先用自然句法组织意义，不能逐字换到谱过为止。\nunknown是资料或义项待核，不是错字；不得自行挑选合谱读音充当已核实。\n构思可在写作中调整，但不能只靠构思说明声称有表达；最终由正文接受盲读。\n不要用空形、失步行、骨先知之类缺少句法或语意联系的词组充数。\n允许直抒和议论、必要复沓、留白；不把每句都改成动作，不强制结尾点题。\n给出的mutation指明本次操作；crossover只融合构思关系并重写完整作品，不拼接父诗句子。\n返回JSON {\"plan\":{与给定构思相同字段},\"poem\":{\"title\":\"\",\"lines\":[\"逐句正文\"]},\n\"change\":{\"problem_addressed\":\"本次处理的问题或初稿\",\"preserved\":\"保留什么\",\n\"changed\":\"如何改变或初始写法\",\"tradeoff\":\"代价与待核项\"}}。",
+    "user": {
+      "original_prompt": "写七绝一首：远在战场之外的妻子思念已经战死的丈夫。至少一处有实际作用的用典。",
+      "requirements": [
+        "写七绝一首（四句，每句七字）",
+        "主题为远在战场之外的妻子思念已经战死的丈夫",
+        "至少一处用典，且该用典须在诗中起实际作用"
+      ],
+      "task": {
+        "topic": "妻子远在战场之外思念战死的丈夫，须含至少一处有实际作用的用典",
+        "genre": "qijue",
+        "max_lines": 4,
+        "required_words": [],
+        "forbidden_words": [],
+        "extra_requirements": "样题原文（以下摘要或构思不得取消原文硬要求）：\n写七绝一首：远在战场之外的妻子思念已经战死的丈夫。至少一处有实际作用的用典。\n明示要求摘要：[\"写七绝一首（四句，每句七字）\", \"主题为远在战场之外的妻子思念已经战死的丈夫\", \"至少一处用典，且该用典须在诗中起实际作用\"]\n举例或可选手法，并非必用素材：[]\n创作偏好：仅提取原题硬要求，不将所选基本谱写成题目额外要求。\n让联想在全篇中展开，不逐条把题干翻译成诗句，不用结尾解释题意。只输出作品。",
+        "qijue_pattern": "ping_rhyme",
+        "ci_profile": null,
+        "wujue_pattern": null,
+        "lushi_pattern": null
+      },
+      "metrical_target": {
+        "id": "ping_rhyme",
+        "tones": [
+          "PPZZZPP",
+          "ZZPPZZP",
+          "ZZPPPZZ",
+          "PPZZZPP"
+        ],
+        "rhyme_lines_1based": [
+          1,
+          2,
+          4
+        ],
+        "source": "https://www.gongfa.com/wanglishilv.htm",
+        "scope": "exact_basic_target",
+        "limitations": [
+          "只要求本次生成遵循基本谱，不代表其他合法变格均出律",
+          "首句同韵；不在此目标内开放邻韵或拗救",
+          "P为平、Z为仄，须按所选旧韵辨音"
+        ]
+      },
+      "sources": {
+        "longxi": {
+          "title": "陈陶《陇西行》",
+          "url": "https://zh.wikisource.org/wiki/隴西行_(陳陶)",
+          "text": "可怜无定河边骨，犹是深闺梦里人。",
+          "scope": "沙场死亡与闺中梦见生者并置；不得改几个字套用原作。",
+          "evidence_kind": "primary_text_transcription",
+          "verified_on": "2026-11-27"
+        },
+        "stone": {
+          "title": "王建《望夫石》",
+          "url": "https://zh.wikisource.org/wiki/望夫石_(王建)",
+          "text": "望夫处，江悠悠。化为石，不回头。山头日日风复雨，行人归来石应语。",
+          "scope": "等待凝固为石与有朝一日重新开口的关系；原作没有明示丈夫战死，不能冒充典源已交代死亡。",
+          "evidence_kind": "primary_text_transcription",
+          "verified_on": "2026-11-27"
+        },
+        "zhaohun": {
+          "title": "《楚辞·招魂》",
+          "url": "https://zh.wikisource.org/wiki/楚辭/招䰟",
+          "text": "魂兮归来，反故居些！",
+          "scope": "召魂归故居的呼唤；不把原作解释为某位战死丈夫的史实。",
+          "evidence_kind": "primary_text_transcription",
+          "verified_on": "2026-11-27"
+        }
+      },
+      "expression_plan": {
+        "experience": "妻子日日到江边望归，久立如石；军中亡者名册已到，她却仍在石苔间发现丈夫旧衣留下的一截线头。",
+        "movement": "首句以“化石望君归”写等待凝固，次句写石苔深、音信久绝，第三句用亡者籍补足丈夫战死的事实，末句由苔中线头完成无声的回应，反用“石应语”。",
+        "perspective": "妻子自述，从自身立望写到石上发现；线头是丈夫留下的物证。",
+        "source_id": "stone",
+        "allusion_load": "取王建《望夫石》“化为石，不回头”与“石应语”的关系：先写江头化石望归，后让石终未语，而以苔中一截线头作更具体的回应；不搬原句，也不把典源未明示的死亡冒充为典源原有。死亡事实由“亡者籍”点出。",
+        "omit": "不铺叙望夫石故事全貌，不照搬“石应语”原句，不解释她为何不去战场。",
+        "present_detail": "江头、斜阳、石苔、亡者籍、苔中一截褪色线头。",
+        "risk": "典源没有交代丈夫战死，正文须靠“亡者籍”支持死亡事实；末句以线头承担回应，不能只作悲凉装饰。"
+      },
+      "operator": "diction_revision",
+      "problem_to_address": "'苔中一截线头微'的'线头'与'苔中'的空间关系略显突兀，前文未交代衣物或缝纫线索。",
+      "parent": {
+        "poem": {
+          "title": "江头石",
+          "lines": [
+            "江头化石望君归",
+            "石上苔深信久违",
+            "昨到军中亡者籍",
+            "苔中一截线头微"
+          ]
+        },
+        "review": {
+          "id": "g00-i1",
+          "experience": "妻子在江头久立化石，苔深暗示岁月流逝；后得知军中亡者名册，苔中一截线头把等待与死亡缝接起来，情感由凝望转为无言的确认。",
+          "evidence": [
+            "江头化石望君归",
+            "石上苔深信久违",
+            "昨到军中亡者籍",
+            "苔中一截线头微"
+          ],
+          "requirements": [
+            {
+              "id": "r1",
+              "status": "satisfied",
+              "evidence": "江头化石望君归",
+              "reason": "四句各七字，符合七绝篇制。"
+            },
+            {
+              "id": "r2",
+              "status": "satisfied",
+              "evidence": "昨到军中亡者籍",
+              "reason": "妻在江头望夫，得知军中亡者名册，指向丈夫已战死，题定关系有正文支持。"
+            },
+            {
+              "id": "r3",
+              "status": "satisfied",
+              "evidence": "江头化石望君归",
+              "reason": "与王建《望夫石》'化为石，不回头'直接对应；末句苔中线头又使'石'的等待与死亡消息结合，典源在诗中起结构作用。"
+            }
+          ],
+          "allusion": {
+            "source_id": "stone",
+            "anchors": [
+              "江头化石望君归"
+            ],
+            "supported": true,
+            "relation": "化用望夫石等待凝固为石之意，末以亡者名册和线头揭出等待终成死别。",
+            "compression": "以'化石''苔深'省去漫长年月的铺叙，让等待凝结为可感物象。",
+            "redundancy": "无原样重述典源。"
+          },
+          "scores": {
+            "expression": 3,
+            "progression": 3,
+            "diction": 2,
+            "allusion": 3
+          },
+          "problem": "'苔中一截线头微'的'线头'与'苔中'的空间关系略显突兀，前文未交代衣物或缝纫线索。",
+          "suggestion": "可在第二句或第三句为'线'预留一个可感的接触点，使末句不靠读者补足。",
+          "decision": "revise",
+          "parallelism": "not_applicable"
+        },
+        "checks": {
+          "hard_issues": [],
+          "meter_status": "unknown"
+        },
+        "metrical_feedback": {
+          "status": "unknown",
+          "rule_source": "https://www.gongfa.com/wanglishilv.htm",
+          "line_targets": [
+            {
+              "line": 1,
+              "current_text": "江头化石望君归",
+              "required_tones": "PPZZZPP",
+              "required_tones_chinese": "平／平／仄／仄／仄／平／平"
+            },
+            {
+              "line": 2,
+              "current_text": "石上苔深信久违",
+              "required_tones": "ZZPPZZP",
+              "required_tones_chinese": "仄／仄／平／平／仄／仄／平"
+            },
+            {
+              "line": 3,
+              "current_text": "昨到军中亡者籍",
+              "required_tones": "ZZPPPZZ",
+              "required_tones_chinese": "仄／仄／平／平／平／仄／仄"
+            },
+            {
+              "line": 4,
+              "current_text": "苔中一截线头微",
+              "required_tones": "PPZZZPP",
+              "required_tones_chinese": "平／平／仄／仄／仄／平／平"
+            }
+          ],
+          "rhyme_lines_1based": [
+            1,
+            2,
+            4
+          ],
+          "instruction": "P为平、Z为仄。failed是所选谱与当前资料下明确不符，修改时保护其他已通过位置并兼顾诗意。unknown仅表示缺字或读音、归部未决，不等于错字，不要为消除unknown而机械换字；不得自行选择合谱读音冒充语境核验。每稿仍须重新检查；不构成完整合律认证。",
+          "findings_to_review": [
+            {
+              "kind": "ambiguous_reading",
+              "status": "unknown",
+              "line": 1,
+              "character": 5,
+              "text": "望",
+              "expected_tone": "Z",
+              "sources": [
+                "https://zh.wikisource.org/wiki/平水韻"
+              ]
+            },
+            {
+              "kind": "ambiguous_reading",
+              "status": "unknown",
+              "line": 2,
+              "character": 4,
+              "text": "深",
+              "expected_tone": "P",
+              "sources": [
+                "https://zh.wikisource.org/wiki/平水韻"
+              ]
+            },
+            {
+              "kind": "ambiguous_reading",
+              "status": "unknown",
+              "line": 3,
+              "character": 4,
+              "text": "中",
+              "expected_tone": "P",
+              "sources": [
+                "https://zh.wikisource.org/wiki/平水韻"
+              ]
+            },
+            {
+              "kind": "ambiguous_reading",
+              "status": "unknown",
+              "line": 4,
+              "character": 2,
+              "text": "中",
+              "expected_tone": "P",
+              "sources": [
+                "https://zh.wikisource.org/wiki/平水韻"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "settings": {
+      "thinking": "enabled",
+      "max_tokens": 16384
+    },
+    "model": "deepseek-reasoner"
+  },
+  "response": {
+    "content": "{\"plan\":{\"allusion_load\":\"取王建《望夫石》“化为石，不回头”与“石应语”的关系：先写江头化石望归，后让石终未语，而以衣间一截线头作更具体的回应；不搬原句，也不把典源未明示的死亡冒充为典源原有。死亡事实由“亡者籍”点出。\",\"experience\":\"妻子日日到江边望归，久立如石；军中亡者名册已到，她对着名册哭泣，却仍在旧衣间发现丈夫留下的一截线头。\",\"movement\":\"首句以“化石望君归”写等待凝固，次句以“旧线违”写苔深线绝、旧日缝纫久已不见，第三句用“哭亡者籍”补足丈夫战死的事实，末句由衣间线头完成无声的回应，反用“石应语”。\",\"omit\":\"不铺叙望夫石故事全貌，不照搬“石应语”原句，不解释她为何不去战场。\",\"perspective\":\"妻子自述，从自身立望写到对册而哭、衣间发现；线头是丈夫留下的物证。\",\"present_detail\":\"江头、斜阳、石苔、亡者籍、旧线、衣间一截褪色线头。\",\"risk\":\"典源没有交代丈夫战死，正文须靠“哭亡者籍”支持死亡事实；末句以线头承担回应，不能只作悲凉装饰。“旧线违”语较压缩，需由末句补足。\",\"source_id\":\"stone\"},\"poem\":{\"title\":\"江头石\",\"lines\":[\"江头化石望君归\",\"石上苔深旧线违\",\"昨哭军中亡者籍\",\"衣间一截线头微\"]},\"change\":{\"problem_addressed\":\"初稿“苔中一截线头微”的空间关系突兀，前文未交代衣物或缝纫线索。\",\"preserved\":\"七绝篇制、平韵、望夫石典故、以“亡者籍”点出死亡、首句化石望归、末句线头作无声回应。\",\"changed\":\"第二句“信久违”改为“旧线违”，先引入缝线线索；第三句“到”改为“哭”，强化亡者名册与妻子反应；末句“苔中”改为“衣间”，使线头与旧线、旧衣形成空间与物证联系，避免苔中突兀。\",\"tradeoff\":\"“旧线违”较压缩，需读者由“线头”补足旧日缝衣；“哭亡者籍”为省略介词的对册而哭，语意略奇；用典仍未搬原句，死亡事实依赖“亡者籍”，典源本身未明示战死。\"}}",
+    "usage": {
+      "prompt_tokens": 3272,
+      "completion_tokens": 7223,
+      "total_tokens": 10495,
+      "prompt_tokens_details": {
+        "cached_tokens": 1152
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 6608
+      },
+      "prompt_cache_hit_tokens": 1152,
+      "prompt_cache_miss_tokens": 2120
+    },
+    "request_settings": {
+      "max_tokens": 16384,
+      "response_format": "json_object",
+      "thinking": "enabled",
+      "temperature": "service_default"
+    },
+    "provider": {
+      "id": "e96d360d-bce3-4303-87dd-1fa2d004f218",
+      "model": "deepseek-flash",
+      "created": 1795829545,
+      "started_utc": "2026-11-28T01:32:24.297901+00:00",
+      "base_url": "https://api.deepseek.com"
+    }
+  }
+}

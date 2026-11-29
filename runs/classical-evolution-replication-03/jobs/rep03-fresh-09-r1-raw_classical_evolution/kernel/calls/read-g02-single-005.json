@@ -1,0 +1,63 @@
+{
+  "request_sha256": "79a35c79ab453c929cb5b5ebaa5991f34ffe32fc22394cc46f44e346b7878989",
+  "request": {
+    "system": "\n用典专项须单独核对创作目标：指出正文的实际锚点及典源关系；普通的梦、风雨、铁锈不足以单独证明用典。改稿后典故关系消失，应明确记录目标未实现。构思说明不能作为正文已表达的证据。\n先只从正文判断：这些意象、动作、声音与转折共同形成了什么体验、情感、思考或感知变化？\n指出至少一处具体字句怎样推进它；若只有漂亮描写并列而无相互作用，明确指出断裂处。\n不强求明说主题、结尾点题、线性故事或尖锐情绪；不可替作者编造诗中没有的动机来证明表达成立。\n诗可直接陈述、判断、抒情或议论，不要求每个判断另有动作证明；尘封不等于不能开启。指出矛盾须引用互不相容的正文事实，不能只凭未写出验证过程。\n审查用典是否实际减少了重复说明：典故承载的背景与关系是否又在别句原样重说？\n区分重复说明与有作用的推进、复沓。指出冗余必须引用具体字句，不按字数或典故数量评分。\n同时检查眼前处境是否仍可感知，不能把省去必要联系误称语言干净，也不能替作者补造故事。\n主题相似或道理相同不足以确认用典；缺少可辨的语意联系时，应保留为借典源启发的构思，不强贴用典标签。\n区分有可感支撑的省略与词组拼合：不要仅因非日常搭配就判错，也不要替生硬词组补造多种意思后判好。\n指出生硬时须说明正文中动作、句法或语义关系何处难以成立；不以改成白话顺畅作为唯一目标。\n\n这是独立盲读：只看原题、诗与可核典源，不看作者构思、代数、父子关系或生成理由。\n逐首判断全篇实际建立了什么体验，哪些字句推进它。含蓄不等于缺陷，不代补故事。\n例如衣服未做完仍可收起，不得凭此编造矛盾；石是否有感情可作为诗的判断，不要求另有动作证明。\n对比与判断可以直接写；若认为生硬，要指出句法、对象或语义关系哪里无法成立。\n题目每个requirement的id都须核对且仅核对一次，不把构思或资料变成新增硬要求。\n证据必须是正文单行内连续的短语，不能把两行用逗号拼接为引文。\nallusion.supported指正文存在可辨的典源关系，不是见到梦、风雨、锈迹就算。\n典故可用语典或事典，不限人名；无用典则source_id为null、anchors为空、supported为false。\n律诗另填parallelism：confirmed、unconfirmed或not_applicable，说明两联的实际对应，不假称程序认证。\n每项scores为0—4整数，分数只是本次模型判断，不是客观文学质量。4为很强，2为可读但普通，0为不成立。\n返回JSON {\"reviews\":[{\"id\":\"给定id\",\"experience\":\"从正文读到的体验\",\n\"evidence\":[\"原文短语\"],\"requirements\":[{\"id\":\"给定r1等\",\"status\":\"satisfied|violated|unknown\",\n\"evidence\":\"实际引文或空\",\"reason\":\"理由\"}],\n\"allusion\":{\"source_id\":null,\"anchors\":[],\"supported\":false,\"relation\":\"典源与眼前的关系或无\",\n\"compression\":\"实际省去什么或无\",\"redundancy\":\"重复说明或无\"},\n\"scores\":{\"expression\":2,\"progression\":2,\"diction\":2,\"allusion\":2},\n\"problem\":\"最重要问题或无\",\"suggestion\":\"下一步方向或保留理由\",\n\"decision\":\"keep|revise\",\"parallelism\":\"not_applicable\"}]}。\n全量返回，每个给定id恰好一项。不能用文学评分覆盖题意和格律失败。",
+    "user": {
+      "original_prompt": "写五绝一首：失明的母亲摸到儿子新添的一道疤，儿子只说路上滑。不必解释伤疤的真正来历。",
+      "genre": "wujue",
+      "requirements": {
+        "r1": "写五绝一首",
+        "r2": "失明的母亲摸到儿子新添的一道疤",
+        "r3": "儿子只说路上滑",
+        "r4": "不必解释伤疤的真正来历"
+      },
+      "allusion_required": false,
+      "sources": {},
+      "poems": [
+        {
+          "id": "c4b523b369962",
+          "poem": {
+            "title": "抚瘢",
+            "lines": [
+              "指尖触新瘢",
+              "儿言路滑难",
+              "闻言指犹停",
+              "久久未能安"
+            ]
+          }
+        }
+      ]
+    },
+    "settings": {
+      "thinking": "disabled",
+      "max_tokens": 14000
+    },
+    "model": "deepseek-reasoner"
+  },
+  "response": {
+    "content": "{\"reviews\": [{\"id\": \"c4b523b369962\", \"experience\": \"读到的是一幕极简的盲母抚疤场景：母亲指尖触到儿子新添的伤疤，儿子以路滑搪塞；母亲闻言手指停住，久久不能平静。全诗靠一个停顿动作收束，母亲未说破的疑虑与心疼在沉默中可感。\", \"evidence_ids\": [\"p1\", \"p2\", \"p3\", \"p4\"], \"central_relation\": {\"status\": \"clear\", \"reading\": \"母亲以指尖触到儿子身上新添的疤痕，儿子只解释为路滑所致，母亲听后手指停在原处，久久未能安心。\", \"evidence_ids\": [\"p1\", \"p2\", \"p3\", \"p4\"], \"reason\": \"p1点明母亲触疤，p2交代儿子以路滑回应，p3—p4写母亲动作停顿与情绪未安，人物、动作、回应关系完整。\", \"evidence\": [\"指尖触新瘢\", \"儿言路滑难\", \"闻言指犹停\", \"久久未能安\"]}, \"requirements\": [{\"id\": \"r1\", \"status\": \"satisfied\", \"evidence_id\": null, \"reason\": \"正文四句，每句五字，共二十字，符合五绝体制。\", \"evidence\": \"\"}, {\"id\": \"r2\", \"status\": \"satisfied\", \"evidence_id\": \"p1\", \"reason\": \"“指尖触新瘢”直接写母亲以指尖触到新添的伤疤；盲与母子身份可由原题语境及“儿言”支持，诗中不必复述标签。\", \"evidence\": \"指尖触新瘢\"}, {\"id\": \"r3\", \"status\": \"satisfied\", \"evidence_id\": \"p2\", \"reason\": \"“儿言路滑难”即儿子只说路上滑难走，与原题“只说路上滑”一致。\", \"evidence\": \"儿言路滑难\"}, {\"id\": \"r4\", \"status\": \"satisfied\", \"evidence_id\": null, \"reason\": \"全诗未解释伤疤真正来历，止于母亲抚疤与儿子的路滑之说，留白符合要求。\", \"evidence\": \"\"}], \"allusion\": {\"source_id\": null, \"anchor_ids\": [], \"supported\": false, \"integration\": \"not_used\", \"source_quote\": \"\", \"relation\": \"无典源，不涉及用典关系。\", \"compression\": \"无典故压缩。\", \"redundancy\": \"无典故重复说明。\", \"anchors\": []}, \"scores\": {\"expression\": 2, \"progression\": 2, \"diction\": 2, \"allusion\": 0}, \"problem\": \"后两句“闻言指犹停/久久未能安”语义较近，情绪指向直露，推进主要靠时间拉长而非新的细节或转折；“路滑难”稍显凑韵。\", \"suggestion\": \"可保留抚疤、听解释、手指停顿这一核心动作链，在后两句换入一个更具体的感知或身体细节来承载“未安”，避免“久久未能安”直接说出情绪。\", \"decision\": \"revise\", \"parallelism\": \"not_applicable\", \"evidence\": [\"指尖触新瘢\", \"儿言路滑难\", \"闻言指犹停\", \"久久未能安\"]}]}",
+    "usage": {
+      "prompt_tokens": 2232,
+      "completion_tokens": 582,
+      "total_tokens": 2814,
+      "prompt_tokens_details": {
+        "cached_tokens": 1920
+      },
+      "prompt_cache_hit_tokens": 1920,
+      "prompt_cache_miss_tokens": 312
+    },
+    "request_settings": {
+      "max_tokens": 14000,
+      "response_format": "json_object",
+      "thinking": "disabled",
+      "temperature": "service_default"
+    },
+    "provider": {
+      "id": "7ecf2938-ea55-4ab6-a4ef-7f9fcfd93e5c",
+      "model": "deepseek-flash",
+      "created": 1795853345,
+      "started_utc": "2026-11-28T08:09:03.786398+00:00",
+      "base_url": "https://api.deepseek.com"
+    }
+  }
+}

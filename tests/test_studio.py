@@ -40,6 +40,10 @@ class StudioTests(unittest.TestCase):
         self.assertEqual(payload['max_lines'], 30)
         self.assertNotIn('score', result)
         self.assertEqual(len(client.requests), 3)
+        # Whole classical teaching works must not enter the modern writer.
+        self.assertNotIn('邯鄲驛裏逢冬至',client.requests[1][0])
+        self.assertNotIn('隔户移灯始见人',client.requests[1][0])
+        self.assertNotIn('吳絲蜀桐張高秋',client.requests[1][0])
 
     def test_unsupported_form_is_not_silently_converted_to_jueju(self):
         client = Client([brief(genre='unsupported', unsupported_reason='当前未实现鹧鸪天。')])

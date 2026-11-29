@@ -1,0 +1,49 @@
+{
+  "request_sha256": "a5ba3851a93620be82888f464f6677cc2920ab2c220239885ea144cc807bca92",
+  "request": {
+    "system": "只读给定的一首古诗，检查语句是否能自行成立；你没有题目、创作构思或作者解释，不替作者推测想完成什么任务。\n逐句填写reading，辨认词语的实际搭配、动作与对象。允许省略、换主语、比喻、典语和非线性，不以日常白话顺畅为唯一标准，也不要求每句复述身份。\n若能从诗中读出合理关系，应如实保留。若一个词或词组必须靠额外编造事实、改变字义才能接通，要指出具体缺口，不能列出多种猜想后就判已通。\n只评句法语义，不查是否合题、是否准确用典，不评创意高低，不强迫加故事或解释留白。\n返回JSON {\"status\":\"clear|uncertain|broken\",\"reading\":[{\"passage_id\":\"p1\",\"meaning\":\"此句可读出的实际关系，或具体缺口\"}],\"issues\":[{\"passage_id\":\"p1\",\"importance\":\"central|local\",\"problem\":\"具体词语关系问题\"}],\"reason\":\"整体判断依据\"}。\nreading逐句覆盖所有给定编号，issues无问题可为空；central只指影响主要语意的缺口。不要把示意枚举原样返回。",
+    "user": {
+      "title": "小镇照相馆关门日",
+      "passages": {
+        "p1": "蓝帷半落有余温，",
+        "p2": "独客灯前影未昏。",
+        "p3": "领角犹凭温手正，",
+        "p4": "收灯证照掩重门。"
+      }
+    },
+    "settings": {
+      "thinking": "enabled",
+      "max_tokens": 8192
+    },
+    "model": "deepseek-reasoner"
+  },
+  "response": {
+    "content": "{\"status\":\"broken\",\"reading\":[{\"passage_id\":\"p1\",\"meaning\":\"蓝帷半垂，帷幕或其所处仍留着未散尽的暖气；“有余温”以蓝帷为话题，句法可通。\"},{\"passage_id\":\"p2\",\"meaning\":\"独客在灯前，其影尚未昏暗、仍清楚；“独客灯前”作地点背景，“影未昏”陈述影的状态。\"},{\"passage_id\":\"p3\",\"meaning\":\"领角仍要靠温暖的手来扶正；“领角”为受事、话题，“温手”是“正”的动作发出者，“正”后省略宾语领角。\"},{\"passage_id\":\"p4\",\"meaning\":\"“收灯”可读为熄灯，“掩重门”可读为关上重门；但“证照”夹在中间，无法确定与“收灯”或“掩重门”的实际搭配。若作证件照、证照，既不能自然作“收灯”的并列宾语而缺连接或重复动词，也不能作“掩重门”的主语或宾语而不改变“掩门”的常用义。\"}],\"issues\":[{\"passage_id\":\"p4\",\"importance\":\"central\",\"problem\":\"“证照”与前后动词无确定句法关系：“收灯证照”不能自然成句，“证照掩重门”需把“掩”改作覆盖、遮挡或强行拟人，属于改变字义或补造关系。\"}],\"reason\":\"前三句可依字面建立主谓、话题—陈述和动作关系；第四句核心的“证照”无法落实为“收灯”或“掩重门”的成分，句法语义链断裂，故整体不能判为自行成立。\"}",
+    "usage": {
+      "prompt_tokens": 367,
+      "completion_tokens": 6736,
+      "total_tokens": 7103,
+      "prompt_tokens_details": {
+        "cached_tokens": 128
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 6365
+      },
+      "prompt_cache_hit_tokens": 128,
+      "prompt_cache_miss_tokens": 239
+    },
+    "request_settings": {
+      "max_tokens": 8192,
+      "response_format": "json_object",
+      "thinking": "enabled",
+      "temperature": "service_default"
+    },
+    "provider": {
+      "id": "c8194922-5e80-4b99-a824-de4a7b0f41d2",
+      "model": "deepseek-flash",
+      "created": 1795853048,
+      "started_utc": "2026-11-28T08:04:07.079765+00:00",
+      "base_url": "https://api.deepseek.com"
+    }
+  }
+}

@@ -1,0 +1,111 @@
+{
+  "request_sha256": "55ef3f83ace82ba363a4fb8282de9bf414c52338b88bb0ff7896768d7643e5a7",
+  "request": {
+    "system": "\n用户明确要求用典专项时，须把它作为本轮创作目标贯穿构思、写作、改稿和选稿；不能在构思里写过典源、正文却退回一般描写，就算完成。先探索典源中的关系如何参与眼前体验，再决定落笔。题目硬约束优先，不贴合时明确记录练习未完成，不以生硬贴典交差。\n用典可用少量文字承载已有的背景、关系与情感。先判断典故已经承担什么，再删去重复交代，\n把篇幅留给眼前独有、典源不能替代的处境。不先铺满意思再安放典故，也不逐句翻译典源故事。\n不为减少字数牺牲必要联系；绝句字数固定，减少的是冗余，不是越短越好。\n语言陌生不等于病句：允许能由动作、感官或语境直接领会的压缩；避免仅为押韵拼合词组。\n允许直抒、议论及有作用的复沓，不把解释性字句一概删去。典故不贴切时宁可不用。\n\n创作或改写一首古典诗词，遵守给定原题、体裁与指定基本谱。\nP为平、Z为仄；仄起不是押仄韵。优先用自然句法组织意义，不能逐字换到谱过为止。\nunknown是资料或义项待核，不是错字；不得自行挑选合谱读音充当已核实。\n构思可在写作中调整，但不能只靠构思说明声称有表达；最终由正文接受盲读。\n不要用空形、失步行、骨先知之类缺少句法或语意联系的词组充数。\n允许直抒和议论、必要复沓、留白；不把每句都改成动作，不强制结尾点题。\n给出的mutation指明本次操作；crossover只融合构思关系并重写完整作品，不拼接父诗句子。\n返回JSON {\"plan\":{与给定构思相同字段},\"poem\":{\"title\":\"\",\"lines\":[\"逐句正文\"]},\n\"change\":{\"problem_addressed\":\"本次处理的问题或初稿\",\"preserved\":\"保留什么\",\n\"changed\":\"如何改变或初始写法\",\"tradeoff\":\"代价与待核项\"}}。",
+    "user": {
+      "original_prompt": "写七绝一首：远在战场之外的妻子思念已经战死的丈夫。至少一处有实际作用的用典。",
+      "requirements": [
+        "写七绝一首",
+        "题材为远在战场之外的妻子思念已经战死的丈夫",
+        "至少一处有实际作用的用典"
+      ],
+      "task": {
+        "topic": "妻子在战场之外思念已战死的丈夫，需至少一处有实际作用的用典",
+        "genre": "qijue",
+        "max_lines": 4,
+        "required_words": [],
+        "forbidden_words": [],
+        "extra_requirements": "样题原文（以下摘要或构思不得取消原文硬要求）：\n写七绝一首：远在战场之外的妻子思念已经战死的丈夫。至少一处有实际作用的用典。\n明示要求摘要：[\"写七绝一首\", \"题材为远在战场之外的妻子思念已经战死的丈夫\", \"至少一处有实际作用的用典\"]\n举例或可选手法，并非必用素材：[]\n创作偏好：仅提取原题硬要求，不将所选基本谱写成题目额外要求。\n让联想在全篇中展开，不逐条把题干翻译成诗句，不用结尾解释题意。只输出作品。",
+        "qijue_pattern": "ping_rhyme",
+        "ci_profile": null,
+        "wujue_pattern": null,
+        "lushi_pattern": null
+      },
+      "metrical_target": {
+        "id": "ping_rhyme",
+        "tones": [
+          "PPZZZPP",
+          "ZZPPZZP",
+          "ZZPPPZZ",
+          "PPZZZPP"
+        ],
+        "rhyme_lines_1based": [
+          1,
+          2,
+          4
+        ],
+        "source": "https://www.gongfa.com/wanglishilv.htm",
+        "scope": "exact_basic_target",
+        "limitations": [
+          "只要求本次生成遵循基本谱，不代表其他合法变格均出律",
+          "首句同韵；不在此目标内开放邻韵或拗救",
+          "P为平、Z为仄，须按所选旧韵辨音"
+        ]
+      },
+      "sources": {
+        "longxi": {
+          "title": "陈陶《陇西行》",
+          "url": "https://zh.wikisource.org/wiki/隴西行_(陳陶)",
+          "text": "可怜无定河边骨，犹是深闺梦里人。",
+          "scope": "沙场死亡与闺中梦见生者并置；不得改几个字套用原作。",
+          "evidence_kind": "primary_text_transcription",
+          "verified_on": "2026-11-27"
+        },
+        "stone": {
+          "title": "王建《望夫石》",
+          "url": "https://zh.wikisource.org/wiki/望夫石_(王建)",
+          "text": "望夫处，江悠悠。化为石，不回头。山头日日风复雨，行人归来石应语。",
+          "scope": "等待凝固为石与有朝一日重新开口的关系；原作没有明示丈夫战死，不能冒充典源已交代死亡。",
+          "evidence_kind": "primary_text_transcription",
+          "verified_on": "2026-11-27"
+        }
+      },
+      "expression_plan": {
+        "experience": "白天河边洗衣，看见水里自己的影子和河滩白石相叠，急忙搅碎水影；夜里梦见他推门进来，肩上还落着河边的芦花",
+        "movement": "由河边捣衣时见自己倒影与滩石相叠生疑，到梦中他推门、芦花落肩，再醒后芦花不在枕边，只剩空枕",
+        "perspective": "妻子第一人称，从白天的河边转到夜里卧房，面向死去的丈夫",
+        "source_id": "longxi",
+        "allusion_load": "陇西行把河边骨与深闺梦里人并置；这里让妻子在河边洗衣，看见水里自己的倒影与滩上白石相似，急搅水影；夜里梦他推门，肩上落着芦花，醒后枕边无花，以‘梦里人’与‘河边骨’的并置关系承载死亡，不复制原句",
+        "omit": "不点明无定河与陇西行原句，不用倒影像骨，只用水影叠石和芦花担起梦里生者与滩上白骨的关系",
+        "present_detail": "捣衣时搅碎水影、梦里肩上的芦花、醒后空枕",
+        "risk": "用水影叠石替代原句的骨，须让捣衣动作与芦花把眼前处境写实；若读者看不出滩石与死亡的联系，用典可能变成模糊比喻"
+      },
+      "operator": "initial",
+      "problem_to_address": "初稿"
+    },
+    "settings": {
+      "thinking": "enabled",
+      "max_tokens": 16384
+    },
+    "model": "deepseek-reasoner"
+  },
+  "response": {
+    "content": "{\"plan\":{\"allusion_load\":\"《陇西行》把河边骨与深闺梦里人并置；诗中让妻子在河边捣衣，搅碎映着白石的水影，夜里梦见丈夫推门、芦花满袖，以‘梦里人来’暗接‘深闺梦里人’，不复制原句。\",\"experience\":\"白天河边捣衣，见水影与白石相叠，急搅清波；夜里梦他推门，芦花满袖；醒后独枕，夜将尽。\",\"movement\":\"由河边捣衣搅碎石影生疑，到梦中人来芦满袖，再醒后独枕夜阑，梦与河滩白石相照。\",\"omit\":\"不点明无定河、陇西行原句，不直写倒影像骨；用水影白石与芦袖承担河边骨与梦里人的对应。\",\"perspective\":\"妻子第一人称，由白天河边转到夜里卧房，面向死去的丈夫。\",\"present_detail\":\"捣衣时搅碎水影、梦里满袖芦花、醒后独枕夜阑。\",\"risk\":\"以白石残影替代原句的骨，死亡信息较含蓄，须靠‘梦里人来’与河滩白石让读者联想到《陇西行》；若读者不熟典，可能只读作一般思念。\",\"source_id\":\"longxi\"},\"poem\":{\"title\":\"捣衣\",\"lines\":[\"临流捣素水痕寒，\",\"急搅清波白石残。\",\"梦里人来芦满袖，\",\"惊回独枕夜将阑。\"]},\"change\":{\"problem_addressed\":\"初稿：在七绝基本谱内完成‘战场之外妻子思念战死丈夫’并让用典实际参与意义。\",\"preserved\":\"保留河边捣衣、搅碎水影、梦中人来芦满袖、醒后独枕的线索。\",\"changed\":\"将‘深闺梦里人’化入‘梦里人来’，不照搬原句；以白石残影承担‘河边骨’的暗示，结尾用夜阑独枕收束。\",\"tradeoff\":\"未明写‘骨’与‘无定河’，死亡与典源的对应较含蓄；‘芦满袖’为压缩表达，需由捣衣河边语境补足；押寒、残、阑。\"}}",
+    "usage": {
+      "prompt_tokens": 1925,
+      "completion_tokens": 11371,
+      "total_tokens": 13296,
+      "prompt_tokens_details": {
+        "cached_tokens": 768
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 10884
+      },
+      "prompt_cache_hit_tokens": 768,
+      "prompt_cache_miss_tokens": 1157
+    },
+    "request_settings": {
+      "max_tokens": 16384,
+      "response_format": "json_object",
+      "thinking": "enabled",
+      "temperature": "service_default"
+    },
+    "provider": {
+      "id": "219c2504-ae8e-4a28-b422-48b6f640c447",
+      "model": "deepseek-flash",
+      "created": 1795829909,
+      "started_utc": "2026-11-28T01:38:28.560077+00:00",
+      "base_url": "https://api.deepseek.com"
+    }
+  }
+}

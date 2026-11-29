@@ -1,0 +1,181 @@
+{
+  "request_sha256": "470853876486ed94ae599835d092b644e3df62aad9e74ce887be9a5d107e9e6c",
+  "request": {
+    "system": "\n表达审读须区分“复述发生了什么”和“读出了怎样的体验、关系或判断”。古雅词汇、合题、物象数量本身不加表达分。\nexpression：0=关系无法成立；1=大部分只将题面换成古语或堆叠景物，局部可取；2=正文建立可感的关系，多数句子共同起作用；3=表达集中准确，有自己的发现；4=关系与语言高度完成。\nprogression看各句使经验如何变化、深入、受阻或回应，不把换地点、加景物本身当作推进。朴素喜悦、平稳展开、直抒和必要复沓都可能有效，不强制反转、冲突、故事或金句。\ndiction看实际句法和语意搭配，压缩可以含蓄，但不能替生硬短语补造事件。指出具体原文的对象或语义问题；不要只说“略直、可更含蓄”，也不为解释清楚而要求改成白话。\n给experience、problem和suggestion填写上述实际阅读，而不是复述作者可能想写什么；评分可以低，不能为保证出稿把明显未成立处评过门槛。\n\n解释原题时区分限制范围和逐项覆盖：“只能写其形、声、用、痕”规定允许的描写范围，不等于四项必须全部出现；原题明说逐项须有时才逐项核对。\n原题给定的人物关系也是阅读语境，不要求诗中复述身份标签；结合实际动作、称谓、语意与给定典源判断有无支持，不把“没有逐字说出身份”等同于违题。正文若与题定关系矛盾或没有支持，则如实指出。\n对面落笔、移情可以不用典源，不能因为没有典源就否定这些表达路径。用典仍只认给定已核材料及正文实际建立的对应，不自行补造出处。\n\n用典专项须单独核对创作目标：指出正文的实际锚点及典源关系；普通的梦、风雨、铁锈不足以单独证明用典。改稿后典故关系消失，应明确记录目标未实现。构思说明不能作为正文已表达的证据。\n先只从正文判断：这些意象、动作、声音与转折共同形成了什么体验、情感、思考或感知变化？\n指出至少一处具体字句怎样推进它；若只有漂亮描写并列而无相互作用，明确指出断裂处。\n不强求明说主题、结尾点题、线性故事或尖锐情绪；不可替作者编造诗中没有的动机来证明表达成立。\n诗可直接陈述、判断、抒情或议论，不要求每个判断另有动作证明；尘封不等于不能开启。指出矛盾须引用互不相容的正文事实，不能只凭未写出验证过程。\n审查用典是否实际减少了重复说明：典故承载的背景与关系是否又在别句原样重说？\n区分重复说明与有作用的推进、复沓。指出冗余必须引用具体字句，不按字数或典故数量评分。\n同时检查眼前处境是否仍可感知，不能把省去必要联系误称语言干净，也不能替作者补造故事。\n主题相似或道理相同不足以确认用典；缺少可辨的语意联系时，应保留为借典源启发的构思，不强贴用典标签。\n区分有可感支撑的省略与词组拼合：不要仅因非日常搭配就判错，也不要替生硬词组补造多种意思后判好。\n指出生硬时须说明正文中动作、句法或语义关系何处难以成立；不以改成白话顺畅作为唯一目标。\n\n这是独立盲读：只看原题、诗与可核典源，不看作者构思、代数、父子关系或生成理由。\n逐首判断全篇实际建立了什么体验，哪些字句推进它。含蓄不等于缺陷，不代补故事。\n例如衣服未做完仍可收起，不得凭此编造矛盾；石是否有感情可作为诗的判断，不要求另有动作证明。\n对比与判断可以直接写；若认为生硬，要指出句法、对象或语义关系哪里无法成立。\n题目每个requirement的id都须核对且仅核对一次，不把构思或资料变成新增硬要求。\n证据必须是正文单行内连续的短语，不能把两行用逗号拼接为引文。\nallusion.supported指正文存在可辨的典源关系，不是见到梦、风雨、锈迹就算。\n典故可用语典或事典，不限人名；无用典则source_id为null、anchors为空、supported为false。\n律诗另填parallelism：confirmed、unconfirmed或not_applicable，说明两联的实际对应，不假称程序认证。\n每项scores为0—4整数，分数只是本次模型判断，不是客观文学质量。4为很强，2为可读但普通，0为不成立。\n返回JSON {\"reviews\":[{\"id\":\"给定id\",\"experience\":\"从正文读到的体验\",\n\"evidence\":[\"原文短语\"],\"requirements\":[{\"id\":\"给定r1等\",\"status\":\"satisfied|violated|unknown\",\n\"evidence\":\"实际引文或空\",\"reason\":\"理由\"}],\n\"allusion\":{\"source_id\":null,\"anchors\":[],\"supported\":false,\"relation\":\"典源与眼前的关系或无\",\n\"compression\":\"实际省去什么或无\",\"redundancy\":\"重复说明或无\"},\n\"scores\":{\"expression\":2,\"progression\":2,\"diction\":2,\"allusion\":2},\n\"problem\":\"最重要问题或无\",\"suggestion\":\"下一步方向或保留理由\",\n\"decision\":\"keep|revise\",\"parallelism\":\"not_applicable\"}]}。\n全量返回，每个给定id恰好一项。不能用文学评分覆盖题意和格律失败。\n原文证据改用每首poem_passages内的编号，程序会取回对应原文。不要重抄或拼接诗句。\n每项review用evidence_ids:[\"p1\"]替代evidence；每项requirements用evidence_id:\"p1\"替代evidence，无需引文的否定或行数判断可用null并在reason说明。\nallusion用anchor_ids:[\"p1\"]替代anchors；不用典时为空数组。p0是标题，仅requirements可引用；表达和用典的依据须在p1起的正文。\n编号是每首诗局部的，不可借用另一首的编号。其他字段及所有实际判断要求仍按原协议，全量返回给定id。\n",
+    "user": {
+      "allusion_required": true,
+      "genre": "qijue",
+      "original_prompt": "写七绝一首：远在战场之外的妻子思念已经战死的丈夫。至少一处有实际作用的用典。",
+      "poems": [
+        {
+          "id": "c4044bae95ccf",
+          "poem": {
+            "lines": [
+              "灯前补褐一灯昏，",
+              "旧战袍中断线存。",
+              "远信初开成绝笔，",
+              "归魂石语认缠痕。"
+            ],
+            "title": "夜缝旧战袍"
+          },
+          "poem_passages": {
+            "p0": "夜缝旧战袍",
+            "p1": "灯前补褐一灯昏，",
+            "p2": "旧战袍中断线存。",
+            "p3": "远信初开成绝笔，",
+            "p4": "归魂石语认缠痕。"
+          }
+        },
+        {
+          "id": "ce3ce8973ae87",
+          "poem": {
+            "lines": [
+              "霜凝旧甲夜灯寒，",
+              "母指征衣说雪残。",
+              "覆甲灯前疑石语，",
+              "娇儿拭甲待归鞍。"
+            ],
+            "title": "夜覆旧甲"
+          },
+          "poem_passages": {
+            "p0": "夜覆旧甲",
+            "p1": "霜凝旧甲夜灯寒，",
+            "p2": "母指征衣说雪残。",
+            "p3": "覆甲灯前疑石语，",
+            "p4": "娇儿拭甲待归鞍。"
+          }
+        },
+        {
+          "id": "c23a3f156b17d",
+          "poem": {
+            "lines": [
+              "临流捣素水痕寒，",
+              "急搅清波白石残。",
+              "梦里人来芦满袖，",
+              "惊回独枕夜将阑。"
+            ],
+            "title": "捣衣"
+          },
+          "poem_passages": {
+            "p0": "捣衣",
+            "p1": "临流捣素水痕寒，",
+            "p2": "急搅清波白石残。",
+            "p3": "梦里人来芦满袖，",
+            "p4": "惊回独枕夜将阑。"
+          }
+        },
+        {
+          "id": "c5b513cda1634",
+          "poem": {
+            "lines": [
+              "寒灯补褐夜初昏，",
+              "旧战袍边断线存。",
+              "远信初开成绝笔，",
+              "魂凭石语认缠痕。"
+            ],
+            "title": "夜缝旧战袍"
+          },
+          "poem_passages": {
+            "p0": "夜缝旧战袍",
+            "p1": "寒灯补褐夜初昏，",
+            "p2": "旧战袍边断线存。",
+            "p3": "远信初开成绝笔，",
+            "p4": "魂凭石语认缠痕。"
+          }
+        },
+        {
+          "id": "c6e8443ea0f80",
+          "poem": {
+            "lines": [
+              "孤灯照影夜窗寒，",
+              "远信今传骨已残。",
+              "抱甲灯前疑石语，",
+              "空将泪眼待归鞍。"
+            ],
+            "title": "夜抱征甲"
+          },
+          "poem_passages": {
+            "p0": "夜抱征甲",
+            "p1": "孤灯照影夜窗寒，",
+            "p2": "远信今传骨已残。",
+            "p3": "抱甲灯前疑石语，",
+            "p4": "空将泪眼待归鞍。"
+          }
+        },
+        {
+          "id": "c3c6275dd0884",
+          "poem": {
+            "lines": [
+              "寒灯细补旧袍温，",
+              "断线犹缠指上痕。",
+              "远信初开成绝笔，",
+              "山应语认旧缠存。"
+            ],
+            "title": "补旧袍"
+          },
+          "poem_passages": {
+            "p0": "补旧袍",
+            "p1": "寒灯细补旧袍温，",
+            "p2": "断线犹缠指上痕。",
+            "p3": "远信初开成绝笔，",
+            "p4": "山应语认旧缠存。"
+          }
+        }
+      ],
+      "requirements": {
+        "r1": "写七绝一首",
+        "r2": "题材为远在战场之外的妻子思念已经战死的丈夫",
+        "r3": "至少一处有实际作用的用典"
+      },
+      "sources": {
+        "longxi": {
+          "evidence_kind": "primary_text_transcription",
+          "scope": "沙场死亡与闺中梦见生者并置；不得改几个字套用原作。",
+          "text": "可怜无定河边骨，犹是深闺梦里人。",
+          "title": "陈陶《陇西行》",
+          "url": "https://zh.wikisource.org/wiki/隴西行_(陳陶)",
+          "verified_on": "2026-11-27"
+        },
+        "stone": {
+          "evidence_kind": "primary_text_transcription",
+          "scope": "等待凝固为石与有朝一日重新开口的关系；原作没有明示丈夫战死，不能冒充典源已交代死亡。",
+          "text": "望夫处，江悠悠。化为石，不回头。山头日日风复雨，行人归来石应语。",
+          "title": "王建《望夫石》",
+          "url": "https://zh.wikisource.org/wiki/望夫石_(王建)",
+          "verified_on": "2026-11-27"
+        }
+      }
+    },
+    "settings": {
+      "thinking": "disabled",
+      "max_tokens": 14000
+    },
+    "model": "deepseek-reasoner"
+  },
+  "response": {
+    "content": "{\"type\": \"json_object\", \"reviews\": [{\"id\": \"c4044bae95ccf\", \"experience\": \"妻子在昏灯下补一件旧战袍，断线仍在；远信初开却是绝笔，她只能借望夫石“石语”的想象辨认缠绕的线痕，把缝补的日常引向对亡夫的辨认与无望等待。\", \"evidence_ids\": [\"p1\", \"p2\", \"p3\", \"p4\"], \"requirements\": [{\"id\": \"r1\", \"status\": \"satisfied\", \"evidence_id\": null, \"reason\": \"四句七言，共二十八字，符合七绝。\"}, {\"id\": \"r2\", \"status\": \"satisfied\", \"evidence_id\": \"p3\", \"reason\": \"“远信初开成绝笔”明示丈夫已死，妻子在灯前补袍，战场之外的身份可感。\"}, {\"id\": \"r3\", \"status\": \"satisfied\", \"evidence_id\": \"p4\", \"reason\": \"“归魂石语认缠痕”对应王建《望夫石》“行人归来石应语”，石作人语与线痕辨认结合，有实际作用。\"}], \"allusion\": {\"source_id\": \"stone\", \"anchor_ids\": [\"p4\"], \"supported\": true, \"relation\": \"取《望夫石》石化等待、石应语之意，转写为亡魂凭石语辨认缠痕。\", \"compression\": \"以“石语”省去望夫化石、日日风雨等待的叙述。\", \"redundancy\": \"“断线存”与“认缠痕”意象重复，但一为物证一为辨认动作，尚非原样重说。\"}, \"scores\": {\"expression\": 3, \"progression\": 2, \"diction\": 2, \"allusion\": 3}, \"problem\": \"第三句“远信初开成绝笔”已点明死讯，第四句“归魂石语”转向鬼魂与石语，情绪转折略陡，缠痕的辨认对象不够稳定。\", \"suggestion\": \"可保留石语与缠痕的对应，但让“归魂”与“断线”的关系更可感，减少读者对“谁在认”的迟疑。\", \"decision\": \"keep\", \"parallelism\": \"not_applicable\"}, {\"id\": \"ce3ce8973ae87\", \"experience\": \"霜夜灯寒，母亲指着征衣说雪残；灯前覆甲似闻石语，幼儿拭甲等待归鞍。诗中有老母、娇儿，却未明确妻子，死亡也未落实。\", \"evidence_ids\": [\"p1\", \"p2\", \"p3\", \"p4\"], \"requirements\": [{\"id\": \"r1\", \"status\": \"satisfied\", \"evidence_id\": null, \"reason\": \"四句七言，符合七绝。\"}, {\"id\": \"r2\", \"status\": \"violated\", \"evidence_id\": \"p2\", \"reason\": \"“母指征衣”与“娇儿拭甲”建立的是母、子家庭场景，没有妻子思念亡夫的可感关系，且全篇未明言丈夫战死。\"}, {\"id\": \"r3\", \"status\": \"satisfied\", \"evidence_id\": \"p3\", \"reason\": \"“覆甲灯前疑石语”对应《望夫石》“石应语”，有可辨的用典关系。\"}], \"allusion\": {\"source_id\": \"stone\", \"anchor_ids\": [\"p3\"], \"supported\": true, \"relation\": \"借望夫石“石应语”写灯前疑闻石语，暗示等待与不归。\", \"compression\": \"省去化石等待的完整故事，以“石语”点出。\", \"redundancy\": \"“母指征衣”与“娇儿拭甲”已构成家庭等待，石语并未带来新关系，用典与上下文有重复说明之嫌。\"}, \"scores\": {\"expression\": 2, \"progression\": 2, \"diction\": 2, \"allusion\": 2}, \"problem\": \"题定关系是妻子思念战死的丈夫，诗中实际出场的是母亲和娇儿，且没有死亡信息，核心关系未成立。\", \"suggestion\": \"需把视角落到妻子身上，并让死亡信息或绝笔一类证据出现；若保留石语，应让它成为妻子辨认亡夫的方式而非泛泛疑闻。\", \"decision\": \"revise\", \"parallelism\": \"not_applicable\"}, {\"id\": \"c23a3f156b17d\", \"experience\": \"临流捣衣，水寒石残；梦里人来芦满袖，惊醒独枕夜将阑。读到的是一种捣衣思人的孤寂，但丈夫战死与用典均未落实。\", \"evidence_ids\": [\"p1\", \"p2\", \"p3\", \"p4\"], \"requirements\": [{\"id\": \"r1\", \"status\": \"satisfied\", \"evidence_id\": null, \"reason\": \"四句七言，符合七绝。\"}, {\"id\": \"r2\", \"status\": \"violated\", \"evidence_id\": \"p3\", \"reason\": \"“梦里人来”只写梦中人来，没有战死信息，也没有明确妻子与亡夫的关系，只能读作一般思妇。\"}, {\"id\": \"r3\", \"status\": \"violated\", \"evidence_id\": \"p2\", \"reason\": \"“白石残”只是捣衣所触的石头，没有与《望夫石》或《陇西行》建立可辨的典源关系，不能仅凭“石”字认用典。\"}], \"allusion\": {\"source_id\": null, \"anchor_ids\": [], \"supported\": false, \"relation\": \"无明确典源对应，“白石残”是眼前捣衣物象。\", \"compression\": \"无。\", \"redundancy\": \"无。\"}, \"scores\": {\"expression\": 2, \"progression\": 2, \"diction\": 2, \"allusion\": 0}, \"problem\": \"没有战死信息，妻子思亡夫的关系未成立；且无实际用典。\", \"suggestion\": \"可把“梦里人来”与绝笔、旧甲等死亡物证结合，并把石语明确指向望夫石典，否则此诗只是普通捣衣思妇。\", \"decision\": \"revise\", \"parallelism\": \"not_applicable\"}, {\"id\": \"c5b513cda1634\", \"experience\": \"寒灯补褐，旧战袍断线仍在；远信初开成绝笔，魂凭石语认缠痕。与第一首略同，但“魂凭”比“归魂”更直接地让亡魂成为辨认者。\", \"evidence_ids\": [\"p1\", \"p2\", \"p3\", \"p4\"], \"requirements\": [{\"id\": \"r1\", \"status\": \"satisfied\", \"evidence_id\": null, \"reason\": \"四句七言，符合七绝。\"}, {\"id\": \"r2\", \"status\": \"satisfied\", \"evidence_id\": \"p3\", \"reason\": \"“远信初开成绝笔”交代丈夫已死，妻子灯前补袍，关系成立。\"}, {\"id\": \"r3\", \"status\": \"satisfied\", \"evidence_id\": \"p4\", \"reason\": \"“魂凭石语认缠痕”对应《望夫石》“石应语”，以石语为亡魂辨认线痕的凭借。\"}], \"allusion\": {\"source_id\": \"stone\", \"anchor_ids\": [\"p4\"], \"supported\": true, \"relation\": \"取望夫石石应语之意，写亡魂凭石语辨认缠痕。\", \"compression\": \"以“石语”压缩望夫化石、风雨等待的典源内容。\", \"redundancy\": \"“断线存”与“认缠痕”仍近重复，石语承担辨认功能但未带来更多关系变化。\"}, \"scores\": {\"expression\": 2, \"progression\": 2, \"diction\": 2, \"allusion\": 3}, \"problem\": \"“魂凭石语认缠痕”中“魂”作主语，“凭石语”辨认线痕，动作关系可通但偏压缩；“断线存”与“缠痕”意象重复，推进有限。\", \"suggestion\": \"可保留石语辨认的核心，但让“魂”“石”“痕”三者的关系更清楚，或让缠痕承担新的情感转折而非重复断线。\", \"decision\": \"keep\", \"parallelism\": \"not_applicable\"}, {\"id\": \"c6e8443ea0f80\", \"experience\": \"孤灯照影，夜窗寒；远信传报骨已残；抱甲灯前疑闻石语，空将泪眼等待归鞍。死亡与等待都较明确，但“疑石语”之后“待归鞍”与死亡信息形成直接矛盾。\", \"evidence_ids\": [\"p1\", \"p2\", \"p3\", \"p4\"], \"requirements\": [{\"id\": \"r1\", \"status\": \"satisfied\", \"evidence_id\": null, \"reason\": \"四句七言，符合七绝。\"}, {\"id\": \"r2\", \"status\": \"satisfied\", \"evidence_id\": \"p2\", \"reason\": \"“远信今传骨已残”明示丈夫战死，妻子抱甲灯前，关系成立。\"}, {\"id\": \"r3\", \"status\": \"satisfied\", \"evidence_id\": \"p3\", \"reason\": \"“抱甲灯前疑石语”对应《望夫石》“石应语”，用典有实际锚点。\"}], \"allusion\": {\"source_id\": \"stone\", \"anchor_ids\": [\"p3\"], \"supported\": true, \"relation\": \"借望夫石石应语写灯前疑闻石语，暗示等待不归。\", \"compression\": \"以“石语”省去望夫化石的完整故事。\", \"redundancy\": \"“远信传骨已残”已说死亡，“空将泪眼待归鞍”又说等待，石语夹在中间未消除等待与死亡的矛盾。\"}, \"scores\": {\"expression\": 2, \"progression\": 1, \"diction\": 2, \"allusion\": 2}, \"problem\": \"第二句已明言“骨已残”，第四句仍“待归鞍”，除非理解为无望的执念，但正文没有给出这层转折，前后事实直接冲突。\", \"suggestion\": \"若写执念等待，需让“空将”明确承担反讽；否则应把“待归鞍”改为对亡夫的辨认或悼念动作，使死亡信息与结尾一致。\", \"decision\": \"revise\", \"parallelism\": \"not_applicable\"}, {\"id\": \"c3c6275dd0884\", \"experience\": \"寒灯细补旧袍，断线缠指；远信初开成绝笔；末句“山应语认旧缠存”把山石拟人化，试图用望夫石典收束，但“山应语认旧缠存”句法生硬，关系不易读通。\", \"evidence_ids\": [\"p1\", \"p2\", \"p3\", \"p4\"], \"requirements\": [{\"id\": \"r1\", \"status\": \"satisfied\", \"evidence_id\": null, \"reason\": \"四句七言，符合七绝。\"}, {\"id\": \"r2\", \"status\": \"satisfied\", \"evidence_id\": \"p3\", \"reason\": \"“远信初开成绝笔”交代丈夫已死，妻子补旧袍，关系成立。\"}, {\"id\": \"r3\", \"status\": \"satisfied\", \"evidence_id\": \"p4\", \"reason\": \"“山应语”对应《望夫石》“行人归来石应语”，有可辨用典。\"}], \"allusion\": {\"source_id\": \"stone\", \"anchor_ids\": [\"p4\"], \"supported\": true, \"relation\": \"取望夫石“石应语”之意，写作“山应语认旧缠存”。\", \"compression\": \"以“山应语”压缩望夫化石典故。\", \"redundancy\": \"“断线犹缠指上痕”与“旧缠存”重复，且“山应语认旧缠存”把“认”与“存”叠在一起，语义缠绕。\"}, \"scores\": {\"expression\": 1, \"progression\": 1, \"diction\": 1, \"allusion\": 2}, \"problem\": \"末句“山应语认旧缠存”句法不通：“山应语”后接“认旧缠存”，谁认、认什么、旧缠如何存都不清，用典只成了半截话。\", \"suggestion\": \"需重写末句，让山石应语与线痕辨认的关系在句法上成立，例如明确“石语”作主语或宾语，不要堆叠“认”“存”两个动词。\", \"decision\": \"revise\", \"parallelism\": \"not_applicable\"}]}",
+    "usage": {
+      "prompt_tokens": 2519,
+      "completion_tokens": 2942,
+      "total_tokens": 5461,
+      "prompt_tokens_details": {
+        "cached_tokens": 1280
+      },
+      "prompt_cache_hit_tokens": 1280,
+      "prompt_cache_miss_tokens": 1239
+    },
+    "request_settings": {
+      "max_tokens": 14000,
+      "response_format": "json_object",
+      "thinking": "disabled",
+      "temperature": "service_default"
+    },
+    "provider": {
+      "id": "0fb3644f-2f6d-4a0b-9a0c-97fdb239d1f9",
+      "model": "deepseek-flash",
+      "created": 1795830107,
+      "started_utc": "2026-11-28T01:41:46.757620+00:00",
+      "base_url": "https://api.deepseek.com"
+    }
+  }
+}

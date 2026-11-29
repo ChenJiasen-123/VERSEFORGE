@@ -1,0 +1,255 @@
+{
+  "request_sha256": "cb2a22b6260f8479051ef13ab211b078b11988062d79889fd4945644a820f45c",
+  "request": {
+    "system": "\n用户明确要求用典专项时，须把它作为本轮创作目标贯穿构思、写作、改稿和选稿；不能在构思里写过典源、正文却退回一般描写，就算完成。先探索典源中的关系如何参与眼前体验，再决定落笔。题目硬约束优先，不贴合时明确记录练习未完成，不以生硬贴典交差。\n用典可用少量文字承载已有的背景、关系与情感。先判断典故已经承担什么，再删去重复交代，\n把篇幅留给眼前独有、典源不能替代的处境。不先铺满意思再安放典故，也不逐句翻译典源故事。\n不为减少字数牺牲必要联系；绝句字数固定，减少的是冗余，不是越短越好。\n语言陌生不等于病句：允许能由动作、感官或语境直接领会的压缩；避免仅为押韵拼合词组。\n允许直抒、议论及有作用的复沓，不把解释性字句一概删去。典故不贴切时宁可不用。\n\n创作或改写一首古典诗词，遵守给定原题、体裁与指定基本谱。\nP为平、Z为仄；仄起不是押仄韵。优先用自然句法组织意义，不能逐字换到谱过为止。\nunknown是资料或义项待核，不是错字；不得自行挑选合谱读音充当已核实。\n构思可在写作中调整，但不能只靠构思说明声称有表达；最终由正文接受盲读。\n不要用空形、失步行、骨先知之类缺少句法或语意联系的词组充数。\n允许直抒和议论、必要复沓、留白；不把每句都改成动作，不强制结尾点题。\n给出的mutation指明本次操作；crossover只融合构思关系并重写完整作品，不拼接父诗句子。\n返回JSON {\"plan\":{与给定构思相同字段},\"poem\":{\"title\":\"\",\"lines\":[\"逐句正文\"]},\n\"change\":{\"problem_addressed\":\"本次处理的问题或初稿\",\"preserved\":\"保留什么\",\n\"changed\":\"如何改变或初始写法\",\"tradeoff\":\"代价与待核项\"}}。",
+    "user": {
+      "original_prompt": "写七绝一首：远在战场之外的妻子思念已经战死的丈夫。至少一处有实际作用的用典。",
+      "requirements": [
+        "七绝一首，四句每句七字",
+        "远在战场之外的妻子思念已战死丈夫，死别关系成立",
+        "至少一处有实际作用的用典"
+      ],
+      "task": {
+        "topic": "写七绝一首：远在战场之外的妻子思念已经战死的丈夫。至少一处有实际作用的用典。",
+        "genre": "qijue",
+        "max_lines": 4,
+        "required_words": [],
+        "forbidden_words": [],
+        "extra_requirements": "",
+        "qijue_pattern": "ze_no_rhyme",
+        "ci_profile": null,
+        "wujue_pattern": null,
+        "lushi_pattern": null
+      },
+      "metrical_target": {
+        "id": "ze_no_rhyme",
+        "tones": [
+          "ZZPPPZZ",
+          "PPZZZPP",
+          "PPZZPPZ",
+          "ZZPPZZP"
+        ],
+        "rhyme_lines_1based": [
+          2,
+          4
+        ],
+        "source": "https://www.gongfa.com/wanglishilv.htm",
+        "scope": "exact_basic_target",
+        "limitations": [
+          "只要求本次生成遵循基本谱，不代表其他合法变格均出律",
+          "首句同韵；不在此目标内开放邻韵或拗救",
+          "P为平、Z为仄，须按所选旧韵辨音"
+        ]
+      },
+      "sources": {
+        "zhaohun": {
+          "title": "《楚辞·招魂》",
+          "url": "https://zh.wikisource.org/wiki/楚辭/招䰟",
+          "text": "魂兮归来，反故居些！",
+          "scope": "召魂归故居的呼唤；不把原作解释为某位战死丈夫的史实。",
+          "evidence_kind": "primary_text_transcription",
+          "verified_on": "2026-11-27"
+        },
+        "longxi": {
+          "title": "陈陶《陇西行》",
+          "url": "https://zh.wikisource.org/wiki/隴西行_(陳陶)",
+          "text": "可怜无定河边骨，犹是深闺梦里人。",
+          "scope": "沙场死亡与闺中梦见生者并置；不得改几个字套用原作。",
+          "evidence_kind": "primary_text_transcription",
+          "verified_on": "2026-11-27"
+        },
+        "stone": {
+          "title": "王建《望夫石》",
+          "url": "https://zh.wikisource.org/wiki/望夫石_(王建)",
+          "text": "望夫处，江悠悠。化为石，不回头。山头日日风复雨，行人归来石应语。",
+          "scope": "等待凝固为石与有朝一日重新开口的关系；原作没有明示丈夫战死，不能冒充典源已交代死亡。",
+          "evidence_kind": "primary_text_transcription",
+          "verified_on": "2026-11-27"
+        }
+      },
+      "expression_plan": {
+        "experience": "她在江边久坐到石上生苔，忽觉自己的姿势与望夫石相近，怕真变成石头再不能开口；于是忽然起身呼唤亡夫，把开口寄托在梦里。",
+        "movement": "首句点明死别与江石，二句写风前久坐、石生苔，三句反用“石应语”说不应把化石视为终无言语，末句以忽起呼君、待梦来的动作打断凝固。",
+        "perspective": "自述口吻（隐含第一人称），面对江石与亡夫而言。",
+        "source_id": "stone",
+        "allusion_load": "借“化为石，不回头”与“石应语”，把长久等待凝固成石的关系带入眼前；同时用“休言化石终无语”预留归来开口的可能。死别关系由首句“死别经年”明示，不由望夫典冒充。",
+        "omit": "不写丈夫如何战死，不铺叙战场；只让“死别”承担死别关系，让“待梦来”停留于未实现的相见。",
+        "present_detail": "风前久坐、石上生苔、忽起的动作与呼君待梦的开口。",
+        "risk": "望夫典未明示丈夫战死，故首句另用“死别经年”补足，不能读成典源自带战死。"
+      },
+      "operator": "perspective_change",
+      "problem_to_address": "无",
+      "parent": {
+        "poem": {
+          "title": "江石",
+          "lines": [
+            "死别经年江上石，",
+            "风前久坐石生苔。",
+            "休言化石终无语，",
+            "忽起呼君待梦来。"
+          ]
+        },
+        "review": {
+          "id": "g00-i1",
+          "experience": "由江石经年、久坐生苔的凝固等待，转入忽然开口呼君、以梦相期的转折；整体是化石般绝望等待中被思念冲破的瞬间。",
+          "evidence": [
+            "死别经年江上石",
+            "风前久坐石生苔",
+            "休言化石终无语",
+            "忽起呼君待梦来"
+          ],
+          "requirements": [
+            {
+              "id": "r1",
+              "status": "satisfied",
+              "evidence": "死别经年江上石",
+              "reason": "四句每句七字，符合七绝格式。"
+            },
+            {
+              "id": "r2",
+              "status": "satisfied",
+              "evidence": "死别经年江上石",
+              "reason": "“死别”点明丈夫已死，“江上石”“久坐”“望夫”意象指明妻子在战场之外等待思念。"
+            },
+            {
+              "id": "r3",
+              "status": "satisfied",
+              "evidence": "休言化石终无语",
+              "reason": "化用王建《望夫石》“行人归来石应语”，以石能语反用其意，呼君待梦是典源关系的实际推进。"
+            }
+          ],
+          "allusion": {
+            "source_id": "stone",
+            "anchors": [
+              "死别经年江上石",
+              "风前久坐石生苔",
+              "休言化石终无语"
+            ],
+            "supported": true,
+            "relation": "望夫石典故：妻久望化石，石本无语，诗反用为忽起呼君。",
+            "compression": "以望夫石凝固等待的意象省去长期守望的叙述，直接进入石生苔与化石能语的关系。",
+            "redundancy": "无；石生苔与化石无语是推进，不是重说典故背景。"
+          },
+          "scores": {
+            "expression": 3,
+            "progression": 3,
+            "diction": 3,
+            "allusion": 3
+          },
+          "problem": "无",
+          "suggestion": "保留。",
+          "decision": "keep",
+          "parallelism": "not_applicable"
+        },
+        "checks": {
+          "hard_issues": [],
+          "meter_status": "unknown"
+        },
+        "metrical_feedback": {
+          "status": "unknown",
+          "rule_source": "https://www.gongfa.com/wanglishilv.htm",
+          "line_targets": [
+            {
+              "line": 1,
+              "current_text": "死别经年江上石",
+              "required_tones": "ZZPPPZZ",
+              "required_tones_chinese": "仄／仄／平／平／平／仄／仄"
+            },
+            {
+              "line": 2,
+              "current_text": "风前久坐石生苔",
+              "required_tones": "PPZZZPP",
+              "required_tones_chinese": "平／平／仄／仄／仄／平／平"
+            },
+            {
+              "line": 3,
+              "current_text": "休言化石终无语",
+              "required_tones": "PPZZPPZ",
+              "required_tones_chinese": "平／平／仄／仄／平／平／仄"
+            },
+            {
+              "line": 4,
+              "current_text": "忽起呼君待梦来",
+              "required_tones": "ZZPPZZP",
+              "required_tones_chinese": "仄／仄／平／平／仄／仄／平"
+            }
+          ],
+          "rhyme_lines_1based": [
+            2,
+            4
+          ],
+          "instruction": "P为平、Z为仄。failed是所选谱与当前资料下明确不符，修改时保护其他已通过位置并兼顾诗意。unknown仅表示缺字或读音、归部未决，不等于错字，不要为消除unknown而机械换字；不得自行选择合谱读音冒充语境核验。每稿仍须重新检查；不构成完整合律认证。",
+          "findings_to_review": [
+            {
+              "kind": "incomplete_glyph_candidates",
+              "status": "unknown",
+              "line": 1,
+              "character": 2,
+              "text": "别",
+              "expected_tone": "Z",
+              "sources": [
+                "https://zh.wikisource.org/wiki/平水韻"
+              ]
+            },
+            {
+              "kind": "ambiguous_reading",
+              "status": "unknown",
+              "line": 1,
+              "character": 3,
+              "text": "经",
+              "expected_tone": "P",
+              "sources": [
+                "https://zh.wikisource.org/wiki/平水韻"
+              ]
+            },
+            {
+              "kind": "ambiguous_reading",
+              "status": "unknown",
+              "line": 4,
+              "character": 6,
+              "text": "梦",
+              "expected_tone": "Z",
+              "sources": [
+                "https://zh.wikisource.org/wiki/平水韻"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "settings": {
+      "thinking": "enabled",
+      "max_tokens": 16384
+    },
+    "model": "deepseek-reasoner"
+  },
+  "response": {
+    "content": "{\"plan\":{\"allusion_load\":\"借王建《望夫石》中“化为石，不回头”与“石应语”的意象，把妻子久望而凝固成石的关系带入；由亡夫魂归看见她如江石，末句她忽起呼郎，使“石应语”转为待梦开口。死别由首句“死别”明示，不由典源冒充战死。\",\"experience\":\"亡夫魂归江上，见妻子在风前久坐，石上生苔；他听她说不该把化石看作终无言语，又见她忽然起身呼郎，把相见寄托在梦里。\",\"movement\":\"首句以“魂归”立亡夫视角并点死别；二句写他看见她久坐生苔；三句反用“石应语”；末句以她忽起呼郎、待梦来的动作打断凝固。\",\"omit\":\"不写丈夫如何战死，不铺战场；只让“死别”承担死别关系，让“待梦来”停留于未实现。\",\"perspective\":\"亡夫归魂视角（第一人称“魂归”），看见妻子在江石边久坐、开口。\",\"present_detail\":\"魂归、江石、风前久坐、绿苔、忽起呼郎、待梦。\",\"risk\":\"亡夫视角使妻子内心须由动作外现；望夫典未明示战死，故首句用“死别”补足，不能读成典源自带战死。\",\"source_id\":\"stone\"},\"poem\":{\"title\":\"江石\",\"lines\":[\"死别魂归江上石，\",\"风前久坐绿生苔。\",\"休言化石终无语，\",\"忽起呼郎待梦来。\"]},\"change\":{\"problem_addressed\":\"原诗为妻子自述，本次 operator 要求 perspective_change；改写为亡夫归魂视角，让同一用典关系从“她自述等待”变为“他归见其等待”。\",\"preserved\":\"死别、江石、久坐生苔、化石能语的反用、呼郎待梦的核心关系；七绝四句七字与二、四句押灰韵。\",\"changed\":\"首句由“死别经年江上石”改为“死别魂归江上石”，以“魂归”确立亡夫视角；末句“呼君”改为“呼郎”，使呼告成为亡夫听见的妻子动作；第二句“石生苔”改为“绿生苔”避免与首句石重复并保持谱。\",\"tradeoff\":\"亡夫视角牺牲妻子直抒，内心靠动作外现；“死别”明示死亡但未明战死，战场背景仍省略；平仄按平水初步检查，“绿”“别”“石”“忽”等入声及“梦”等读音仍待核。\"}}",
+    "usage": {
+      "prompt_tokens": 2536,
+      "completion_tokens": 4748,
+      "total_tokens": 7284,
+      "prompt_tokens_details": {
+        "cached_tokens": 768
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 4128
+      },
+      "prompt_cache_hit_tokens": 768,
+      "prompt_cache_miss_tokens": 1768
+    },
+    "request_settings": {
+      "max_tokens": 16384,
+      "response_format": "json_object",
+      "thinking": "enabled",
+      "temperature": "service_default"
+    },
+    "provider": {
+      "id": "66aa1f3b-7c64-4181-adca-3c073b8bfc05",
+      "model": "deepseek-flash",
+      "created": 1795793929,
+      "started_utc": "2026-11-27T15:38:48.218064+00:00",
+      "base_url": "https://api.deepseek.com"
+    }
+  }
+}

@@ -1,0 +1,40 @@
+{
+  "request_sha256": "0c53cf5605e0d5e001065fd0d3d4eec24ea86cbde65cc6123b067af2eea4d12c",
+  "request": {
+    "system": "\n解释原题时区分限制范围和逐项覆盖：“只能写其形、声、用、痕”规定允许的描写范围，不等于四项必须全部出现；原题明说逐项须有时才逐项核对。\n原题给定的人物关系也是阅读语境，不要求诗中复述身份标签；结合实际动作、称谓、语意与给定典源判断有无支持，不把“没有逐字说出身份”等同于违题。正文若与题定关系矛盾或没有支持，则如实指出。\n对面落笔、移情可以不用典源，不能因为没有典源就否定这些表达路径。用典仍只认给定已核材料及正文实际建立的对应，不自行补造出处。\n只返回合法JSON对象。从原题提取1—4个最不能被通用场景替代的内容关系，非体裁或字数。\n区分“题中出现了这个词”和“这个处境参与了表达”。不要额外创造必写地名、象征、剧情或主题。\nreplacement_applicable仅在替换人物关系、处境或地点会损失原题关键内容时为true；不是每题都要地方独占，不做百科猜城市。\nquote必须是原题连续原文。返回 {\"dimensions\":[{\"id\":\"d1\",\"quote\":\"原文\",\"role\":\"此项在表达中应起何作用而非规定表达答案\",\"replacement_applicable\":true}]}。",
+    "user": {
+      "original_prompt": "写七律一首：端午过后，苏州运河边的一家旧书铺搬迁，街坊帮忙把书一箱箱递上小船。写出这次搬迁中的人情，不得写成送别挽歌。"
+    },
+    "settings": {
+      "thinking": "disabled",
+      "max_tokens": 6000
+    },
+    "model": "deepseek-reasoner"
+  },
+  "response": {
+    "content": "{\"dimensions\":[{\"id\":\"d1\",\"quote\":\"端午过后\",\"role\":\"点明时令背景，为搬迁场景提供时间坐标，可借节令余韵反衬日常人情，而非规定必须写端午习俗\",\"replacement_applicable\":true},{\"id\":\"d2\",\"quote\":\"苏州运河边的一家旧书铺搬迁\",\"role\":\"构成核心事件与空间关系：旧书铺、运河、搬迁三者的结合是独特场景，替换城市或地点会失去运河与书铺的特定联结\",\"replacement_applicable\":true},{\"id\":\"d3\",\"quote\":\"街坊帮忙把书一箱箱递上小船\",\"role\":\"提供搬迁的具体动作与互助关系，是呈现人情的核心画面，需以递书、装船等实际动作承载邻里协作\",\"replacement_applicable\":true},{\"id\":\"d4\",\"quote\":\"写出这次搬迁中的人情，不得写成送别挽歌\",\"role\":\"限定情感基调：应写互助温情而非伤别哀挽，决定全诗情绪走向，避免落入离别悲调\",\"replacement_applicable\":false}]}",
+    "usage": {
+      "prompt_tokens": 361,
+      "completion_tokens": 233,
+      "total_tokens": 594,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "prompt_cache_hit_tokens": 0,
+      "prompt_cache_miss_tokens": 361
+    },
+    "request_settings": {
+      "max_tokens": 6000,
+      "response_format": "json_object",
+      "thinking": "disabled",
+      "temperature": "service_default"
+    },
+    "provider": {
+      "id": "fd028537-a041-43c6-b98a-b04982378087",
+      "model": "deepseek-flash",
+      "created": 1795859438,
+      "started_utc": "2026-11-28T09:50:37.481995+00:00",
+      "base_url": "https://api.deepseek.com"
+    }
+  }
+}

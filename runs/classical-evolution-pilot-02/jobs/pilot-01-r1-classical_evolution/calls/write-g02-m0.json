@@ -1,0 +1,324 @@
+{
+  "request_sha256": "f38056019694ed2f656eb4eca0f5e805971a1c725ef1068f62d4fc068425c240",
+  "request": {
+    "system": "\n用户明确要求用典专项时，须把它作为本轮创作目标贯穿构思、写作、改稿和选稿；不能在构思里写过典源、正文却退回一般描写，就算完成。先探索典源中的关系如何参与眼前体验，再决定落笔。题目硬约束优先，不贴合时明确记录练习未完成，不以生硬贴典交差。\n用典可用少量文字承载已有的背景、关系与情感。先判断典故已经承担什么，再删去重复交代，\n把篇幅留给眼前独有、典源不能替代的处境。不先铺满意思再安放典故，也不逐句翻译典源故事。\n不为减少字数牺牲必要联系；绝句字数固定，减少的是冗余，不是越短越好。\n语言陌生不等于病句：允许能由动作、感官或语境直接领会的压缩；避免仅为押韵拼合词组。\n允许直抒、议论及有作用的复沓，不把解释性字句一概删去。典故不贴切时宁可不用。\n\n创作或改写一首古典诗词，遵守给定原题、体裁与指定基本谱。\nP为平、Z为仄；仄起不是押仄韵。优先用自然句法组织意义，不能逐字换到谱过为止。\nunknown是资料或义项待核，不是错字；不得自行挑选合谱读音充当已核实。\n构思可在写作中调整，但不能只靠构思说明声称有表达；最终由正文接受盲读。\n不要用空形、失步行、骨先知之类缺少句法或语意联系的词组充数。\n允许直抒和议论、必要复沓、留白；不把每句都改成动作，不强制结尾点题。\n给出的mutation指明本次操作；crossover只融合构思关系并重写完整作品，不拼接父诗句子。\n返回JSON {\"plan\":{与给定构思相同字段},\"poem\":{\"title\":\"\",\"lines\":[\"逐句正文\"]},\n\"change\":{\"problem_addressed\":\"本次处理的问题或初稿\",\"preserved\":\"保留什么\",\n\"changed\":\"如何改变或初始写法\",\"tradeoff\":\"代价与待核项\"}}。",
+    "user": {
+      "original_prompt": "为旧饭盒题七绝一首。诗题须标注饭盒，正文不得出现饭、盒二字，只能写它的形、声、用、痕。",
+      "requirements": [
+        "七绝一首，四句每句七字",
+        "诗题标注饭盒",
+        "正文不得出现饭、盒二字",
+        "正文只写该器物的形、声、用、痕"
+      ],
+      "task": {
+        "topic": "为旧饭盒题七绝一首。诗题须标注饭盒，正文不得出现饭、盒二字，只能写它的形、声、用、痕。",
+        "genre": "qijue",
+        "max_lines": 4,
+        "required_words": [],
+        "forbidden_words": [
+          "饭",
+          "盒"
+        ],
+        "extra_requirements": "",
+        "qijue_pattern": "ping_no_rhyme",
+        "ci_profile": null,
+        "wujue_pattern": null,
+        "lushi_pattern": null
+      },
+      "metrical_target": {
+        "id": "ping_no_rhyme",
+        "tones": [
+          "PPZZPPZ",
+          "ZZPPZZP",
+          "ZZPPPZZ",
+          "PPZZZPP"
+        ],
+        "rhyme_lines_1based": [
+          2,
+          4
+        ],
+        "source": "https://www.gongfa.com/wanglishilv.htm",
+        "scope": "exact_basic_target",
+        "limitations": [
+          "只要求本次生成遵循基本谱，不代表其他合法变格均出律",
+          "首句同韵；不在此目标内开放邻韵或拗救",
+          "P为平、Z为仄，须按所选旧韵辨音"
+        ]
+      },
+      "sources": {
+        "chibi": {
+          "title": "杜牧《赤壁》",
+          "url": "https://zh.wikisource.org/zh-hant/赤壁",
+          "text": "折戟沉沙铁未销，自将磨洗认前朝。",
+          "scope": "残存金属与磨洗辨认承载逝去时代；不可把钥匙写成戟，也不可仅有铁锈便声称用典。",
+          "evidence_kind": "primary_text_transcription",
+          "verified_on": "2026-11-27"
+        }
+      },
+      "expression_plan": {
+        "experience": "打开旧饭盒，见内壁磨白的划痕，想起它曾日日被带走又送回，磨损里藏着一个人的生活节奏；伸手擦拭时，才从痕里辨认出旧日。",
+        "movement": "首句写形：方棱、扁腹、微缺；次句写声：扣盖、提梁晃动时的细响；三句写用：逐日随身、收而又放；末句写痕：重磨洗而认旧痕，使‘磨洗认’落实为眼前擦拭动作，而非复述赤壁故事。",
+        "perspective": "持器端详者，由触觉、听觉到辨认，末句以擦拭动作收束。",
+        "source_id": "chibi",
+        "allusion_load": "借杜牧《赤壁》‘折戟沉沙铁未销，自将磨洗认前朝’的辨认姿态：旧器未销，拭去污痕才辨认旧日生活。戟与饭盒形制不混；典故只承担‘磨洗辨认’和‘物存旧改’的背景，不承担主人身份或具体经历。",
+        "omit": "不解释器物具体装过什么、主人是谁；不逐句对应赤壁故事；不补叙‘前朝’的历史背景。",
+        "present_detail": "方棱扁腹、小缺口、扣盖提梁松动时的细响、内壁被勺底磨出的旧痕、手指擦过痕面时的涩感。",
+        "risk": "‘磨洗认’若停留在议论，会喧宾夺主；须把辨认落到手指擦拭旧痕的具体动作上，前三句的形、声、用要自然引出末句的痕。"
+      },
+      "operator": "perspective_change",
+      "problem_to_address": "此首与c38d938f8e6bc正文完全相同，作为独立条目缺少自己的差异。",
+      "parent": {
+        "poem": {
+          "title": "旧饭盒",
+          "lines": [
+            "方棱扁腹留微缺",
+            "扣盖提梁动细音",
+            "逐日随身收又放",
+            "重磨洗认旧痕深"
+          ]
+        },
+        "review": {
+          "id": "g01-m1",
+          "experience": "方棱扁腹、微缺、扣盖提梁细音、逐日收放和磨洗旧痕，构成一件被长期携带使用的旧器物的完整感知。",
+          "evidence": [
+            "方棱扁腹留微缺",
+            "扣盖提梁动细音",
+            "逐日随身收又放",
+            "重磨洗认旧痕深"
+          ],
+          "requirements": [
+            {
+              "id": "r1",
+              "status": "satisfied",
+              "evidence": "方棱扁腹留微缺",
+              "reason": "四句，每句七字，符合七绝句数字数。"
+            },
+            {
+              "id": "r2",
+              "status": "satisfied",
+              "evidence": "旧饭盒",
+              "reason": "诗题明确标注饭盒。"
+            },
+            {
+              "id": "r3",
+              "status": "satisfied",
+              "evidence": "方棱扁腹留微缺",
+              "reason": "正文四句均未出现饭、盒二字。"
+            },
+            {
+              "id": "r4",
+              "status": "satisfied",
+              "evidence": "逐日随身收又放",
+              "reason": "方棱扁腹写形，扣盖提梁细音写声，逐日随身收放写用，微缺与旧痕写痕，均符合要求。"
+            }
+          ],
+          "allusion": {
+            "source_id": "chibi",
+            "anchors": [
+              "重磨洗认旧痕深"
+            ],
+            "supported": true,
+            "relation": "末句“重磨洗认”对应杜牧“自将磨洗认前朝”的磨洗辨认动作，以旧痕深替代前朝。",
+            "compression": "用磨洗辨认的现成语典动作省去对旧物被重新端详的铺陈。",
+            "redundancy": "前文已写逐日收放，末句再提旧痕深，是复沓推进，不是重说典源背景。"
+          },
+          "scores": {
+            "expression": 3,
+            "progression": 3,
+            "diction": 3,
+            "allusion": 3
+          },
+          "problem": "此首与c38d938f8e6bc正文完全相同，作为独立条目缺少自己的差异。",
+          "suggestion": "保留形声用痕的结构，但需明确此条与重复条目的关系；若作为独立作品，应至少有一处自己的措辞或感知差异。",
+          "decision": "revise",
+          "parallelism": "not_applicable"
+        },
+        "checks": {
+          "hard_issues": [],
+          "meter_status": "unknown"
+        },
+        "metrical_feedback": {
+          "status": "unknown",
+          "rule_source": "https://www.gongfa.com/wanglishilv.htm",
+          "line_targets": [
+            {
+              "line": 1,
+              "current_text": "方棱扁腹留微缺",
+              "required_tones": "PPZZPPZ",
+              "required_tones_chinese": "平／平／仄／仄／平／平／仄"
+            },
+            {
+              "line": 2,
+              "current_text": "扣盖提梁动细音",
+              "required_tones": "ZZPPZZP",
+              "required_tones_chinese": "仄／仄／平／平／仄／仄／平"
+            },
+            {
+              "line": 3,
+              "current_text": "逐日随身收又放",
+              "required_tones": "ZZPPPZZ",
+              "required_tones_chinese": "仄／仄／平／平／平／仄／仄"
+            },
+            {
+              "line": 4,
+              "current_text": "重磨洗认旧痕深",
+              "required_tones": "PPZZZPP",
+              "required_tones_chinese": "平／平／仄／仄／仄／平／平"
+            }
+          ],
+          "rhyme_lines_1based": [
+            2,
+            4
+          ],
+          "instruction": "P为平、Z为仄。failed是所选谱与当前资料下明确不符，修改时保护其他已通过位置并兼顾诗意。unknown仅表示缺字或读音、归部未决，不等于错字，不要为消除unknown而机械换字；不得自行选择合谱读音冒充语境核验。每稿仍须重新检查；不构成完整合律认证。",
+          "findings_to_review": [
+            {
+              "kind": "incomplete_glyph_candidates",
+              "status": "unknown",
+              "line": 1,
+              "character": 2,
+              "text": "棱",
+              "expected_tone": "P",
+              "sources": [
+                "https://zh.wikisource.org/wiki/平水韻"
+              ]
+            },
+            {
+              "kind": "ambiguous_reading",
+              "status": "unknown",
+              "line": 1,
+              "character": 3,
+              "text": "扁",
+              "expected_tone": "Z",
+              "sources": [
+                "https://zh.wikisource.org/wiki/平水韻"
+              ]
+            },
+            {
+              "kind": "ambiguous_reading",
+              "status": "unknown",
+              "line": 1,
+              "character": 5,
+              "text": "留",
+              "expected_tone": "P",
+              "sources": [
+                "https://zh.wikisource.org/wiki/平水韻"
+              ]
+            },
+            {
+              "kind": "incomplete_glyph_candidates",
+              "status": "unknown",
+              "line": 2,
+              "character": 4,
+              "text": "梁",
+              "expected_tone": "P",
+              "sources": [
+                "https://zh.wikisource.org/wiki/平水韻"
+              ]
+            },
+            {
+              "kind": "ambiguous_reading",
+              "status": "unknown",
+              "line": 3,
+              "character": 5,
+              "text": "收",
+              "expected_tone": "P",
+              "sources": [
+                "https://zh.wikisource.org/wiki/平水韻"
+              ]
+            },
+            {
+              "kind": "ambiguous_reading",
+              "status": "unknown",
+              "line": 4,
+              "character": 1,
+              "text": "重",
+              "expected_tone": "P",
+              "sources": [
+                "https://zh.wikisource.org/wiki/平水韻"
+              ]
+            },
+            {
+              "kind": "ambiguous_reading",
+              "status": "unknown",
+              "line": 4,
+              "character": 2,
+              "text": "磨",
+              "expected_tone": "P",
+              "sources": [
+                "https://zh.wikisource.org/wiki/平水韻"
+              ]
+            },
+            {
+              "kind": "ambiguous_reading",
+              "status": "unknown",
+              "line": 4,
+              "character": 7,
+              "text": "深",
+              "expected_tone": "P",
+              "sources": [
+                "https://zh.wikisource.org/wiki/平水韻"
+              ]
+            },
+            {
+              "kind": "rhyme",
+              "status": "unknown",
+              "groups": [
+                "下平聲十二侵",
+                null
+              ],
+              "positions": [
+                {
+                  "line": 2,
+                  "character": 7,
+                  "text": "音",
+                  "resolved_group": "下平聲十二侵"
+                },
+                {
+                  "line": 4,
+                  "character": 7,
+                  "text": "深",
+                  "resolved_group": null
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "settings": {
+      "thinking": "enabled",
+      "max_tokens": 16384
+    },
+    "model": "deepseek-reasoner"
+  },
+  "response": {
+    "content": "{\"plan\":{\"allusion_load\":\"借杜牧《赤壁》‘折戟沉沙铁未销，自将磨洗认前朝’的辨认姿态：旧器未销，拭去污痕才辨认旧日生活。戟与饭盒形制不混；典故只承担‘磨洗辨认’与‘物存旧改’的背景，不承担主人身份或具体经历。本次把‘认’的主语由持器人转交给痕。\",\"experience\":\"打开旧器，见方棱、扁腹、微缺；扣盖提梁只余细响；想到它惯随朝昏收放；以指拭拂内壁旧痕，痕经拭拂而显年深，辨认由痕自身承担。\",\"movement\":\"首句写形：方棱、腹扁、微缺；次句写声：扣盖、提梁只余细音；三句写用：惯逐朝昏、收而又放；末句写痕：以痕为主语，经拭拂而认年深，使‘磨洗认’落实为眼前擦拭，而非复述赤壁故事。\",\"omit\":\"不解释器物具体装过什么、主人是谁；不逐句对应赤壁故事；不补叙‘前朝’的历史背景。\",\"perspective\":\"由持器端详者转为内壁旧痕的视角；触觉、听觉仍由人手引入，末句让痕承担辨认与年深。\",\"present_detail\":\"方棱、扁腹、小缺口、扣盖提梁松动时的细响、朝昏收放的日常节奏、内壁旧痕、手指拭拂时的涩感。\",\"risk\":\"‘认年深’若无所承会显抽象，须由前三句的形、声、用支撑；‘棱’‘扁’等旧读及‘深’归部仍有待核项，不冒充完整合律认证。\",\"source_id\":\"chibi\"},\"poem\":{\"title\":\"旧饭盒\",\"lines\":[\"方棱腹扁仍微缺\",\"扣盖提梁只细音\",\"惯逐朝昏收又放\",\"痕经拭拂认年深\"]},\"change\":{\"problem_addressed\":\"父稿与c38d938f8e6bc正文全同，作为独立条目缺少差异；本次以perspective_change把末句辨认主体从持器人转到痕。\",\"preserved\":\"七绝四句、题标饭盒、正文避‘饭’‘盒’、形声用痕顺序、杜牧磨洗辨认典源、基本谱与二四句平韵。\",\"changed\":\"首句改‘方棱腹扁仍微缺’，次句改‘只细音’，三句改‘惯逐朝昏收又放’，末句改‘痕经拭拂认年深’，以痕为主语承担‘认’。\",\"tradeoff\":\"‘认年深’较压缩，需盲读确认；‘棱’‘扁’等旧读与‘深’归部仍有unknown，未自行挑选合谱读音冒充已核实合律。\"}}",
+    "usage": {
+      "prompt_tokens": 2899,
+      "completion_tokens": 6359,
+      "total_tokens": 9258,
+      "prompt_tokens_details": {
+        "cached_tokens": 384
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 5705
+      },
+      "prompt_cache_hit_tokens": 384,
+      "prompt_cache_miss_tokens": 2515
+    },
+    "request_settings": {
+      "max_tokens": 16384,
+      "response_format": "json_object",
+      "thinking": "enabled",
+      "temperature": "service_default"
+    },
+    "provider": {
+      "id": "fefc2081-ca66-4cdf-92c7-e9374229ccb2",
+      "model": "deepseek-flash",
+      "created": 1795793912,
+      "started_utc": "2026-11-27T15:38:31.294115+00:00",
+      "base_url": "https://api.deepseek.com"
+    }
+  }
+}

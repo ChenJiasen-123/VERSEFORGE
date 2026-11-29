@@ -1,0 +1,81 @@
+{
+  "request_sha256": "139ab21385b95911a6fba40d909e04c6f132a5eca89657039f884336c6b1e6b0",
+  "request": {
+    "system": "\n用典专项须单独核对创作目标：指出正文的实际锚点及典源关系；普通的梦、风雨、铁锈不足以单独证明用典。改稿后典故关系消失，应明确记录目标未实现。构思说明不能作为正文已表达的证据。\n先只从正文判断：这些意象、动作、声音与转折共同形成了什么体验、情感、思考或感知变化？\n指出至少一处具体字句怎样推进它；若只有漂亮描写并列而无相互作用，明确指出断裂处。\n不强求明说主题、结尾点题、线性故事或尖锐情绪；不可替作者编造诗中没有的动机来证明表达成立。\n诗可直接陈述、判断、抒情或议论，不要求每个判断另有动作证明；尘封不等于不能开启。指出矛盾须引用互不相容的正文事实，不能只凭未写出验证过程。\n审查用典是否实际减少了重复说明：典故承载的背景与关系是否又在别句原样重说？\n区分重复说明与有作用的推进、复沓。指出冗余必须引用具体字句，不按字数或典故数量评分。\n同时检查眼前处境是否仍可感知，不能把省去必要联系误称语言干净，也不能替作者补造故事。\n主题相似或道理相同不足以确认用典；缺少可辨的语意联系时，应保留为借典源启发的构思，不强贴用典标签。\n区分有可感支撑的省略与词组拼合：不要仅因非日常搭配就判错，也不要替生硬词组补造多种意思后判好。\n指出生硬时须说明正文中动作、句法或语义关系何处难以成立；不以改成白话顺畅作为唯一目标。\n\n这是独立盲读：只看原题、诗与可核典源，不看作者构思、代数、父子关系或生成理由。\n逐首判断全篇实际建立了什么体验，哪些字句推进它。含蓄不等于缺陷，不代补故事。\n例如衣服未做完仍可收起，不得凭此编造矛盾；石是否有感情可作为诗的判断，不要求另有动作证明。\n对比与判断可以直接写；若认为生硬，要指出句法、对象或语义关系哪里无法成立。\n题目每个requirement的id都须核对且仅核对一次，不把构思或资料变成新增硬要求。\n证据必须是正文单行内连续的短语，不能把两行用逗号拼接为引文。\nallusion.supported指正文存在可辨的典源关系，不是见到梦、风雨、锈迹就算。\n典故可用语典或事典，不限人名；无用典则source_id为null、anchors为空、supported为false。\n律诗另填parallelism：confirmed、unconfirmed或not_applicable，说明两联的实际对应，不假称程序认证。\n每项scores为0—4整数，分数只是本次模型判断，不是客观文学质量。4为很强，2为可读但普通，0为不成立。\n返回JSON {\"reviews\":[{\"id\":\"给定id\",\"experience\":\"从正文读到的体验\",\n\"evidence\":[\"原文短语\"],\"requirements\":[{\"id\":\"给定r1等\",\"status\":\"satisfied|violated|unknown\",\n\"evidence\":\"实际引文或空\",\"reason\":\"理由\"}],\n\"allusion\":{\"source_id\":null,\"anchors\":[],\"supported\":false,\"relation\":\"典源与眼前的关系或无\",\n\"compression\":\"实际省去什么或无\",\"redundancy\":\"重复说明或无\"},\n\"scores\":{\"expression\":2,\"progression\":2,\"diction\":2,\"allusion\":2},\n\"problem\":\"最重要问题或无\",\"suggestion\":\"下一步方向或保留理由\",\n\"decision\":\"keep|revise\",\"parallelism\":\"not_applicable\"}]}。\n全量返回，每个给定id恰好一项。不能用文学评分覆盖题意和格律失败。",
+    "user": {
+      "original_prompt": "写七绝一首：辞去待遇优厚却失去自主的差事后，第一次为生活费用发愁。至少一处用典，不得简单把辞职写成已经解决一切。",
+      "genre": "qijue",
+      "requirements": {
+        "r1": "写七绝一首",
+        "r2": "内容为辞去待遇优厚却失去自主的差事后，第一次为生活费用发愁",
+        "r3": "至少一处用典",
+        "r4": "不得简单把辞职写成已经解决一切"
+      },
+      "allusion_required": true,
+      "sources": {
+        "yewei": {
+          "title": "《庄子·秋水》曳尾涂中",
+          "url": "https://ctext.org/text.pl?if=gb&node=2826&show=parallel",
+          "text": "此龟者，宁其死为留骨而贵乎，宁其生而曳尾于涂中乎？",
+          "scope": "在死后尊贵与活着自在之间选择后者；不能把它泛化成凡贫穷都高尚，也不替眼前人抹掉选择的代价。",
+          "evidence_kind": "primary_text_search_excerpt",
+          "verified_on": "2026-11-27"
+        },
+        "hezhe": {
+          "title": "《庄子·外物》涸辙之鲋",
+          "url": "https://zh.wikisource.org/wiki/莊子/外物",
+          "text": "君岂有斗升之水而活我哉？",
+          "scope": "眼前只需少量及时救济，却得到遥远大水的承诺。不可反写成歌颂宏愿。",
+          "evidence_kind": "previous_local_source_card",
+          "local_evidence": "research/allusion-practice-20261127T042751Z/summary.json",
+          "verified_on": "2026-11-27"
+        }
+      },
+      "poems": [
+        {
+          "id": "c8e405f42a74b",
+          "poem": {
+            "title": "市归",
+            "lines": [
+              "青钱逐枚数渐稀，",
+              "曳尾涂中未必非。",
+              "秤尾初平犹论价，",
+              "泥凉掌上剩钱微。"
+            ]
+          }
+        }
+      ]
+    },
+    "settings": {
+      "thinking": "disabled",
+      "max_tokens": 14000
+    },
+    "model": "deepseek-reasoner"
+  },
+  "response": {
+    "content": "{\"reviews\": [{\"id\": \"c8e405f42a74b\", \"experience\": \"读到一个辞去差事后数着逐渐变少的钱、在市场上为价钱计较的人；\\\"曳尾涂中未必非\\\"透出自嘲式的自我宽解，但末句掌上微钱与泥凉的触感让窘迫仍留在眼前，辞职只是换来自在，并未解决生活。\", \"evidence_ids\": [\"p1\", \"p2\", \"p3\", \"p4\"], \"central_relation\": {\"status\": \"clear\", \"reading\": \"一个刚辞去优厚差事的人在市上归来，逐枚数着渐少的钱，以\\\"曳尾涂中\\\"自比，承认清贫但未必错，同时仍在秤边论价、掌心只剩微钱。\", \"evidence_ids\": [\"p1\", \"p2\", \"p3\", \"p4\"], \"reason\": \"数钱、论价、掌上余钱的动作链一致，曳尾涂中之典落在\\\"未必非\\\"的自我判断上，眼前处境可感。\", \"evidence\": [\"青钱逐枚数渐稀，\", \"曳尾涂中未必非。\", \"秤尾初平犹论价，\", \"泥凉掌上剩钱微。\"]}, \"requirements\": [{\"id\": \"r1\", \"status\": \"satisfied\", \"evidence_id\": null, \"reason\": \"四句七言，两联押韵（稀、非、微），符合七绝体式。\", \"evidence\": \"\"}, {\"id\": \"r2\", \"status\": \"satisfied\", \"evidence_id\": \"p1\", \"reason\": \"数钱渐稀、秤边论价、掌上钱微，写的是初次为生活费发愁；\\\"未必非\\\"暗含对辞去优厚差事的回顾。\", \"evidence\": \"青钱逐枚数渐稀，\"}, {\"id\": \"r3\", \"status\": \"satisfied\", \"evidence_id\": \"p2\", \"reason\": \"\\\"曳尾涂中\\\"用《庄子·秋水》典，以龟宁生曳尾于涂中自比，取自在与尊贵之间的选择。\", \"evidence\": \"曳尾涂中未必非。\"}, {\"id\": \"r4\", \"status\": \"satisfied\", \"evidence_id\": \"p4\", \"reason\": \"\\\"泥凉掌上剩钱微\\\"没有把辞职写成万事大吉，窘迫具体可触，\\\"未必非\\\"也只是自我宽解而非解决。\", \"evidence\": \"泥凉掌上剩钱微。\"}], \"allusion\": {\"source_id\": \"yewei\", \"anchor_ids\": [\"p2\"], \"supported\": true, \"integration\": \"natural\", \"source_quote\": \"宁其生而曳尾于涂中乎？\", \"relation\": \"典源在死后尊贵与活着自在间选择后者，诗中\\\"曳尾涂中未必非\\\"把这一选择落到辞职者身上：宁可清贫自在，也不愿失去自主，但只以\\\"未必非\\\"轻轻承认，未夸成高尚。\", \"compression\": \"省去了龟与庙堂的具体故事，只留\\\"曳尾涂中\\\"四字作自比，读者需知典源才能读出\\\"舍尊贵取自在\\\"的取舍。\", \"redundancy\": \"未见另句原样复述龟、庙堂或尊贵与自在的对比，典故承担了背景说明。\", \"anchors\": [\"曳尾涂中未必非。\"]}, \"scores\": {\"expression\": 3, \"progression\": 3, \"diction\": 2, \"allusion\": 3}, \"problem\": \"\\\"秤尾初平犹论价\\\"中\\\"秤尾初平\\\"与\\\"论价\\\"的关系略含混：是秤刚持平仍在讨价，还是价钱刚议定？句法可通但稍欠清晰。\", \"suggestion\": \"保留数钱、曳尾自比与末句微钱的反差；可微调第三句使\\\"秤尾初平\\\"与\\\"论价\\\"的动作关系更明确，不必改动整体结构。\", \"decision\": \"keep\", \"parallelism\": \"not_applicable\", \"evidence\": [\"青钱逐枚数渐稀，\", \"曳尾涂中未必非。\", \"秤尾初平犹论价，\", \"泥凉掌上剩钱微。\"]}]}",
+    "usage": {
+      "prompt_tokens": 2541,
+      "completion_tokens": 740,
+      "total_tokens": 3281,
+      "prompt_tokens_details": {
+        "cached_tokens": 1920
+      },
+      "prompt_cache_hit_tokens": 1920,
+      "prompt_cache_miss_tokens": 621
+    },
+    "request_settings": {
+      "max_tokens": 14000,
+      "response_format": "json_object",
+      "thinking": "disabled",
+      "temperature": "service_default"
+    },
+    "provider": {
+      "id": "988064e1-229d-4953-b9d7-8f3267a59094",
+      "model": "deepseek-flash",
+      "created": 1795839738,
+      "started_utc": "2026-11-28T04:22:17.517140+00:00",
+      "base_url": "https://api.deepseek.com"
+    }
+  }
+}

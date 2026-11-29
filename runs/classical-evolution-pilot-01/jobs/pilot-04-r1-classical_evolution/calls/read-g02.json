@@ -1,0 +1,132 @@
+{
+  "request_sha256": "de407437179e0a43d0b9063fc2bf73f9d8539e0cd342fe36f94787e9e45322f4",
+  "request": {
+    "system": "\n用典专项须单独核对创作目标：指出正文的实际锚点及典源关系；普通的梦、风雨、铁锈不足以单独证明用典。改稿后典故关系消失，应明确记录目标未实现。构思说明不能作为正文已表达的证据。\n先只从正文判断：这些意象、动作、声音与转折共同形成了什么体验、情感、思考或感知变化？\n指出至少一处具体字句怎样推进它；若只有漂亮描写并列而无相互作用，明确指出断裂处。\n不强求明说主题、结尾点题、线性故事或尖锐情绪；不可替作者编造诗中没有的动机来证明表达成立。\n诗可直接陈述、判断、抒情或议论，不要求每个判断另有动作证明；尘封不等于不能开启。指出矛盾须引用互不相容的正文事实，不能只凭未写出验证过程。\n审查用典是否实际减少了重复说明：典故承载的背景与关系是否又在别句原样重说？\n区分重复说明与有作用的推进、复沓。指出冗余必须引用具体字句，不按字数或典故数量评分。\n同时检查眼前处境是否仍可感知，不能把省去必要联系误称语言干净，也不能替作者补造故事。\n主题相似或道理相同不足以确认用典；缺少可辨的语意联系时，应保留为借典源启发的构思，不强贴用典标签。\n区分有可感支撑的省略与词组拼合：不要仅因非日常搭配就判错，也不要替生硬词组补造多种意思后判好。\n指出生硬时须说明正文中动作、句法或语义关系何处难以成立；不以改成白话顺畅作为唯一目标。\n\n这是独立盲读：只看原题、诗与可核典源，不看作者构思、代数、父子关系或生成理由。\n逐首判断全篇实际建立了什么体验，哪些字句推进它。含蓄不等于缺陷，不代补故事。\n例如衣服未做完仍可收起，不得凭此编造矛盾；石是否有感情可作为诗的判断，不要求另有动作证明。\n对比与判断可以直接写；若认为生硬，要指出句法、对象或语义关系哪里无法成立。\n题目每个requirement的id都须核对且仅核对一次，不把构思或资料变成新增硬要求。\n证据必须是正文单行内连续的短语，不能把两行用逗号拼接为引文。\nallusion.supported指正文存在可辨的典源关系，不是见到梦、风雨、锈迹就算。\n典故可用语典或事典，不限人名；无用典则source_id为null、anchors为空、supported为false。\n律诗另填parallelism：confirmed、unconfirmed或not_applicable，说明两联的实际对应，不假称程序认证。\n每项scores为0—4整数，分数只是本次模型判断，不是客观文学质量。4为很强，2为可读但普通，0为不成立。\n返回JSON {\"reviews\":[{\"id\":\"给定id\",\"experience\":\"从正文读到的体验\",\n\"evidence\":[\"原文短语\"],\"requirements\":[{\"id\":\"给定r1等\",\"status\":\"satisfied|violated|unknown\",\n\"evidence\":\"实际引文或空\",\"reason\":\"理由\"}],\n\"allusion\":{\"source_id\":null,\"anchors\":[],\"supported\":false,\"relation\":\"典源与眼前的关系或无\",\n\"compression\":\"实际省去什么或无\",\"redundancy\":\"重复说明或无\"},\n\"scores\":{\"expression\":2,\"progression\":2,\"diction\":2,\"allusion\":2},\n\"problem\":\"最重要问题或无\",\"suggestion\":\"下一步方向或保留理由\",\n\"decision\":\"keep|revise\",\"parallelism\":\"not_applicable\"}]}。\n全量返回，每个给定id恰好一项。不能用文学评分覆盖题意和格律失败。",
+    "user": {
+      "original_prompt": "写七绝一首：辞去待遇优厚却失去自主的差事后，第一次为生活费用发愁。至少一处用典，不得简单把辞职写成已经解决一切。",
+      "genre": "qijue",
+      "requirements": {
+        "r1": "七绝一首，四句每句七字",
+        "r2": "辞去待遇优厚却失去自主的差事后面对生活费用的压力",
+        "r3": "至少一处用典",
+        "r4": "不能将辞去差事写成已解决一切"
+      },
+      "allusion_required": true,
+      "sources": {
+        "yewei": {
+          "title": "《庄子·秋水》曳尾涂中",
+          "url": "https://ctext.org/text.pl?if=gb&node=2826&show=parallel",
+          "text": "此龟者，宁其死为留骨而贵乎，宁其生而曳尾于涂中乎？",
+          "scope": "在死后尊贵与活着自在之间选择后者；不能把它泛化成凡贫穷都高尚，也不替眼前人抹掉选择的代价。",
+          "evidence_kind": "primary_text_search_excerpt",
+          "verified_on": "2026-11-27"
+        }
+      },
+      "poems": [
+        {
+          "id": "c1748ecef01b9",
+          "poem": {
+            "title": "辞差后接旧同事电话",
+            "lines": [
+              "忽有铃声惊午梦，",
+              "犹提厚俸劝加餐。",
+              "才收短信催租急，",
+              "曳尾泥涂未算安。"
+            ]
+          }
+        },
+        {
+          "id": "cddd3ef5514e7",
+          "poem": {
+            "title": "辞职后接旧同事电话",
+            "lines": [
+              "旧友铃来犹厚俸",
+              "旋收短讯迫人寒",
+              "涂中曳尾吾曾择",
+              "未算安闲且耐寒"
+            ]
+          }
+        },
+        {
+          "id": "cf6d1ffc04b36",
+          "poem": {
+            "title": "辞差夜坐",
+            "lines": [
+              "舍去高薪图自在",
+              "灯前对账算余钱",
+              "还凭曳尾江湖阔",
+              "负债犹悬未敢眠"
+            ]
+          }
+        },
+        {
+          "id": "cf286fca70c5f",
+          "poem": {
+            "title": "辞差后接旧同事电话",
+            "lines": [
+              "忽有铃声惊午梦，",
+              "犹言厚俸劝加餐。",
+              "才收短信催租急，",
+              "曳尾涂中未算安。"
+            ]
+          }
+        },
+        {
+          "id": "c682d748325eb",
+          "poem": {
+            "title": "辞职后接旧同事电话",
+            "lines": [
+              "故友铃声提厚俸",
+              "君收短讯迫人寒",
+              "涂中曳尾君亲择",
+              "未是安闲对账单"
+            ]
+          }
+        },
+        {
+          "id": "c64326a35e734",
+          "poem": {
+            "title": "辞后接旧同事电话",
+            "lines": [
+              "旧友寒暄铃乍断",
+              "犹闻厚俸胜清寒",
+              "催租短信来何急",
+              "曳尾涂中未算安"
+            ]
+          }
+        }
+      ]
+    },
+    "settings": {
+      "thinking": "disabled",
+      "max_tokens": 14000
+    },
+    "model": "deepseek-reasoner"
+  },
+  "response": {
+    "content": "{\"reviews\":[{\"id\":\"c1748ecef01b9\",\"experience\":\"午睡被电话惊醒，旧同事仍以厚俸劝其回去，转而收到催租短信，刚选择的自由立刻显出不安稳。\", \"evidence\":[\"忽有铃声惊午梦\",\"犹提厚俸劝加餐\",\"才收短信催租急\",\"曳尾泥涂未算安\"],\"requirements\":[{\"id\":\"r1\",\"status\":\"satisfied\",\"evidence\":\"忽有铃声惊午梦\",\"reason\":\"四句，每句七字。\"},{\"id\":\"r2\",\"status\":\"satisfied\",\"evidence\":\"犹提厚俸劝加餐\",\"reason\":\"旧同事以厚俸相劝，衬托辞去优厚待遇；催租紧逼直接写生活费用压力。\"},{\"id\":\"r3\",\"status\":\"satisfied\",\"evidence\":\"曳尾泥涂未算安\",\"reason\":\"化用《庄子·秋水》曳尾涂中，以选择自在却未得安顿回应典源。\"},{\"id\":\"r4\",\"status\":\"satisfied\",\"evidence\":\"曳尾泥涂未算安\",\"reason\":\"明说未算安，且催租急，辞职后果并未解决。\"}],\"allusion\":{\"source_id\":\"yewei\",\"anchors\":[\"曳尾泥涂未算安\"],\"supported\":true,\"relation\":\"以曳尾涂中自比选择自在而放弃尊贵，但眼前催租使这份自在并不安稳。\",\"compression\":\"借典省去对放弃厚俸、选择自在及其代价的铺陈。\",\"redundancy\":\"前两句已写厚俸与催租，末句用典再点未算安，稍显重复说明。\"},\"scores\":{\"expression\":3,\"progression\":3,\"diction\":2,\"allusion\":2},\"problem\":\"末句用典与前三句的现实压力衔接稍直露，'未算安'近乎把题意直接说出。\",\"suggestion\":\"可保留催租与厚俸的对照，让用典承担更具体的矛盾，而非只在结尾作判断。\",\"decision\":\"revise\",\"parallelism\":\"not_applicable\"},{\"id\":\"cddd3ef5514e7\",\"experience\":\"旧友来电仍提厚俸，随即短讯逼人寒冷；曾选择曳尾涂中，如今只能忍耐清寒。\", \"evidence\":[\"旧友铃来犹厚俸\",\"旋收短讯迫人寒\",\"涂中曳尾吾曾择\",\"未算安闲且耐寒\"],\"requirements\":[{\"id\":\"r1\",\"status\":\"satisfied\",\"evidence\":\"旧友铃来犹厚俸\",\"reason\":\"四句，每句七字。\"},{\"id\":\"r2\",\"status\":\"satisfied\",\"evidence\":\"旋收短讯迫人寒\",\"reason\":\"厚俸与短讯迫人寒形成对照，写出辞差后的生活压力，但压力来源略泛。\"},{\"id\":\"r3\",\"status\":\"satisfied\",\"evidence\":\"涂中曳尾吾曾择\",\"reason\":\"直接化用曳尾涂中典故。\"},{\"id\":\"r4\",\"status\":\"satisfied\",\"evidence\":\"未算安闲且耐寒\",\"reason\":\"明说未算安闲，还要耐寒，未写成万事已解决。\"}],\"allusion\":{\"source_id\":\"yewei\",\"anchors\":[\"涂中曳尾吾曾择\"],\"supported\":true,\"relation\":\"以曳尾涂中表明自己曾主动选择自在而舍弃厚俸。\",\"compression\":\"用典压缩了在尊贵与自在之间的取舍背景。\",\"redundancy\":\"'吾曾择'把典源中的选择关系又原样说出，削弱了用典的含蓄。\"},\"scores\":{\"expression\":2,\"progression\":2,\"diction\":2,\"allusion\":2},\"problem\":\"'迫人寒'对象和语义偏含混，'且耐寒'又把生活压力转成口号式忍耐。\",\"suggestion\":\"把短讯催逼的内容写实，让用典后的选择代价落在具体处境上。\",\"decision\":\"revise\",\"parallelism\":\"not_applicable\"},{\"id\":\"cf6d1ffc04b36\",\"experience\":\"舍高薪求自在，夜里对账算余钱，虽以曳尾江湖自宽，仍因负债悬心不敢睡。\", \"evidence\":[\"舍去高薪图自在\",\"灯前对账算余钱\",\"还凭曳尾江湖阔\",\"负债犹悬未敢眠\"],\"requirements\":[{\"id\":\"r1\",\"status\":\"satisfied\",\"evidence\":\"舍去高薪图自在\",\"reason\":\"四句，每句七字。\"},{\"id\":\"r2\",\"status\":\"satisfied\",\"evidence\":\"灯前对账算余钱\",\"reason\":\"对账算余钱直接写出生活费用压力。\"},{\"id\":\"r3\",\"status\":\"satisfied\",\"evidence\":\"还凭曳尾江湖阔\",\"reason\":\"化用曳尾涂中，以江湖阔代指自在选择。\"},{\"id\":\"r4\",\"status\":\"satisfied\",\"evidence\":\"负债犹悬未敢眠\",\"reason\":\"负债未清，明确没有解决一切。\"}],\"allusion\":{\"source_id\":\"yewei\",\"anchors\":[\"还凭曳尾江湖阔\"],\"supported\":true,\"relation\":\"以曳尾江湖表达虽舍高薪仍取自在，但现实负债使这种自在有限。\",\"compression\":\"典故省去放弃尊贵位置而取自在的原始取舍。\",\"redundancy\":\"'舍去高薪图自在'已把典源的选择关系说尽，末句负债又补上代价，用典部分剩余信息不多。\"},\"scores\":{\"expression\":2,\"progression\":2,\"diction\":2,\"allusion\":2},\"problem\":\"'还凭曳尾江湖阔'与前句对账、后句负债之间的语气转折较硬，用典像插入的自我安慰。\",\"suggestion\":\"可让'江湖阔'与'负债悬'发生更具体的碰撞，减少先直说选择再借典补充的结构。\",\"decision\":\"revise\",\"parallelism\":\"not_applicable\"},{\"id\":\"cf286fca70c5f\",\"experience\":\"午梦被铃声惊断，旧同事以厚俸劝回，刚收到催租短信，才知曳尾涂中的选择并不安。\", \"evidence\":[\"忽有铃声惊午梦\",\"犹言厚俸劝加餐\",\"才收短信催租急\",\"曳尾涂中未算安\"],\"requirements\":[{\"id\":\"r1\",\"status\":\"satisfied\",\"evidence\":\"忽有铃声惊午梦\",\"reason\":\"四句，每句七字。\"},{\"id\":\"r2\",\"status\":\"satisfied\",\"evidence\":\"犹言厚俸劝加餐\",\"reason\":\"厚俸劝回与催租急并置，写出辞差后生活压力。\"},{\"id\":\"r3\",\"status\":\"satisfied\",\"evidence\":\"曳尾涂中未算安\",\"reason\":\"直接使用曳尾涂中典源。\"},{\"id\":\"r4\",\"status\":\"satisfied\",\"evidence\":\"曳尾涂中未算安\",\"reason\":\"明说未算安，没有写成已经解决一切。\"}],\"allusion\":{\"source_id\":\"yewei\",\"anchors\":[\"曳尾涂中未算安\"],\"supported\":true,\"relation\":\"以曳尾涂中自况辞去厚俸而取自在，但眼前催租使未算安。\",\"compression\":\"借典省略了在尊贵与自在间选择的完整背景。\",\"redundancy\":\"前三句已具体写出厚俸与催租，末句'未算安'再把代价总结一次，略重复。\"},\"scores\":{\"expression\":3,\"progression\":3,\"diction\":2,\"allusion\":2},\"problem\":\"末句用典后的判断过于直接，几乎是对前两句处境的总结标签。\",\"suggestion\":\"保留铃声、厚俸、催租的推进，让末句用典多承担具体矛盾而非只说未算安。\",\"decision\":\"revise\",\"parallelism\":\"not_applicable\"},{\"id\":\"c682d748325eb\",\"experience\":\"故友提厚俸，又收短讯逼人寒；自己选择涂中曳尾，却并非安闲，只能面对账单。\", \"evidence\":[\"故友铃声提厚俸\",\"君收短讯迫人寒\",\"涂中曳尾君亲择\",\"未是安闲对账单\"],\"requirements\":[{\"id\":\"r1\",\"status\":\"satisfied\",\"evidence\":\"故友铃声提厚俸\",\"reason\":\"四句，每句七字。\"},{\"id\":\"r2\",\"status\":\"satisfied\",\"evidence\":\"未是安闲对账单\",\"reason\":\"对账单写出生活费用压力，厚俸与账单对照。\"},{\"id\":\"r3\",\"status\":\"satisfied\",\"evidence\":\"涂中曳尾君亲择\",\"reason\":\"化用曳尾涂中典源。\"},{\"id\":\"r4\",\"status\":\"satisfied\",\"evidence\":\"未是安闲对账单\",\"reason\":\"明说并不安闲，辞职未解决一切。\"}],\"allusion\":{\"source_id\":\"yewei\",\"anchors\":[\"涂中曳尾君亲择\"],\"supported\":true,\"relation\":\"以涂中曳尾指自己主动选择自在，但账单说明代价仍在。\",\"compression\":\"典源省去留骨而贵与曳尾而生的选择背景。\",\"redundancy\":\"'君亲择'又把选择关系直说，且'君'的指称在全诗中不够稳定。\"},\"scores\":{\"expression\":1,\"progression\":2,\"diction\":1,\"allusion\":2},\"problem\":\"'君'忽指故友又像指自己，对象混乱；'迫人寒'语义生硬，与对账单的衔接也不稳。\",\"suggestion\":\"先统一人称和短讯内容，再让用典与对账单形成具体因果，而非并列判断。\",\"decision\":\"revise\",\"parallelism\":\"not_applicable\"},{\"id\":\"c64326a35e734\",\"experience\":\"旧友寒暄中铃声乍断，仍听见厚俸胜清寒，催租短信急来，曳尾涂中的选择并不安。\", \"evidence\":[\"旧友寒暄铃乍断\",\"犹闻厚俸胜清寒\",\"催租短信来何急\",\"曳尾涂中未算安\"],\"requirements\":[{\"id\":\"r1\",\"status\":\"satisfied\",\"evidence\":\"旧友寒暄铃乍断\",\"reason\":\"四句，每句七字。\"},{\"id\":\"r2\",\"status\":\"satisfied\",\"evidence\":\"催租短信来何急\",\"reason\":\"催租短信直接写生活费用压力，厚俸与清寒对照。\"},{\"id\":\"r3\",\"status\":\"satisfied\",\"evidence\":\"曳尾涂中未算安\",\"reason\":\"直接使用曳尾涂中典故。\"},{\"id\":\"r4\",\"status\":\"satisfied\",\"evidence\":\"曳尾涂中未算安\",\"reason\":\"明说未算安，没有解决一切。\"}],\"allusion\":{\"source_id\":\"yewei\",\"anchors\":[\"曳尾涂中未算安\"],\"supported\":true,\"relation\":\"以曳尾涂中表明选择自在，但催租使其不安。\",\"compression\":\"典故压缩了在尊贵与自在之间的原始取舍。\",\"redundancy\":\"'厚俸胜清寒'已把清寒的代价说出，末句'未算安'再总结一次，稍重复。\"},\"scores\":{\"expression\":2,\"progression\":2,\"diction\":2,\"allusion\":2},\"problem\":\"'铃乍断'之后又'犹闻'厚俸，声音对象和句意关系不太顺；结尾判断较直。\",\"suggestion\":\"明确铃声断续与旧友话语的关系，让催租短信成为更自然的转折，用典不必再作总结。\",\"decision\":\"revise\",\"parallelism\":\"not_applicable\"}]}",
+    "usage": {
+      "prompt_tokens": 1505,
+      "completion_tokens": 2548,
+      "total_tokens": 4053,
+      "prompt_tokens_details": {
+        "cached_tokens": 768
+      },
+      "prompt_cache_hit_tokens": 768,
+      "prompt_cache_miss_tokens": 737
+    },
+    "request_settings": {
+      "max_tokens": 14000,
+      "response_format": "json_object",
+      "thinking": "disabled",
+      "temperature": "service_default"
+    },
+    "provider": {
+      "id": "cee08424-f177-430e-b2b1-3e1689030619",
+      "model": "deepseek-flash",
+      "created": 1795793374,
+      "started_utc": "2026-11-27T15:29:33.425579+00:00",
+      "base_url": "https://api.deepseek.com"
+    }
+  }
+}

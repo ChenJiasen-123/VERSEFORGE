@@ -1,0 +1,71 @@
+{
+  "request_sha256": "bbdf55a6a684a0800d9574d98ed8d2df271e0329698781e91612b8e55c3147c8",
+  "request": {
+    "system": "\n用典专项须单独核对创作目标：指出正文的实际锚点及典源关系；普通的梦、风雨、铁锈不足以单独证明用典。改稿后典故关系消失，应明确记录目标未实现。构思说明不能作为正文已表达的证据。\n先只从正文判断：这些意象、动作、声音与转折共同形成了什么体验、情感、思考或感知变化？\n指出至少一处具体字句怎样推进它；若只有漂亮描写并列而无相互作用，明确指出断裂处。\n不强求明说主题、结尾点题、线性故事或尖锐情绪；不可替作者编造诗中没有的动机来证明表达成立。\n诗可直接陈述、判断、抒情或议论，不要求每个判断另有动作证明；尘封不等于不能开启。指出矛盾须引用互不相容的正文事实，不能只凭未写出验证过程。\n审查用典是否实际减少了重复说明：典故承载的背景与关系是否又在别句原样重说？\n区分重复说明与有作用的推进、复沓。指出冗余必须引用具体字句，不按字数或典故数量评分。\n同时检查眼前处境是否仍可感知，不能把省去必要联系误称语言干净，也不能替作者补造故事。\n主题相似或道理相同不足以确认用典；缺少可辨的语意联系时，应保留为借典源启发的构思，不强贴用典标签。\n区分有可感支撑的省略与词组拼合：不要仅因非日常搭配就判错，也不要替生硬词组补造多种意思后判好。\n指出生硬时须说明正文中动作、句法或语义关系何处难以成立；不以改成白话顺畅作为唯一目标。\n\n这是独立盲读：只看原题、诗与可核典源，不看作者构思、代数、父子关系或生成理由。\n逐首判断全篇实际建立了什么体验，哪些字句推进它。含蓄不等于缺陷，不代补故事。\n例如衣服未做完仍可收起，不得凭此编造矛盾；石是否有感情可作为诗的判断，不要求另有动作证明。\n对比与判断可以直接写；若认为生硬，要指出句法、对象或语义关系哪里无法成立。\n题目每个requirement的id都须核对且仅核对一次，不把构思或资料变成新增硬要求。\n证据必须是正文单行内连续的短语，不能把两行用逗号拼接为引文。\nallusion.supported指正文存在可辨的典源关系，不是见到梦、风雨、锈迹就算。\n典故可用语典或事典，不限人名；无用典则source_id为null、anchors为空、supported为false。\n律诗另填parallelism：confirmed、unconfirmed或not_applicable，说明两联的实际对应，不假称程序认证。\n每项scores为0—4整数，分数只是本次模型判断，不是客观文学质量。4为很强，2为可读但普通，0为不成立。\n返回JSON {\"reviews\":[{\"id\":\"给定id\",\"experience\":\"从正文读到的体验\",\n\"evidence\":[\"原文短语\"],\"requirements\":[{\"id\":\"给定r1等\",\"status\":\"satisfied|violated|unknown\",\n\"evidence\":\"实际引文或空\",\"reason\":\"理由\"}],\n\"allusion\":{\"source_id\":null,\"anchors\":[],\"supported\":false,\"relation\":\"典源与眼前的关系或无\",\n\"compression\":\"实际省去什么或无\",\"redundancy\":\"重复说明或无\"},\n\"scores\":{\"expression\":2,\"progression\":2,\"diction\":2,\"allusion\":2},\n\"problem\":\"最重要问题或无\",\"suggestion\":\"下一步方向或保留理由\",\n\"decision\":\"keep|revise\",\"parallelism\":\"not_applicable\"}]}。\n全量返回，每个给定id恰好一项。不能用文学评分覆盖题意和格律失败。",
+    "user": {
+      "original_prompt": "写七绝一首：久别归乡，被儿时玩伴当作问路的游客。至少一处用典。",
+      "genre": "qijue",
+      "requirements": {
+        "r1": "七绝一首，四句每句七字",
+        "r2": "归乡者被儿时玩伴当作问路游客",
+        "r3": "至少一处用典"
+      },
+      "allusion_required": true,
+      "sources": {
+        "lanke": {
+          "title": "刘禹锡《酬乐天扬州初逢席上见赠》",
+          "url": "https://zh.wikisource.org/zh-hant/酬樂天揚州初逢席上見贈",
+          "text": "怀旧空吟闻笛赋，到乡翻似烂柯人。",
+          "scope": "归乡时的物是人非；只借诗中明确关系，不自行编造故事，不把钥匙当作斧柄。",
+          "evidence_kind": "primary_text_transcription",
+          "verified_on": "2026-11-27"
+        }
+      },
+      "poems": [
+        {
+          "id": "ce5c9e653c046",
+          "poem": {
+            "title": "归乡问路",
+            "lines": [
+              "村桥旧伴遥相指",
+              "口说前街旧巷名",
+              "莫怪乡邻浑不辨",
+              "乡音已似烂柯声"
+            ]
+          }
+        }
+      ]
+    },
+    "settings": {
+      "thinking": "disabled",
+      "max_tokens": 6000
+    },
+    "model": "deepseek-reasoner"
+  },
+  "response": {
+    "content": "{\"reviews\":[{\"id\":\"ce5c9e653c046\",\"experience\":\"归乡者向村桥旧友问路，对方遥指前街旧巷并报出旧名；乡邻已认不出他，而他自己的乡音也像烂柯人般隔世。诗写的是归乡后被当作外人、连声音都显出疏离的瞬间。\",\"evidence\":[\"村桥旧伴遥相指\",\"口说前街旧巷名\",\"莫怪乡邻浑不辨\",\"乡音已似烂柯声\"],\"requirements\":[{\"id\":\"r1\",\"status\":\"satisfied\",\"evidence\":\"村桥旧伴遥相指\",\"reason\":\"全篇四句，每句七字，符合七绝形制。\"},{\"id\":\"r2\",\"status\":\"satisfied\",\"evidence\":\"村桥旧伴遥相指\",\"reason\":\"首句‘旧伴遥相指’点出旧友，次句‘口说前街旧巷名’显现对方为问路者指路，三四句‘乡邻浑不辨’‘乡音’说明归乡者已被当作外人，构成‘被儿时玩伴当作问路游客’的情境；虽未明写‘问路’二字，但‘遥相指’与报街巷名正是指路动作，关系可辨。\"},{\"id\":\"r3\",\"status\":\"satisfied\",\"evidence\":\"乡音已似烂柯声\",\"reason\":\"‘烂柯’用刘禹锡《酬乐天扬州初逢席上见赠》‘到乡翻似烂柯人’语典，以烂柯人自比归乡后物是人非、乡邻不识的处境，典源与正文关系明确。\"}],\"allusion\":{\"source_id\":\"lanke\",\"anchors\":[\"乡音已似烂柯声\"],\"supported\":true,\"relation\":\"典源‘到乡翻似烂柯人’写归乡如隔世、乡人已不识；正文以‘乡音已似烂柯声’承接，把烂柯人的隔世感落在自己的乡音上，与‘乡邻浑不辨’形成呼应。\",\"compression\":\"以‘烂柯’二字省去‘离家日久、归而物是人非、乡人已不识’的背景说明，让读者由典源自行补出隔世之感。\",\"redundancy\":\"第三句‘莫怪乡邻浑不辨’已直接说明乡邻不识，第四句又用‘烂柯声’再点隔世，语意有部分重叠；但‘乡音’落到声音层面，尚非原样重说。\"},\"scores\":{\"expression\":3,\"progression\":3,\"diction\":3,\"allusion\":3},\"problem\":\"第三句‘莫怪乡邻浑不辨’已把‘不被认出’说尽，第四句‘乡音已似烂柯声’虽用典收束，但‘乡音’与‘烂柯’的搭配略生硬，读者需自行把‘乡音’与‘烂柯人’的经验连起来。\",\"suggestion\":\"可保留‘烂柯’典，但让‘乡音’与典源的关系更自然，例如把‘似烂柯声’改成更能直接承接‘乡音’的表述，或调整第三句避免与第四句重复点明‘不辨’。\" ,\"decision\":\"revise\",\"parallelism\":\"not_applicable\"}]}",
+    "usage": {
+      "prompt_tokens": 1131,
+      "completion_tokens": 732,
+      "total_tokens": 1863,
+      "prompt_tokens_details": {
+        "cached_tokens": 640
+      },
+      "prompt_cache_hit_tokens": 640,
+      "prompt_cache_miss_tokens": 491
+    },
+    "request_settings": {
+      "max_tokens": 6000,
+      "response_format": "json_object",
+      "thinking": "disabled",
+      "temperature": "service_default"
+    },
+    "provider": {
+      "id": "2d8b1c24-623e-4fa6-a757-39cfbfc5fee7",
+      "model": "deepseek-flash",
+      "created": 1795798815,
+      "started_utc": "2026-11-27T17:00:14.967880+00:00",
+      "base_url": "https://api.deepseek.com"
+    }
+  }
+}

@@ -1,0 +1,236 @@
+{
+  "request_sha256": "aa98813fce060099f54bd11d24aa25d1cdf8c95951803ad8ec4be19b1ac60be2",
+  "request": {
+    "system": "\n用户明确要求用典专项时，须把它作为本轮创作目标贯穿构思、写作、改稿和选稿；不能在构思里写过典源、正文却退回一般描写，就算完成。先探索典源中的关系如何参与眼前体验，再决定落笔。题目硬约束优先，不贴合时明确记录练习未完成，不以生硬贴典交差。\n用典可用少量文字承载已有的背景、关系与情感。先判断典故已经承担什么，再删去重复交代，\n把篇幅留给眼前独有、典源不能替代的处境。不先铺满意思再安放典故，也不逐句翻译典源故事。\n不为减少字数牺牲必要联系；绝句字数固定，减少的是冗余，不是越短越好。\n语言陌生不等于病句：允许能由动作、感官或语境直接领会的压缩；避免仅为押韵拼合词组。\n允许直抒、议论及有作用的复沓，不把解释性字句一概删去。典故不贴切时宁可不用。\n\n创作或改写一首古典诗词，遵守给定原题、体裁与指定基本谱。\nP为平、Z为仄；仄起不是押仄韵。优先用自然句法组织意义，不能逐字换到谱过为止。\nunknown是资料或义项待核，不是错字；不得自行挑选合谱读音充当已核实。\n构思可在写作中调整，但不能只靠构思说明声称有表达；最终由正文接受盲读。\n不要用空形、失步行、骨先知之类缺少句法或语意联系的词组充数。\n允许直抒和议论、必要复沓、留白；不把每句都改成动作，不强制结尾点题。\n给出的mutation指明本次操作；crossover只融合构思关系并重写完整作品，不拼接父诗句子。\n返回JSON {\"plan\":{与给定构思相同字段},\"poem\":{\"title\":\"\",\"lines\":[\"逐句正文\"]},\n\"change\":{\"problem_addressed\":\"本次处理的问题或初稿\",\"preserved\":\"保留什么\",\n\"changed\":\"如何改变或初始写法\",\"tradeoff\":\"代价与待核项\"}}。",
+    "user": {
+      "original_prompt": "为旧饭盒题七绝一首。诗题须标注饭盒，正文不得出现饭、盒二字，只能写它的形、声、用、痕。",
+      "requirements": [
+        "七言绝句一首",
+        "诗题须标注饭盒",
+        "正文不得出现“饭”“盒”二字",
+        "只写饭盒的形、声、用、痕"
+      ],
+      "task": {
+        "topic": "咏旧饭盒，写其形、声、用、痕",
+        "genre": "qijue",
+        "max_lines": 4,
+        "required_words": [],
+        "forbidden_words": [
+          "饭",
+          "盒"
+        ],
+        "extra_requirements": "样题原文（以下摘要或构思不得取消原文硬要求）：\n为旧饭盒题七绝一首。诗题须标注饭盒，正文不得出现饭、盒二字，只能写它的形、声、用、痕。\n明示要求摘要：[\"七言绝句一首\", \"诗题须标注饭盒\", \"正文不得出现“饭”“盒”二字\", \"只写饭盒的形、声、用、痕\"]\n举例或可选手法，并非必用素材：[]\n创作偏好：仅提取原题硬要求，不将所选基本谱写成题目额外要求。\n让联想在全篇中展开，不逐条把题干翻译成诗句，不用结尾解释题意。只输出作品。",
+        "qijue_pattern": "ping_rhyme",
+        "ci_profile": null,
+        "wujue_pattern": null,
+        "lushi_pattern": null
+      },
+      "metrical_target": {
+        "id": "ping_rhyme",
+        "tones": [
+          "PPZZZPP",
+          "ZZPPZZP",
+          "ZZPPPZZ",
+          "PPZZZPP"
+        ],
+        "rhyme_lines_1based": [
+          1,
+          2,
+          4
+        ],
+        "source": "https://www.gongfa.com/wanglishilv.htm",
+        "scope": "exact_basic_target",
+        "limitations": [
+          "只要求本次生成遵循基本谱，不代表其他合法变格均出律",
+          "首句同韵；不在此目标内开放邻韵或拗救",
+          "P为平、Z为仄，须按所选旧韵辨音"
+        ]
+      },
+      "sources": {},
+      "expression_plan": {
+        "experience": "工地上有人把这只旧物搁在砖上，中午一掀盖，盖沿磕出清脆一声，众人围拢",
+        "movement": "首句写砖边旧匣的闷响，次句写掀盖时圆沿作脆声，第三句写围拢的影子投入深底，末以中央积久的水痕收束",
+        "perspective": "旁观的工友，蹲在旁边看",
+        "source_id": null,
+        "allusion_load": "不用典：题目限定只写器物的形声用痕，现场的声音与痕迹已足够",
+        "omit": "不写饭菜与工地辛苦，不写围拢者的言语，避免越过题目",
+        "present_detail": "砖边的闷响、圆沿的脆声、影子投入深底、中央积久水痕",
+        "risk": "围拢的人易带出饭菜与热闹，须只落在声响与盖内影、痕上；影子与黑底是视觉，须与声响、水痕同属器物层面的痕迹，不引申"
+      },
+      "operator": "expression_rebuild",
+      "problem_to_address": "“影聚同投深底黑”句法较涩，“同投”缺少明确对象，深底黑与中央水痕之间的空间关系也不够稳。",
+      "parent": {
+        "poem": {
+          "title": "旧饭盒",
+          "lines": [
+            "砖边旧匣带微鸣",
+            "乍启圆沿作脆声",
+            "影聚同投深底黑",
+            "中央积久水痕清"
+          ]
+        },
+        "review": {
+          "id": "g00-i2",
+          "experience": "砖边一只旧匣子带轻微鸣响，打开时圆沿发出脆声；盒内黑影聚在深底，中央留着积久的水痕。体验偏静物近观，从外缘声响转向内部暗影与痕迹。",
+          "evidence": [
+            "砖边旧匣带微鸣",
+            "乍启圆沿作脆声",
+            "影聚同投深底黑",
+            "中央积久水痕清"
+          ],
+          "requirements": [
+            {
+              "id": "r1",
+              "status": "satisfied",
+              "evidence": "砖边旧匣带微鸣",
+              "reason": "四行七言，共四句，符合七言绝句。"
+            },
+            {
+              "id": "r2",
+              "status": "satisfied",
+              "evidence": "旧饭盒",
+              "reason": "诗题标注“饭盒”。"
+            },
+            {
+              "id": "r3",
+              "status": "satisfied",
+              "evidence": "砖边旧匣带微鸣",
+              "reason": "正文四句中没有出现“饭”或“盒”字。"
+            },
+            {
+              "id": "r4",
+              "status": "satisfied",
+              "evidence": "中央积久水痕清",
+              "reason": "旧匣、圆沿、深底、水痕可对应形、声、内部使用痕迹；但“用”写得较隐，更多是容器内部状态。"
+            }
+          ],
+          "allusion": {
+            "source_id": null,
+            "anchors": [],
+            "supported": false,
+            "relation": "无典源可核，正文没有可辨的典故关系。",
+            "compression": "无用典，未省去典源背景。",
+            "redundancy": "无典故重复说明。"
+          },
+          "scores": {
+            "expression": 2,
+            "progression": 2,
+            "diction": 2,
+            "allusion": 0
+          },
+          "problem": "“影聚同投深底黑”句法较涩，“同投”缺少明确对象，深底黑与中央水痕之间的空间关系也不够稳。",
+          "suggestion": "把“影聚同投”改为动作对象更明确的写法，并让深底暗影与水痕形成可感的空间层次。",
+          "decision": "revise",
+          "parallelism": "not_applicable"
+        },
+        "checks": {
+          "hard_issues": [],
+          "meter_status": "unknown"
+        },
+        "metrical_feedback": {
+          "status": "unknown",
+          "rule_source": "https://www.gongfa.com/wanglishilv.htm",
+          "line_targets": [
+            {
+              "line": 1,
+              "current_text": "砖边旧匣带微鸣",
+              "required_tones": "PPZZZPP",
+              "required_tones_chinese": "平／平／仄／仄／仄／平／平"
+            },
+            {
+              "line": 2,
+              "current_text": "乍启圆沿作脆声",
+              "required_tones": "ZZPPZZP",
+              "required_tones_chinese": "仄／仄／平／平／仄／仄／平"
+            },
+            {
+              "line": 3,
+              "current_text": "影聚同投深底黑",
+              "required_tones": "ZZPPPZZ",
+              "required_tones_chinese": "仄／仄／平／平／平／仄／仄"
+            },
+            {
+              "line": 4,
+              "current_text": "中央积久水痕清",
+              "required_tones": "PPZZZPP",
+              "required_tones_chinese": "平／平／仄／仄／仄／平／平"
+            }
+          ],
+          "rhyme_lines_1based": [
+            1,
+            2,
+            4
+          ],
+          "instruction": "P为平、Z为仄。failed是所选谱与当前资料下明确不符，修改时保护其他已通过位置并兼顾诗意。unknown仅表示缺字或读音、归部未决，不等于错字，不要为消除unknown而机械换字；不得自行选择合谱读音冒充语境核验。每稿仍须重新检查；不构成完整合律认证。",
+          "findings_to_review": [
+            {
+              "kind": "missing_reading",
+              "status": "unknown",
+              "line": 2,
+              "character": 2,
+              "text": "启",
+              "expected_tone": "Z",
+              "sources": []
+            },
+            {
+              "kind": "ambiguous_reading",
+              "status": "unknown",
+              "line": 3,
+              "character": 5,
+              "text": "深",
+              "expected_tone": "P",
+              "sources": [
+                "https://zh.wikisource.org/wiki/平水韻"
+              ]
+            },
+            {
+              "kind": "ambiguous_reading",
+              "status": "unknown",
+              "line": 4,
+              "character": 1,
+              "text": "中",
+              "expected_tone": "P",
+              "sources": [
+                "https://zh.wikisource.org/wiki/平水韻"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "settings": {
+      "thinking": "enabled",
+      "max_tokens": 16384
+    },
+    "model": "deepseek-reasoner"
+  },
+  "response": {
+    "content": "{\"plan\":{\"allusion_load\":\"不用典：只写旧物的形、声、用、痕，现场声响与盖内痕迹已足够。\",\"experience\":\"工地上旧物搁在砖旁，有人掀盖，圆沿磕出脆响；旁人俯身窥看，盖内深底发黑，中央留下积久水痕。\",\"movement\":\"首句写砖边旧匣初起微响，次句写掀盖时圆沿发出的脆声，第三句写人影落入、有人俯窥深底之黑，末以中央积久的水痕收束。\",\"omit\":\"不写饭菜、工地辛苦和围拢者言语，避免越过题目。\",\"perspective\":\"旁观的工友，蹲在旁边看。\",\"present_detail\":\"砖边微鸣、圆沿脆声、人影投落、深底发黑、中央积久的水痕。\",\"risk\":\"“人窥”易带出围观热闹，须只落在无声动作与盖内影、痕上；深底黑与水痕清同属器物内壁痕迹，不引申。\",\"source_id\":null},\"poem\":{\"title\":\"旧饭盒\",\"lines\":[\"砖边旧匣起微鸣\",\"乍启圆沿作脆声\",\"影落人窥深底黑\",\"中央积久水痕清\"]},\"change\":{\"problem_addressed\":\"初稿第三句“影聚同投”缺明确对象、句法较涩，且深底黑与中央水痕的空间关系不够稳。\",\"preserved\":\"保留旧匣、圆沿、声响、深底、水痕等器物层面的形、声、用、痕，以及首句同韵、二四句押韵的基本格局。\",\"changed\":\"将“影聚同投深底黑”改为“影落人窥深底黑”，以“人窥”明确动作主体，用“影落”承接围拢；首句“带微鸣”改为“起微鸣”，使微响更自然。\",\"tradeoff\":\"“人窥”引入围观者动作，仍可能稍显人事，已限制在无声窥看，不写饭菜与热闹；旧韵中“启”“窥”等字归部及“中”多音须复核。\"}}",
+    "usage": {
+      "prompt_tokens": 2627,
+      "completion_tokens": 5136,
+      "total_tokens": 7763,
+      "prompt_tokens_details": {
+        "cached_tokens": 640
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 4659
+      },
+      "prompt_cache_hit_tokens": 640,
+      "prompt_cache_miss_tokens": 1987
+    },
+    "request_settings": {
+      "max_tokens": 16384,
+      "response_format": "json_object",
+      "thinking": "enabled",
+      "temperature": "service_default"
+    },
+    "provider": {
+      "id": "8220aa74-1f75-4709-b6c5-6921022bf070",
+      "model": "deepseek-flash",
+      "created": 1795798090,
+      "started_utc": "2026-11-27T16:48:09.190679+00:00",
+      "base_url": "https://api.deepseek.com"
+    }
+  }
+}

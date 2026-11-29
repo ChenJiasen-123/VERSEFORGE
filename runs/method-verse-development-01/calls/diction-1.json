@@ -1,0 +1,45 @@
+{
+  "request_sha256": "d73e361e2f2bd392a1c43ee797eb22c0b69700cd7f86c35d81d5e8591eccae46",
+  "request": {
+    "system": "只读给定的一首古诗，检查语句是否能自行成立；你没有题目、创作构思或作者解释，不替作者推测想完成什么任务。\n逐句填写reading，辨认词语的实际搭配、动作与对象。允许省略、换主语、比喻、典语和非线性，不以日常白话顺畅为唯一标准，也不要求每句复述身份。\n若能从诗中读出合理关系，应如实保留。若一个词或词组必须靠额外编造事实、改变字义才能接通，要指出具体缺口，不能列出多种猜想后就判已通。\n只评句法语义，不查是否合题、是否准确用典，不评创意高低，不强迫加故事或解释留白。\n返回JSON {\"status\":\"clear|uncertain|broken\",\"reading\":[{\"passage_id\":\"p1\",\"meaning\":\"此句可读出的实际关系，或具体缺口\"}],\"issues\":[{\"passage_id\":\"p1\",\"importance\":\"central|local\",\"problem\":\"具体词语关系问题\"}],\"reason\":\"整体判断依据\"}。\nreading逐句覆盖所有给定编号，issues无问题可为空；central只指影响主要语意的缺口。不要把示意枚举原样返回。",
+    "user": {
+      "passages": {
+        "p1": "旧馆重来似烂柯，",
+        "p2": "门生已授旧时科。",
+        "p3": "听渠讲到曾呵处，",
+        "p4": "粉笔微停语更和。"
+      }
+    },
+    "settings": {
+      "thinking": "disabled",
+      "max_tokens": 6000
+    },
+    "model": "deepseek-flash"
+  },
+  "response": {
+    "content": "{\"status\":\"clear\",\"reading\":[{\"passage_id\":\"p1\",\"meaning\":\"旧日馆舍重新到来，竟像烂柯传说中那样有隔世之感。\"},{\"passage_id\":\"p2\",\"meaning\":\"门生已经受授/传授了旧时的科第或旧科目的内容（“授旧时科”可读为门生已得旧科名或传授旧科知识）。\"},{\"passage_id\":\"p3\",\"meaning\":\"听他讲到曾经被呵责之处。\"},{\"passage_id\":\"p4\",\"meaning\":\"粉笔稍作停顿，语气更加温和。\"}],\"issues\":[],\"reason\":\"四句各自句法成分可自行成立，前后有人物、动作与场景的合理承接；未见必须靠额外编造事实或改变字义才能接通的缺口。\"}",
+    "usage": {
+      "prompt_tokens": 332,
+      "completion_tokens": 170,
+      "total_tokens": 502,
+      "prompt_tokens_details": {
+        "cached_tokens": 128
+      },
+      "prompt_cache_hit_tokens": 128,
+      "prompt_cache_miss_tokens": 204
+    },
+    "request_settings": {
+      "max_tokens": 6000,
+      "response_format": "json_object",
+      "thinking": "disabled",
+      "temperature": "service_default"
+    },
+    "provider": {
+      "id": "6c764d8f-006b-4c3e-9643-3f8861a03c96",
+      "model": "deepseek-flash",
+      "created": 1795880882,
+      "started_utc": "2026-11-28T15:48:01.336182+00:00",
+      "base_url": "https://api.deepseek.com"
+    }
+  }
+}

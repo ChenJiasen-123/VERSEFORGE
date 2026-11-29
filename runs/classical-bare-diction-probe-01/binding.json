@@ -1,0 +1,68 @@
+{
+  "role": "development bare-poem diction probe; no new held-out data",
+  "driver_sha256": "2ca36fa8d60cbcb7c2ee82abce8204deeeee933616dbf69f394381f8755c7e7c",
+  "system": "只读给定的一首古诗，检查语句是否能自行成立；你没有题目、创作构思或作者解释，不替作者推测想完成什么任务。\n逐句填写reading，辨认词语的实际搭配、动作与对象。允许省略、换主语、比喻、典语和非线性，不以日常白话顺畅为唯一标准，也不要求每句复述身份。\n若能从诗中读出合理关系，应如实保留。若一个词或词组必须靠额外编造事实、改变字义才能接通，要指出具体缺口，不能列出多种猜想后就判已通。\n只评句法语义，不查是否合题、是否准确用典，不评创意高低，不强迫加故事或解释留白。\n返回JSON {\"status\":\"clear|uncertain|broken\",\"reading\":[{\"passage_id\":\"p1\",\"meaning\":\"此句可读出的实际关系，或具体缺口\"}],\"issues\":[{\"passage_id\":\"p1\",\"importance\":\"central|local\",\"problem\":\"具体词语关系问题\"}],\"reason\":\"整体判断依据\"}。\nreading逐句覆盖所有给定编号，issues无问题可为空；central只指影响主要语意的缺口。不要把示意枚举原样返回。",
+  "cases": [
+    {
+      "origin": "classical-evolution-raw-pilot-08/pilot-02-r1",
+      "poem": {
+        "title": "夜灯",
+        "lines": [
+          "关河信断久无通，",
+          "戍卒传言陇骨空。",
+          "夜漏重添灯一盏，",
+          "油残梦已到军中。"
+        ]
+      }
+    },
+    {
+      "origin": "classical-evolution-raw-held-01/held-04-r2",
+      "poem": {
+        "title": "春日旧城遗址见农人播种",
+        "lines": [
+          "残垣草色带春风",
+          "野老携囊过旧宫",
+          "谓我何求春事里",
+          "春深种落土膏中"
+        ]
+      }
+    },
+    {
+      "origin": "classical-evolution-raw-pilot-08/pilot-03-r1",
+      "poem": {
+        "title": "渡口",
+        "lines": [
+          "君来唤去舟，",
+          "此棹已中流。",
+          "隔水声难及，",
+          "遥遥各举头。"
+        ]
+      }
+    },
+    {
+      "origin": "classical-evolution-raw-pilot-06/pilot-04-r1",
+      "poem": {
+        "title": "辞差初窘",
+        "lines": [
+          "妻询月俸几时酬，",
+          "我对空囊只自羞。",
+          "案上催单沾雨气，",
+          "泥涂曳尾亦须愁。"
+        ]
+      }
+    },
+    {
+      "origin": "classical-evolution-raw-pilot-08/pilot-01-r1",
+      "poem": {
+        "title": "旧饭盒",
+        "lines": [
+          "随身小器掩青囊，",
+          "暗触囊中响渐长。",
+          "启盖犹须轻一按，",
+          "摩挲四角久生光。"
+        ]
+      }
+    }
+  ],
+  "model": "deepseek-reasoner"
+}

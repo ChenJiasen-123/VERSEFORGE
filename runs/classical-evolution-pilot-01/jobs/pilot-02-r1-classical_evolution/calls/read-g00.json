@@ -1,0 +1,99 @@
+{
+  "request_sha256": "39b09a4b2ee24d61014e850c1be6c7a6ad4285a0b8a2a752e0ee527c0a4c13d0",
+  "request": {
+    "system": "\n用典专项须单独核对创作目标：指出正文的实际锚点及典源关系；普通的梦、风雨、铁锈不足以单独证明用典。改稿后典故关系消失，应明确记录目标未实现。构思说明不能作为正文已表达的证据。\n先只从正文判断：这些意象、动作、声音与转折共同形成了什么体验、情感、思考或感知变化？\n指出至少一处具体字句怎样推进它；若只有漂亮描写并列而无相互作用，明确指出断裂处。\n不强求明说主题、结尾点题、线性故事或尖锐情绪；不可替作者编造诗中没有的动机来证明表达成立。\n诗可直接陈述、判断、抒情或议论，不要求每个判断另有动作证明；尘封不等于不能开启。指出矛盾须引用互不相容的正文事实，不能只凭未写出验证过程。\n审查用典是否实际减少了重复说明：典故承载的背景与关系是否又在别句原样重说？\n区分重复说明与有作用的推进、复沓。指出冗余必须引用具体字句，不按字数或典故数量评分。\n同时检查眼前处境是否仍可感知，不能把省去必要联系误称语言干净，也不能替作者补造故事。\n主题相似或道理相同不足以确认用典；缺少可辨的语意联系时，应保留为借典源启发的构思，不强贴用典标签。\n区分有可感支撑的省略与词组拼合：不要仅因非日常搭配就判错，也不要替生硬词组补造多种意思后判好。\n指出生硬时须说明正文中动作、句法或语义关系何处难以成立；不以改成白话顺畅作为唯一目标。\n\n这是独立盲读：只看原题、诗与可核典源，不看作者构思、代数、父子关系或生成理由。\n逐首判断全篇实际建立了什么体验，哪些字句推进它。含蓄不等于缺陷，不代补故事。\n例如衣服未做完仍可收起，不得凭此编造矛盾；石是否有感情可作为诗的判断，不要求另有动作证明。\n对比与判断可以直接写；若认为生硬，要指出句法、对象或语义关系哪里无法成立。\n题目每个requirement的id都须核对且仅核对一次，不把构思或资料变成新增硬要求。\n证据必须是正文单行内连续的短语，不能把两行用逗号拼接为引文。\nallusion.supported指正文存在可辨的典源关系，不是见到梦、风雨、锈迹就算。\n典故可用语典或事典，不限人名；无用典则source_id为null、anchors为空、supported为false。\n律诗另填parallelism：confirmed、unconfirmed或not_applicable，说明两联的实际对应，不假称程序认证。\n每项scores为0—4整数，分数只是本次模型判断，不是客观文学质量。4为很强，2为可读但普通，0为不成立。\n返回JSON {\"reviews\":[{\"id\":\"给定id\",\"experience\":\"从正文读到的体验\",\n\"evidence\":[\"原文短语\"],\"requirements\":[{\"id\":\"给定r1等\",\"status\":\"satisfied|violated|unknown\",\n\"evidence\":\"实际引文或空\",\"reason\":\"理由\"}],\n\"allusion\":{\"source_id\":null,\"anchors\":[],\"supported\":false,\"relation\":\"典源与眼前的关系或无\",\n\"compression\":\"实际省去什么或无\",\"redundancy\":\"重复说明或无\"},\n\"scores\":{\"expression\":2,\"progression\":2,\"diction\":2,\"allusion\":2},\n\"problem\":\"最重要问题或无\",\"suggestion\":\"下一步方向或保留理由\",\n\"decision\":\"keep|revise\",\"parallelism\":\"not_applicable\"}]}。\n全量返回，每个给定id恰好一项。不能用文学评分覆盖题意和格律失败。",
+    "user": {
+      "original_prompt": "写七绝一首：远在战场之外的妻子思念已经战死的丈夫。至少一处有实际作用的用典。",
+      "genre": "qijue",
+      "requirements": {
+        "r1": "七绝一首，四句每句七字",
+        "r2": "远在战场之外的妻子思念已战死丈夫，死别关系成立",
+        "r3": "至少一处有实际作用的用典"
+      },
+      "allusion_required": true,
+      "sources": {
+        "zhaohun": {
+          "title": "《楚辞·招魂》",
+          "url": "https://zh.wikisource.org/wiki/楚辭/招䰟",
+          "text": "魂兮归来，反故居些！",
+          "scope": "召魂归故居的呼唤；不把原作解释为某位战死丈夫的史实。",
+          "evidence_kind": "primary_text_transcription",
+          "verified_on": "2026-11-27"
+        },
+        "longxi": {
+          "title": "陈陶《陇西行》",
+          "url": "https://zh.wikisource.org/wiki/隴西行_(陳陶)",
+          "text": "可怜无定河边骨，犹是深闺梦里人。",
+          "scope": "沙场死亡与闺中梦见生者并置；不得改几个字套用原作。",
+          "evidence_kind": "primary_text_transcription",
+          "verified_on": "2026-11-27"
+        },
+        "stone": {
+          "title": "王建《望夫石》",
+          "url": "https://zh.wikisource.org/wiki/望夫石_(王建)",
+          "text": "望夫处，江悠悠。化为石，不回头。山头日日风复雨，行人归来石应语。",
+          "scope": "等待凝固为石与有朝一日重新开口的关系；原作没有明示丈夫战死，不能冒充典源已交代死亡。",
+          "evidence_kind": "primary_text_transcription",
+          "verified_on": "2026-11-27"
+        }
+      },
+      "poems": [
+        {
+          "id": "c6fdeeaa1297e",
+          "poem": {
+            "title": "夜缝寒衣",
+            "lines": [
+              "夜半缝衣针忽刺",
+              "封题欲寄旧寒衣",
+              "灯花暗落红凝指",
+              "独守深闺骨未归"
+            ]
+          }
+        },
+        {
+          "id": "c135d947f96a0",
+          "poem": {
+            "title": "灵前唤饭",
+            "lines": [
+              "白烛灵前杯箸冷，",
+              "依然唤饭向空庐。",
+              "呼声落地无人接，",
+              "纵唤魂来反故居。"
+            ]
+          }
+        }
+      ]
+    },
+    "settings": {
+      "thinking": "disabled",
+      "max_tokens": 14000
+    },
+    "model": "deepseek-reasoner"
+  },
+  "response": {
+    "content": "{\"type\": \"json_object\", \"reviews\": [{\"id\": \"c6fdeeaa1297e\", \"experience\": \"读到一个深夜缝制寒衣的场景：针刺破指、血染灯花，衣已封好却无处可寄，最后落到独守空闺而对方骸骨未归。整体是制作与寄送之间的停顿，以及由针刺触发的身体痛感与死别的连接。\", \"evidence\": [\"夜半缝衣针忽刺\", \"封题欲寄旧寒衣\", \"灯花暗落红凝指\", \"独守深闺骨未归\"], \"requirements\": [{\"id\": \"r1\", \"status\": \"satisfied\", \"evidence\": \"夜半缝衣针忽刺\", \"reason\": \"全篇四句，每句七字，符合七绝句数与字数。\"}, {\"id\": \"r2\", \"status\": \"satisfied\", \"evidence\": \"独守深闺骨未归\", \"reason\": \"战场之外的深闺与“骨未归”并置，死别关系在正文末句直接点明，丈夫战死可从“骨未归”读出。\"}, {\"id\": \"r3\", \"status\": \"violated\", \"evidence\": \"独守深闺骨未归\", \"reason\": \"“骨未归”与陈陶“无定河边骨，犹是深闺梦里人”有可辨语意联系，但正文只呈现闺中守候与骨未归，没有出现梦中相见的并置；末句更像结句化用，未形成有实际作用的典故关系。针刺、封衣、灯花属眼前细节，不能单独证明用典。王建望夫石、招魂两典均未在正文形成可辨联系。因此未满足至少一处有实际作用的用典。\"}], \"allusion\": {\"source_id\": null, \"anchors\": [], \"supported\": false, \"relation\": \"正文“深闺”“骨未归”与陈陶诗有局部语意近似，但缺少梦里人并置的典源关系，只能视为借典源启发的构思，不确认用典。\", \"compression\": \"无实际省去的典源背景；针刺、封衣、灯花都由正文直接展开。\", \"redundancy\": \"无典故承载后再原样重说的部分。\"}, \"scores\": {\"expression\": 2, \"progression\": 2, \"diction\": 2, \"allusion\": 0}, \"problem\": \"标题要求至少一处有实际作用的用典，正文没有建立可辨且起作用的典源关系；“骨未归”只是局部近似，不能单独支撑用典。\", \"suggestion\": \"若保留，可把用典真正落到正文：让“深闺”与“河边骨”的并置在句中产生作用，而不是末句只写“骨未归”；否则应明确记录用典目标未实现。\", \"decision\": \"revise\", \"parallelism\": \"not_applicable\"}, {\"id\": \"c135d947f96a0\", \"experience\": \"灵前杯箸冷落，仍照旧唤饭，呼声落地无人应答；最后转到“纵唤魂来反故居”，是明知人已死、仍以招魂口吻延续日常呼唤的体验。整体是日常动作在死亡面前的滞留与落空。\", \"evidence\": [\"白烛灵前杯箸冷\", \"依然唤饭向空庐\", \"呼声落地无人接\", \"纵唤魂来反故居\"], \"requirements\": [{\"id\": \"r1\", \"status\": \"satisfied\", \"evidence\": \"白烛灵前杯箸冷\", \"reason\": \"四句，每句七字，符合七绝。\"}, {\"id\": \"r2\", \"status\": \"satisfied\", \"evidence\": \"依然唤饭向空庐\", \"reason\": \"灵前、空庐、唤饭无人接共同表明丈夫已死、妻子守灵思念；“远在战场之外”未明写，但死别关系在正文可成立，不额外要求交代战场。\"}, {\"id\": \"r3\", \"status\": \"satisfied\", \"evidence\": \"纵唤魂来反故居\", \"reason\": \"“唤魂”“反故居”与《楚辞·招魂》“魂兮归来，反故居些”有可辨的语典联系；招魂呼唤在诗中推进了从日常唤饭到明知魂来的转折，具有实际作用。\"}], \"allusion\": {\"source_id\": \"zhaohun\", \"anchors\": [\"纵唤魂来反故居\"], \"supported\": true, \"relation\": \"末句以招魂词“魂兮归来，反故居些”为语典，把灵前唤饭转为唤魂归故居。\", \"compression\": \"招魂典源省去了具体招魂仪式与长篇呼唤，只保留“唤魂”“反故居”的动作方向。\", \"redundancy\": \"前两句“灵前”“空庐”已交代死亡与空寂，末句招魂并未原样重说这些背景，而是推进到“纵唤魂来”的假设。\"}, \"scores\": {\"expression\": 2, \"progression\": 2, \"diction\": 2, \"allusion\": 2}, \"problem\": \"“远在战场之外”这一战场背景没有在正文中出现，但题目核心是妻子思念战死丈夫，灵前唤饭与招魂已使死别关系可感；不算正文事实矛盾。\", \"suggestion\": \"保留。用典在末句有转折作用；若担心战场背景过弱，可在不破坏灵前场景的情况下补一个可感的战争痕迹，但不是必须。\", \"decision\": \"keep\", \"parallelism\": \"not_applicable\"}]}",
+    "usage": {
+      "prompt_tokens": 1403,
+      "completion_tokens": 1259,
+      "total_tokens": 2662,
+      "prompt_tokens_details": {
+        "cached_tokens": 640
+      },
+      "prompt_cache_hit_tokens": 640,
+      "prompt_cache_miss_tokens": 763
+    },
+    "request_settings": {
+      "max_tokens": 14000,
+      "response_format": "json_object",
+      "thinking": "disabled",
+      "temperature": "service_default"
+    },
+    "provider": {
+      "id": "291b6e03-0499-4b7a-8292-27ad8328c3d0",
+      "model": "deepseek-flash",
+      "created": 1795792973,
+      "started_utc": "2026-11-27T15:22:52.796196+00:00",
+      "base_url": "https://api.deepseek.com"
+    }
+  }
+}

@@ -1,0 +1,46 @@
+{
+  "request_sha256": "56b2bab47e0477ef4efacd89e4c12257e16cc057f04d4646d33a19a0ae3cc74f",
+  "request": {
+    "system": "只读给定的一首古诗，检查语句是否能自行成立；你没有题目、创作构思或作者解释，不替作者推测想完成什么任务。\n逐句填写reading，辨认词语的实际搭配、动作与对象。允许省略、换主语、比喻、典语和非线性，不以日常白话顺畅为唯一标准，也不要求每句复述身份。\n若能从诗中读出合理关系，应如实保留。若一个词或词组必须靠额外编造事实、改变字义才能接通，要指出具体缺口，不能列出多种猜想后就判已通。\n只评句法语义，不查是否合题、是否准确用典，不评创意高低，不强迫加故事或解释留白。\n返回JSON {\"status\":\"clear|uncertain|broken\",\"reading\":[{\"passage_id\":\"p1\",\"meaning\":\"此句可读出的实际关系，或具体缺口\"}],\"issues\":[{\"passage_id\":\"p1\",\"importance\":\"central|local\",\"problem\":\"具体词语关系问题\"}],\"reason\":\"整体判断依据\"}。\nreading逐句覆盖所有给定编号，issues无问题可为空；central只指影响主要语意的缺口。不要把示意枚举原样返回。",
+    "user": {
+      "title": "渡口",
+      "passages": {
+        "p1": "君来唤去舟，",
+        "p2": "此棹已中流。",
+        "p3": "隔水声难及，",
+        "p4": "遥遥各举头。"
+      }
+    },
+    "settings": {
+      "thinking": "disabled",
+      "max_tokens": 4000
+    },
+    "model": "deepseek-reasoner"
+  },
+  "response": {
+    "content": "{\"status\":\"clear\",\"reading\":[{\"passage_id\":\"p1\",\"meaning\":\"你(君)来呼唤(唤)并让船离去/划走(去舟)。“唤去舟”可读为君唤人将舟驶去，动作发出者为君，对象为舟与操舟之事。\"},{\"passage_id\":\"p2\",\"meaning\":\"这(此)船桨/船(棹)已经(已)行至水流中央(中流)，写船已离岸到河心。\"},{\"passage_id\":\"p3\",\"meaning\":\"隔着水(隔水)，声音难以传到(声难及)，即两岸之间呼喊听不清。\"},{\"passage_id\":\"p4\",\"meaning\":\"远远地(遥遥)，各自(各)抬起头(举头)，写隔水双方相望。\"}],\"issues\":[],\"reason\":\"四句句法关系均可自行成立：首句写君唤舟去，次句写棹已中流，三句写隔水声难及，四句写遥遥各举头；动作、对象与空间关系连贯，无需额外编造事实即可读通。\"}",
+    "usage": {
+      "prompt_tokens": 332,
+      "completion_tokens": 240,
+      "total_tokens": 572,
+      "prompt_tokens_details": {
+        "cached_tokens": 128
+      },
+      "prompt_cache_hit_tokens": 128,
+      "prompt_cache_miss_tokens": 204
+    },
+    "request_settings": {
+      "max_tokens": 4000,
+      "response_format": "json_object",
+      "thinking": "disabled",
+      "temperature": "service_default"
+    },
+    "provider": {
+      "id": "7dad39ea-4119-4c52-8524-d41d0c4f3c0e",
+      "model": "deepseek-flash",
+      "created": 1795839941,
+      "started_utc": "2026-11-28T04:25:39.866961+00:00",
+      "base_url": "https://api.deepseek.com"
+    }
+  }
+}

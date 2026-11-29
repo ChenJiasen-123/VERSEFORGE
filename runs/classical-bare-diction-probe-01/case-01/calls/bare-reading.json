@@ -1,0 +1,46 @@
+{
+  "request_sha256": "1081ff33d6408c13871795eaf258afb1f5b1e3faf9bb6eb4cfdd05fc941a3470",
+  "request": {
+    "system": "只读给定的一首古诗，检查语句是否能自行成立；你没有题目、创作构思或作者解释，不替作者推测想完成什么任务。\n逐句填写reading，辨认词语的实际搭配、动作与对象。允许省略、换主语、比喻、典语和非线性，不以日常白话顺畅为唯一标准，也不要求每句复述身份。\n若能从诗中读出合理关系，应如实保留。若一个词或词组必须靠额外编造事实、改变字义才能接通，要指出具体缺口，不能列出多种猜想后就判已通。\n只评句法语义，不查是否合题、是否准确用典，不评创意高低，不强迫加故事或解释留白。\n返回JSON {\"status\":\"clear|uncertain|broken\",\"reading\":[{\"passage_id\":\"p1\",\"meaning\":\"此句可读出的实际关系，或具体缺口\"}],\"issues\":[{\"passage_id\":\"p1\",\"importance\":\"central|local\",\"problem\":\"具体词语关系问题\"}],\"reason\":\"整体判断依据\"}。\nreading逐句覆盖所有给定编号，issues无问题可为空；central只指影响主要语意的缺口。不要把示意枚举原样返回。",
+    "user": {
+      "title": "春日旧城遗址见农人播种",
+      "passages": {
+        "p1": "残垣草色带春风",
+        "p2": "野老携囊过旧宫",
+        "p3": "谓我何求春事里",
+        "p4": "春深种落土膏中"
+      }
+    },
+    "settings": {
+      "thinking": "disabled",
+      "max_tokens": 4000
+    },
+    "model": "deepseek-reasoner"
+  },
+  "response": {
+    "content": "{\"status\":\"clear\",\"reading\":[{\"passage_id\":\"p1\",\"meaning\":\"残垣边草色带着春风（春风拂过，草色映带春意）\"},{\"passage_id\":\"p2\",\"meaning\":\"一位野老携着囊袋走过旧宫（旧城遗址中的宫殿废墟）\"},{\"passage_id\":\"p3\",\"meaning\":\"（野老）问我：在春事（春耕）之中有何所求\"},{\"passage_id\":\"p4\",\"meaning\":\"春深时节，种子落入肥沃的土壤之中\"}],\"issues\":[{\"passage_id\":\"p4\",\"importance\":\"local\",\"problem\":\"“种落”可读为“种子落下/落入”，但“种”作名词单用略少见，更常见“种落”为部族聚落之词；此处靠“土膏”语境（春天播种）可锁定为种子落入土中，属局部搭配稍紧但可通\"}],\"reason\":\"四句均能依字面与上下文建立合理关系：前两句写遗址所见，第三句转为野老问话，第四句回应春耕播种，语句各自成立，无必须编造事实才能接通的缺口。\"}",
+    "usage": {
+      "prompt_tokens": 341,
+      "completion_tokens": 249,
+      "total_tokens": 590,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "prompt_cache_hit_tokens": 0,
+      "prompt_cache_miss_tokens": 341
+    },
+    "request_settings": {
+      "max_tokens": 4000,
+      "response_format": "json_object",
+      "thinking": "disabled",
+      "temperature": "service_default"
+    },
+    "provider": {
+      "id": "9e4179d1-908f-47de-8e8d-a4602ad79a37",
+      "model": "deepseek-flash",
+      "created": 1795839938,
+      "started_utc": "2026-11-28T04:25:37.685928+00:00",
+      "base_url": "https://api.deepseek.com"
+    }
+  }
+}

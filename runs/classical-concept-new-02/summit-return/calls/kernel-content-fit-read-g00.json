@@ -1,0 +1,86 @@
+{
+  "request_sha256": "ce147ac0045c36b5cb7e67508199c12e01ee85b8594bc59b4572248690d01ec7",
+  "request": {
+    "system": "\n解释原题时区分限制范围和逐项覆盖：“只能写其形、声、用、痕”规定允许的描写范围，不等于四项必须全部出现；原题明说逐项须有时才逐项核对。\n原题给定的人物关系也是阅读语境，不要求诗中复述身份标签；结合实际动作、称谓、语意与给定典源判断有无支持，不把“没有逐字说出身份”等同于违题。正文若与题定关系矛盾或没有支持，则如实指出。\n对面落笔、移情可以不用典源，不能因为没有典源就否定这些表达路径。用典仍只认给定已核材料及正文实际建立的对应，不自行补造出处。\n只返回合法JSON对象。只读原题、关键内容dimensions及匿名诗正文，不看标题、作者计划、分数、谱体检查或代数。\n每项判断诗中是否实际呈现关键处境，以及它如何参与全篇体验。只出现地名或相关名词不等于成立。\n不要要求题目中人物身份都再明说，题目可提供身份；正文仍须有与该处境相容的实际关系。\n允许留白、直抒、欢乐、移情和非线性；不要规定每句有动作、结尾总结或所有信息逐字出现。\n替换检查不可用成地理唯一性比赛。若关系仍通用而关键内容缺席，判partial/absent；不可靠脑补救诗。\n返回 {\"reviews\":[{\"id\":\"给定id\",\"checks\":[{\"dimension_id\":\"d1\",\"status\":\"supported|partial|absent|uncertain\",\"evidence_ids\":[\"p1\"],\"reason\":\"实际依据及替换后损失或无\"}],\"experience\":\"实际读到的体验\",\"problem\":\"主要缺口或无\"}]}。\nevidence_ids只能是本首正文编号；absent可以空，其余须有证据。每首、每项各一次。",
+    "user": {
+      "dimensions": [
+        {
+          "id": "d1",
+          "quote": "登山者先到山顶，却在合照前折返去扶仍在坡上的陌生人",
+          "replacement_applicable": true,
+          "role": "构成全词核心事件与转折的处境：先行抵达者放弃合照、返回坡上扶助未至者，为全词提供叙事骨架和情感张力来源，而非规定具体词句。"
+        },
+        {
+          "id": "d2",
+          "quote": "不在结尾写道德评语",
+          "replacement_applicable": false,
+          "role": "限定结尾表达方式：收束于事件或景象本身，不直接下褒贬判断，约束全词结句的写法取向。"
+        }
+      ],
+      "original_prompt": "用《忆江南》词牌写一首词：登山者先到山顶，却在合照前折返去扶仍在坡上的陌生人。不在结尾写道德评语。",
+      "poems": [
+        {
+          "id": "bc601e8b78e9c",
+          "passages": {
+            "p1": "峰顶立，",
+            "p2": "合照未成还。",
+            "p3": "回望坡腰风动处，",
+            "p4": "青衫一角正攀山。",
+            "p5": "伸臂助跻攀。"
+          }
+        },
+        {
+          "id": "ba89968536124",
+          "passages": {
+            "p1": "峰已到",
+            "p2": "呼我入图中",
+            "p3": "转看坡腰人未上",
+            "p4": "回身伸手步相同",
+            "p5": "坡脚水壶空"
+          }
+        },
+        {
+          "id": "b6ec7ed7510e8",
+          "passages": {
+            "p1": "峰顶上，",
+            "p2": "留影唤人同。",
+            "p3": "队里空余回步下，",
+            "p4": "坡腰衣角正迎风。",
+            "p5": "扶下石阶中。"
+          }
+        }
+      ]
+    },
+    "settings": {
+      "thinking": "disabled",
+      "max_tokens": 14000
+    },
+    "model": "deepseek-reasoner"
+  },
+  "response": {
+    "content": "{\"reviews\":[{\"id\":\"bc601e8b78e9c\",\"checks\":[{\"dimension_id\":\"d1\",\"status\":\"supported\",\"evidence_ids\":[\"p1\",\"p2\",\"p3\",\"p4\",\"p5\"],\"reason\":\"p1先到峰顶，p2合照未成便返回，p3-p4见坡腰攀山者，p5伸臂扶助；先行登顶又折返扶人的核心事件完整呈现。\"},{\"dimension_id\":\"d2\",\"status\":\"supported\",\"evidence_ids\":[\"p5\"],\"reason\":\"结句只写伸臂助攀的动作，未加褒贬评语，收束于事件本身。\"}],\"experience\":\"读来是先登顶却因合照未成而回望，看见坡上攀行的人影，随即伸手相助；语气平实克制，动作收束，不拔高。\",\"problem\":\"无\"},{\"id\":\"ba89968536124\",\"checks\":[{\"dimension_id\":\"d1\",\"status\":\"supported\",\"evidence_ids\":[\"p1\",\"p2\",\"p3\",\"p4\"],\"reason\":\"p1-p2已到峰顶、被唤入图，p3见坡腰人未上，p4回身伸手并同步而行，先行者折返扶助的处境成立；p5补出坡脚水壶，虽略跳脱但不碍核心。\"},{\"dimension_id\":\"d2\",\"status\":\"supported\",\"evidence_ids\":[\"p4\",\"p5\"],\"reason\":\"结尾落在回身伸手同行和坡脚水壶的景象上，没有直接道德评语。\"}],\"experience\":\"读来是登顶后被招呼合照，却转看坡腰未上的人，回身伸手与之同步；末句转向坡脚空水壶，留下日常细节与轻微余味。\",\"problem\":\"无\"},{\"id\":\"b6ec7ed7510e8\",\"checks\":[{\"dimension_id\":\"d1\",\"status\":\"supported\",\"evidence_ids\":[\"p1\",\"p2\",\"p3\",\"p4\",\"p5\"],\"reason\":\"p1-p2峰顶留影唤人同，p3队里空余便回步下，p4见坡腰衣角迎风，p5扶下石阶，先行登顶后折返扶人的脉络清楚。\"},{\"dimension_id\":\"d2\",\"status\":\"supported\",\"evidence_ids\":[\"p5\"],\"reason\":\"结句只写扶下石阶的动作，未附道德判断，符合收束于事件本身的要求。\"}],\"experience\":\"读来是峰顶留影时发觉同伴未至，于是回步下坡，在坡腰迎风处扶人下石阶；叙事连贯，结尾止于动作。\",\"problem\":\"无\"}]}",
+    "usage": {
+      "prompt_tokens": 843,
+      "completion_tokens": 583,
+      "total_tokens": 1426,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "prompt_cache_hit_tokens": 0,
+      "prompt_cache_miss_tokens": 843
+    },
+    "request_settings": {
+      "max_tokens": 14000,
+      "response_format": "json_object",
+      "thinking": "disabled",
+      "temperature": "service_default"
+    },
+    "provider": {
+      "id": "505d9e78-a3f8-4e0b-b2b8-6119c364130a",
+      "model": "deepseek-flash",
+      "created": 1795859551,
+      "started_utc": "2026-11-28T09:52:29.735627+00:00",
+      "base_url": "https://api.deepseek.com"
+    }
+  }
+}

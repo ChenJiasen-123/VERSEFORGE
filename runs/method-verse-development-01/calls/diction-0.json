@@ -1,0 +1,45 @@
+{
+  "request_sha256": "aca5d9e60678cd84c5ef56e88ab13965a2831164c515120ac7f37c10fa00d312",
+  "request": {
+    "system": "只读给定的一首古诗，检查语句是否能自行成立；你没有题目、创作构思或作者解释，不替作者推测想完成什么任务。\n逐句填写reading，辨认词语的实际搭配、动作与对象。允许省略、换主语、比喻、典语和非线性，不以日常白话顺畅为唯一标准，也不要求每句复述身份。\n若能从诗中读出合理关系，应如实保留。若一个词或词组必须靠额外编造事实、改变字义才能接通，要指出具体缺口，不能列出多种猜想后就判已通。\n只评句法语义，不查是否合题、是否准确用典，不评创意高低，不强迫加故事或解释留白。\n返回JSON {\"status\":\"clear|uncertain|broken\",\"reading\":[{\"passage_id\":\"p1\",\"meaning\":\"此句可读出的实际关系，或具体缺口\"}],\"issues\":[{\"passage_id\":\"p1\",\"importance\":\"central|local\",\"problem\":\"具体词语关系问题\"}],\"reason\":\"整体判断依据\"}。\nreading逐句覆盖所有给定编号，issues无问题可为空；central只指影响主要语意的缺口。不要把示意枚举原样返回。",
+    "user": {
+      "passages": {
+        "p1": "旧馆重来似烂柯，",
+        "p2": "青衿正授旧时科。",
+        "p3": "听渠顿挫犹吾昨，",
+        "p4": "又见敲台两度过。"
+      }
+    },
+    "settings": {
+      "thinking": "disabled",
+      "max_tokens": 6000
+    },
+    "model": "deepseek-flash"
+  },
+  "response": {
+    "content": "{\"status\":\"clear\",\"reading\":[{\"passage_id\":\"p1\",\"meaning\":\"重访旧日馆舍，恍如烂柯之典所寓的世事变迁、时光久隔。\"},{\"passage_id\":\"p2\",\"meaning\":\"身着青衿的学子正在受授旧时的科举课业。\"},{\"passage_id\":\"p3\",\"meaning\":\"听他那顿挫的讲授声调，仍像我昨日（当年）一样。\"},{\"passage_id\":\"p4\",\"meaning\":\"又见（他）敲击讲台已经两次了。\"}],\"issues\":[{\"passage_id\":\"p4\",\"importance\":\"local\",\"problem\":\"“两度过”指敲台动作发生两次，但诗中未明说第一次敲台发生于何时；不过结合“又见”可读为再次见到敲台场面，句内尚能成立，仅时间指涉略含混。\"}],\"reason\":\"四句各有可辨认的主谓关系：重来旧馆、青衿受课、听声如昨、又见敲台，语句能自行成立；仅末句“两度过”的两次所指稍显含混，不影响整体可读。\"}",
+    "usage": {
+      "prompt_tokens": 333,
+      "completion_tokens": 244,
+      "total_tokens": 577,
+      "prompt_tokens_details": {
+        "cached_tokens": 128
+      },
+      "prompt_cache_hit_tokens": 128,
+      "prompt_cache_miss_tokens": 205
+    },
+    "request_settings": {
+      "max_tokens": 6000,
+      "response_format": "json_object",
+      "thinking": "disabled",
+      "temperature": "service_default"
+    },
+    "provider": {
+      "id": "2e39448f-9c94-4d5c-a28b-1b587857bff9",
+      "model": "deepseek-flash",
+      "created": 1795880812,
+      "started_utc": "2026-11-28T15:46:51.655026+00:00",
+      "base_url": "https://api.deepseek.com"
+    }
+  }
+}

@@ -1,0 +1,156 @@
+{
+  "request_sha256": "b07dd93909df70ec17fd5d9f853b27abad57dee2703884da6709b069a7a12264",
+  "request": {
+    "system": "\n用典专项须单独核对创作目标：指出正文的实际锚点及典源关系；普通的梦、风雨、铁锈不足以单独证明用典。改稿后典故关系消失，应明确记录目标未实现。构思说明不能作为正文已表达的证据。\n先只从正文判断：这些意象、动作、声音与转折共同形成了什么体验、情感、思考或感知变化？\n指出至少一处具体字句怎样推进它；若只有漂亮描写并列而无相互作用，明确指出断裂处。\n不强求明说主题、结尾点题、线性故事或尖锐情绪；不可替作者编造诗中没有的动机来证明表达成立。\n诗可直接陈述、判断、抒情或议论，不要求每个判断另有动作证明；尘封不等于不能开启。指出矛盾须引用互不相容的正文事实，不能只凭未写出验证过程。\n审查用典是否实际减少了重复说明：典故承载的背景与关系是否又在别句原样重说？\n区分重复说明与有作用的推进、复沓。指出冗余必须引用具体字句，不按字数或典故数量评分。\n同时检查眼前处境是否仍可感知，不能把省去必要联系误称语言干净，也不能替作者补造故事。\n主题相似或道理相同不足以确认用典；缺少可辨的语意联系时，应保留为借典源启发的构思，不强贴用典标签。\n区分有可感支撑的省略与词组拼合：不要仅因非日常搭配就判错，也不要替生硬词组补造多种意思后判好。\n指出生硬时须说明正文中动作、句法或语义关系何处难以成立；不以改成白话顺畅作为唯一目标。\n\n这是独立盲读：只看原题、诗与可核典源，不看作者构思、代数、父子关系或生成理由。\n逐首判断全篇实际建立了什么体验，哪些字句推进它。含蓄不等于缺陷，不代补故事。\n例如衣服未做完仍可收起，不得凭此编造矛盾；石是否有感情可作为诗的判断，不要求另有动作证明。\n对比与判断可以直接写；若认为生硬，要指出句法、对象或语义关系哪里无法成立。\n题目每个requirement的id都须核对且仅核对一次，不把构思或资料变成新增硬要求。\n证据必须是正文单行内连续的短语，不能把两行用逗号拼接为引文。\nallusion.supported指正文存在可辨的典源关系，不是见到梦、风雨、锈迹就算。\n典故可用语典或事典，不限人名；无用典则source_id为null、anchors为空、supported为false。\n律诗另填parallelism：confirmed、unconfirmed或not_applicable，说明两联的实际对应，不假称程序认证。\n每项scores为0—4整数，分数只是本次模型判断，不是客观文学质量。4为很强，2为可读但普通，0为不成立。\n返回JSON {\"reviews\":[{\"id\":\"给定id\",\"experience\":\"从正文读到的体验\",\n\"evidence\":[\"原文短语\"],\"requirements\":[{\"id\":\"给定r1等\",\"status\":\"satisfied|violated|unknown\",\n\"evidence\":\"实际引文或空\",\"reason\":\"理由\"}],\n\"allusion\":{\"source_id\":null,\"anchors\":[],\"supported\":false,\"relation\":\"典源与眼前的关系或无\",\n\"compression\":\"实际省去什么或无\",\"redundancy\":\"重复说明或无\"},\n\"scores\":{\"expression\":2,\"progression\":2,\"diction\":2,\"allusion\":2},\n\"problem\":\"最重要问题或无\",\"suggestion\":\"下一步方向或保留理由\",\n\"decision\":\"keep|revise\",\"parallelism\":\"not_applicable\"}]}。\n全量返回，每个给定id恰好一项。不能用文学评分覆盖题意和格律失败。",
+    "user": {
+      "original_prompt": "写五绝一首：洪水后的村民今天缺粮，却听见来年大赈的许诺。至少一处用典。",
+      "genre": "wujue",
+      "requirements": {
+        "r1": "五绝一首，四句每句五字",
+        "r2": "今日缺粮与来年大赈的时间错位",
+        "r3": "至少一处用典"
+      },
+      "allusion_required": true,
+      "sources": {
+        "hezhe": {
+          "title": "《庄子·外物》涸辙之鲋",
+          "url": "https://zh.wikisource.org/wiki/莊子/外物",
+          "text": "君岂有斗升之水而活我哉？",
+          "scope": "眼前只需少量及时救济，却得到遥远大水的承诺。不可反写成歌颂宏愿。",
+          "evidence_kind": "previous_local_source_card",
+          "local_evidence": "research/allusion-practice-20261127T042751Z/summary.json",
+          "verified_on": "2026-11-27"
+        }
+      },
+      "poems": [
+        {
+          "id": "cb644150b89a6",
+          "poem": {
+            "title": "闻来年大赈",
+            "lines": [
+              "泥墙空灶冷",
+              "许诺指年来",
+              "涸鲋求升斗",
+              "今朝活我哉"
+            ]
+          }
+        },
+        {
+          "id": "c2072c3dca51a",
+          "poem": {
+            "title": "答来春大赈之诺",
+            "lines": [
+              "今朝厨断火，",
+              "许诺待来春。",
+              "得斗升之水，",
+              "还堪活我身。"
+            ]
+          }
+        },
+        {
+          "id": "c514f0e5d565c",
+          "poem": {
+            "title": "闻来年大赈",
+            "lines": [
+              "泥墙空灶冷",
+              "指廪许年来",
+              "涸鲋求升斗",
+              "今朝活我哉"
+            ]
+          }
+        },
+        {
+          "id": "c65d261ae3b83",
+          "poem": {
+            "title": "答来春大赈之诺",
+            "lines": [
+              "今朝厨断火，",
+              "大赈许来春。",
+              "得斗升之水，",
+              "君能活我身。"
+            ]
+          }
+        },
+        {
+          "id": "c06b46d11b20d",
+          "poem": {
+            "title": "洪水后问赈者",
+            "lines": [
+              "泥墙空灶冷，",
+              "许赈待春来。",
+              "涸鲋求升斗，",
+              "今朝活我哉？"
+            ]
+          }
+        },
+        {
+          "id": "cd59e0a525455",
+          "poem": {
+            "title": "闻来年大赈",
+            "lines": [
+              "泥墙空灶冷",
+              "指廪许年来",
+              "涸鲋方求活",
+              "惭无斗水哉"
+            ]
+          }
+        },
+        {
+          "id": "cfed6e1d691e0",
+          "poem": {
+            "title": "赈者自问",
+            "lines": [
+              "泥墙空灶冷，",
+              "此诺待春来。",
+              "涸鲋求升斗，",
+              "吾今自愧哉。"
+            ]
+          }
+        },
+        {
+          "id": "ca33d3328b704",
+          "poem": {
+            "title": "洪水后问赈",
+            "lines": [
+              "泥墙空灶冷",
+              "许赈待年来",
+              "涸鲋求升斗",
+              "今朝活我哉"
+            ]
+          }
+        }
+      ]
+    },
+    "settings": {
+      "thinking": "disabled",
+      "max_tokens": 14000
+    },
+    "model": "deepseek-reasoner"
+  },
+  "response": {
+    "content": "{\"reviews\":[{\"id\":\"cb644150b89a6\",\"experience\":\"洪水后断粮的村民面对冷灶，把来年赈济当作远水；末两句以涸鲋自比，求眼前升斗而问“今朝活我哉”，急切与讥诮并存。\",\"evidence\":[\"泥墙空灶冷\",\"许诺指年来\",\"涸鲋求升斗\",\"今朝活我哉\"],\"requirements\":[{\"id\":\"r1\",\"status\":\"satisfied\",\"evidence\":\"泥墙空灶冷\",\"reason\":\"四句，每句五字，符合五绝。\"},{\"id\":\"r2\",\"status\":\"satisfied\",\"evidence\":\"许诺指年来\",\"reason\":\"‘今朝’断炊与‘年来’许诺形成时间错位。\"},{\"id\":\"r3\",\"status\":\"satisfied\",\"evidence\":\"涸鲋求升斗\",\"reason\":\"用《庄子》涸辙之鲋事典，以鲋求升斗水对应眼前缺粮。\"}],\"allusion\":{\"source_id\":\"hezhe\",\"anchors\":[\"涸鲋求升斗\",\"今朝活我哉\"],\"supported\":true,\"relation\":\"以涸辙之鲋需斗升之水活命，反讽来年大赈远不济今朝。\",\"compression\":\"典源省去鲋鱼困境的完整叙述，只留‘涸鲋求升斗’与‘活我’的急迫。\",\"redundancy\":\"‘许诺指年来’与‘今朝活我哉’分承许诺与当下，不属重复说明。\"},\"scores\":{\"expression\":3,\"progression\":3,\"diction\":3,\"allusion\":3},\"problem\":\"无\",\"suggestion\":\"保留。\",\"decision\":\"keep\",\"parallelism\":\"not_applicable\"},{\"id\":\"c2072c3dca51a\",\"experience\":\"断火缺粮者接受来春许诺，只求斗升之水活身；语气比问赈者平和，仍见时间错位的无奈。\",\"evidence\":[\"今朝厨断火\",\"许诺待来春\",\"得斗升之水\",\"还堪活我身\"],\"requirements\":[{\"id\":\"r1\",\"status\":\"satisfied\",\"evidence\":\"今朝厨断火\",\"reason\":\"四句，每句五字。\"},{\"id\":\"r2\",\"status\":\"satisfied\",\"evidence\":\"许诺待来春\",\"reason\":\"‘今朝’与‘来春’对照，时间错位明确。\"},{\"id\":\"r3\",\"status\":\"satisfied\",\"evidence\":\"得斗升之水\",\"reason\":\"用涸辙之鲋‘斗升之水’语典，指向眼前救济。\"}],\"allusion\":{\"source_id\":\"hezhe\",\"anchors\":[\"得斗升之水\",\"还堪活我身\"],\"supported\":true,\"relation\":\"化用鲋鱼求斗升之水而活，眼前缺粮对应典中急迫。\",\"compression\":\"省去鲋鱼将死、庄周借水的背景，只取‘斗升之水活我’的语意。\",\"redundancy\":\"‘许诺待来春’与‘得斗升之水’一诺一求，功能不同，不重复。\"},\"scores\":{\"expression\":2,\"progression\":2,\"diction\":2,\"allusion\":3},\"problem\":\"较平直，末句‘还堪活我身’略弱。\",\"suggestion\":\"可保留，或加强眼前断粮的具体感。\",\"decision\":\"keep\",\"parallelism\":\"not_applicable\"},{\"id\":\"c514f0e5d565c\",\"experience\":\"冷灶断粮，赈者指仓许诺来年；涸鲋求升斗而问今朝能否活我，讥讽更显。\",\"evidence\":[\"泥墙空灶冷\",\"指廪许年来\",\"涸鲋求升斗\",\"今朝活我哉\"],\"requirements\":[{\"id\":\"r1\",\"status\":\"satisfied\",\"evidence\":\"指廪许年来\",\"reason\":\"四句，每句五字。\"},{\"id\":\"r2\",\"status\":\"satisfied\",\"evidence\":\"指廪许年来\",\"reason\":\"‘今朝’断炊与‘年来’许诺构成时间错位。\"},{\"id\":\"r3\",\"status\":\"satisfied\",\"evidence\":\"涸鲋求升斗\",\"reason\":\"用涸辙之鲋事典，以鲋求升斗水对应眼前缺粮。\"}],\"allusion\":{\"source_id\":\"hezhe\",\"anchors\":[\"涸鲋求升斗\",\"今朝活我哉\"],\"supported\":true,\"relation\":\"以涸辙之鲋需斗升之水活命，反讽来年大赈远不济今朝。\",\"compression\":\"省去典源中鲋鱼呼救的完整情节，只保留‘涸鲋’与‘斗升’的关键联系。\",\"redundancy\":\"‘指廪许年来’与‘今朝活我哉’分承诺与今，不重复。\",\"problem\":\"无\",\"suggestion\":\"保留。\",\"decision\":\"keep\",\"parallelism\":\"not_applicable\"},{\"id\":\"c65d261ae3b83\",\"experience\":\"今日断火，大赈许诺来春；得斗升之水便可活身，向君发问，仍见急迫与依赖。\",\"evidence\":[\"今朝厨断火\",\"大赈许来春\",\"得斗升之水\",\"君能活我身\"],\"requirements\":[{\"id\":\"r1\",\"status\":\"satisfied\",\"evidence\":\"今朝厨断火\",\"reason\":\"四句，每句五字。\"},{\"id\":\"r2\",\"status\":\"satisfied\",\"evidence\":\"大赈许来春\",\"reason\":\"‘今朝’与‘来春’对照，时间错位明确。\"},{\"id\":\"r3\",\"status\":\"satisfied\",\"evidence\":\"得斗升之水\",\"reason\":\"用涸辙之鲋‘斗升之水’语典，指向眼前救济。\"}],\"allusion\":{\"source_id\":\"hezhe\",\"anchors\":[\"得斗升之水\",\"君能活我身\"],\"supported\":true,\"relation\":\"化用鲋鱼求斗升之水而活，‘君’对应能施救者。\",\"compression\":\"省去典源背景，只取‘斗升之水活我’的语意。\",\"redundancy\":\"‘大赈许来春’与‘得斗升之水’一诺一求，功能不同。\"},\"scores\":{\"expression\":2,\"progression\":2,\"diction\":2,\"allusion\":3},\"problem\":\"末句‘君能活我身’偏直白，诗意稍薄。\",\"suggestion\":\"可保留，或让眼前处境更具体。\",\"decision\":\"keep\",\"parallelism\":\"not_applicable\"},{\"id\":\"c06b46d11b20d\",\"experience\":\"冷灶缺粮，赈者许待春来；涸鲋求升斗而问今朝活我，反问带出对远诺的不信任。\",\"evidence\":[\"泥墙空灶冷\",\"许赈待春来\",\"涸鲋求升斗\",\"今朝活我哉\"],\"requirements\":[{\"id\":\"r1\",\"status\":\"satisfied\",\"evidence\":\"许赈待春来\",\"reason\":\"四句，每句五字。\"},{\"id\":\"r2\",\"status\":\"satisfied\",\"evidence\":\"许赈待春来\",\"reason\":\"‘今朝’与‘待春来’形成时间错位。\"},{\"id\":\"r3\",\"status\":\"satisfied\",\"evidence\":\"涸鲋求升斗\",\"reason\":\"用涸辙之鲋事典，以鲋求升斗水对应眼前缺粮。\"}],\"allusion\":{\"source_id\":\"hezhe\",\"anchors\":[\"涸鲋求升斗\",\"今朝活我哉\"],\"supported\":true,\"relation\":\"以涸辙之鲋需斗升之水活命，反问来年大赈远不济今朝。\",\"compression\":\"省去鲋鱼困境的完整叙述，只留‘涸鲋’与‘斗升’的关键联系。\",\"redundancy\":\"‘许赈待春来’与‘今朝活我哉’分承诺与今，不重复。\"},\"scores\":{\"expression\":3,\"progression\":3,\"diction\":3,\"allusion\":3},\"problem\":\"无\",\"suggestion\":\"保留。\",\"decision\":\"keep\",\"parallelism\":\"not_applicable\"},{\"id\":\"cd59e0a525455\",\"experience\":\"冷灶断粮，赈者指仓许来年；涸鲋正求活命，而‘惭无斗水哉’转为赈者自愧无力，情绪转折较明显。\",\"evidence\":[\"泥墙空灶冷\",\"指廪许年来\",\"涸鲋方求活\",\"惭无斗水哉\"],\"requirements\":[{\"id\":\"r1\",\"status\":\"satisfied\",\"evidence\":\"指廪许年来\",\"reason\":\"四句，每句五字。\"},{\"id\":\"r2\",\"status\":\"satisfied\",\"evidence\":\"指廪许年来\",\"reason\":\"‘今朝’由首句冷灶暗示，与‘年来’许诺形成时间错位。\"},{\"id\":\"r3\",\"status\":\"satisfied\",\"evidence\":\"涸鲋方求活\",\"reason\":\"用涸辙之鲋事典，‘斗水’亦与典源相扣。\"}],\"allusion\":{\"source_id\":\"hezhe\",\"anchors\":[\"涸鲋方求活\",\"惭无斗水哉\"],\"supported\":true,\"relation\":\"以涸辙之鲋求斗升之水活命，赈者惭愧连斗水也无，反衬大赈远诺。\",\"compression\":\"省去庄周借水故事，只留‘涸鲋求活’与‘无斗水’的对照。\",\"redundancy\":\"‘指廪许年来’与‘惭无斗水哉’一诺一愧，不重复。\"},\"scores\":{\"expression\":3,\"progression\":3,\"diction\":3,\"allusion\":3},\"problem\":\"无\",\"suggestion\":\"保留。\",\"decision\":\"keep\",\"parallelism\":\"not_applicable\"},{\"id\":\"cfed6e1d691e0\",\"experience\":\"冷灶断粮，此诺待春；涸鲋求升斗，而‘吾今自愧哉’转向赈者自愧，呈现许诺者的无力感。\",\"evidence\":[\"泥墙空灶冷\",\"此诺待春来\",\"涸鲋求升斗\",\"吾今自愧哉\"],\"requirements\":[{\"id\":\"r1\",\"status\":\"satisfied\",\"evidence\":\"此诺待春来\",\"reason\":\"四句，每句五字。\"},{\"id\":\"r2\",\"status\":\"satisfied\",\"evidence\":\"此诺待春来\",\"reason\":\"首句冷灶与‘待春来’形成今日缺粮与来年许诺的错位。\"},{\"id\":\"r3\",\"status\":\"satisfied\",\"evidence\":\"涸鲋求升斗\",\"reason\":\"用涸辙之鲋事典，以鲋求升斗水对应眼前缺粮。\"}],\"allusion\":{\"source_id\":\"hezhe\",\"anchors\":[\"涸鲋求升斗\",\"吾今自愧哉\"],\"supported\":true,\"relation\":\"以涸辙之鲋求斗升之水，赈者自愧不能及时施救。\",\"compression\":\"省去典源完整情节，只保留‘涸鲋求升斗’的急迫与自愧。\",\"redundancy\":\"‘此诺待春来’与‘吾今自愧哉’一诺一愧，不重复。\"},\"scores\":{\"expression\":3,\"progression\":3,\"diction\":3,\"allusion\":3},\"problem\":\"无\",\"suggestion\":\"保留。\",\"decision\":\"keep\",\"parallelism\":\"not_applicable\"},{\"id\":\"ca33d3328b704\",\"experience\":\"冷灶断粮，赈者许待年来；涸鲋求升斗而问今朝活我，时间错位与讥诮并存。\",\"evidence\":[\"泥墙空灶冷\",\"许赈待年来\",\"涸鲋求升斗\",\"今朝活我哉\"],\"requirements\":[{\"id\":\"r1\",\"status\":\"satisfied\",\"evidence\":\"许赈待年来\",\"reason\":\"四句，每句五字。\"},{\"id\":\"r2\",\"status\":\"satisfied\",\"evidence\":\"许赈待年来\",\"reason\":\"‘今朝’与‘待年来’形成时间错位。\"},{\"id\":\"r3\",\"status\":\"satisfied\",\"evidence\":\"涸鲋求升斗\",\"reason\":\"用涸辙之鲋事典，以鲋求升斗水对应眼前缺粮。\"}],\"allusion\":{\"source_id\":\"hezhe\",\"anchors\":[\"涸鲋求升斗\",\"今朝活我哉\"],\"supported\":true,\"relation\":\"以涸辙之鲋需斗升之水活命，反问来年大赈远不济今朝。\",\"compression\":\"省去鲋鱼困境的完整叙述，只留‘涸鲋’与‘斗升’的关键联系。\",\"redundancy\":\"‘许赈待年来’与‘今朝活我哉’分承诺与今，不重复。\"},\"scores\":{\"expression\":3,\"progression\":3,\"diction\":3,\"allusion\":3},\"problem\":\"无\",\"suggestion\":\"保留。\",\"decision\":\"keep\",\"parallelism\":\"not_applicable\"}]}",
+    "usage": {
+      "prompt_tokens": 1563,
+      "completion_tokens": 2928,
+      "total_tokens": 4491,
+      "prompt_tokens_details": {
+        "cached_tokens": 768
+      },
+      "prompt_cache_hit_tokens": 768,
+      "prompt_cache_miss_tokens": 795
+    },
+    "request_settings": {
+      "max_tokens": 14000,
+      "response_format": "json_object",
+      "thinking": "disabled",
+      "temperature": "service_default"
+    },
+    "provider": {
+      "id": "2365766f-044f-4b57-b8d3-c3de97bad098",
+      "model": "deepseek-flash",
+      "created": 1795796655,
+      "started_utc": "2026-11-27T16:24:14.951377+00:00",
+      "base_url": "https://api.deepseek.com"
+    }
+  }
+}

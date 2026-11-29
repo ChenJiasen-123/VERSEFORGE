@@ -1,0 +1,72 @@
+{
+  "request_sha256": "0615a7b0b7114f50f5793dac7b10256f254526631f76595da5a667bc661f8a98",
+  "request": {
+    "system": "\n用典专项须单独核对创作目标：指出正文的实际锚点及典源关系；普通的梦、风雨、铁锈不足以单独证明用典。改稿后典故关系消失，应明确记录目标未实现。构思说明不能作为正文已表达的证据。\n先只从正文判断：这些意象、动作、声音与转折共同形成了什么体验、情感、思考或感知变化？\n指出至少一处具体字句怎样推进它；若只有漂亮描写并列而无相互作用，明确指出断裂处。\n不强求明说主题、结尾点题、线性故事或尖锐情绪；不可替作者编造诗中没有的动机来证明表达成立。\n诗可直接陈述、判断、抒情或议论，不要求每个判断另有动作证明；尘封不等于不能开启。指出矛盾须引用互不相容的正文事实，不能只凭未写出验证过程。\n审查用典是否实际减少了重复说明：典故承载的背景与关系是否又在别句原样重说？\n区分重复说明与有作用的推进、复沓。指出冗余必须引用具体字句，不按字数或典故数量评分。\n同时检查眼前处境是否仍可感知，不能把省去必要联系误称语言干净，也不能替作者补造故事。\n主题相似或道理相同不足以确认用典；缺少可辨的语意联系时，应保留为借典源启发的构思，不强贴用典标签。\n区分有可感支撑的省略与词组拼合：不要仅因非日常搭配就判错，也不要替生硬词组补造多种意思后判好。\n指出生硬时须说明正文中动作、句法或语义关系何处难以成立；不以改成白话顺畅作为唯一目标。\n\n这是独立盲读：只看原题、诗与可核典源，不看作者构思、代数、父子关系或生成理由。\n逐首判断全篇实际建立了什么体验，哪些字句推进它。含蓄不等于缺陷，不代补故事。\n例如衣服未做完仍可收起，不得凭此编造矛盾；石是否有感情可作为诗的判断，不要求另有动作证明。\n对比与判断可以直接写；若认为生硬，要指出句法、对象或语义关系哪里无法成立。\n题目每个requirement的id都须核对且仅核对一次，不把构思或资料变成新增硬要求。\n证据必须是正文单行内连续的短语，不能把两行用逗号拼接为引文。\nallusion.supported指正文存在可辨的典源关系，不是见到梦、风雨、锈迹就算。\n典故可用语典或事典，不限人名；无用典则source_id为null、anchors为空、supported为false。\n律诗另填parallelism：confirmed、unconfirmed或not_applicable，说明两联的实际对应，不假称程序认证。\n每项scores为0—4整数，分数只是本次模型判断，不是客观文学质量。4为很强，2为可读但普通，0为不成立。\n返回JSON {\"reviews\":[{\"id\":\"给定id\",\"experience\":\"从正文读到的体验\",\n\"evidence\":[\"原文短语\"],\"requirements\":[{\"id\":\"给定r1等\",\"status\":\"satisfied|violated|unknown\",\n\"evidence\":\"实际引文或空\",\"reason\":\"理由\"}],\n\"allusion\":{\"source_id\":null,\"anchors\":[],\"supported\":false,\"relation\":\"典源与眼前的关系或无\",\n\"compression\":\"实际省去什么或无\",\"redundancy\":\"重复说明或无\"},\n\"scores\":{\"expression\":2,\"progression\":2,\"diction\":2,\"allusion\":2},\n\"problem\":\"最重要问题或无\",\"suggestion\":\"下一步方向或保留理由\",\n\"decision\":\"keep|revise\",\"parallelism\":\"not_applicable\"}]}。\n全量返回，每个给定id恰好一项。不能用文学评分覆盖题意和格律失败。",
+    "user": {
+      "original_prompt": "写七绝一首：来访者郑重求教，却只问祈福之事，不问近在眼前的水患。至少一处用典。",
+      "genre": "qijue",
+      "requirements": {
+        "r1": "七绝一首，四句每句七字",
+        "r2": "郑重求教与忽略眼前水患构成关系",
+        "r3": "至少一处用典"
+      },
+      "allusion_required": true,
+      "sources": {
+        "jiasheng": {
+          "title": "《史记》卷八十四贾生传",
+          "url": "https://zh.wikisource.org/wiki/史記/卷084",
+          "text": "文帝思贾生，征之。至，入见，问鬼神之本。至夜半，文帝前席。",
+          "scope": "宣室问鬼神、夜半前席有史传依据；“受到重视却非所期之事”是可迁移的关系解释，不是史传已直接作出的政治评价。不得抄“不问苍生问鬼神”。",
+          "evidence_kind": "previous_local_primary_transcription",
+          "local_evidence": "experiments/classical_expression/ALLUSION_SOURCES.md",
+          "verified_on": "2026-11-27"
+        }
+      },
+      "poems": [
+        {
+          "id": "c67deaadc4b96",
+          "poem": {
+            "title": "水声未答",
+            "lines": [
+              "斋心再拜祈多福",
+              "未答先闻水拍天",
+              "汉主深宵前席问",
+              "愁看水势到阶前"
+            ]
+          }
+        }
+      ]
+    },
+    "settings": {
+      "thinking": "disabled",
+      "max_tokens": 6000
+    },
+    "model": "deepseek-reasoner"
+  },
+  "response": {
+    "content": "{\"reviews\":[{\"id\":\"c67deaadc4b96\",\"experience\":\"来访者斋心郑重求教，却只祈求多福；诗中人未及回答，水声已迫近拍天，而对方仍不问水患，只把眼前水势当作可愁之物。前两句以“未答先闻”把求教与忽略水患并置，后两句借汉文帝问鬼神事，形成“所问非所急”的对照。\",\"evidence\":[\"斋心再拜祈多福\",\"未答先闻水拍天\",\"汉主深宵前席问\",\"愁看水势到阶前\"],\"requirements\":[{\"id\":\"r1\",\"status\":\"satisfied\",\"evidence\":\"斋心再拜祈多福\",\"reason\":\"四句，每句七字，符合七绝句式。\"},{\"id\":\"r2\",\"status\":\"satisfied\",\"evidence\":\"斋心再拜祈多福\",\"reason\":\"“斋心再拜”写郑重求教，“祈多福”写所问非水患；第二句“未答先闻水拍天”以水声迫近点出眼前水患，形成求教内容与眼前危机的对照。\"},{\"id\":\"r3\",\"status\":\"satisfied\",\"evidence\":\"汉主深宵前席问\",\"reason\":\"用《史记》贾生传文帝夜半前席问鬼神事，典源与正文有可辨关系。\"}],\"allusion\":{\"source_id\":\"jiasheng\",\"anchors\":[\"汉主深宵前席问\"],\"supported\":true,\"relation\":\"借汉文帝夜半前席问鬼神之事，映射来访者郑重求教却只问祈福、不问水患；典源中“前席”表示重视，而所问非所急，与正文“祈多福”而忽略“水拍天”形成关系。\",\"compression\":\"以“汉主深宵前席问”省去文帝征贾生、问鬼神之本、夜半前席等背景，让读者自行联系“所问非所急”的意味。\",\"redundancy\":\"正文没有另句原样重述文帝问鬼神或前席的史传细节；第三句以典事承载背景，第四句转回眼前水势，未重复说明典源。\"},\"scores\":{\"expression\":2,\"progression\":2,\"diction\":2,\"allusion\":2},\"problem\":\"第三句用典与前后文的关系偏隐，正文未明说“所问非所急”，读者需自行补出典源与“祈多福”的对应；但这不是表达断裂，而是含蓄。\",\"suggestion\":\"保留用典的含蓄关系；若求更清晰，可在第三句与第四句之间强化“问”与“水”的对照，但不必把典源背景原样重说。\",\"decision\":\"keep\",\"parallelism\":\"not_applicable\"}]}",
+    "usage": {
+      "prompt_tokens": 1170,
+      "completion_tokens": 621,
+      "total_tokens": 1791,
+      "prompt_tokens_details": {
+        "cached_tokens": 640
+      },
+      "prompt_cache_hit_tokens": 640,
+      "prompt_cache_miss_tokens": 530
+    },
+    "request_settings": {
+      "max_tokens": 6000,
+      "response_format": "json_object",
+      "thinking": "disabled",
+      "temperature": "service_default"
+    },
+    "provider": {
+      "id": "e01188b8-43bf-4817-908a-5eed93a83792",
+      "model": "deepseek-flash",
+      "created": 1795796957,
+      "started_utc": "2026-11-27T16:29:16.404893+00:00",
+      "base_url": "https://api.deepseek.com"
+    }
+  }
+}

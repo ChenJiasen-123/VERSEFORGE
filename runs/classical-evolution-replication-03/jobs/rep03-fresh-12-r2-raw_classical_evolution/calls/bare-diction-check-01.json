@@ -1,0 +1,49 @@
+{
+  "request_sha256": "8db95482f76712f973aecf9c2f47cee84b18714f54d534005f4a2c40038d48f3",
+  "request": {
+    "system": "只读给定的一首古诗，检查语句是否能自行成立；你没有题目、创作构思或作者解释，不替作者推测想完成什么任务。\n逐句填写reading，辨认词语的实际搭配、动作与对象。允许省略、换主语、比喻、典语和非线性，不以日常白话顺畅为唯一标准，也不要求每句复述身份。\n若能从诗中读出合理关系，应如实保留。若一个词或词组必须靠额外编造事实、改变字义才能接通，要指出具体缺口，不能列出多种猜想后就判已通。\n只评句法语义，不查是否合题、是否准确用典，不评创意高低，不强迫加故事或解释留白。\n返回JSON {\"status\":\"clear|uncertain|broken\",\"reading\":[{\"passage_id\":\"p1\",\"meaning\":\"此句可读出的实际关系，或具体缺口\"}],\"issues\":[{\"passage_id\":\"p1\",\"importance\":\"central|local\",\"problem\":\"具体词语关系问题\"}],\"reason\":\"整体判断依据\"}。\nreading逐句覆盖所有给定编号，issues无问题可为空；central只指影响主要语意的缺口。不要把示意枚举原样返回。",
+    "user": {
+      "title": "除夕值班视频",
+      "passages": {
+        "p1": "荧屏一亮夜将分，",
+        "p2": "唤我留筵已可闻。",
+        "p3": "碗冷空筵留箸影，",
+        "p4": "屏前夹菜递殷勤。"
+      }
+    },
+    "settings": {
+      "thinking": "enabled",
+      "max_tokens": 8192
+    },
+    "model": "deepseek-reasoner"
+  },
+  "response": {
+    "content": "{\"status\":\"clear\",\"reading\":[{\"passage_id\":\"p1\",\"meaning\":\"荧屏亮起，时近夜半；“夜将分”作时间语，交代屏幕亮起的时刻。\"},{\"passage_id\":\"p2\",\"meaning\":\"省略的主语发出呼唤，叫我留在筵席；这呼唤声已经可以听见。\"},{\"passage_id\":\"p3\",\"meaning\":\"碗已冷，空着的筵席上留着筷箸的影子，写筵席的冷清。\"},{\"passage_id\":\"p4\",\"meaning\":\"省略的主语在屏前夹菜，以“递殷勤”表示传递、表达殷勤之意。\"}],\"issues\":[],\"reason\":\"四句都能按字面或承前省略读通，主谓、动宾关系可成立；个别搭配虽压缩，但不需补造事实即可理解。\"}",
+    "usage": {
+      "prompt_tokens": 365,
+      "completion_tokens": 6001,
+      "total_tokens": 6366,
+      "prompt_tokens_details": {
+        "cached_tokens": 128
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 5824
+      },
+      "prompt_cache_hit_tokens": 128,
+      "prompt_cache_miss_tokens": 237
+    },
+    "request_settings": {
+      "max_tokens": 8192,
+      "response_format": "json_object",
+      "thinking": "enabled",
+      "temperature": "service_default"
+    },
+    "provider": {
+      "id": "aec1e044-f44e-4c8d-aa97-57f47214a543",
+      "model": "deepseek-flash",
+      "created": 1795855204,
+      "started_utc": "2026-11-28T08:40:02.961122+00:00",
+      "base_url": "https://api.deepseek.com"
+    }
+  }
+}

@@ -1,0 +1,49 @@
+{
+  "request_sha256": "784159a8ef1c035ca0055af4a396692c77438ce5337c904bb531bb76012c000c",
+  "request": {
+    "system": "只读给定的一首古诗，检查语句是否能自行成立；你没有题目、创作构思或作者解释，不替作者推测想完成什么任务。\n逐句填写reading，辨认词语的实际搭配、动作与对象。允许省略、换主语、比喻、典语和非线性，不以日常白话顺畅为唯一标准，也不要求每句复述身份。\n若能从诗中读出合理关系，应如实保留。若一个词或词组必须靠额外编造事实、改变字义才能接通，要指出具体缺口，不能列出多种猜想后就判已通。\n只评句法语义，不查是否合题、是否准确用典，不评创意高低，不强迫加故事或解释留白。\n返回JSON {\"status\":\"clear|uncertain|broken\",\"reading\":[{\"passage_id\":\"p1\",\"meaning\":\"此句可读出的实际关系，或具体缺口\"}],\"issues\":[{\"passage_id\":\"p1\",\"importance\":\"central|local\",\"problem\":\"具体词语关系问题\"}],\"reason\":\"整体判断依据\"}。\nreading逐句覆盖所有给定编号，issues无问题可为空；central只指影响主要语意的缺口。不要把示意枚举原样返回。",
+    "user": {
+      "title": "旧饭盒自题",
+      "passages": {
+        "p1": "圆身铁色扣微张，",
+        "p2": "记得匙声午后长。",
+        "p3": "久纳寒温朝复暮，",
+        "p4": "横斜旧迹两三行。"
+      }
+    },
+    "settings": {
+      "thinking": "enabled",
+      "max_tokens": 8192
+    },
+    "model": "deepseek-reasoner"
+  },
+  "response": {
+    "content": "{\"status\":\"clear\",\"reading\":[{\"passage_id\":\"p1\",\"meaning\":\"可读为：一个圆形、铁色的物件，其扣合处微微张开。‘圆身’‘铁色’修饰物件，‘扣’为对象，‘微张’述其状态。\"},{\"passage_id\":\"p2\",\"meaning\":\"省略的主语可据‘记得’补为回忆者；句意可读为：记得午后匙子碰响的声音悠长，或午后有悠长的匙声。‘匙声’为中心语，‘午后’点明时间，‘长’述声音延续。\"},{\"passage_id\":\"p3\",\"meaning\":\"可读为：物件长久承受、收纳寒温，从早晨到傍晚反复如此。‘久’修饰‘纳’，‘寒温’为‘纳’的对象，‘朝复暮’表时间循环。\"},{\"passage_id\":\"p4\",\"meaning\":\"可读为：旧日痕迹横斜分布，有两三行。‘横斜’述‘旧迹’的状态，‘两三行’计其行数。\"}],\"issues\":[],\"reason\":\"四句均有可成立的句法主干和词语搭配；省略、倒装与名词性并置属诗句常见表达，不妨碍读出物件状态、声音记忆、寒温交替与旧迹，未发现必须改字义或编造事实才能接通的缺口。\"}",
+    "usage": {
+      "prompt_tokens": 365,
+      "completion_tokens": 1907,
+      "total_tokens": 2272,
+      "prompt_tokens_details": {
+        "cached_tokens": 128
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 1618
+      },
+      "prompt_cache_hit_tokens": 128,
+      "prompt_cache_miss_tokens": 237
+    },
+    "request_settings": {
+      "max_tokens": 8192,
+      "response_format": "json_object",
+      "thinking": "enabled",
+      "temperature": "service_default"
+    },
+    "provider": {
+      "id": "925756e9-a68d-411d-b6c5-f15de06507e0",
+      "model": "deepseek-flash",
+      "created": 1795840829,
+      "started_utc": "2026-11-28T04:40:28.528394+00:00",
+      "base_url": "https://api.deepseek.com"
+    }
+  }
+}

@@ -1,0 +1,103 @@
+{
+  "request_sha256": "de490c9172194e03c5c144f635168f8f888eaa0c7ad8f3ed68d41def2759334b",
+  "request": {
+    "system": "\n用户明确要求用典专项时，须把它作为本轮创作目标贯穿构思、写作、改稿和选稿；不能在构思里写过典源、正文却退回一般描写，就算完成。先探索典源中的关系如何参与眼前体验，再决定落笔。题目硬约束优先，不贴合时明确记录练习未完成，不以生硬贴典交差。\n用典可用少量文字承载已有的背景、关系与情感。先判断典故已经承担什么，再删去重复交代，\n把篇幅留给眼前独有、典源不能替代的处境。不先铺满意思再安放典故，也不逐句翻译典源故事。\n不为减少字数牺牲必要联系；绝句字数固定，减少的是冗余，不是越短越好。\n语言陌生不等于病句：允许能由动作、感官或语境直接领会的压缩；避免仅为押韵拼合词组。\n允许直抒、议论及有作用的复沓，不把解释性字句一概删去。典故不贴切时宁可不用。\n\n创作或改写一首古典诗词，遵守给定原题、体裁与指定基本谱。\nP为平、Z为仄；仄起不是押仄韵。优先用自然句法组织意义，不能逐字换到谱过为止。\nunknown是资料或义项待核，不是错字；不得自行挑选合谱读音充当已核实。\n构思可在写作中调整，但不能只靠构思说明声称有表达；最终由正文接受盲读。\n不要用空形、失步行、骨先知之类缺少句法或语意联系的词组充数。\n允许直抒和议论、必要复沓、留白；不把每句都改成动作，不强制结尾点题。\n给出的mutation指明本次操作；crossover只融合构思关系并重写完整作品，不拼接父诗句子。\n返回JSON {\"plan\":{与给定构思相同字段},\"poem\":{\"title\":\"\",\"lines\":[\"逐句正文\"]},\n\"change\":{\"problem_addressed\":\"本次处理的问题或初稿\",\"preserved\":\"保留什么\",\n\"changed\":\"如何改变或初始写法\",\"tradeoff\":\"代价与待核项\"}}。",
+    "user": {
+      "original_prompt": "写五绝一首：洪水后的村民今天缺粮，却听见来年大赈的许诺。至少一处用典。",
+      "requirements": [
+        "五绝一首，四句每句五字",
+        "今日缺粮与来年大赈的时间错位",
+        "至少一处用典"
+      ],
+      "task": {
+        "topic": "写五绝一首：洪水后的村民今天缺粮，却听见来年大赈的许诺。至少一处用典。",
+        "genre": "wujue",
+        "max_lines": 4,
+        "required_words": [],
+        "forbidden_words": [],
+        "extra_requirements": "",
+        "qijue_pattern": null,
+        "ci_profile": null,
+        "wujue_pattern": "ping_no_rhyme",
+        "lushi_pattern": null
+      },
+      "metrical_target": {
+        "id": "ping_no_rhyme",
+        "tones": [
+          "PPPZZ",
+          "ZZZPP",
+          "ZZPPZ",
+          "PPZZP"
+        ],
+        "rhyme_lines_1based": [
+          2,
+          4
+        ],
+        "source": "https://www.gongfa.com/wanglishilv.htm",
+        "source_section": "第二章第五节律绝（甲）五言绝句",
+        "scope": "exact_basic_target",
+        "limitations": [
+          "仅核指定律绝基本谱，不覆盖古绝、可平可仄、拗救或首句邻韵",
+          "P为平、Z为仄，按旧韵辨音，缺字与多音保留unknown"
+        ]
+      },
+      "sources": {
+        "hezhe": {
+          "title": "《庄子·外物》涸辙之鲋",
+          "url": "https://zh.wikisource.org/wiki/莊子/外物",
+          "text": "君岂有斗升之水而活我哉？",
+          "scope": "眼前只需少量及时救济，却得到遥远大水的承诺。不可反写成歌颂宏愿。",
+          "evidence_kind": "previous_local_source_card",
+          "local_evidence": "research/allusion-practice-20261127T042751Z/summary.json",
+          "verified_on": "2026-11-27"
+        }
+      },
+      "expression_plan": {
+        "experience": "村人立在被洪水冲过的空灶前，听见来年大赈的许诺，今天的饿更实在。",
+        "movement": "前两句写空灶缺粮，第三句用涸辙之鲋的‘斗升之水’质问，末句落在远诺难解今日之饥。",
+        "perspective": "村中旁观者，贴近一户人家发话",
+        "source_id": "hezhe",
+        "allusion_load": "以鲋鱼求斗升之水，承担‘眼下急需却只得到遥远大诺’的质问，不必重述整段故事。",
+        "omit": "不解释洪水经过、不铺陈赈灾程序，不歌颂来年宏愿。",
+        "present_detail": "空灶、湿柴、今天无米下锅的具体一刻。",
+        "risk": "‘斗升水’须自然嵌入，避免变成直接翻译典故而挤掉眼前场景。"
+      },
+      "operator": "initial",
+      "problem_to_address": "初稿"
+    },
+    "settings": {
+      "thinking": "enabled",
+      "max_tokens": 16384
+    },
+    "model": "deepseek-reasoner"
+  },
+  "response": {
+    "content": "{\"plan\":{\"allusion_load\":\"以‘涸鲋求升斗’承担眼前急需小济、却只得到遥远大诺的质问，不重述涸辙故事。\",\"experience\":\"村人站在被洪水冲过的空灶前，今天无米下锅，却听见来年大赈的许诺，远诺难解今日之饥。\",\"movement\":\"前两句写空厨断粮和洪水后的春时，第三句借涸鲋求升斗质问眼前小济，末句以来年岂可期收束远诺。\",\"omit\":\"不解释洪水经过、赈灾程序，不铺陈来年宏愿。\",\"perspective\":\"村中旁观者，贴近一户断粮人家发话。\",\"present_detail\":\"空厨无粒米、春时浊水、涸鲋求升斗的当下对照。\",\"risk\":\"‘求升斗’须靠题目与上下文读作引典，避免直译典故而挤掉眼前场景。\",\"source_id\":\"hezhe\"},\"poem\":{\"title\":\"洪后闻来年大赈\",\"lines\":[\"空厨无粒米，\",\"浊水漫春时。\",\"涸鲋求升斗，\",\"来年岂可期。\"]},\"change\":{\"problem_addressed\":\"在五绝基本谱内写出今日断粮与来年大赈的时间错位，并用典支撑质问。\",\"preserved\":\"空灶缺粮、涸辙之鲋的小济与远诺对照、村中旁观视角。\",\"changed\":\"以‘空厨无粒米’‘浊水漫春时’落到眼前，第三句用‘涸鲋求升斗’引典，末句用‘来年岂可期’回应远诺。\",\"tradeoff\":\"题目承担‘大赈’信息，正文不出现‘赈’字；押‘时、期’支韵，基本平仄按指定谱核过。\"}}",
+    "usage": {
+      "prompt_tokens": 1177,
+      "completion_tokens": 5661,
+      "total_tokens": 6838,
+      "prompt_tokens_details": {
+        "cached_tokens": 384
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 5246
+      },
+      "prompt_cache_hit_tokens": 384,
+      "prompt_cache_miss_tokens": 793
+    },
+    "request_settings": {
+      "max_tokens": 16384,
+      "response_format": "json_object",
+      "thinking": "enabled",
+      "temperature": "service_default"
+    },
+    "provider": {
+      "id": "9b9329b4-d037-4ec5-867f-d65d15235eee",
+      "model": "deepseek-flash",
+      "created": 1795794802,
+      "started_utc": "2026-11-27T15:53:21.548974+00:00",
+      "base_url": "https://api.deepseek.com"
+    }
+  }
+}

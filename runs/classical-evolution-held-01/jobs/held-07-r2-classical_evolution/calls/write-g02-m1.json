@@ -1,0 +1,281 @@
+{
+  "request_sha256": "b3b7ef46871bc0457f175808d95ef77160c1467a54c6ed1da4f7caa281e34cc3",
+  "request": {
+    "system": "\n用户明确要求用典专项时，须把它作为本轮创作目标贯穿构思、写作、改稿和选稿；不能在构思里写过典源、正文却退回一般描写，就算完成。先探索典源中的关系如何参与眼前体验，再决定落笔。题目硬约束优先，不贴合时明确记录练习未完成，不以生硬贴典交差。\n用典可用少量文字承载已有的背景、关系与情感。先判断典故已经承担什么，再删去重复交代，\n把篇幅留给眼前独有、典源不能替代的处境。不先铺满意思再安放典故，也不逐句翻译典源故事。\n不为减少字数牺牲必要联系；绝句字数固定，减少的是冗余，不是越短越好。\n语言陌生不等于病句：允许能由动作、感官或语境直接领会的压缩；避免仅为押韵拼合词组。\n允许直抒、议论及有作用的复沓，不把解释性字句一概删去。典故不贴切时宁可不用。\n\n创作或改写一首古典诗词，遵守给定原题、体裁与指定基本谱。\nP为平、Z为仄；仄起不是押仄韵。优先用自然句法组织意义，不能逐字换到谱过为止。\nunknown是资料或义项待核，不是错字；不得自行挑选合谱读音充当已核实。\n构思可在写作中调整，但不能只靠构思说明声称有表达；最终由正文接受盲读。\n不要用空形、失步行、骨先知之类缺少句法或语意联系的词组充数。\n允许直抒和议论、必要复沓、留白；不把每句都改成动作，不强制结尾点题。\n给出的mutation指明本次操作；crossover只融合构思关系并重写完整作品，不拼接父诗句子。\n返回JSON {\"plan\":{与给定构思相同字段},\"poem\":{\"title\":\"\",\"lines\":[\"逐句正文\"]},\n\"change\":{\"problem_addressed\":\"本次处理的问题或初稿\",\"preserved\":\"保留什么\",\n\"changed\":\"如何改变或初始写法\",\"tradeoff\":\"代价与待核项\"}}。",
+    "user": {
+      "original_prompt": "写七绝一首：来访者郑重求教，却只问祈福之事，不问近在眼前的水患。至少一处用典。",
+      "requirements": [
+        "七绝一首，四句每句七字",
+        "郑重求教与忽略眼前水患构成关系",
+        "至少一处用典"
+      ],
+      "task": {
+        "topic": "写七绝一首：来访者郑重求教，却只问祈福之事，不问近在眼前的水患。至少一处用典。",
+        "genre": "qijue",
+        "max_lines": 4,
+        "required_words": [],
+        "forbidden_words": [],
+        "extra_requirements": "",
+        "qijue_pattern": "ping_no_rhyme",
+        "ci_profile": null,
+        "wujue_pattern": null,
+        "lushi_pattern": null
+      },
+      "metrical_target": {
+        "id": "ping_no_rhyme",
+        "tones": [
+          "PPZZPPZ",
+          "ZZPPZZP",
+          "ZZPPPZZ",
+          "PPZZZPP"
+        ],
+        "rhyme_lines_1based": [
+          2,
+          4
+        ],
+        "source": "https://www.gongfa.com/wanglishilv.htm",
+        "scope": "exact_basic_target",
+        "limitations": [
+          "只要求本次生成遵循基本谱，不代表其他合法变格均出律",
+          "首句同韵；不在此目标内开放邻韵或拗救",
+          "P为平、Z为仄，须按所选旧韵辨音"
+        ]
+      },
+      "sources": {
+        "jiasheng": {
+          "title": "《史记》卷八十四贾生传",
+          "url": "https://zh.wikisource.org/wiki/史記/卷084",
+          "text": "文帝思贾生，征之。至，入见，问鬼神之本。至夜半，文帝前席。",
+          "scope": "宣室问鬼神、夜半前席有史传依据；“受到重视却非所期之事”是可迁移的关系解释，不是史传已直接作出的政治评价。不得抄“不问苍生问鬼神”。",
+          "evidence_kind": "previous_local_primary_transcription",
+          "local_evidence": "experiments/classical_expression/ALLUSION_SOURCES.md",
+          "verified_on": "2026-11-27"
+        }
+      },
+      "expression_plan": {
+        "experience": "来客夜半肃然求问，所问只是蓍龟岁事安宁；槛外堤根新渗漏水，他却空出前席、凭吉卜等待神灵答复。",
+        "movement": "先写宾来夜半、虚前席之郑重；次写所问只在蓍龟岁宁；第三句转出槛外堤根新渗水；末句以凭卜待神收束其忽略眼前。",
+        "perspective": "槛边旁观记录者，近看宾主席次、蓍龟与门外水光。",
+        "source_id": "jiasheng",
+        "allusion_load": "只取《史记》贾生传中文帝夜半前席问鬼神之本的两个动作“夜半”“前席”，承载郑重求教而所问偏于鬼神的关系，不点贾生、文帝名姓。",
+        "omit": "省去史传名姓与“受重视却不被用”的评论，也不复述文帝问鬼神全过程；不写葬地问吉，避免把典源关系拉远。",
+        "present_detail": "夜半来客、虚前席、蓍龟问岁、槛外堤根渗水、吉卜待神灵。",
+        "risk": "“虚前席”易只被读作空席待客；须靠“夜半”“待神灵”拉回问鬼神事，同时让堤漏保持在眼前具体。"
+      },
+      "operator": "perspective_change",
+      "problem_to_address": "无",
+      "parent": {
+        "poem": {
+          "title": "夜半问卜",
+          "lines": [
+            "宾来夜半虚前席",
+            "只问蓍龟岁事宁",
+            "槛外堤根新渗水",
+            "空凭吉卜待神灵"
+          ]
+        },
+        "review": {
+          "id": "g01-x0",
+          "experience": "来客夜半空出前席，只问蓍龟岁事安宁；槛外堤根新渗水，他却空凭吉卜等待神灵。诗写郑重求问却所问非所急、近患被搁置。",
+          "evidence": [
+            "宾来夜半虚前席",
+            "只问蓍龟岁事宁",
+            "槛外堤根新渗水"
+          ],
+          "requirements": [
+            {
+              "id": "r1",
+              "status": "satisfied",
+              "evidence": "宾来夜半虚前席",
+              "reason": "四句七字，符合七绝。"
+            },
+            {
+              "id": "r2",
+              "status": "satisfied",
+              "evidence": "只问蓍龟岁事宁",
+              "reason": "只问岁事卜筮，而堤根新渗水在旁被忽略，构成关系。"
+            },
+            {
+              "id": "r3",
+              "status": "satisfied",
+              "evidence": "宾来夜半虚前席",
+              "reason": "“虚前席”可辨地指向贾生传文帝前席问鬼神之典，借以写来客郑重求问却只问卜筮。"
+            }
+          ],
+          "allusion": {
+            "source_id": "jiasheng",
+            "anchors": [
+              "虚前席"
+            ],
+            "supported": true,
+            "relation": "借文帝夜半前席问鬼神之事，对应眼前来客郑重求问却只问卜筮、不问水患。",
+            "compression": "以“虚前席”省去夜半求问、郑重而所问非所急的史传背景。",
+            "redundancy": "后句“只问蓍龟岁事宁”复述求问内容，但属于推进眼前关系，不是原样重述典源背景；无显著冗余。"
+          },
+          "scores": {
+            "expression": 3,
+            "progression": 3,
+            "diction": 3,
+            "allusion": 3
+          },
+          "problem": "无",
+          "suggestion": "保留。",
+          "decision": "keep",
+          "parallelism": "not_applicable"
+        },
+        "checks": {
+          "hard_issues": [],
+          "meter_status": "unknown"
+        },
+        "metrical_feedback": {
+          "status": "unknown",
+          "rule_source": "https://www.gongfa.com/wanglishilv.htm",
+          "line_targets": [
+            {
+              "line": 1,
+              "current_text": "宾来夜半虚前席",
+              "required_tones": "PPZZPPZ",
+              "required_tones_chinese": "平／平／仄／仄／平／平／仄"
+            },
+            {
+              "line": 2,
+              "current_text": "只问蓍龟岁事宁",
+              "required_tones": "ZZPPZZP",
+              "required_tones_chinese": "仄／仄／平／平／仄／仄／平"
+            },
+            {
+              "line": 3,
+              "current_text": "槛外堤根新渗水",
+              "required_tones": "ZZPPPZZ",
+              "required_tones_chinese": "仄／仄／平／平／平／仄／仄"
+            },
+            {
+              "line": 4,
+              "current_text": "空凭吉卜待神灵",
+              "required_tones": "PPZZZPP",
+              "required_tones_chinese": "平／平／仄／仄／仄／平／平"
+            }
+          ],
+          "rhyme_lines_1based": [
+            2,
+            4
+          ],
+          "instruction": "P为平、Z为仄。failed是所选谱与当前资料下明确不符，修改时保护其他已通过位置并兼顾诗意。unknown仅表示缺字或读音、归部未决，不等于错字，不要为消除unknown而机械换字；不得自行选择合谱读音冒充语境核验。每稿仍须重新检查；不构成完整合律认证。",
+          "findings_to_review": [
+            {
+              "kind": "ambiguous_reading",
+              "status": "unknown",
+              "line": 2,
+              "character": 1,
+              "text": "只",
+              "expected_tone": "Z",
+              "sources": [
+                "https://zh.wikisource.org/wiki/平水韻"
+              ]
+            },
+            {
+              "kind": "ambiguous_reading",
+              "status": "unknown",
+              "line": 2,
+              "character": 7,
+              "text": "宁",
+              "expected_tone": "P",
+              "sources": [
+                "https://zh.wikisource.org/wiki/平水韻"
+              ]
+            },
+            {
+              "kind": "incomplete_glyph_candidates",
+              "status": "unknown",
+              "line": 3,
+              "character": 3,
+              "text": "堤",
+              "expected_tone": "P",
+              "sources": [
+                "https://zh.wikisource.org/wiki/平水韻"
+              ]
+            },
+            {
+              "kind": "ambiguous_reading",
+              "status": "unknown",
+              "line": 4,
+              "character": 1,
+              "text": "空",
+              "expected_tone": "P",
+              "sources": [
+                "https://zh.wikisource.org/wiki/平水韻"
+              ]
+            },
+            {
+              "kind": "incomplete_glyph_candidates",
+              "status": "unknown",
+              "line": 4,
+              "character": 4,
+              "text": "卜",
+              "expected_tone": "Z",
+              "sources": [
+                "https://zh.wikisource.org/wiki/平水韻"
+              ]
+            },
+            {
+              "kind": "rhyme",
+              "status": "unknown",
+              "groups": [
+                null,
+                "下平聲九青"
+              ],
+              "positions": [
+                {
+                  "line": 2,
+                  "character": 7,
+                  "text": "宁",
+                  "resolved_group": null
+                },
+                {
+                  "line": 4,
+                  "character": 7,
+                  "text": "灵",
+                  "resolved_group": "下平聲九青"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "settings": {
+      "thinking": "enabled",
+      "max_tokens": 16384
+    },
+    "model": "deepseek-reasoner"
+  },
+  "response": {
+    "content": "{\"plan\":{\"allusion_load\":\"只取《史记》贾生传中“夜半”“前席”两个动作，承载郑重求教而所问偏于鬼神的关系，不点贾生、文帝名姓。\",\"experience\":\"守堤主人夜半接待来客，来客肃然求问，却只问蓍龟岁事安宁；主人瞥见户外堤根新渗水，来客仍凭吉卜等待神灵。\",\"movement\":\"先写主人迎客、夜半虚前席之郑重；次写来客所问只在蓍龟岁宁；第三句转出户外堤根新渗水；末句以主人眼中来客偏凭吉卜待神收束其忽略眼前。\",\"omit\":\"省去史传名姓与“受重视却不被用”的评论，也不复述文帝问鬼神全过程；不写葬地问吉，避免把典源关系拉远。\",\"perspective\":\"转为被访的守堤主人，以主人迎客、近看来客求卜的视角写。\",\"present_detail\":\"君来夜半、虚前席、蓍龟问岁、户外堤根渗水、偏凭吉卜待神灵。\",\"risk\":\"“虚前席”易只被读作空席待客；须靠“夜半”“待神灵”拉回问鬼神事，同时让堤漏保持在眼前具体。\",\"source_id\":\"jiasheng\"},\"poem\":{\"title\":\"夜半答客\",\"lines\":[\"君来夜半虚前席\",\"但问蓍龟岁事宁\",\"户外堤根新渗水\",\"偏凭吉卜待神灵\"]},\"change\":{\"problem_addressed\":\"初稿为槛边旁观者视角，本次按 perspective_change 改为被访守堤主人视角。\",\"preserved\":\"贾生传夜半前席问鬼神之典的关系：郑重求教而所问偏于祈福；堤根新渗水与求卜待神并置。\",\"changed\":\"将“宾来”改为“君来”，以主人迎客口吻；以“户外”替换“槛外”；末句以“偏凭”突出主人眼中来客偏信吉卜。\",\"tradeoff\":\"仍用“虚前席”压缩典源，可能被读作普通虚席待客；已用“夜半”“待神灵”拉回。宁、灵旧韵归部及“卜”等读音仍属待核项。\"}}",
+    "usage": {
+      "prompt_tokens": 2593,
+      "completion_tokens": 4994,
+      "total_tokens": 7587,
+      "prompt_tokens_details": {
+        "cached_tokens": 384
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 4470
+      },
+      "prompt_cache_hit_tokens": 384,
+      "prompt_cache_miss_tokens": 2209
+    },
+    "request_settings": {
+      "max_tokens": 16384,
+      "response_format": "json_object",
+      "thinking": "enabled",
+      "temperature": "service_default"
+    },
+    "provider": {
+      "id": "f56dc2af-74a6-4c0f-a0f0-d826c9435596",
+      "model": "deepseek-flash",
+      "created": 1795797109,
+      "started_utc": "2026-11-27T16:31:48.182789+00:00",
+      "base_url": "https://api.deepseek.com"
+    }
+  }
+}

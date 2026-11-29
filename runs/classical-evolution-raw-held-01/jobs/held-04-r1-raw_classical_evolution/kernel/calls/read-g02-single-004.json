@@ -1,0 +1,72 @@
+{
+  "request_sha256": "6d07f79ee6beadf46da235bb2544038e20d4fa55dd0fffbcd37f2f60c2ffe1ec",
+  "request": {
+    "system": "\n用典专项须单独核对创作目标：指出正文的实际锚点及典源关系；普通的梦、风雨、铁锈不足以单独证明用典。改稿后典故关系消失，应明确记录目标未实现。构思说明不能作为正文已表达的证据。\n先只从正文判断：这些意象、动作、声音与转折共同形成了什么体验、情感、思考或感知变化？\n指出至少一处具体字句怎样推进它；若只有漂亮描写并列而无相互作用，明确指出断裂处。\n不强求明说主题、结尾点题、线性故事或尖锐情绪；不可替作者编造诗中没有的动机来证明表达成立。\n诗可直接陈述、判断、抒情或议论，不要求每个判断另有动作证明；尘封不等于不能开启。指出矛盾须引用互不相容的正文事实，不能只凭未写出验证过程。\n审查用典是否实际减少了重复说明：典故承载的背景与关系是否又在别句原样重说？\n区分重复说明与有作用的推进、复沓。指出冗余必须引用具体字句，不按字数或典故数量评分。\n同时检查眼前处境是否仍可感知，不能把省去必要联系误称语言干净，也不能替作者补造故事。\n主题相似或道理相同不足以确认用典；缺少可辨的语意联系时，应保留为借典源启发的构思，不强贴用典标签。\n区分有可感支撑的省略与词组拼合：不要仅因非日常搭配就判错，也不要替生硬词组补造多种意思后判好。\n指出生硬时须说明正文中动作、句法或语义关系何处难以成立；不以改成白话顺畅作为唯一目标。\n\n这是独立盲读：只看原题、诗与可核典源，不看作者构思、代数、父子关系或生成理由。\n逐首判断全篇实际建立了什么体验，哪些字句推进它。含蓄不等于缺陷，不代补故事。\n例如衣服未做完仍可收起，不得凭此编造矛盾；石是否有感情可作为诗的判断，不要求另有动作证明。\n对比与判断可以直接写；若认为生硬，要指出句法、对象或语义关系哪里无法成立。\n题目每个requirement的id都须核对且仅核对一次，不把构思或资料变成新增硬要求。\n证据必须是正文单行内连续的短语，不能把两行用逗号拼接为引文。\nallusion.supported指正文存在可辨的典源关系，不是见到梦、风雨、锈迹就算。\n典故可用语典或事典，不限人名；无用典则source_id为null、anchors为空、supported为false。\n律诗另填parallelism：confirmed、unconfirmed或not_applicable，说明两联的实际对应，不假称程序认证。\n每项scores为0—4整数，分数只是本次模型判断，不是客观文学质量。4为很强，2为可读但普通，0为不成立。\n返回JSON {\"reviews\":[{\"id\":\"给定id\",\"experience\":\"从正文读到的体验\",\n\"evidence\":[\"原文短语\"],\"requirements\":[{\"id\":\"给定r1等\",\"status\":\"satisfied|violated|unknown\",\n\"evidence\":\"实际引文或空\",\"reason\":\"理由\"}],\n\"allusion\":{\"source_id\":null,\"anchors\":[],\"supported\":false,\"relation\":\"典源与眼前的关系或无\",\n\"compression\":\"实际省去什么或无\",\"redundancy\":\"重复说明或无\"},\n\"scores\":{\"expression\":2,\"progression\":2,\"diction\":2,\"allusion\":2},\n\"problem\":\"最重要问题或无\",\"suggestion\":\"下一步方向或保留理由\",\n\"decision\":\"keep|revise\",\"parallelism\":\"not_applicable\"}]}。\n全量返回，每个给定id恰好一项。不能用文学评分覆盖题意和格律失败。",
+    "user": {
+      "original_prompt": "写七绝一首：春日旧城遗址，一位农人正在播种。至少一处用典，不必写成兴亡议论。",
+      "genre": "qijue",
+      "requirements": {
+        "r1": "写七绝一首",
+        "r2": "内容为春日旧城遗址，一位农人正在播种",
+        "r3": "至少一处用典",
+        "r4": "不必写成兴亡议论"
+      },
+      "allusion_required": true,
+      "sources": {
+        "shuli": {
+          "title": "《诗经·黍离》及毛诗序",
+          "url": "https://zh.wikisource.org/zh/詩經/黍離",
+          "text": "彼黍离离，彼稷之苗。知我者，谓我心忧，不知我者，谓我何求。",
+          "scope": "毛诗序解释为周大夫过旧都故宗庙宫室尽为禾黍的悲感；区分诗正文与序的解释，不把凡见黍稷都当故国之悲。",
+          "evidence_kind": "primary_text_transcription",
+          "verified_on": "2026-11-27"
+        }
+      },
+      "poems": [
+        {
+          "id": "c0f5a4758bef9",
+          "poem": {
+            "title": "春日旧城遗址见农人播种",
+            "lines": [
+              "残砖草没旧城春，",
+              "我见农人布种新。",
+              "黍稷离离时雨歇，",
+              "弯腰覆土不知辛。"
+            ]
+          }
+        }
+      ]
+    },
+    "settings": {
+      "thinking": "disabled",
+      "max_tokens": 14000
+    },
+    "model": "deepseek-reasoner"
+  },
+  "response": {
+    "content": "{\"reviews\": [{\"id\": \"c0f5a4758bef9\", \"experience\": \"春日旧城遗址上残砖被草埋没，诗人看见农人播下新种；时雨初歇，黍稷离离，农人弯腰覆土而不觉辛苦。整体是现场观察与片刻体认，兴亡之慨被压低，落在播种动作上。\", \"evidence_ids\": [\"p1\", \"p2\", \"p3\", \"p4\"], \"requirements\": [{\"id\": \"r1\", \"status\": \"satisfied\", \"evidence_id\": null, \"reason\": \"四行七言，共二十八字，符合七绝形制。\", \"evidence\": \"\"}, {\"id\": \"r2\", \"status\": \"satisfied\", \"evidence_id\": \"p2\", \"reason\": \"首行点明旧城遗址与春，第二行明写“我见农人布种新”，末行以“弯腰覆土”落实播种动作。\", \"evidence\": \"我见农人布种新。\"}, {\"id\": \"r3\", \"status\": \"satisfied\", \"evidence_id\": \"p3\", \"reason\": \"“黍稷离离”与《诗经·黍离》“彼黍离离，彼稷之苗”有可辨的语典对应；虽此处不作兴亡悲感，但用典锚点成立。\", \"evidence\": \"黍稷离离时雨歇，\"}, {\"id\": \"r4\", \"status\": \"satisfied\", \"evidence_id\": null, \"reason\": \"全诗未展开宗庙倾覆、故国悲感等兴亡议论，重心在农人播种与劳作，符合“不必写成兴亡议论”。\", \"evidence\": \"\"}], \"allusion\": {\"source_id\": \"shuli\", \"anchor_ids\": [\"p3\"], \"supported\": true, \"relation\": \"“黍稷离离”直取《黍离》中黍稷离离的物象语汇，但典源中的故都悲感在本诗被时雨、播种、覆土等当下农事抑制，转为遗址上仍生长、仍耕作的眼前景。\", \"compression\": \"以“黍稷离离”四字承载《黍离》的故都禾黍背景，省去对周大夫悲感的直接说明。\", \"redundancy\": \"第三行已用典，前后未见再次复述“故国、宗庙、悲愁”等典源内容，无重复说明。\", \"anchors\": [\"黍稷离离时雨歇，\"]}, \"scores\": {\"expression\": 2, \"progression\": 2, \"diction\": 2, \"allusion\": 2}, \"problem\": \"第三行“黍稷离离时雨歇”与末行“弯腰覆土不知辛”之间的经验推进稍弱：禾黍离离、雨歇是田间景象，弯腰覆土是具体劳作，但“不知辛”的判断略直，缺少前文动作或感受的足够支撑，使末句更像附加评语。\", \"suggestion\": \"可保留“黍稷离离”的用典与播种现场，把“不知辛”改为从弯腰、覆土、雨歇等动作中自然带出的体认，或让末句与前句的田间景象形成更具体的感受联系，而不必改成兴亡议论。\", \"decision\": \"revise\", \"parallelism\": \"not_applicable\", \"evidence\": [\"残砖草没旧城春，\", \"我见农人布种新。\", \"黍稷离离时雨歇，\", \"弯腰覆土不知辛。\"]}]}",
+    "usage": {
+      "prompt_tokens": 1762,
+      "completion_tokens": 655,
+      "total_tokens": 2417,
+      "prompt_tokens_details": {
+        "cached_tokens": 1280
+      },
+      "prompt_cache_hit_tokens": 1280,
+      "prompt_cache_miss_tokens": 482
+    },
+    "request_settings": {
+      "max_tokens": 14000,
+      "response_format": "json_object",
+      "thinking": "disabled",
+      "temperature": "service_default"
+    },
+    "provider": {
+      "id": "e8bff1a7-530b-4a00-acdb-aee2bc241b4c",
+      "model": "deepseek-flash",
+      "created": 1795833664,
+      "started_utc": "2026-11-28T02:41:03.041571+00:00",
+      "base_url": "https://api.deepseek.com"
+    }
+  }
+}

@@ -1,0 +1,132 @@
+{
+  "request_sha256": "bf3792ed68d1c9191efe1c123036824e1248178a4f2d05714a59166b18941a8d",
+  "request": {
+    "system": "\n用典专项须单独核对创作目标：指出正文的实际锚点及典源关系；普通的梦、风雨、铁锈不足以单独证明用典。改稿后典故关系消失，应明确记录目标未实现。构思说明不能作为正文已表达的证据。\n先只从正文判断：这些意象、动作、声音与转折共同形成了什么体验、情感、思考或感知变化？\n指出至少一处具体字句怎样推进它；若只有漂亮描写并列而无相互作用，明确指出断裂处。\n不强求明说主题、结尾点题、线性故事或尖锐情绪；不可替作者编造诗中没有的动机来证明表达成立。\n诗可直接陈述、判断、抒情或议论，不要求每个判断另有动作证明；尘封不等于不能开启。指出矛盾须引用互不相容的正文事实，不能只凭未写出验证过程。\n审查用典是否实际减少了重复说明：典故承载的背景与关系是否又在别句原样重说？\n区分重复说明与有作用的推进、复沓。指出冗余必须引用具体字句，不按字数或典故数量评分。\n同时检查眼前处境是否仍可感知，不能把省去必要联系误称语言干净，也不能替作者补造故事。\n主题相似或道理相同不足以确认用典；缺少可辨的语意联系时，应保留为借典源启发的构思，不强贴用典标签。\n区分有可感支撑的省略与词组拼合：不要仅因非日常搭配就判错，也不要替生硬词组补造多种意思后判好。\n指出生硬时须说明正文中动作、句法或语义关系何处难以成立；不以改成白话顺畅作为唯一目标。\n\n这是独立盲读：只看原题、诗与可核典源，不看作者构思、代数、父子关系或生成理由。\n逐首判断全篇实际建立了什么体验，哪些字句推进它。含蓄不等于缺陷，不代补故事。\n例如衣服未做完仍可收起，不得凭此编造矛盾；石是否有感情可作为诗的判断，不要求另有动作证明。\n对比与判断可以直接写；若认为生硬，要指出句法、对象或语义关系哪里无法成立。\n题目每个requirement的id都须核对且仅核对一次，不把构思或资料变成新增硬要求。\n证据必须是正文单行内连续的短语，不能把两行用逗号拼接为引文。\nallusion.supported指正文存在可辨的典源关系，不是见到梦、风雨、锈迹就算。\n典故可用语典或事典，不限人名；无用典则source_id为null、anchors为空、supported为false。\n律诗另填parallelism：confirmed、unconfirmed或not_applicable，说明两联的实际对应，不假称程序认证。\n每项scores为0—4整数，分数只是本次模型判断，不是客观文学质量。4为很强，2为可读但普通，0为不成立。\n返回JSON {\"reviews\":[{\"id\":\"给定id\",\"experience\":\"从正文读到的体验\",\n\"evidence\":[\"原文短语\"],\"requirements\":[{\"id\":\"给定r1等\",\"status\":\"satisfied|violated|unknown\",\n\"evidence\":\"实际引文或空\",\"reason\":\"理由\"}],\n\"allusion\":{\"source_id\":null,\"anchors\":[],\"supported\":false,\"relation\":\"典源与眼前的关系或无\",\n\"compression\":\"实际省去什么或无\",\"redundancy\":\"重复说明或无\"},\n\"scores\":{\"expression\":2,\"progression\":2,\"diction\":2,\"allusion\":2},\n\"problem\":\"最重要问题或无\",\"suggestion\":\"下一步方向或保留理由\",\n\"decision\":\"keep|revise\",\"parallelism\":\"not_applicable\"}]}。\n全量返回，每个给定id恰好一项。不能用文学评分覆盖题意和格律失败。",
+    "user": {
+      "original_prompt": "写七绝一首：来访者郑重求教，却只问祈福之事，不问近在眼前的水患。至少一处用典。",
+      "genre": "qijue",
+      "requirements": {
+        "r1": "七绝一首，四句每句七字",
+        "r2": "郑重求教与忽略眼前水患构成关系",
+        "r3": "至少一处用典"
+      },
+      "allusion_required": true,
+      "sources": {
+        "jiasheng": {
+          "title": "《史记》卷八十四贾生传",
+          "url": "https://zh.wikisource.org/wiki/史記/卷084",
+          "text": "文帝思贾生，征之。至，入见，问鬼神之本。至夜半，文帝前席。",
+          "scope": "宣室问鬼神、夜半前席有史传依据；“受到重视却非所期之事”是可迁移的关系解释，不是史传已直接作出的政治评价。不得抄“不问苍生问鬼神”。",
+          "evidence_kind": "previous_local_primary_transcription",
+          "local_evidence": "experiments/classical_expression/ALLUSION_SOURCES.md",
+          "verified_on": "2026-11-27"
+        }
+      },
+      "poems": [
+        {
+          "id": "c03aadb3d67e7",
+          "poem": {
+            "title": "夜问",
+            "lines": [
+              "宾来夜半求何事，",
+              "却向蓍龟问岁宁。",
+              "槛外堤根新渗漏，",
+              "虚前席更待神灵。"
+            ]
+          }
+        },
+        {
+          "id": "c79fa9317cf0d",
+          "poem": {
+            "title": "夜半问卜",
+            "lines": [
+              "宾来夜半虚前席",
+              "只问蓍龟岁事宁",
+              "槛外堤根新渗水",
+              "空凭吉卜待神灵"
+            ]
+          }
+        },
+        {
+          "id": "c2905b35db4af",
+          "poem": {
+            "title": "夜堤客问",
+            "lines": [
+              "焚香细问祈禳事",
+              "为卜先茔宅兆宜",
+              "夜半河声催下石",
+              "倾身更问卦中疑"
+            ]
+          }
+        },
+        {
+          "id": "cdc7168a71590",
+          "poem": {
+            "title": "夜漏",
+            "lines": [
+              "宾来夜半求何事，",
+              "却向蓍龟问岁宁。",
+              "我即堤根新渗漏，",
+              "虚前席更待神灵。"
+            ]
+          }
+        },
+        {
+          "id": "c09306dd1d9b1",
+          "poem": {
+            "title": "夜半答客",
+            "lines": [
+              "君来夜半虚前席",
+              "但问蓍龟岁事宁",
+              "户外堤根新渗水",
+              "偏凭吉卜待神灵"
+            ]
+          }
+        },
+        {
+          "id": "c908cc12880e0",
+          "poem": {
+            "title": "夜半问吉",
+            "lines": [
+              "宾来夜半虚前席，",
+              "只问蓍龟占岁宁。",
+              "槛外堤根新渗水，",
+              "空凭吉卜待神灵。"
+            ]
+          }
+        }
+      ]
+    },
+    "settings": {
+      "thinking": "disabled",
+      "max_tokens": 14000
+    },
+    "model": "deepseek-reasoner"
+  },
+  "response": {
+    "content": "{\"reviews\":[{\"id\":\"c03aadb3d67e7\",\"experience\":\"夜半来客郑重求问，却只卜问年岁安宁；屋外堤根正新渗漏水，眼前险情无人过问，等来的仍是求神。\",\"evidence\":[\"宾来夜半求何事\",\"却向蓍龟问岁宁\",\"槛外堤根新渗漏\",\"虚前席更待神灵\"],\"requirements\":[{\"id\":\"r1\",\"status\":\"satisfied\",\"evidence\":\"宾来夜半求何事，却向蓍龟问岁宁。槛外堤根新渗漏，虚前席更待神灵。\",\"reason\":\"四句各七字，符合七绝。\"},{\"id\":\"r2\",\"status\":\"satisfied\",\"evidence\":\"却向蓍龟问岁宁\",\"reason\":\"来客所问是岁宁占卜，而下一句即写堤根新渗漏，构成求问对象与眼前水患的对照。\"},{\"id\":\"r3\",\"status\":\"satisfied\",\"evidence\":\"虚前席更待神灵\",\"reason\":\"“虚前席”可辨地指向文帝夜半前席问鬼神事，且与来客舍水患而问卜形成关系。\"}],\"allusion\":{\"source_id\":\"jiasheng\",\"anchors\":[\"虚前席更待神灵\"],\"supported\":true,\"relation\":\"借文帝夜半前席问鬼神之事，反照眼前来客受郑重接待却只问卜祈神、不问堤漏。\",\"compression\":\"以“前席”典故省去对求教者受重视却所问非急务的背景说明。\",\"redundancy\":\"“却向蓍龟问岁宁”已直说问卜，“更待神灵”又重复等待神示，略与原意叠合，但尚承担转折收束。\"},\"scores\":{\"expression\":3,\"progression\":3,\"diction\":2,\"allusion\":3},\"problem\":\"“求何事”与“问岁宁”略直，三四句转折清楚但“待神灵”稍显重复。\",\"suggestion\":\"保留前席与堤漏的对照，压缩“问岁宁”与“待神灵”的重复说明。\",\"decision\":\"keep\",\"parallelism\":\"not_applicable\"},{\"id\":\"c79fa9317cf0d\",\"experience\":\"来客夜半被郑重延请，却只关心卜问年成安宁；堤根已渗水，仍空凭吉卜等待神灵。\",\"evidence\":[\"宾来夜半虚前席\",\"只问蓍龟岁事宁\",\"槛外堤根新渗水\",\"空凭吉卜待神灵\"],\"requirements\":[{\"id\":\"r1\",\"status\":\"satisfied\",\"evidence\":\"宾来夜半虚前席，只问蓍龟岁事宁，槛外堤根新渗水，空凭吉卜待神灵。\",\"reason\":\"四句各七字，符合七绝。\"},{\"id\":\"r2\",\"status\":\"satisfied\",\"evidence\":\"只问蓍龟岁事宁\",\"reason\":\"“只问”与下句“堤根新渗水”构成只问卜、不问水患的关系。\"},{\"id\":\"r3\",\"status\":\"satisfied\",\"evidence\":\"宾来夜半虚前席\",\"reason\":\"“虚前席”可辨地指向文帝夜半前席问鬼神事，构成用典。\"}],\"allusion\":{\"source_id\":\"jiasheng\",\"anchors\":[\"宾来夜半虚前席\"],\"supported\":true,\"relation\":\"用前席问鬼神典，写来客受礼遇而所问只在卜岁。\",\"compression\":\"省去受礼遇者本应问急务的背景，以“虚前席”提示前席典故。\",\"redundancy\":\"“只问蓍龟岁事宁”与“空凭吉卜待神灵”都落在问卜待神，后半重复说明较明显。\"},\"scores\":{\"expression\":3,\"progression\":2,\"diction\":2,\"allusion\":3},\"problem\":\"后两句“吉卜”“待神灵”与前句“蓍龟岁事宁”语义重复，推进不足。\",\"suggestion\":\"保留“虚前席”与“堤根渗水”的对照，后句换出新的动作或后果，避免再次说明问卜。\",\"decision\":\"revise\",\"parallelism\":\"not_applicable\"},{\"id\":\"c2905b35db4af\",\"experience\":\"来客焚香细问祈禳与先茔宅兆，夜半河声催人下石，他却倾身再问卦中之疑；水患近在眼前而被搁置。\",\"evidence\":[\"焚香细问祈禳事\",\"为卜先茔宅兆宜\",\"夜半河声催下石\",\"倾身更问卦中疑\"],\"requirements\":[{\"id\":\"r1\",\"status\":\"satisfied\",\"evidence\":\"焚香细问祈禳事，为卜先茔宅兆宜，夜半河声催下石，倾身更问卦中疑。\",\"reason\":\"四句各七字，符合七绝。\"},{\"id\":\"r2\",\"status\":\"satisfied\",\"evidence\":\"夜半河声催下石\",\"reason\":\"前两句写问祈禳、卜宅兆，第三句写河声催下石，形成眼前水患与求卜的对照。\"},{\"id\":\"r3\",\"status\":\"satisfied\",\"evidence\":\"倾身更问卦中疑\",\"reason\":\"“倾身”可联系前席问鬼神事，但“倾身”本身较泛，典源关系弱于“虚前席”。\"}],\"allusion\":{\"source_id\":\"jiasheng\",\"anchors\":[\"倾身更问卦中疑\"],\"supported\":true,\"relation\":\"以倾身近前、夜半问卦暗合文帝前席问鬼神，写来客舍河患而重卜。\",\"compression\":\"以“倾身”暗示前席受重视而问非所急，省去史传背景铺陈。\",\"redundancy\":\"“焚香细问祈禳事”与“为卜先茔宅兆宜”“更问卦中疑”连续三句都在问卜，重复说明较多；第三句河声催下石才提供推进。\"},\"scores\":{\"expression\":2,\"progression\":2,\"diction\":2,\"allusion\":2},\"problem\":\"用典锚点“倾身”不够明确，且前三句反复在问卜，水患只由“河声催下石”侧面带出。\",\"suggestion\":\"把“倾身”换成更可辨的前席动作，并压缩问卜复说，让河患与求问形成更紧的冲突。\",\"decision\":\"revise\",\"parallelism\":\"not_applicable\"},{\"id\":\"cdc7168a71590\",\"experience\":\"来客夜半求问，只问蓍龟岁宁；叙述者说自己就是堤根新渗漏，前席空待神灵。\",\"evidence\":[\"宾来夜半求何事\",\"却向蓍龟问岁宁\",\"我即堤根新渗漏\",\"虚前席更待神灵\"],\"requirements\":[{\"id\":\"r1\",\"status\":\"satisfied\",\"evidence\":\"宾来夜半求何事，却向蓍龟问岁宁。我即堤根新渗漏，虚前席更待神灵。\",\"reason\":\"四句各七字，符合七绝。\"},{\"id\":\"r2\",\"status\":\"satisfied\",\"evidence\":\"我即堤根新渗漏\",\"reason\":\"来客问卜岁宁，而叙述者自比堤根渗漏，水患与忽略关系成立且更直接。\"},{\"id\":\"r3\",\"status\":\"satisfied\",\"evidence\":\"虚前席更待神灵\",\"reason\":\"“虚前席”可辨地指向文帝夜半前席问鬼神事，构成用典。\"}],\"allusion\":{\"source_id\":\"jiasheng\",\"anchors\":[\"虚前席更待神灵\"],\"supported\":true,\"relation\":\"借前席问鬼神典，写来客受郑重接待却只问卜，叙述者自比渗漏而未被过问。\",\"compression\":\"以“虚前席”省去受礼遇而问非急务的背景。\",\"redundancy\":\"“却向蓍龟问岁宁”与“更待神灵”仍重复问卜求神，但“我即堤根新渗漏”一句提供了新视角，不只是复说。\"},\"scores\":{\"expression\":3,\"progression\":3,\"diction\":2,\"allusion\":3},\"problem\":\"“我即堤根新渗漏”把隐喻说破，稍显直露；“问岁宁”与“待神灵”仍有重复。\",\"suggestion\":\"保留自比渗漏的转折，可让“渗漏”与来客问卜之间的对照更含蓄。\",\"decision\":\"keep\",\"parallelism\":\"not_applicable\"},{\"id\":\"c09306dd1d9b1\",\"experience\":\"来客夜半被延请，只问蓍龟年岁安宁；户外堤根新渗水，他却偏凭吉卜等待神灵。\",\"evidence\":[\"君来夜半虚前席\",\"但问蓍龟岁事宁\",\"户外堤根新渗水\",\"偏凭吉卜待神灵\"],\"requirements\":[{\"id\":\"r1\",\"status\":\"satisfied\",\"evidence\":\"君来夜半虚前席，但问蓍龟岁事宁，户外堤根新渗水，偏凭吉卜待神灵。\",\"reason\":\"四句各七字，符合七绝。\"},{\"id\":\"r2\",\"status\":\"satisfied\",\"evidence\":\"但问蓍龟岁事宁\",\"reason\":\"“但问”与“户外堤根新渗水”形成只问卜、不问水患的对照。\"},{\"id\":\"r3\",\"status\":\"satisfied\",\"evidence\":\"君来夜半虚前席\",\"reason\":\"“虚前席”可辨地指向文帝夜半前席问鬼神事，构成用典。\"}],\"allusion\":{\"source_id\":\"jiasheng\",\"anchors\":[\"君来夜半虚前席\"],\"supported\":true,\"relation\":\"用前席问鬼神典，写来客受礼遇而只问卜岁，户外渗水被搁置。\",\"compression\":\"以“虚前席”省去受重视却问非急务的背景说明。\",\"redundancy\":\"“但问蓍龟岁事宁”与“偏凭吉卜待神灵”都写问卜待神，后句重复说明较明显。\"},\"scores\":{\"expression\":3,\"progression\":2,\"diction\":2,\"allusion\":3},\"problem\":\"“但问蓍龟岁事宁”和“偏凭吉卜待神灵”语义层叠，推进有限。\",\"suggestion\":\"保留“虚前席”与“堤根新渗水”的对照，后句改为等待的具体后果，减少复说。\",\"decision\":\"revise\",\"parallelism\":\"not_applicable\"},{\"id\":\"c908cc12880e0\",\"experience\":\"夜半来客被郑重延请，只问蓍龟占岁安宁；槛外堤根已新渗水，却空凭吉卜等待神灵。\",\"evidence\":[\"宾来夜半虚前席\",\"只问蓍龟占岁宁\",\"槛外堤根新渗水\",\"空凭吉卜待神灵\"],\"requirements\":[{\"id\":\"r1\",\"status\":\"satisfied\",\"evidence\":\"宾来夜半虚前席，只问蓍龟占岁宁。槛外堤根新渗水，空凭吉卜待神灵。\",\"reason\":\"四句各七字，符合七绝。\"},{\"id\":\"r2\",\"status\":\"satisfied\",\"evidence\":\"只问蓍龟占岁宁\",\"reason\":\"“只问”占岁与“槛外堤根新渗水”形成求卜不问水患的关系。\"},{\"id\":\"r3\",\"status\":\"satisfied\",\"evidence\":\"宾来夜半虚前席\",\"reason\":\"“虚前席”可辨地指向文帝夜半前席问鬼神事，构成用典。\"}],\"allusion\":{\"source_id\":\"jiasheng\",\"anchors\":[\"宾来夜半虚前席\"],\"supported\":true,\"relation\":\"借文帝夜半前席问鬼神事，写来客受礼遇只问占卜岁宁，槛外渗水被忽视。\",\"compression\":\"以“虚前席”省去受重视者本应问急务的背景。\",\"redundancy\":\"“只问蓍龟占岁宁”与“空凭吉卜待神灵”都在说依靠占卜，重复说明明显，后句未提供新推进。\"},\"scores\":{\"expression\":3,\"progression\":2,\"diction\":2,\"allusion\":3},\"problem\":\"后两句重复落在“占岁/吉卜/待神灵”，水患只被提到而未被进一步展开。\",\"suggestion\":\"保留首句前席典与第三句渗水，末句换成因等待神灵而延误的具体情形。\",\"decision\":\"revise\",\"parallelism\":\"not_applicable\"}]}",
+    "usage": {
+      "prompt_tokens": 1507,
+      "completion_tokens": 2847,
+      "total_tokens": 4354,
+      "prompt_tokens_details": {
+        "cached_tokens": 768
+      },
+      "prompt_cache_hit_tokens": 768,
+      "prompt_cache_miss_tokens": 739
+    },
+    "request_settings": {
+      "max_tokens": 14000,
+      "response_format": "json_object",
+      "thinking": "disabled",
+      "temperature": "service_default"
+    },
+    "provider": {
+      "id": "1d4c5195-46cf-4ce8-86f3-76b5675e17ab",
+      "model": "deepseek-flash",
+      "created": 1795797156,
+      "started_utc": "2026-11-27T16:32:35.847309+00:00",
+      "base_url": "https://api.deepseek.com"
+    }
+  }
+}

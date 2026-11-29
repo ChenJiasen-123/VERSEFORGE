@@ -1,0 +1,95 @@
+{
+  "request_sha256": "b949922ab0dad45c82fd7aede2c306c855cde2f80df4d6712ef2efc13f509d2e",
+  "request": {
+    "system": "只返回合法JSON对象。独立评阅给定构思，不写诗，不修改作者方案。不因措辞漂亮给高分。\n核对original_prompt和dimensions：具体体验是否可写，关键内容是否推动关系而非背景标签。\n替换检查是质疑泛化的工具，不要求地方特征全国唯一，也不因用典或有冲突自动优秀。\nstatus: supported/partial/absent/uncertain；score为0—4整数，2是值得试写，1需重构。\n返回 {\"reviews\":[{\"id\":\"给定id\",\"score\":2,\"checks\":[{\"dimension_id\":\"d1\",\"status\":\"supported\",\"reason\":\"依据方案实际内容\"}],\"problem\":\"主要缺口或无\",\"suggestion\":\"下一代应质疑的路径或保留理由\"}]}。\n必须覆盖所有候选和所有dimension，不能补造方案中没有的关系。",
+    "user": {
+      "original_prompt": "用《忆江南》词牌写一首词：登山者先到山顶，却在合照前折返去扶仍在坡上的陌生人。不在结尾写道德评语。",
+      "dimensions": [
+        {
+          "id": "d1",
+          "quote": "登山者先到山顶，却在合照前折返去扶仍在坡上的陌生人",
+          "role": "构成全词核心事件与转折的处境：先行抵达者放弃合照、返回坡上扶助未至者，为全词提供叙事骨架和情感张力来源，而非规定具体词句。",
+          "replacement_applicable": true
+        },
+        {
+          "id": "d2",
+          "quote": "不在结尾写道德评语",
+          "role": "限定结尾表达方式：收束于事件或景象本身，不直接下褒贬判断，约束全词结句的写法取向。",
+          "replacement_applicable": false
+        }
+      ],
+      "candidates": [
+        {
+          "id": "a405df9930c93",
+          "plan": {
+            "experience": "先登顶者刚被喊进合照队列，脚已转向坡道，扶着陌生人走完剩余石阶，山顶的呼喊渐渐远了",
+            "movement": "上片写山顶合照阵形与呼喊、自己离队下坡；下片写靠近、伸手、搀扶同行，收在坡脚歇息",
+            "perspective": "先登顶者第一人称，视线由山顶队列转向坡腰",
+            "source_id": null,
+            "allusion_load": "不用典：折返与搀扶动作本身承载关系，典源会分散对眼前坡道的注意",
+            "omit": "省去登顶过程、对方道谢与结尾评语",
+            "present_detail": "合照队列空出的位置、坡腰衣角、脚步配合、坡脚水壶与喘息",
+            "risk": "上下片可能割裂，需用回望或手部动作勾连"
+          }
+        },
+        {
+          "id": "a4481d2c45bec",
+          "plan": {
+            "experience": "被招呼入列合照的一刻，眼角扫见坡腰有人停住，身体先离队往下走，两人沉默走完石阶",
+            "movement": "起笔写合照将成与呼喊，随即离队下坡、伸手搀扶，主体在同行的坡道，收在坡脚各自歇脚",
+            "perspective": "先登顶者第一人称，由高向低移动后聚焦并肩路段",
+            "source_id": null,
+            "allusion_load": "不用典：视线下移和身体先动已足够，无需背景故事",
+            "omit": "省略登山过程、道谢与自我评价",
+            "present_detail": "队列空位、步幅调整、石阶松针、坡脚水壶与喘息",
+            "risk": "同行篇幅过长会冲淡合照前折返的即时性"
+          }
+        },
+        {
+          "id": "a8ab4c21359ac",
+          "plan": {
+            "experience": "山顶合照的呼喊在背后响起时，先到者已扶着坡上陌生人的手臂，两人的脚步在石阶上错开又合上",
+            "movement": "上片从山顶合照阵形与呼喊写起，视线落到坡腰停住的身影；下片写离队、下坡、伸手扶行，收在同行石阶的动作",
+            "perspective": "先登顶者第一人称，兼有山顶回望与坡道同行的双重视线",
+            "source_id": null,
+            "allusion_load": "不用典：事件靠身体动作与视线转移即时呈现，典源不能替代这段坡道",
+            "omit": "省去登顶艰辛、道谢与道德解释",
+            "present_detail": "合照队列空位、坡腰被风掀动的衣角、伸出的手与对方抬头一瞬、调整后的步幅",
+            "risk": "若把离开队列写得概念化，会削弱折返的具体感"
+          }
+        }
+      ]
+    },
+    "settings": {
+      "thinking": "disabled",
+      "max_tokens": 10000
+    },
+    "model": "deepseek-reasoner"
+  },
+  "response": {
+    "content": "{\"reviews\":[{\"id\":\"a405df9930c93\",\"score\":3,\"checks\":[{\"dimension_id\":\"d1\",\"status\":\"supported\",\"reason\":\"方案明确先登顶、被喊入合照队列后脚转向坡道，扶陌生人走完石阶，完整落实了放弃合照、折返扶人的核心事件与转折。\"},{\"dimension_id\":\"d2\",\"status\":\"supported\",\"reason\":\"方案明确省去结尾评语，收在坡脚歇息与水壶、喘息等具体景象，符合不在结尾写道德评语的限定。\"}],\"problem\":\"核心处境与结尾方式都已落实；风险在于上下片可能割裂，需靠回望或手部动作勾连。\",\"suggestion\":\"保留折返与搀扶动作承载关系的路径；试写时用回望或持续的手部动作维持上下片连贯，避免合照场景只剩背景交代。\"},{\"id\":\"a4481d2c45bec\",\"score\":3,\"checks\":[{\"dimension_id\":\"d1\",\"status\":\"supported\",\"reason\":\"方案写被招呼入列合照的一刻，眼角扫见坡腰有人停住、身体先离队下坡并伸手搀扶，明确构成先到者放弃入列、折返扶人的核心事件。\"},{\"dimension_id\":\"d2\",\"status\":\"supported\",\"reason\":\"方案明确省略道谢与自我评价，收在坡脚各自歇脚，未在结尾写道德评语。\"}],\"problem\":\"核心事件与无评语结尾均有支持；风险是同行篇幅过长会冲淡合照前折返的即时性。\",\"suggestion\":\"保留身体先于队列动作的即时转折；试写时控制同行篇幅，使合照将成与离队下坡保持紧密因果，避免后半程冲淡折返瞬间。\"},{\"id\":\"a8ab4c21359ac\",\"score\":3,\"checks\":[{\"dimension_id\":\"d1\",\"status\":\"supported\",\"reason\":\"方案写山顶合照呼喊响起时先到者已扶住坡上陌生人手臂，并具体安排离队、下坡、伸手扶行，核心折返事件与人物关系成立。\"},{\"dimension_id\":\"d2\",\"status\":\"supported\",\"reason\":\"方案明确省去道德解释，收在同行石阶的动作，未落道德评语。\"}],\"problem\":\"核心事件和结尾限定都满足；风险在于若把离开队列写得概念化，会削弱折返的具体感。\",\"suggestion\":\"保留回望与同行双重视线以及伸手、抬头一瞬等具体动作；试写时把离队写成可见的身体转向与脚步变化，避免概念化表述。\"}]}",
+    "usage": {
+      "prompt_tokens": 1186,
+      "completion_tokens": 556,
+      "total_tokens": 1742,
+      "prompt_tokens_details": {
+        "cached_tokens": 128
+      },
+      "prompt_cache_hit_tokens": 128,
+      "prompt_cache_miss_tokens": 1058
+    },
+    "request_settings": {
+      "max_tokens": 10000,
+      "response_format": "json_object",
+      "thinking": "disabled",
+      "temperature": "service_default"
+    },
+    "provider": {
+      "id": "f37fe64c-3a0d-4080-b59f-e395b577822b",
+      "model": "deepseek-flash",
+      "created": 1795859459,
+      "started_utc": "2026-11-28T09:50:57.957805+00:00",
+      "base_url": "https://api.deepseek.com"
+    }
+  }
+}

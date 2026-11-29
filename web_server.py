@@ -71,6 +71,7 @@ class Studio:
                 'style_mode': data.get('style_mode', 'rpe_v6'),
                 'expansion_mode': data.get('expansion_mode', 'expand_v1'),
                 'expansion_model': data.get('expansion_model', 'deepseek-reasoner'),
+                'classical_mode': 'methods_evolution',
             } if self.runner is run_studio else {}
             result = self.runner(data['prompt'], data['genre'], data['preference'], data.get('previous'),
                                  progress=progress, **options)

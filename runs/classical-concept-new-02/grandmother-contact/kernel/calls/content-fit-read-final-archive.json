@@ -1,0 +1,125 @@
+{
+  "request_sha256": "b58c110ccde310ee6834b18ec1b89638bc6f00d889b6232ce7ae698f987e7435",
+  "request": {
+    "system": "只返回合法JSON对象。只读原题、关键内容dimensions及匿名诗正文，不看标题、作者计划、分数、谱体检查或代数。\n每项判断诗中是否实际呈现关键处境，以及它如何参与全篇体验。只出现地名或相关名词不等于成立。\n不要要求题目中人物身份都再明说，题目可提供身份；正文仍须有与该处境相容的实际关系。\n允许留白、直抒、欢乐、移情和非线性；不要规定每句有动作、结尾总结或所有信息逐字出现。\n替换检查不可用成地理唯一性比赛。若关系仍通用而关键内容缺席，判partial/absent；不可靠脑补救诗。\n返回 {\"reviews\":[{\"id\":\"给定id\",\"checks\":[{\"dimension_id\":\"d1\",\"status\":\"supported|partial|absent|uncertain\",\"evidence_ids\":[\"p1\"],\"reason\":\"实际依据及替换后损失或无\"}],\"experience\":\"实际读到的体验\",\"problem\":\"主要缺口或无\"}]}。\nevidence_ids只能是本首正文编号；absent可以空，其余须有证据。每首、每项各一次。",
+    "user": {
+      "original_prompt": "写七绝一首：孩子把祖母的姓名存进手机通讯录，祖母不识字，却先认出了自己的头像。不要把祖母写成等待技术拯救的人。",
+      "dimensions": [
+        {
+          "id": "d1",
+          "quote": "孩子把祖母的姓名存进手机通讯录",
+          "role": "建立代际数字操作关系：孩子保存姓名这一动作形成反差与被认出的前提，而非单纯出现手机",
+          "replacement_applicable": true
+        },
+        {
+          "id": "d2",
+          "quote": "祖母不识字，却先认出了自己的头像",
+          "role": "构成核心对照：识字能力的缺失不阻碍以头像为入口的识别，推动“认出”发生在文字之前",
+          "replacement_applicable": true
+        },
+        {
+          "id": "d3",
+          "quote": "不要把祖母写成等待技术拯救的人",
+          "role": "限定人物处境：祖母应是主动认出者、有自身感知能力的人，而非被动受助、被技术启蒙的对象",
+          "replacement_applicable": true
+        }
+      ],
+      "poems": [
+        {
+          "id": "b8863cefbcbb9",
+          "passages": {
+            "p1": "屏中录字未全收，",
+            "p2": "祖母倾身忽注眸。",
+            "p3": "未识偏能先认像，",
+            "p4": "抬头一笑指尖留。"
+          }
+        },
+        {
+          "id": "b644f9afc348c",
+          "passages": {
+            "p1": "呼名录入小窗明",
+            "p2": "姓字排来小像成",
+            "p3": "未识行间先认影",
+            "p4": "轻将指落笑纹生"
+          }
+        },
+        {
+          "id": "b904648174190",
+          "passages": {
+            "p1": "新名指下入机中，",
+            "p2": "未识先从影里通。",
+            "p3": "指认容颜原是己，",
+            "p4": "相看一笑旧时同。"
+          }
+        },
+        {
+          "id": "b426ec1e1cfa1",
+          "passages": {
+            "p1": "新存祖母小窗明",
+            "p2": "小照初安掌上成",
+            "p3": "未识屏间名与姓",
+            "p4": "偏从指处笑纹生"
+          }
+        },
+        {
+          "id": "b6174bb3ab853",
+          "passages": {
+            "p1": "孙儿录字未全收，",
+            "p2": "祖母临屏忽注眸。",
+            "p3": "未识其名先认像，",
+            "p4": "抬头一笑指尖留。"
+          }
+        },
+        {
+          "id": "b6aeadf2fa8fe",
+          "passages": {
+            "p1": "屏前试录祖慈名，",
+            "p2": "未识行间字与声。",
+            "p3": "小像初呈先认取，",
+            "p4": "轻轻一按笑纹生。"
+          }
+        },
+        {
+          "id": "b5b545f486e3c",
+          "passages": {
+            "p1": "呼名记入小窗明",
+            "p2": "姓字旁边小像成",
+            "p3": "未识行间先认影",
+            "p4": "轻轻一指笑纹生"
+          }
+        }
+      ]
+    },
+    "settings": {
+      "thinking": "disabled",
+      "max_tokens": 14000
+    },
+    "model": "deepseek-reasoner"
+  },
+  "response": {
+    "content": "{\"reviews\":[{\"id\":\"b8863cefbcbb9\",\"checks\":[{\"dimension_id\":\"d1\",\"status\":\"partial\",\"evidence_ids\":[\"p1\",\"p2\"],\"reason\":\"“屏中录字”可暗示为孩子保存姓名，但未明确是孩子操作、也未明确存入的是祖母姓名，代际数字操作关系较含混；若替换为其他录入场景，核心关系损失。\"},{\"dimension_id\":\"d2\",\"status\":\"supported\",\"evidence_ids\":[\"p3\",\"p2\"],\"reason\":\"“未识偏能先认像”直接呈现不识字却先认出头像的核心对照，且“注眸”给出识别动作。\"},{\"dimension_id\":\"d3\",\"status\":\"supported\",\"evidence_ids\":[\"p3\",\"p4\"],\"reason\":\"祖母主动“认像”并“抬头一笑”，是有自身感知的主动认出者，而非等待技术拯救的被动对象。\"}],\"experience\":\"读到屏前录名、祖母倾身注视，不识字却先认出头像并一笑，突出识像先于识字的温暖反差。\",\"problem\":\"d1中孩子为祖母存姓名的关系不够明确，更多是泛化的录字场景。\"},{\"id\":\"b644f9afc348c\",\"checks\":[{\"dimension_id\":\"d1\",\"status\":\"partial\",\"evidence_ids\":[\"p1\",\"p2\"],\"reason\":\"“呼名录入”“姓字排来小像成”呈现姓名与头像被录入，但未明说孩子操作、存入的是祖母姓名，代际数字操作关系不够落实。\"},{\"dimension_id\":\"d2\",\"status\":\"supported\",\"evidence_ids\":[\"p3\"],\"reason\":\"“未识行间先认影”直接呈现不识字却先认头像的对照。\"},{\"dimension_id\":\"d3\",\"status\":\"supported\",\"evidence_ids\":[\"p3\",\"p4\"],\"reason\":\"祖母主动认影、轻指含笑，是主动感知者，不是被动受助形象。\"}],\"experience\":\"小窗录入姓名与头像，祖母不识字却先认出影像，轻指一笑，写出识别先于文字的亲切瞬间。\",\"problem\":\"d1虽涉及录入姓名头像，但孩子与祖母之间的具体操作关系未明。\"},{\"id\":\"b904648174190\",\"checks\":[{\"dimension_id\":\"d1\",\"status\":\"partial\",\"evidence_ids\":[\"p1\"],\"reason\":\"“新名指下入机中”显示有人把新名录入手机，但未明确是孩子保存祖母姓名，代际关系较泛。\"},{\"dimension_id\":\"d2\",\"status\":\"supported\",\"evidence_ids\":[\"p2\",\"p3\"],\"reason\":\"“未识先从影里通”“指认容颜原是己”呈现不识字却先通过影像认出自己。\"},{\"dimension_id\":\"d3\",\"status\":\"supported\",\"evidence_ids\":[\"p3\",\"p4\"],\"reason\":\"祖母能指认自己的容颜并相看一笑，是被写出主动识别能力的人。\"}],\"experience\":\"新名入机、未识字却从影像相通，指认自己容颜后相看一笑，有认出自我与旧时亲切感。\",\"problem\":\"d1缺少孩子为祖母存姓名的明确代际操作关系。\"},{\"id\":\"b426ec1e1cfa1\",\"checks\":[{\"dimension_id\":\"d1\",\"status\":\"supported\",\"evidence_ids\":[\"p1\",\"p2\"],\"reason\":\"“新存祖母小窗明”明确把祖母相关姓名存入手机小窗，“小照初安”呈现保存头像的操作。\"},{\"dimension_id\":\"d2\",\"status\":\"supported\",\"evidence_ids\":[\"p3\",\"p4\"],\"reason\":\"“未识屏间名与姓，偏从指处笑纹生”呈现不识字却先认出指处头像，核心对照成立。\"},{\"dimension_id\":\"d3\",\"status\":\"supported\",\"evidence_ids\":[\"p4\"],\"reason\":\"祖母偏能认出并笑纹生，是有主动感知与识别能力的人，非等待技术拯救者。\"}],\"experience\":\"新存祖母姓名与头像，她不识字却顺着指处认出并微笑，温暖地表现识像先于识字。\",\"problem\":\"无明显缺口。\"},{\"id\":\"b6174bb3ab853\",\"checks\":[{\"dimension_id\":\"d1\",\"status\":\"supported\",\"evidence_ids\":[\"p1\",\"p2\"],\"reason\":\"“孙儿录字”明确孩子操作，“祖母临屏”形成代际数字操作关系；但“未全收”与存姓名略有距离。\"},{\"dimension_id\":\"d2\",\"status\":\"supported\",\"evidence_ids\":[\"p3\"],\"reason\":\"“未识其名先认像”直接呈现不识字却先认头像的核心对照。\"},{\"dimension_id\":\"d3\",\"status\":\"supported\",\"evidence_ids\":[\"p4\"],\"reason\":\"祖母抬头一笑、指尖留连，是主动认出的感知主体，不是被动受助者。\"}],\"experience\":\"孙儿录字、祖母临屏，未识其名却先认头像并一笑，代际互动中的认出感较鲜明。\",\"problem\":\"“录字未全收”使保存姓名的动作不够完整，但不影响主要关系。\"},{\"id\":\"b6aeadf2fa8fe\",\"checks\":[{\"dimension_id\":\"d1\",\"status\":\"partial\",\"evidence_ids\":[\"p1\",\"p2\"],\"reason\":\"“试录祖慈名”涉及录祖母名，但未明确是孩子操作，代际数字操作关系不够完整。\"},{\"dimension_id\":\"d2\",\"status\":\"supported\",\"evidence_ids\":[\"p2\",\"p3\"],\"reason\":\"“未识行间字与声”“小像初呈先认取”呈现不识字却先认出头像的对照。\"},{\"dimension_id\":\"d3\",\"status\":\"supported\",\"evidence_ids\":[\"p3\",\"p4\"],\"reason\":\"祖母主动认取小像并轻轻一按笑纹生，是有感知能力的主体。\"}],\"experience\":\"屏前试录祖母名，她不识文字声音，却在小像初现时先认出，轻按微笑，写出识像的亲切。\",\"problem\":\"d1缺少孩子操作这一明确关系。\"},{\"id\":\"b5b545f486e3c\",\"checks\":[{\"dimension_id\":\"d1\",\"status\":\"partial\",\"evidence_ids\":[\"p1\",\"p2\"],\"reason\":\"“呼名记入小窗明”“姓字旁边小像成”呈现姓名和头像被录入，但未明说孩子操作及所存为祖母姓名，代际关系较泛。\"},{\"dimension_id\":\"d2\",\"status\":\"supported\",\"evidence_ids\":[\"p3\"],\"reason\":\"“未识行间先认影”直接呈现不识字却先认头像的对照。\"},{\"dimension_id\":\"d3\",\"status\":\"supported\",\"evidence_ids\":[\"p3\",\"p4\"],\"reason\":\"祖母主动认影并轻轻一指笑纹生，表现自身的识别与情感反应。\"}],\"experience\":\"姓名与头像被记入小窗，祖母不识字却先认影，轻指一笑，呈现识像先于文字的瞬间。\",\"problem\":\"d1的孩子为祖母保存姓名的具体关系未明。\"}]}",
+    "usage": {
+      "prompt_tokens": 1129,
+      "completion_tokens": 1526,
+      "total_tokens": 2655,
+      "prompt_tokens_details": {
+        "cached_tokens": 896
+      },
+      "prompt_cache_hit_tokens": 896,
+      "prompt_cache_miss_tokens": 233
+    },
+    "request_settings": {
+      "max_tokens": 14000,
+      "response_format": "json_object",
+      "thinking": "disabled",
+      "temperature": "service_default"
+    },
+    "provider": {
+      "id": "93647f1a-c8ff-4d8e-b723-3ae52c3e1c97",
+      "model": "deepseek-flash",
+      "created": 1795860448,
+      "started_utc": "2026-11-28T10:07:26.919867+00:00",
+      "base_url": "https://api.deepseek.com"
+    }
+  }
+}

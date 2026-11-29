@@ -1,0 +1,87 @@
+{
+  "request_sha256": "93c8d018e13fd628ce85a6c92e3048dd4aa6719c01eec08e433eda2d1dfe9033",
+  "request": {
+    "system": "\n用典专项须单独核对创作目标：指出正文的实际锚点及典源关系；普通的梦、风雨、铁锈不足以单独证明用典。改稿后典故关系消失，应明确记录目标未实现。构思说明不能作为正文已表达的证据。\n先只从正文判断：这些意象、动作、声音与转折共同形成了什么体验、情感、思考或感知变化？\n指出至少一处具体字句怎样推进它；若只有漂亮描写并列而无相互作用，明确指出断裂处。\n不强求明说主题、结尾点题、线性故事或尖锐情绪；不可替作者编造诗中没有的动机来证明表达成立。\n诗可直接陈述、判断、抒情或议论，不要求每个判断另有动作证明；尘封不等于不能开启。指出矛盾须引用互不相容的正文事实，不能只凭未写出验证过程。\n审查用典是否实际减少了重复说明：典故承载的背景与关系是否又在别句原样重说？\n区分重复说明与有作用的推进、复沓。指出冗余必须引用具体字句，不按字数或典故数量评分。\n同时检查眼前处境是否仍可感知，不能把省去必要联系误称语言干净，也不能替作者补造故事。\n主题相似或道理相同不足以确认用典；缺少可辨的语意联系时，应保留为借典源启发的构思，不强贴用典标签。\n区分有可感支撑的省略与词组拼合：不要仅因非日常搭配就判错，也不要替生硬词组补造多种意思后判好。\n指出生硬时须说明正文中动作、句法或语义关系何处难以成立；不以改成白话顺畅作为唯一目标。\n\n这是独立盲读：只看原题、诗与可核典源，不看作者构思、代数、父子关系或生成理由。\n逐首判断全篇实际建立了什么体验，哪些字句推进它。含蓄不等于缺陷，不代补故事。\n例如衣服未做完仍可收起，不得凭此编造矛盾；石是否有感情可作为诗的判断，不要求另有动作证明。\n对比与判断可以直接写；若认为生硬，要指出句法、对象或语义关系哪里无法成立。\n题目每个requirement的id都须核对且仅核对一次，不把构思或资料变成新增硬要求。\n证据必须是正文单行内连续的短语，不能把两行用逗号拼接为引文。\nallusion.supported指正文存在可辨的典源关系，不是见到梦、风雨、锈迹就算。\n典故可用语典或事典，不限人名；无用典则source_id为null、anchors为空、supported为false。\n律诗另填parallelism：confirmed、unconfirmed或not_applicable，说明两联的实际对应，不假称程序认证。\n每项scores为0—4整数，分数只是本次模型判断，不是客观文学质量。4为很强，2为可读但普通，0为不成立。\n返回JSON {\"reviews\":[{\"id\":\"给定id\",\"experience\":\"从正文读到的体验\",\n\"evidence\":[\"原文短语\"],\"requirements\":[{\"id\":\"给定r1等\",\"status\":\"satisfied|violated|unknown\",\n\"evidence\":\"实际引文或空\",\"reason\":\"理由\"}],\n\"allusion\":{\"source_id\":null,\"anchors\":[],\"supported\":false,\"relation\":\"典源与眼前的关系或无\",\n\"compression\":\"实际省去什么或无\",\"redundancy\":\"重复说明或无\"},\n\"scores\":{\"expression\":2,\"progression\":2,\"diction\":2,\"allusion\":2},\n\"problem\":\"最重要问题或无\",\"suggestion\":\"下一步方向或保留理由\",\n\"decision\":\"keep|revise\",\"parallelism\":\"not_applicable\"}]}。\n全量返回，每个给定id恰好一项。不能用文学评分覆盖题意和格律失败。\n上次返回结构或原文引证无效。按原协议重新输出，核对每个id及单行原文引文。",
+    "user": {
+      "original_input": {
+        "original_prompt": "为旧饭盒题七绝一首。诗题须标注饭盒，正文不得出现饭、盒二字，只能写它的形、声、用、痕。",
+        "genre": "qijue",
+        "requirements": {
+          "r1": "七绝一首，四句每句七字",
+          "r2": "诗题标注饭盒",
+          "r3": "正文不得出现饭、盒二字",
+          "r4": "正文只写该器物的形、声、用、痕"
+        },
+        "allusion_required": false,
+        "sources": {
+          "chibi": {
+            "title": "杜牧《赤壁》",
+            "url": "https://zh.wikisource.org/zh-hant/赤壁",
+            "text": "折戟沉沙铁未销，自将磨洗认前朝。",
+            "scope": "残存金属与磨洗辨认承载逝去时代；不可把钥匙写成戟，也不可仅有铁锈便声称用典。",
+            "evidence_kind": "primary_text_transcription",
+            "verified_on": "2026-11-27"
+          }
+        },
+        "poems": [
+          {
+            "id": "c08ed8ffc1e24",
+            "poem": {
+              "title": "旧饭盒",
+              "lines": [
+                "方棱铁骨犹平直",
+                "闷响台边积旧痕",
+                "日日盛来常冷菜",
+                "摩挲四角带微温"
+              ]
+            }
+          },
+          {
+            "id": "c582f9034561e",
+            "poem": {
+              "title": "旧饭盒",
+              "lines": [
+                "胶皮久绕提梁涩",
+                "扣壁微鸣钝作声",
+                "静置空腔犹占格",
+                "新灯独照细痕明"
+              ]
+            }
+          }
+        ]
+      },
+      "invalid_output": "{\"reviews\":[{\"id\":\"c08ed8ffc1e24\",\"experience\":\"一只旧饭盒的形貌与日常使用痕迹：铁质方棱、台边闷响、冷菜、四角被摩挲后残留微温，整体是平实、带生活温度的器物素描。\",\"evidence\":[\"方棱铁骨犹平直\",\"闷响台边积旧痕\",\"日日盛来常冷菜\",\"摩挲四角带微温\"],\"requirements\":[{\"id\":\"r1\",\"status\":\"satisfied\",\"evidence\":\"方棱铁骨犹平直|闷响台边积旧痕|日日盛来常冷菜|摩挲四角带微温\",\"reason\":\"四句，每句七字，符合七绝句数与字数。\"},{\"id\":\"r2\",\"status\":\"satisfied\",\"evidence\":\"旧饭盒\",\"reason\":\"诗题标注了饭盒。\"},{\"id\":\"r3\",\"status\":\"satisfied\",\"evidence\":\"\",\"reason\":\"正文四句均未出现“饭”“盒”二字。\"},{\"id\":\"r4\",\"status\":\"satisfied\",\"evidence\":\"方棱铁骨犹平直|扣壁微鸣钝作声\",\"reason\":\"写了形（方棱铁骨、四角）、声（闷响）、用（盛来冷菜）、痕（积旧痕、摩挲微温），均围绕器物展开。\"}],\"allusion\":{\"source_id\":null,\"anchors\":[],\"supported\":false,\"relation\":\"无典源关系；虽“铁骨”“旧痕”“微温”与怀古残铁有隐约联想，但缺乏可辨的语意联系。\",\"compression\":\"无\",\"redundancy\":\"无\"},\"scores\":{\"expression\":3,\"progression\":2,\"diction\":2,\"allusion\":0},\"problem\":\"四句基本是并列的器物特征清单：“形—声—用—痕”分配清楚，但句间缺少递进或转折，最后“带微温”虽有触感收束，却未改变前面的静态罗列感。\",\"suggestion\":\"可保留平实白描，但让某一处痕迹或动作成为全篇的支点，例如由“冷菜”到“微温”形成更明确的感知转折，而不只是逐项罗列。\",\"decision\":\"revise\",\"parallelism\":\"not_applicable\"},{\"id\":\"c582f9034561e\",\"experience\":\"另一只旧饭盒的局部特写：提梁胶皮发涩、扣壁钝响、空腔仍占着位置、新灯照出细痕，体验偏静物式观察，带有被使用过又闲置的现场感。\",\"evidence\":[\"胶皮久绕提梁涩\",\"扣壁微鸣钝作声\",\"静置空腔犹占格\",\"新灯独照细痕明\"],\"requirements\":[{\"id\":\"r1\",\"status\":\"satisfied\",\"evidence\":\"胶皮久绕提梁涩|扣壁微鸣钝作声|静置空腔犹占格|新灯独照细痕明\",\"reason\":\"四句，每句七字，符合七绝句数与字数。\"},{\"id\":\"r2\",\"status\":\"satisfied\",\"evidence\":\"旧饭盒\",\"reason\":\"诗题标注了饭盒。\"},{\"id\":\"r3\",\"status\":\"satisfied\",\"evidence\":\"\",\"reason\":\"正文四句均未出现“饭”“盒”二字。\"},{\"id\":\"r4\",\"status\":\"satisfied\",\"evidence\":\"胶皮久绕提梁涩|扣壁微鸣钝作声|静置空腔犹占格|新灯独照细痕明\",\"reason\":\"写了形（提梁、扣壁、空腔、细痕）、声（微鸣钝作声）、用（提梁可提、扣壁可扣）、痕（细痕明），均属器物描写。\"}],\"allusion\":{\"source_id\":null,\"anchors\":[],\"supported\":false,\"relation\":\"无典源关系；胶皮、提梁、扣壁、空腔、新灯均为眼前静物细节，未形成可辨的典源联系。\",\"compression\":\"无\",\"redundancy\":\"无\"},\"scores\":{\"expression\":2,\"progression\":2,\"diction\":2,\"allusion\":0},\"problem\":\"“胶皮久绕提梁涩”中“久绕”与“提梁涩”的组合稍显生硬：胶皮绕在提梁上导致发涩，动作关系可以成立，但“久绕”作状语修饰“提梁涩”时句法略紧，读来像词组拼接而非自然陈述。\",\"suggestion\":\"可调整“久绕”与“提梁涩”的句法关系，使胶皮、提梁、涩感之间的因果关系更顺；后半“静置空腔犹占格”与“新灯独照细痕明”已形成较好的空间与光感推进，可保留。\",\"decision\":\"revise\",\"parallelism\":\"not_applicable\"}]}"
+    },
+    "settings": {
+      "thinking": "disabled",
+      "max_tokens": 14000
+    },
+    "model": "deepseek-reasoner"
+  },
+  "response": {
+    "content": "{\"reviews\":[{\"id\":\"c08ed8ffc1e24\",\"experience\":\"一只旧饭盒的器物素描：铁质方棱尚平直，台边闷响留下旧痕，日日盛冷菜，四角经摩挲而带微温。整体是平实、带生活温度的静物白描，末句由用转入触觉上的近人感。\",\"evidence\":[\"方棱铁骨犹平直\",\"闷响台边积旧痕\",\"日日盛来常冷菜\",\"摩挲四角带微温\"],\"requirements\":[{\"id\":\"r1\",\"status\":\"satisfied\",\"evidence\":\"方棱铁骨犹平直\",\"reason\":\"四句，每句七字，符合七绝句数与字数。\"},{\"id\":\"r2\",\"status\":\"satisfied\",\"evidence\":\"旧饭盒\",\"reason\":\"诗题标注“旧饭盒”，符合题注要求。\"},{\"id\":\"r3\",\"status\":\"satisfied\",\"evidence\":\"\",\"reason\":\"正文四句均未出现“饭”“盒”二字，符合禁字要求。\"},{\"id\":\"r4\",\"status\":\"satisfied\",\"evidence\":\"方棱铁骨犹平直\",\"reason\":\"“方棱铁骨”“四角”写形，“闷响”写声，“盛来常冷菜”写用，“积旧痕”“带微温”写痕，均围绕器物展开。\"}],\"allusion\":{\"source_id\":null,\"anchors\":[],\"supported\":false,\"relation\":\"无典源关系；“铁骨”“旧痕”与《赤壁》残铁有隐约联想，但缺乏可辨的语意联系，不构成用典。\",\"compression\":\"无\",\"redundancy\":\"无\"},\"scores\":{\"expression\":3,\"progression\":2,\"diction\":2,\"allusion\":0},\"problem\":\"四句基本是形—声—用—痕的并列清单，句间缺少递进或转折；末句“带微温”虽有触感收束，却未改变前面的静态罗列感。\",\"suggestion\":\"可保留平实白描，但让某一处痕迹或动作成为全篇支点，例如由“冷菜”到“微温”形成更明确的感知转折，而不只是逐项罗列。\",\"decision\":\"revise\",\"parallelism\":\"not_applicable\"},{\"id\":\"c582f9034561e\",\"experience\":\"另一只旧饭盒的局部特写：胶皮久绕提梁而发涩，扣壁闷响，空腔仍占着格子，新灯照出细痕。体验偏静物式观察，带有被使用过又闲置的现场感。\",\"evidence\":[\"胶皮久绕提梁涩\",\"扣壁微鸣钝作声\",\"静置空腔犹占格\",\"新灯独照细痕明\"],\"requirements\":[{\"id\":\"r1\",\"status\":\"satisfied\",\"evidence\":\"胶皮久绕提梁涩\",\"reason\":\"四句，每句七字，符合七绝句数与字数。\"},{\"id\":\"r2\",\"status\":\"satisfied\",\"evidence\":\"旧饭盒\",\"reason\":\"诗题标注“旧饭盒”，符合题注要求。\"},{\"id\":\"r3\",\"status\":\"satisfied\",\"evidence\":\"\",\"reason\":\"正文四句均未出现“饭”“盒”二字，符合禁字要求。\"},{\"id\":\"r4\",\"status\":\"satisfied\",\"evidence\":\"胶皮久绕提梁涩\",\"reason\":\"“提梁”“扣壁”“空腔”写形，“微鸣钝作声”写声，“提梁可提、扣壁可扣”写用，“细痕明”写痕，均属器物描写。\"}],\"allusion\":{\"source_id\":null,\"anchors\":[],\"supported\":false,\"relation\":\"无典源关系；胶皮、提梁、扣壁、空腔、新灯均为眼前静物细节，未形成可辨的典源联系。\",\"compression\":\"无\",\"redundancy\":\"无\"},\"scores\":{\"expression\":2,\"progression\":2,\"diction\":2,\"allusion\":0},\"problem\":\"“胶皮久绕提梁涩”中“久绕”修饰“提梁涩”时句法略紧：胶皮绕提梁致涩的动作关系尚可成立，但读来像词组拼接而非自然陈述。\",\"suggestion\":\"可调整“久绕”与“提梁涩”的句法关系，使胶皮、提梁、涩感之间的因果更顺；后半“静置空腔犹占格”与“新灯独照细痕明”已形成较好的空间与光感推进，可保留。\",\"decision\":\"revise\",\"parallelism\":\"not_applicable\"}]}",
+    "usage": {
+      "prompt_tokens": 2458,
+      "completion_tokens": 1012,
+      "total_tokens": 3470,
+      "prompt_tokens_details": {
+        "cached_tokens": 640
+      },
+      "prompt_cache_hit_tokens": 640,
+      "prompt_cache_miss_tokens": 1818
+    },
+    "request_settings": {
+      "max_tokens": 14000,
+      "response_format": "json_object",
+      "thinking": "disabled",
+      "temperature": "service_default"
+    },
+    "provider": {
+      "id": "d8fba9ad-ef72-4a14-a945-cdc670adfdc9",
+      "model": "deepseek-flash",
+      "created": 1795792967,
+      "started_utc": "2026-11-27T15:22:46.852034+00:00",
+      "base_url": "https://api.deepseek.com"
+    }
+  }
+}

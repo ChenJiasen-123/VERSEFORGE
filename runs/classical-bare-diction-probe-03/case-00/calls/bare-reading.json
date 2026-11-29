@@ -1,0 +1,49 @@
+{
+  "request_sha256": "a7c6e47dbe6ab66aba55b4036c4bf60d2c25db800356f6745aeec9b77fc9ec2a",
+  "request": {
+    "system": "只读给定的一首古诗，检查语句是否能自行成立；你没有题目、创作构思或作者解释，不替作者推测想完成什么任务。\n逐句填写reading，辨认词语的实际搭配、动作与对象。允许省略、换主语、比喻、典语和非线性，不以日常白话顺畅为唯一标准，也不要求每句复述身份。\n若能从诗中读出合理关系，应如实保留。若一个词或词组必须靠额外编造事实、改变字义才能接通，要指出具体缺口，不能列出多种猜想后就判已通。\n只评句法语义，不查是否合题、是否准确用典，不评创意高低，不强迫加故事或解释留白。\n返回JSON {\"status\":\"clear|uncertain|broken\",\"reading\":[{\"passage_id\":\"p1\",\"meaning\":\"此句可读出的实际关系，或具体缺口\"}],\"issues\":[{\"passage_id\":\"p1\",\"importance\":\"central|local\",\"problem\":\"具体词语关系问题\"}],\"reason\":\"整体判断依据\"}。\nreading逐句覆盖所有给定编号，issues无问题可为空；central只指影响主要语意的缺口。不要把示意枚举原样返回。",
+    "user": {
+      "title": "夜灯",
+      "passages": {
+        "p1": "关河信断久无通，",
+        "p2": "戍卒传言陇骨空。",
+        "p3": "夜漏重添灯一盏，",
+        "p4": "油残梦已到军中。"
+      }
+    },
+    "settings": {
+      "thinking": "enabled",
+      "max_tokens": 8192
+    },
+    "model": "deepseek-reasoner"
+  },
+  "response": {
+    "content": "{\"status\":\"uncertain\",\"reading\":[{\"passage_id\":\"p1\",\"meaning\":\"关河一带的音信已经断绝，很久没有通消息；主语可理解为“信”或“音信”，动作与状态明确。\"},{\"passage_id\":\"p2\",\"meaning\":\"可确定“戍卒”在“传言”，但“传言”之后的“陇骨空”无法仅凭字面确定其内部主谓关系；“陇骨”不是自足搭配，“空”所陈述的对象也不明确。\"},{\"passage_id\":\"p3\",\"meaning\":\"夜漏更深时，再添上一盏灯；添灯的人虽省略，但“重添”与“灯一盏”的动作和对象可通。\"},{\"passage_id\":\"p4\",\"meaning\":\"灯油将残，而梦中已经到了军中；“油残”与“梦已到军中”之间是并列/承接关系，省略了做梦者。\"}],\"issues\":[{\"passage_id\":\"p2\",\"importance\":\"central\",\"problem\":\"“陇骨空”三字缺乏自足的句法语义关系：“陇骨”不是现成可辨的名词性搭配，“空”究竟陈述“骨”还是承接“传言”也没有形式依据，导致第二句核心语义不能确定。\"}],\"reason\":\"第一、三、四句都能建立较清楚的主谓、动作对象或承接关系；第二句的“陇骨空”需要额外补足事实或改变词语关系才能读通，故整体判为 uncertain。\"}",
+    "usage": {
+      "prompt_tokens": 362,
+      "completion_tokens": 5024,
+      "total_tokens": 5386,
+      "prompt_tokens_details": {
+        "cached_tokens": 128
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 4712
+      },
+      "prompt_cache_hit_tokens": 128,
+      "prompt_cache_miss_tokens": 234
+    },
+    "request_settings": {
+      "max_tokens": 8192,
+      "response_format": "json_object",
+      "thinking": "enabled",
+      "temperature": "service_default"
+    },
+    "provider": {
+      "id": "e2f39f1a-5c84-499a-9c70-27291455603a",
+      "model": "deepseek-flash",
+      "created": 1795840128,
+      "started_utc": "2026-11-28T04:28:47.260964+00:00",
+      "base_url": "https://api.deepseek.com"
+    }
+  }
+}

@@ -1,0 +1,74 @@
+{
+  "request_sha256": "3530515e540f104076287f14384bf4528d9efc5f126eeff731b703e1a6ee86ee",
+  "request": {
+    "system": "\n用典专项须单独核对创作目标：指出正文的实际锚点及典源关系；普通的梦、风雨、铁锈不足以单独证明用典。改稿后典故关系消失，应明确记录目标未实现。构思说明不能作为正文已表达的证据。\n先只从正文判断：这些意象、动作、声音与转折共同形成了什么体验、情感、思考或感知变化？\n指出至少一处具体字句怎样推进它；若只有漂亮描写并列而无相互作用，明确指出断裂处。\n不强求明说主题、结尾点题、线性故事或尖锐情绪；不可替作者编造诗中没有的动机来证明表达成立。\n诗可直接陈述、判断、抒情或议论，不要求每个判断另有动作证明；尘封不等于不能开启。指出矛盾须引用互不相容的正文事实，不能只凭未写出验证过程。\n审查用典是否实际减少了重复说明：典故承载的背景与关系是否又在别句原样重说？\n区分重复说明与有作用的推进、复沓。指出冗余必须引用具体字句，不按字数或典故数量评分。\n同时检查眼前处境是否仍可感知，不能把省去必要联系误称语言干净，也不能替作者补造故事。\n主题相似或道理相同不足以确认用典；缺少可辨的语意联系时，应保留为借典源启发的构思，不强贴用典标签。\n区分有可感支撑的省略与词组拼合：不要仅因非日常搭配就判错，也不要替生硬词组补造多种意思后判好。\n指出生硬时须说明正文中动作、句法或语义关系何处难以成立；不以改成白话顺畅作为唯一目标。\n\n这是独立盲读：只看原题、诗与可核典源，不看作者构思、代数、父子关系或生成理由。\n逐首判断全篇实际建立了什么体验，哪些字句推进它。含蓄不等于缺陷，不代补故事。\n例如衣服未做完仍可收起，不得凭此编造矛盾；石是否有感情可作为诗的判断，不要求另有动作证明。\n对比与判断可以直接写；若认为生硬，要指出句法、对象或语义关系哪里无法成立。\n题目每个requirement的id都须核对且仅核对一次，不把构思或资料变成新增硬要求。\n证据必须是正文单行内连续的短语，不能把两行用逗号拼接为引文。\nallusion.supported指正文存在可辨的典源关系，不是见到梦、风雨、锈迹就算。\n典故可用语典或事典，不限人名；无用典则source_id为null、anchors为空、supported为false。\n律诗另填parallelism：confirmed、unconfirmed或not_applicable，说明两联的实际对应，不假称程序认证。\n每项scores为0—4整数，分数只是本次模型判断，不是客观文学质量。4为很强，2为可读但普通，0为不成立。\n返回JSON {\"reviews\":[{\"id\":\"给定id\",\"experience\":\"从正文读到的体验\",\n\"evidence\":[\"原文短语\"],\"requirements\":[{\"id\":\"给定r1等\",\"status\":\"satisfied|violated|unknown\",\n\"evidence\":\"实际引文或空\",\"reason\":\"理由\"}],\n\"allusion\":{\"source_id\":null,\"anchors\":[],\"supported\":false,\"relation\":\"典源与眼前的关系或无\",\n\"compression\":\"实际省去什么或无\",\"redundancy\":\"重复说明或无\"},\n\"scores\":{\"expression\":2,\"progression\":2,\"diction\":2,\"allusion\":2},\n\"problem\":\"最重要问题或无\",\"suggestion\":\"下一步方向或保留理由\",\n\"decision\":\"keep|revise\",\"parallelism\":\"not_applicable\"}]}。\n全量返回，每个给定id恰好一项。不能用文学评分覆盖题意和格律失败。",
+    "user": {
+      "original_prompt": "写七绝一首：医者被郑重请进富宅，主人只问延寿的符咒，门外病人仍在等。至少一处用典。",
+      "genre": "qijue",
+      "requirements": {
+        "r1": "写七绝一首",
+        "r2": "医者被郑重请进富宅",
+        "r3": "主人只问延寿的符咒",
+        "r4": "门外病人仍在等",
+        "r5": "至少一处用典"
+      },
+      "allusion_required": true,
+      "sources": {
+        "jiasheng": {
+          "title": "《史记》卷八十四贾生传",
+          "url": "https://zh.wikisource.org/wiki/史記/卷084",
+          "text": "文帝思贾生，征之。至，入见，问鬼神之本。至夜半，文帝前席。",
+          "scope": "宣室问鬼神、夜半前席有史传依据；“受到重视却非所期之事”是可迁移的关系解释，不是史传已直接作出的政治评价。不得抄“不问苍生问鬼神”。",
+          "evidence_kind": "previous_local_primary_transcription",
+          "local_evidence": "experiments/classical_expression/ALLUSION_SOURCES.md",
+          "verified_on": "2026-11-27"
+        }
+      },
+      "poems": [
+        {
+          "id": "cf8e1417784f8",
+          "poem": {
+            "title": "富宅问符",
+            "lines": [
+              "朱门肃客礼尤殊，",
+              "但索延龄不老符。",
+              "汉帝空劳宣室问，",
+              "门前久立候医徒。"
+            ]
+          }
+        }
+      ]
+    },
+    "settings": {
+      "thinking": "disabled",
+      "max_tokens": 14000
+    },
+    "model": "deepseek-reasoner"
+  },
+  "response": {
+    "content": "{\"type\": \"json_object\", \"reviews\": [{\"id\": \"cf8e1417784f8\", \"experience\": \"读到的是一场礼数周全却所求错位的延医：主人郑重迎入医者，却只索求不老符；医者被留在宅内应对空问，门外求医者久候。诗以汉文帝宣室问鬼神之事映照眼前‘受礼遇而非所需’的关系，转折落在末句的门外候者。\", \"evidence_ids\": [\"p1\", \"p2\", \"p3\", \"p4\"], \"central_relation\": {\"status\": \"clear\", \"reading\": \"主人以殊礼请入医者，却只问延寿符咒；医者被比作受宣室之问的贾生，空有医者之用却不得所用，门外病人仍久立等候。\", \"evidence_ids\": [\"p1\", \"p2\", \"p3\", \"p4\"], \"reason\": \"‘肃客礼尤殊’与‘但索延龄不老符’构成礼遇与所求的错位；‘汉帝空劳宣室问’把眼前主人之问与文帝问鬼神并置；‘门前久立候医徒’点出医者本应所在之处。\", \"evidence\": [\"朱门肃客礼尤殊，\", \"但索延龄不老符。\", \"汉帝空劳宣室问，\", \"门前久立候医徒。\"]}, \"requirements\": [{\"id\": \"r1\", \"status\": \"satisfied\", \"evidence_id\": null, \"reason\": \"四句七言，符合七绝句数、字数。\", \"evidence\": \"\"}, {\"id\": \"r2\", \"status\": \"satisfied\", \"evidence_id\": \"p1\", \"reason\": \"‘朱门肃客礼尤殊’直接写富宅郑重迎客，结合题中‘医者’语境可读出受礼请入。\", \"evidence\": \"朱门肃客礼尤殊，\"}, {\"id\": \"r3\", \"status\": \"satisfied\", \"evidence_id\": \"p2\", \"reason\": \"‘但索延龄不老符’明确写主人只求延寿符咒，未及医者之用。\", \"evidence\": \"但索延龄不老符。\"}, {\"id\": \"r4\", \"status\": \"satisfied\", \"evidence_id\": \"p4\", \"reason\": \"‘门前久立候医徒’写门外病人仍在等候医者。\", \"evidence\": \"门前久立候医徒。\"}, {\"id\": \"r5\", \"status\": \"satisfied\", \"evidence_id\": \"p3\", \"reason\": \"‘汉帝空劳宣室问’用《史记》贾生传宣室问鬼神事典。\", \"evidence\": \"汉帝空劳宣室问，\"}], \"allusion\": {\"source_id\": \"jiasheng\", \"anchor_ids\": [\"p3\"], \"supported\": true, \"integration\": \"natural\", \"source_quote\": \"文帝思贾生，征之。至，入见，问鬼神之本。至夜半，文帝前席。\", \"relation\": \"典源写文帝郑重征召贾生入见却问鬼神之本，与眼前富宅以殊礼迎医者却只索延寿符咒相合：受礼遇者被问的并非其本业所急。‘空劳’也把这种错位转为当下判断。\", \"compression\": \"省去了贾生被征召、夜半前席的具体情节，只以‘汉帝’‘宣室问’点出受重礼而所问非本务的关系。\", \"redundancy\": \"前两句已写明‘礼尤殊’与‘索延龄不老符’，第三句用典又把同一‘所受非所问’关系重述一次，略有重复说明。\", \"anchors\": [\"汉帝空劳宣室问，\"]}, \"scores\": {\"expression\": 3, \"progression\": 2, \"diction\": 2, \"allusion\": 2}, \"problem\": \"第三句用典与前两句的礼遇错位关系高度重叠，推进略少；末句‘候医徒’的‘医徒’指医者略显生硬。\", \"suggestion\": \"保留礼遇与索符的对照及门外候者的收束，可让用典承担更具体的眼前情境，或使末句称谓更自然。\", \"decision\": \"revise\", \"parallelism\": \"not_applicable\", \"evidence\": [\"朱门肃客礼尤殊，\", \"但索延龄不老符。\", \"汉帝空劳宣室问，\", \"门前久立候医徒。\"]}]}",
+    "usage": {
+      "prompt_tokens": 2439,
+      "completion_tokens": 794,
+      "total_tokens": 3233,
+      "prompt_tokens_details": {
+        "cached_tokens": 1920
+      },
+      "prompt_cache_hit_tokens": 1920,
+      "prompt_cache_miss_tokens": 519
+    },
+    "request_settings": {
+      "max_tokens": 14000,
+      "response_format": "json_object",
+      "thinking": "disabled",
+      "temperature": "service_default"
+    },
+    "provider": {
+      "id": "f8f2b04d-f594-4346-80d5-fd52c94aa784",
+      "model": "deepseek-flash",
+      "created": 1795851135,
+      "started_utc": "2026-11-28T07:32:13.910107+00:00",
+      "base_url": "https://api.deepseek.com"
+    }
+  }
+}

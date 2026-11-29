@@ -1,0 +1,63 @@
+{
+  "request_sha256": "63dbee98c59067ee9cd9a2882af3ef31e037c653d0a25c1bfbc9c7f21e010aae",
+  "request": {
+    "system": "\n用典专项须单独核对创作目标：指出正文的实际锚点及典源关系；普通的梦、风雨、铁锈不足以单独证明用典。改稿后典故关系消失，应明确记录目标未实现。构思说明不能作为正文已表达的证据。\n先只从正文判断：这些意象、动作、声音与转折共同形成了什么体验、情感、思考或感知变化？\n指出至少一处具体字句怎样推进它；若只有漂亮描写并列而无相互作用，明确指出断裂处。\n不强求明说主题、结尾点题、线性故事或尖锐情绪；不可替作者编造诗中没有的动机来证明表达成立。\n诗可直接陈述、判断、抒情或议论，不要求每个判断另有动作证明；尘封不等于不能开启。指出矛盾须引用互不相容的正文事实，不能只凭未写出验证过程。\n审查用典是否实际减少了重复说明：典故承载的背景与关系是否又在别句原样重说？\n区分重复说明与有作用的推进、复沓。指出冗余必须引用具体字句，不按字数或典故数量评分。\n同时检查眼前处境是否仍可感知，不能把省去必要联系误称语言干净，也不能替作者补造故事。\n主题相似或道理相同不足以确认用典；缺少可辨的语意联系时，应保留为借典源启发的构思，不强贴用典标签。\n区分有可感支撑的省略与词组拼合：不要仅因非日常搭配就判错，也不要替生硬词组补造多种意思后判好。\n指出生硬时须说明正文中动作、句法或语义关系何处难以成立；不以改成白话顺畅作为唯一目标。\n\n这是独立盲读：只看原题、诗与可核典源，不看作者构思、代数、父子关系或生成理由。\n逐首判断全篇实际建立了什么体验，哪些字句推进它。含蓄不等于缺陷，不代补故事。\n例如衣服未做完仍可收起，不得凭此编造矛盾；石是否有感情可作为诗的判断，不要求另有动作证明。\n对比与判断可以直接写；若认为生硬，要指出句法、对象或语义关系哪里无法成立。\n题目每个requirement的id都须核对且仅核对一次，不把构思或资料变成新增硬要求。\n证据必须是正文单行内连续的短语，不能把两行用逗号拼接为引文。\nallusion.supported指正文存在可辨的典源关系，不是见到梦、风雨、锈迹就算。\n典故可用语典或事典，不限人名；无用典则source_id为null、anchors为空、supported为false。\n律诗另填parallelism：confirmed、unconfirmed或not_applicable，说明两联的实际对应，不假称程序认证。\n每项scores为0—4整数，分数只是本次模型判断，不是客观文学质量。4为很强，2为可读但普通，0为不成立。\n返回JSON {\"reviews\":[{\"id\":\"给定id\",\"experience\":\"从正文读到的体验\",\n\"evidence\":[\"原文短语\"],\"requirements\":[{\"id\":\"给定r1等\",\"status\":\"satisfied|violated|unknown\",\n\"evidence\":\"实际引文或空\",\"reason\":\"理由\"}],\n\"allusion\":{\"source_id\":null,\"anchors\":[],\"supported\":false,\"relation\":\"典源与眼前的关系或无\",\n\"compression\":\"实际省去什么或无\",\"redundancy\":\"重复说明或无\"},\n\"scores\":{\"expression\":2,\"progression\":2,\"diction\":2,\"allusion\":2},\n\"problem\":\"最重要问题或无\",\"suggestion\":\"下一步方向或保留理由\",\n\"decision\":\"keep|revise\",\"parallelism\":\"not_applicable\"}]}。\n全量返回，每个给定id恰好一项。不能用文学评分覆盖题意和格律失败。",
+    "user": {
+      "original_prompt": "为旧木梳题五绝一首。诗题须标注木梳，正文不得出现木、梳二字，只能写其形、声、用、痕。",
+      "genre": "wujue",
+      "requirements": {
+        "r1": "五绝一首",
+        "r2": "诗题须标注木梳",
+        "r3": "正文不得出现木、梳二字",
+        "r4": "只能写其形、声、用、痕"
+      },
+      "allusion_required": false,
+      "sources": {},
+      "poems": [
+        {
+          "id": "ce11ff925860f",
+          "poem": {
+            "title": "旧木梳",
+            "lines": [
+              "半月齿雕花，",
+              "沙沙入鬓华。",
+              "晨昏劳素手，",
+              "欲理旧痕斜。"
+            ]
+          }
+        }
+      ]
+    },
+    "settings": {
+      "thinking": "disabled",
+      "max_tokens": 14000
+    },
+    "model": "deepseek-reasoner"
+  },
+  "response": {
+    "content": "{\"reviews\": [{\"id\": \"ce11ff925860f\", \"experience\": \"读到的是一把雕花半月形旧木梳：齿如半月雕花，入鬓有沙沙声，朝夕由素手操持，最后想理开斜斜的旧痕。形、声、用、痕依次出现，但更多是并列点出，彼此之间缺少让体验加深的转折；末句'欲理旧痕斜'略带回望意味，是可取的一笔。\", \"evidence_ids\": [\"p1\", \"p2\", \"p3\", \"p4\"], \"central_relation\": {\"status\": \"clear\", \"reading\": \"素手晨昏持此半月雕花之具入鬓，发出沙沙声，欲理顺斜旧痕；题面标明是旧木梳，关系可接。\", \"evidence_ids\": [\"p1\", \"p2\", \"p3\", \"p4\"], \"reason\": \"正文有明确物象、动作与操持者，'齿''入鬓''素手''理'共同指向梳发，未出现身份矛盾。\", \"evidence\": [\"半月齿雕花，\", \"沙沙入鬓华。\", \"晨昏劳素手，\", \"欲理旧痕斜。\"]}, \"requirements\": [{\"id\": \"r1\", \"status\": \"satisfied\", \"evidence_id\": null, \"reason\": \"四句五言，共二十字，符合五绝体制。\", \"evidence\": \"\"}, {\"id\": \"r2\", \"status\": \"satisfied\", \"evidence_id\": \"p0\", \"reason\": \"诗题即'旧木梳'，明确标注木梳。\", \"evidence\": \"旧木梳\"}, {\"id\": \"r3\", \"status\": \"satisfied\", \"evidence_id\": null, \"reason\": \"正文四句中没有出现'木'或'梳'字。\", \"evidence\": \"\"}, {\"id\": \"r4\", \"status\": \"satisfied\", \"evidence_id\": \"p1\", \"reason\": \"'半月齿雕花'写形，'沙沙'写声，'晨昏劳素手'写用，'旧痕斜'写痕；四项范围均有涉及，且未越出梳子本身。\", \"evidence\": \"半月齿雕花，\"}], \"allusion\": {\"source_id\": null, \"anchor_ids\": [], \"supported\": false, \"integration\": \"not_used\", \"source_quote\": \"\", \"relation\": \"无用典。\", \"compression\": \"无。\", \"redundancy\": \"无。\", \"anchors\": []}, \"scores\": {\"expression\": 2, \"progression\": 1, \"diction\": 2, \"allusion\": 0}, \"problem\": \"形、声、用、痕四项基本是逐句平列，缺少相互推进；'晨昏劳素手'较泛，'欲理旧痕斜'的'欲'与前面已发生的'入鬓''劳素手'之间稍显跳跃，像是另起一意而未充分接住。\", \"suggestion\": \"可保留'半月''沙沙''旧痕'这些具体锚点，但让后两句从动作自然转向对旧痕的处理或感受，减少四项并列的清单感。\", \"decision\": \"revise\", \"parallelism\": \"not_applicable\", \"evidence\": [\"半月齿雕花，\", \"沙沙入鬓华。\", \"晨昏劳素手，\", \"欲理旧痕斜。\"]}]}",
+    "usage": {
+      "prompt_tokens": 2251,
+      "completion_tokens": 593,
+      "total_tokens": 2844,
+      "prompt_tokens_details": {
+        "cached_tokens": 1920
+      },
+      "prompt_cache_hit_tokens": 1920,
+      "prompt_cache_miss_tokens": 331
+    },
+    "request_settings": {
+      "max_tokens": 14000,
+      "response_format": "json_object",
+      "thinking": "disabled",
+      "temperature": "service_default"
+    },
+    "provider": {
+      "id": "db5cade1-bea9-41d8-81b7-0b6f4b924a56",
+      "model": "deepseek-flash",
+      "created": 1795850316,
+      "started_utc": "2026-11-28T07:18:35.584321+00:00",
+      "base_url": "https://api.deepseek.com"
+    }
+  }
+}

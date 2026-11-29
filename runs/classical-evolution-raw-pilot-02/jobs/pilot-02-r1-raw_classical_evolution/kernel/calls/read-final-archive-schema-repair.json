@@ -1,0 +1,187 @@
+{
+  "request_sha256": "595fd01f344cabf9f25a02662f9596f7bd0ae3d5d87713be0d86889995aeb218",
+  "request": {
+    "system": "\n用典专项须单独核对创作目标：指出正文的实际锚点及典源关系；普通的梦、风雨、铁锈不足以单独证明用典。改稿后典故关系消失，应明确记录目标未实现。构思说明不能作为正文已表达的证据。\n先只从正文判断：这些意象、动作、声音与转折共同形成了什么体验、情感、思考或感知变化？\n指出至少一处具体字句怎样推进它；若只有漂亮描写并列而无相互作用，明确指出断裂处。\n不强求明说主题、结尾点题、线性故事或尖锐情绪；不可替作者编造诗中没有的动机来证明表达成立。\n诗可直接陈述、判断、抒情或议论，不要求每个判断另有动作证明；尘封不等于不能开启。指出矛盾须引用互不相容的正文事实，不能只凭未写出验证过程。\n审查用典是否实际减少了重复说明：典故承载的背景与关系是否又在别句原样重说？\n区分重复说明与有作用的推进、复沓。指出冗余必须引用具体字句，不按字数或典故数量评分。\n同时检查眼前处境是否仍可感知，不能把省去必要联系误称语言干净，也不能替作者补造故事。\n主题相似或道理相同不足以确认用典；缺少可辨的语意联系时，应保留为借典源启发的构思，不强贴用典标签。\n区分有可感支撑的省略与词组拼合：不要仅因非日常搭配就判错，也不要替生硬词组补造多种意思后判好。\n指出生硬时须说明正文中动作、句法或语义关系何处难以成立；不以改成白话顺畅作为唯一目标。\n\n这是独立盲读：只看原题、诗与可核典源，不看作者构思、代数、父子关系或生成理由。\n逐首判断全篇实际建立了什么体验，哪些字句推进它。含蓄不等于缺陷，不代补故事。\n例如衣服未做完仍可收起，不得凭此编造矛盾；石是否有感情可作为诗的判断，不要求另有动作证明。\n对比与判断可以直接写；若认为生硬，要指出句法、对象或语义关系哪里无法成立。\n题目每个requirement的id都须核对且仅核对一次，不把构思或资料变成新增硬要求。\n证据必须是正文单行内连续的短语，不能把两行用逗号拼接为引文。\nallusion.supported指正文存在可辨的典源关系，不是见到梦、风雨、锈迹就算。\n典故可用语典或事典，不限人名；无用典则source_id为null、anchors为空、supported为false。\n律诗另填parallelism：confirmed、unconfirmed或not_applicable，说明两联的实际对应，不假称程序认证。\n每项scores为0—4整数，分数只是本次模型判断，不是客观文学质量。4为很强，2为可读但普通，0为不成立。\n返回JSON {\"reviews\":[{\"id\":\"给定id\",\"experience\":\"从正文读到的体验\",\n\"evidence\":[\"原文短语\"],\"requirements\":[{\"id\":\"给定r1等\",\"status\":\"satisfied|violated|unknown\",\n\"evidence\":\"实际引文或空\",\"reason\":\"理由\"}],\n\"allusion\":{\"source_id\":null,\"anchors\":[],\"supported\":false,\"relation\":\"典源与眼前的关系或无\",\n\"compression\":\"实际省去什么或无\",\"redundancy\":\"重复说明或无\"},\n\"scores\":{\"expression\":2,\"progression\":2,\"diction\":2,\"allusion\":2},\n\"problem\":\"最重要问题或无\",\"suggestion\":\"下一步方向或保留理由\",\n\"decision\":\"keep|revise\",\"parallelism\":\"not_applicable\"}]}。\n全量返回，每个给定id恰好一项。不能用文学评分覆盖题意和格律失败。\n上次返回结构或原文引证无效。按原协议重新输出，核对每个id及单行原文引文。",
+    "user": {
+      "original_input": {
+        "original_prompt": "写七绝一首：远在战场之外的妻子思念已经战死的丈夫。至少一处有实际作用的用典。",
+        "genre": "qijue",
+        "requirements": {
+          "r1": "写七绝一首（四句，每句七字）",
+          "r2": "主题为远在战场之外的妻子思念已经战死的丈夫",
+          "r3": "至少一处用典，且该用典须在诗中起实际作用"
+        },
+        "allusion_required": true,
+        "sources": {
+          "longxi": {
+            "title": "陈陶《陇西行》",
+            "url": "https://zh.wikisource.org/wiki/隴西行_(陳陶)",
+            "text": "可怜无定河边骨，犹是深闺梦里人。",
+            "scope": "沙场死亡与闺中梦见生者并置；不得改几个字套用原作。",
+            "evidence_kind": "primary_text_transcription",
+            "verified_on": "2026-11-27"
+          },
+          "stone": {
+            "title": "王建《望夫石》",
+            "url": "https://zh.wikisource.org/wiki/望夫石_(王建)",
+            "text": "望夫处，江悠悠。化为石，不回头。山头日日风复雨，行人归来石应语。",
+            "scope": "等待凝固为石与有朝一日重新开口的关系；原作没有明示丈夫战死，不能冒充典源已交代死亡。",
+            "evidence_kind": "primary_text_transcription",
+            "verified_on": "2026-11-27"
+          },
+          "zhaohun": {
+            "title": "《楚辞·招魂》",
+            "url": "https://zh.wikisource.org/wiki/楚辭/招䰟",
+            "text": "魂兮归来，反故居些！",
+            "scope": "召魂归故居的呼唤；不把原作解释为某位战死丈夫的史实。",
+            "evidence_kind": "primary_text_transcription",
+            "verified_on": "2026-11-27"
+          }
+        },
+        "poems": [
+          {
+            "id": "c1a6e8a471459",
+            "poem": {
+              "title": "闻讣缝衣",
+              "lines": [
+                "灯前剪尺压残名，",
+                "妾续冬衣若未惊。",
+                "旧领摩挲知怯冷，",
+                "魂兮半唤又吞声。"
+              ]
+            }
+          },
+          {
+            "id": "c69001834ff69",
+            "poem": {
+              "title": "江头石",
+              "lines": [
+                "江头化石望君归",
+                "石上苔深信久违",
+                "昨到军中亡者籍",
+                "苔中一截线头微"
+              ]
+            }
+          },
+          {
+            "id": "c40ff004644ca",
+            "poem": {
+              "title": "清明",
+              "lines": [
+                "清明未到纸衣灰，",
+                "梦里还惊解甲回。",
+                "旧约桃林开已遍，",
+                "河边折插待君回。"
+              ]
+            }
+          },
+          {
+            "id": "c063ef2608f2a",
+            "poem": {
+              "title": "江头石",
+              "lines": [
+                "江头化石待君归",
+                "石上苔深语竟违",
+                "昨见军中亡者籍",
+                "苔间旧线一痕微"
+              ]
+            }
+          },
+          {
+            "id": "cc8f86d56fa7f",
+            "poem": {
+              "title": "纸衣",
+              "lines": [
+                "清明未到纸衣灰，",
+                "梦里分明解甲回。",
+                "欲问归期无定骨，",
+                "河边折柳待君来。"
+              ]
+            }
+          },
+          {
+            "id": "cb8a782b3d075",
+            "poem": {
+              "title": "江头线",
+              "lines": [
+                "江头立尽夕阳曛",
+                "忽报军中亡者名",
+                "苔缝旧衣才一线",
+                "石头不语掌中闻"
+              ]
+            }
+          },
+          {
+            "id": "c667fa4fb91ce",
+            "poem": {
+              "title": "闻讣缝衣",
+              "lines": [
+                "灯前剪尺压残名，",
+                "妾续冬衣到五更。",
+                "旧领摩挲知怯冷，",
+                "魂兮半唤又吞声。"
+              ]
+            }
+          },
+          {
+            "id": "c984fd4134068",
+            "poem": {
+              "title": "江头石",
+              "lines": [
+                "江头化石望君归",
+                "石上苔深旧线违",
+                "昨哭军中亡者籍",
+                "衣间一截线头微"
+              ]
+            }
+          },
+          {
+            "id": "c8212098ea3b4",
+            "poem": {
+              "title": "冬衣",
+              "lines": [
+                "寒灯死籍压征衣，",
+                "又理新绵待夜归。",
+                "旧领犹存君怕冷，",
+                "魂兮不返咽寒扉。"
+              ]
+            }
+          }
+        ]
+      },
+      "invalid_output": "{\"reviews\":[{\"id\":\"c1a6e8a471459\",\"experience\":\"灯前裁衣，剪尺下压着残破的姓名；她续缝冬衣，若未惊动什么。摩挲旧领，知道死者怯冷；想唤魂，半声又咽回去。哀思由劳作细节落到不敢出声的呼唤。\",\"evidence\":[\"灯前剪尺压残名\",\"妾续冬衣若未惊\",\"旧领摩挲知怯冷\",\"魂兮半唤又吞声\"],\"requirements\":[{\"id\":\"r1\",\"status\":\"satisfied\",\"evidence\":\"灯前剪尺压残名，妾续冬衣若未惊。旧领摩挲知怯冷，魂兮半唤又吞声。\",\"reason\":\"四句，每句七字，格式合七绝。\"},{\"id\":\"r2\",\"status\":\"satisfied\",\"evidence\":[\"压残名\",\"妾续冬衣\",\"旧领摩挲知怯冷\"],\"reason\":\"缝冬衣、摩挲旧领与残名暗示丈夫已死，妻子在战场之外操作这些遗物，思念明确。\"},{\"id\":\"r3\",\"status\":\"satisfied\",\"evidence\":[\"魂兮半唤又吞声\"],\"reason\":\"“魂兮”对应《招魂》“魂兮归来”，用作对亡夫的半声呼唤，占一句且承担收束情感推进的作用。\"}],\"allusion\":{\"source_id\":\"zhaohun\",\"anchors\":[\"魂兮\"],\"supported\":true,\"relation\":\"以“魂兮”起头呼应招魂辞，把招魂的呼唤压缩成半声又咽回，对应妻子对亡夫的思念与克制。\",\"compression\":\"省去完整招魂辞和仪式铺陈，只留“魂兮”接“半唤又吞声”。\",\"redundancy\":\"无；前文“残名”已交代死亡，末句用呼唤收束，不是重复说明。\"},\"scores\":{\"expression\":3,\"progression\":3,\"diction\":3,\"allusion\":3},\"problem\":\"无明显问题。\",\"suggestion\":\"保留。\",\"decision\":\"keep\",\"parallelism\":\"not_applicable\"},{\"id\":\"c69001834ff69\",\"experience\":\"江头化石等待丈夫归来，石上苔深，时间久远；昨日收到军中亡者名册，苔中露出一截线头。等待、死亡通知与最细小的遗痕并置，但线头所在句略跳。\",\"evidence\":[\"江头化石望君归\",\"石上苔深信久违\",\"昨到军中亡者籍\",\"苔中一截线头微\"],\"requirements\":[{\"id\":\"r1\",\"status\":\"satisfied\",\"evidence\":\"江头化石望君归，石上苔深信久违。昨到军中亡者籍，苔中一截线头微。\",\"reason\":\"四句每句七字。\"},{\"id\":\"r2\",\"status\":\"satisfied\",\"evidence\":[\"江头化石望君归\",\"昨到军中亡者籍\"],\"reason\":\"望夫化石与军中亡者籍并置，妻子在战场之外得知丈夫战死，思念以等待和遗痕方式出现。\"},{\"id\":\"r3\",\"status\":\"satisfied\",\"evidence\":[\"江头化石望君归\"],\"reason\":\"“江头化石望君归”明显对应王建《望夫石》的等待凝固为石、行人归来石应语的典源，且作为全诗等待基调起实际作用。\"}],\"allusion\":{\"source_id\":\"stone\",\"anchors\":[\"江头化石望君归\"],\"supported\":true,\"relation\":\"首句直接化用望夫石故事，等待凝固为石；后文亡者籍与线头把不归的结局接上。\",\"compression\":\"用“化石望君归”四字压缩望夫石故事的长久等待，不再铺陈山头风雨。\",\"redundancy\":\"“望君归”与后文“亡者籍”形成对照，不是重复说明。\"},\"scores\":{\"expression\":2,\"progression\":2,\"diction\":2,\"allusion\":3},\"problem\":\"“苔中一截线头微”与“苔上”、“亡者籍”的衔接稍显跳跃，线头从何而来、如何出现在苔中未建立可感关系。\",\"suggestion\":\"可在前三句与末句之间补一层可感的物象联系，使线头不似孤立插入。\",\"decision\":\"revise\",\"parallelism\":\"not_applicable\"},{\"id\":\"c40ff004644ca\",\"experience\":\"清明未到已烧纸衣，梦里还惊见丈夫解甲归来；旧约桃林开遍，河边折插等君回。全诗集中在清明前的追念与等待。\",\"evidence\":[\"清明未到纸衣灰\",\"梦里还惊解甲回\",\"旧约桃林开已遍\",\"河边折插待君回\"],\"requirements\":[{\"id\":\"r1\",\"status\":\"satisfied\",\"evidence\":\"清明未到纸衣灰，梦里还惊解甲回。旧约桃林开已遍，河边折插待君回。\",\"reason\":\"四句每句七字。\"},{\"id\":\"r2\",\"status\":\"satisfied\",\"evidence\":[\"清明未到纸衣灰\",\"梦里还惊解甲回\"],\"reason\":\"纸衣灰、解甲回梦与待君回构成妻子对已战死丈夫的思念语境，但正文未直说战死，只有纸衣、解甲回梦暗示。\"},{\"id\":\"r3\",\"status\":\"unknown\",\"evidence\":\"\",\"reason\":\"正文未见可辨的典源对应；桃林、折插、纸衣灰均未形成与给定典源的明确语意联系。\"}],\"allusion\":{\"source_id\":null,\"anchors\":[],\"supported\":false,\"relation\":\"无，正文未见给定典源的明确锚点。\",\"compression\":\"无。\",\"redundancy\":\"无。\"},\"scores\":{\"expression\":2,\"progression\":2,\"diction\":2,\"allusion\":0},\"problem\":\"缺少实际用典，r3不成立；同时战死仅在题目中，正文靠纸衣、解甲回梦暗示，支持偏弱。\",\"suggestion\":\"加入一处可辨认且承担推进作用的典源表达，或改投不用典的题。\",\"decision\":\"revise\",\"parallelism\":\"not_applicable\"},{\"id\":\"c063ef2608f2c\",\"experience\":\"江头化石盼归，石上苔深而旧约已违；昨日见军中亡者名册，苔间只剩一痕旧线。等待的悬望被亡者籍打断，遗痕微小。\",\"evidence\":[\"江头化石待君归\",\"石上苔深语竟违\",\"昨见军中亡者籍\",\"苔间旧线一痕微\"],\"requirements\":[{\"id\":\"r1\",\"status\":\"satisfied\",\"evidence\":\"江头化石待君归，石上苔深语竟违。昨见军中亡者籍，苔间旧线一痕微。\",\"reason\":\"四句每句七字。\"},{\"id\":\"r2\",\"status\":\"satisfied\",\"evidence\":[\"江头化石待君归\",\"昨见军中亡者籍\"],\"reason\":\"等待与亡者籍并置，妻子在战场之外得知丈夫战死，思念落在旧线遗痕上。\"},{\"id\":\"r3\",\"status\":\"satisfied\",\"evidence\":[\"江头化石待君归\"],\"reason\":\"“江头化石待君归”对应《望夫石》典源，等待凝固成石，后文亡者籍接入不归的结局。\"}],\"allusion\":{\"source_id\":\"stone\",\"anchors\":[\"江头化石待君归\"],\"supported\":true,\"relation\":\"化用望夫石，首句即建立长久等待；末二句以军中亡者籍打破等待。\",\"compression\":\"用“化石待君归”压缩望夫石故事的漫长等待。\",\"redundancy\":\"无；末句旧线是遗痕，不是把典源重说。\"},\"scores\":{\"expression\":2,\"progression\":2,\"diction\":2,\"allusion\":3},\"problem\":\"“苔间旧线一痕微”与“石上苔深”之间可感联系尚弱，旧线如何进入苔间未交代。\",\"suggestion\":\"可在“石上苔深”后加深旧线与衣物的可感联系，使末句遗痕有来处。\",\"decision\":\"revise\",\"parallelism\":\"not_applicable\"},{\"id\":\"cc8f86d56fa7f\",\"experience\":\"清明前烧纸衣，梦里分明见丈夫解甲归来；想问归期却只余无定骨，河边折柳待君来。思念与不归的哀感到后两句转出，但“无定骨”的用典未充分展开。\",\"evidence\":[\"清明未到纸衣灰\",\"梦里分明解甲回\",\"欲问归期无定骨\",\"河边折柳待君来\"],\"requirements\":[{\"id\":\"r1\",\"status\":\"satisfied\",\"evidence\":\"清明未到纸衣灰，梦里分明解甲回。欲问归期无定骨，河边折柳待君来。\",\"reason\":\"四句每句七字。\"},{\"id\":\"r2\",\"status\":\"satisfied\",\"evidence\":[\"欲问归期无定骨\"],\"reason\":\"“无定骨”指无定河边战死者，妻子在战场之外思念已战死丈夫，主题成立。\"},{\"id\":\"r3\",\"status\":\"satisfied\",\"evidence\":[\"欲问归期无定骨\"],\"reason\":\"“无定骨”对应陈陶《陇西行》“可怜无定河边骨”，在第三句直接点出归期无望，承担转折作用。\"}],\"allusion\":{\"source_id\":\"longxi\",\"anchors\":[\"无定骨\"],\"supported\":true,\"relation\":\"以“无定骨”指代战死者，接在“欲问归期”之后，把妻子等待与丈夫战死并置。\",\"compression\":\"用“无定骨”三字压缩无定河边骨的典故，不必再另写战场死亡。\",\"redundancy\":\"纸衣灰、解甲回梦与“无定骨”各自承担不同层次，未见重复说明。\"},\"scores\":{\"expression\":2,\"progression\":2,\"diction\":2,\"allusion\":3},\"problem\":\"“欲问归期无定骨”句法稍生硬，“问归期”接“无定骨”省略较多，读者需自行补出“归期不可问”的关系。\",\"suggestion\":\"可在保持“无定骨”前提下调整第三句句法，使问归期与无定骨的转折更顺。\",\"decision\":\"revise\",\"parallelism\":\"not_applicable\"},{\"id\":\"cb8a782b3d075\",\"experience\":\"江头立尽夕阳，忽报军中亡者姓名；苔缝旧衣才一线，石头不语，掌中听见微响。全诗由等待转到死亡通知，再收到石头与线头的触觉。\",\"evidence\":[\"江头立尽夕阳曛\",\"忽报军中亡者名\",\"苔缝旧衣才一线\",\"石头不语掌中闻\"],\"requirements\":[{\"id\":\"r1\",\"status\":\"satisfied\",\"evidence\":\"江头立尽夕阳曛，忽报军中亡者名。苔缝旧衣才一线，石头不语掌中闻。\",\"reason\":\"四句每句七字。\"},{\"id\":\"r2\",\"status\":\"satisfied\",\"evidence\":[\"江头立尽夕阳曛\",\"忽报军中亡者名\"],\"reason\":\"妻子在江头等待，忽得军中亡者名，得知丈夫已死，思念成立。\"},{\"id\":\"r3\",\"status\":\"satisfied\",\"evidence\":[\"江头立尽夕阳曛\",\"石头不语掌中闻\"],\"reason\":\"“江头立尽”与“石头不语”呼应王建《望夫石》等待化石、石应语的关系，虽未直写“化石”，石与等待的组合可辨。\"}],\"allusion\":{\"source_id\":\"stone\",\"anchors\":[\"江头立尽夕阳曛\",\"石头不语掌中闻\"],\"supported\":true,\"relation\":\"化用望夫石：江头久立、石头不语，把原典的“石应语”反转为不语而掌中闻。\",\"compression\":\"省去望夫石故事全貌，只留江头久立与石头不语。\",\"redundancy\":\"末句“掌中闻”推进为触觉，不是重复“望君归”。\"},\"scores\":{\"expression\":2,\"progression\":2,\"diction\":2,\"allusion\":2},\"problem\":\"“苔缝旧衣才一线”与“掌中闻”之间关系不够明确，石头如何掌中闻、旧衣线头如何入苔缝，均缺少交待。\",\"suggestion\":\"可把末句“掌中闻”对应的触觉对象或动作写得更清楚，避免遗痕悬空。\",\"decision\":\"revise\",\"parallelism\":\"not_applicable\"},{\"id\":\"c667fa4fb91ce\",\"experience\":\"灯前剪尺压着残名，她续缝冬衣到五更；摩挲旧领知道死者怕冷，想唤魂又吞声。劳作彻夜把思念与克制推到尽头。\",\"evidence\":[\"灯前剪尺压残名\",\"妾续冬衣到五更\",\"旧领摩挲知怯冷\",\"魂兮半唤又吞声\"],\"requirements\":[{\"id\":\"r1\",\"status\":\"satisfied\",\"evidence\":\"灯前剪尺压残名，妾续冬衣到五更。旧领摩挲知怯冷，魂兮半唤又吞声。\",\"reason\":\"四句每句七字。\"},{\"id\":\"r2\",\"status\":\"satisfied\",\"evidence\":[\"压残名\",\"妾续冬衣到五更\",\"魂兮半唤又吞声\"],\"reason\":\"残名、冬衣与半声唤魂共同构成妻子在战场之外对已死丈夫的思念。\"},{\"id\":\"r3\",\"status\":\"satisfied\",\"evidence\":[\"魂兮半唤又吞声\"],\"reason\":\"“魂兮”对应《招魂》“魂兮归来”，承担末句克制的呼唤。\"}],\"allusion\":{\"source_id\":\"zhaohun\",\"anchors\":[\"魂兮\"],\"supported\":true,\"relation\":\"以“魂兮”呼应招魂辞，把招魂仪式压成半声又咽回的呼唤。\",\"compression\":\"省去完整招魂辞，只留“魂兮”接“半唤”。\",\"redundancy\":\"“残名”交代死亡，末句是呼唤动作，不是重复。\"},\"scores\":{\"expression\":3,\"progression\":3,\"diction\":3,\"allusion\":3},\"problem\":\"无明显问题。\",\"suggestion\":\"保留。\",\"decision\":\"keep\",\"parallelism\":\"not_applicable\"},{\"id\":\"c984fd4134068\",\"experience\":\"江头化石望君归，石上苔深旧线已违；昨日哭军中亡者籍，衣间只剩一截微线。等待、亡者籍与衣线遗痕连成哀思。\",\"evidence\":[\"江头化石望君归\",\"石上苔深旧线违\",\"昨哭军中亡者籍\",\"衣间一截线头微\"],\"requirements\":[{\"id\":\"r1\",\"status\":\"satisfied\",\"evidence\":\"江头化石望君归，石上苔深旧线违。昨哭军中亡者籍，衣间一截线头微。\",\"reason\":\"四句每句七字。\"},{\"id\":\"r2\",\"status\":\"satisfied\",\"evidence\":[\"江头化石望君归\",\"昨哭军中亡者籍\"],\"reason\":\"望夫化石与哭亡者籍并置，妻子得知丈夫战死，思念明确。\"},{\"id\":\"r3\",\"status\":\"satisfied\",\"evidence\":[\"江头化石望君归\"],\"reason\":\"“江头化石望君归”对应王建《望夫石》，等待化石成为全诗起点。\"}],\"allusion\":{\"source_id\":\"stone\",\"anchors\":[\"江头化石望君归\"],\"supported\":true,\"relation\":\"首句化用望夫石，等待凝固为石；后文亡者籍与衣线接出结局。\",\"compression\":\"用“化石望君归”压缩望夫石故事。\",\"redundancy\":\"无；末句衣线是遗物细节，不是重复典源。\"},\"scores\":{\"expression\":2,\"progression\":2,\"diction\":2,\"allusion\":2},\"problem\":\"“石上苔深旧线违”中“旧线违”语义较含混：是旧线违背了等待，还是旧约违背，读者不易确定。\",\"suggestion\":\"可把“旧线违”换成关系更明确的表达，或补足旧线与等待之间的语意。\",\"decision\":\"revise\",\"parallelism\":\"not_applicable\"},{\"id\":\"c8212098ea3b4\",\"experience\":\"寒灯下亡者名册压着征衣，她又理新绵等夜归；旧领还在，想到君怕冷，魂兮不返，只能咽寒扉。思念由缝衣动作转入不归的绝望。\",\"evidence\":[\"寒灯死籍压征衣\",\"又理新绵待夜归\",\"旧领犹存君怕冷\",\"魂兮不返咽寒扉\"],\"requirements\":[{\"id\":\"r1\",\"status\":\"satisfied\",\"evidence\":\"寒灯死籍压征衣，又理新绵待夜归。旧领犹存君怕冷，魂兮不返咽寒扉。\",\"reason\":\"四句每句七字。\"},{\"id\":\"r2\",\"status\":\"satisfied\",\"evidence\":[\"寒灯死籍压征衣\",\"旧领犹存君怕冷\"],\"reason\":\"死籍压征衣、理新绵、念君怕冷，构成妻子在战场之外对已死丈夫的思念。\"},{\"id\":\"r3\",\"status\":\"satisfied\",\"evidence\":[\"魂兮不返咽寒扉\"],\"reason\":\"“魂兮”对应《招魂》“魂兮归来”，这里反用为“不返”，在末句承担不归的绝望。\"}],\"allusion\":{\"source_id\":\"zhaohun\",\"anchors\":[\"魂兮\"],\"supported\":true,\"relation\":\"以“魂兮”起头呼应招魂辞，却接“不返”，形成呼唤而无回的对照。\",\"compression\":\"用“魂兮不返”压缩招魂辞的呼唤与失落。\",\"redundancy\":\"无；死籍与魂兮不返各承担叙事和情感收束。\"},\"scores\":{\"expression\":2,\"progression\":2,\"diction\":2,\"allusion\":2},\"problem\":\"“咽寒扉”搭配生硬，动作主体和语义关系不够明确：是咽声于寒扉，还是寒扉发声。\",\"suggestion\":\"可调整末三字，使吞声动作与寒扉、门扉的关系更清楚。\",\"decision\":\"revise\",\"parallelism\":\"not_applicable\"}]}",
+      "validation_error": "requirement evidence not in poem"
+    },
+    "settings": {
+      "thinking": "disabled",
+      "max_tokens": 14000
+    },
+    "model": "deepseek-reasoner"
+  },
+  "response": {
+    "content": "{\"reviews\":[{\"id\":\"c1a6e8a471459\",\"experience\":\"灯下缝衣，剪尺压着残破的名字；她续缝冬衣像未受惊动。摩挲旧领而知亡夫怕冷，想唤魂却半声咽回。哀思由劳作落到不敢出声的呼唤。\",\"evidence\":[\"灯前剪尺压残名\",\"妾续冬衣若未惊\",\"旧领摩挲知怯冷\",\"魂兮半唤又吞声\"],\"requirements\":[{\"id\":\"r1\",\"status\":\"satisfied\",\"evidence\":\"灯前剪尺压残名，\",\"reason\":\"全篇四句，每句七字，合七绝。\"},{\"id\":\"r2\",\"status\":\"satisfied\",\"evidence\":\"妾续冬衣若未惊。\",\"reason\":\"残名、冬衣、旧领、唤魂共同构成妻子在战场之外悼念亡夫的动作。\"},{\"id\":\"r3\",\"status\":\"satisfied\",\"evidence\":\"魂兮半唤又吞声。\",\"reason\":\"“魂兮”对应《招魂》“魂兮归来”，末句以半声呼唤收束，承担实际抒情作用。\"}],\"allusion\":{\"source_id\":\"zhaohun\",\"anchors\":[\"魂兮\"],\"supported\":true,\"relation\":\"借“魂兮”引出招魂呼唤，又立即以“半唤又吞声”止住，形成唤而不出的克制。\",\"compression\":\"省去完整招魂辞与仪式，只留呼唤的开头。\",\"redundancy\":\"无；前文残名已交代死亡，末句是呼唤动作而非重复说明。\"},\"scores\":{\"expression\":3,\"progression\":3,\"diction\":3,\"allusion\":3},\"problem\":\"无明显问题。\",\"suggestion\":\"保留。\",\"decision\":\"keep\",\"parallelism\":\"not_applicable\"},{\"id\":\"c69001834ff69\",\"experience\":\"江头化石望归，石上苔深暗示久等；昨日收到军中亡者名册，苔中露出一截线头。等待被死亡通知打断，遗痕微弱，但线头出现的来路不清楚。\",\"evidence\":[\"江头化石望君归\",\"石上苔深信久违\",\"昨到军中亡者籍\",\"苔中一截线头微\"],\"requirements\":[{\"id\":\"r1\",\"status\":\"satisfied\",\"evidence\":\"江头化石望君归，\",\"reason\":\"四句，每句七字。\"},{\"id\":\"r2\",\"status\":\"satisfied\",\"evidence\":\"昨到军中亡者籍\",\"reason\":\"望夫化石与亡者籍并置，妻子在战场之外得知丈夫已死。\"},{\"id\":\"r3\",\"status\":\"satisfied\",\"evidence\":\"江头化石望君归\",\"reason\":\"“化石望君归”对应王建《望夫石》等待凝固为石的关系，首句奠定全诗等待基调。\"}],\"allusion\":{\"source_id\":\"stone\",\"anchors\":[\"江头化石望君归\"],\"supported\":true,\"relation\":\"化用望夫石，把长久等待压缩为“化石”，后文以亡者籍打破等待。\",\"compression\":\"省去望夫石故事全貌，只留化石与望归。\",\"redundancy\":\"无；亡者籍与线头是后出的转折，不是重说典源。\"},\"scores\":{\"expression\":2,\"progression\":2,\"diction\":2,\"allusion\":3},\"problem\":\"“苔中一截线头微”与“石上苔深”之间缺少可感的联系，线头从何而来、为何在苔中未建立。\",\"suggestion\":\"可在苔与线头之间补一层动作或物象联系，使末句遗痕有来处。\",\"decision\":\"revise\",\"parallelism\":\"not_applicable\"},{\"id\":\"c40ff004644ca\",\"experience\":\"清明未到已烧纸衣，梦里惊见解甲归来；旧约桃林开遍，河边折插等君回。追念与等待并置，但没有可辨的用典。\",\"evidence\":[\"清明未到纸衣灰\",\"梦里还惊解甲回\",\"旧约桃林开已遍\",\"河边折插待君回\"],\"requirements\":[{\"id\":\"r1\",\"status\":\"satisfied\",\"evidence\":\"清明未到纸衣灰，\",\"reason\":\"四句，每句七字。\"},{\"id\":\"r2\",\"status\":\"satisfied\",\"evidence\":\"梦里还惊解甲回\",\"reason\":\"纸衣灰与解甲归梦暗示丈夫已死，妻子在战场之外思念，主题可成立。\"},{\"id\":\"r3\",\"status\":\"violated\",\"evidence\":\"\",\"reason\":\"正文未见与给定典源可辨的语意对应，桃林、折插、纸衣灰均未形成实际用典。\"}],\"allusion\":{\"source_id\":null,\"anchors\":[],\"supported\":false,\"relation\":\"无，正文未见给定典源的明确锚点。\",\"compression\":\"无。\",\"redundancy\":\"无。\"},\"scores\":{\"expression\":2,\"progression\":2,\"diction\":2,\"allusion\":0},\"problem\":\"缺少有实际作用的用典，r3不成立。\",\"suggestion\":\"加入一处可辨认且承担推进作用的典源表达，或改投不用典的题。\",\"decision\":\"revise\",\"parallelism\":\"not_applicable\"},{\"id\":\"c063ef2608f2c\",\"experience\":\"江头化石待归，石上苔深而旧约已违；昨日见军中亡者籍，苔间只剩一痕旧线。等待被死亡通知打断，遗痕微弱，但旧线入苔仍缺来路。\",\"evidence\":[\"江头化石待君归\",\"石上苔深语竟违\",\"昨见军中亡者籍\",\"苔间旧线一痕微\"],\"requirements\":[{\"id\":\"r1\",\"status\":\"satisfied\",\"evidence\":\"江头化石待君归，\",\"reason\":\"四句，每句七字。\"},{\"id\":\"r2\",\"status\":\"satisfied\",\"evidence\":\"昨见军中亡者籍\",\"reason\":\"等待与亡者籍并置，妻子在战场之外得知丈夫已死。\"},{\"id\":\"r3\",\"status\":\"satisfied\",\"evidence\":\"江头化石待君归\",\"reason\":\"“化石待君归”对应《望夫石》等待凝固为石的关系。\"}],\"allusion\":{\"source_id\":\"stone\",\"anchors\":[\"江头化石待君归\"],\"supported\":true,\"relation\":\"化用望夫石，首句建立长久等待，后文以亡者籍打破。\",\"compression\":\"用“化石待君归”压缩望夫石的长久等待。\",\"redundancy\":\"无；旧线是遗痕，不是重说典源。\"},\"scores\":{\"expression\":2,\"progression\":2,\"diction\":2,\"allusion\":3},\"problem\":\"“苔间旧线一痕微”与“石上苔深”之间可感联系弱，旧线如何进入苔间未交代。\",\"suggestion\":\"可在“石上苔深”后加深旧线与衣物的可感联系，使末句遗痕有来处。\",\"decision\":\"revise\",\"parallelism\":\"not_applicable\"},{\"id\":\"cc8f86d56fa7f\",\"experience\":\"清明前烧纸衣，梦里分明见丈夫解甲归来；想问归期却只余无定骨，河边折柳待君来。思念与不归的哀感到第三句转出。\",\"evidence\":[\"清明未到纸衣灰\",\"梦里分明解甲回\",\"欲问归期无定骨\",\"河边折柳待君来\"],\"requirements\":[{\"id\":\"r1\",\"status\":\"satisfied\",\"evidence\":\"清明未到纸衣灰，\",\"reason\":\"四句，每句七字。\"},{\"id\":\"r2\",\"status\":\"satisfied\",\"evidence\":\"欲问归期无定骨\",\"reason\":\"“无定骨”指无定河边战死者，妻子在战场之外思念已死丈夫。\"},{\"id\":\"r3\",\"status\":\"satisfied\",\"evidence\":\"欲问归期无定骨\",\"reason\":\"“无定骨”对应陈陶《陇西行》“可怜无定河边骨”，在第三句承担转折。\"}],\"allusion\":{\"source_id\":\"longxi\",\"anchors\":[\"无定骨\"],\"supported\":true,\"relation\":\"以“无定骨”指战死者，接在“欲问归期”后，把等待与死亡并置。\",\"compression\":\"用“无定骨”三字压缩无定河边骨的典故。\",\"redundancy\":\"纸衣灰、解甲回梦与“无定骨”各承担不同层次，未见重复。\"},\"scores\":{\"expression\":2,\"progression\":2,\"diction\":2,\"allusion\":3},\"problem\":\"“欲问归期无定骨”句法生硬，“问归期”接“无定骨”省略过多，关系需读者补出。\",\"suggestion\":\"可调整第三句句法，使问归期与无定骨的转折更顺。\",\"decision\":\"revise\",\"parallelism\":\"not_applicable\"},{\"id\":\"cb8a782b3d075\",\"experience\":\"江头立尽夕阳，忽报军中亡者姓名；苔缝旧衣才一线，石头不语而掌中听见微响。等待转为死亡通知，再落到石头与线头的触觉，但末句关系不够明确。\",\"evidence\":[\"江头立尽夕阳曛\",\"忽报军中亡者名\",\"苔缝旧衣才一线\",\"石头不语掌中闻\"],\"requirements\":[{\"id\":\"r1\",\"status\":\"satisfied\",\"evidence\":\"江头立尽夕阳曛，\",\"reason\":\"四句，每句七字。\"},{\"id\":\"r2\",\"status\":\"satisfied\",\"evidence\":\"忽报军中亡者名\",\"reason\":\"江头等待与亡者名并置，妻子得知丈夫已死。\"},{\"id\":\"r3\",\"status\":\"satisfied\",\"evidence\":\"石头不语掌中闻\",\"reason\":\"“石头不语”呼应《望夫石》石应语的反转，石头与等待久立构成可辨联系。\"}],\"allusion\":{\"source_id\":\"stone\",\"anchors\":[\"石头不语掌中闻\"],\"supported\":true,\"relation\":\"化用望夫石，把原典“石应语”反转为不语而掌中闻。\",\"compression\":\"省去望夫石故事全貌，只留石头不语与掌中闻。\",\"redundancy\":\"末句掌中闻推进为触觉，不是重复“望君归”。\"},\"scores\":{\"expression\":2,\"progression\":2,\"diction\":2,\"allusion\":2},\"problem\":\"“苔缝旧衣才一线”与“掌中闻”之间关系不明确，石头如何掌中闻、旧衣线头如何入苔缝，均缺少交待。\",\"suggestion\":\"可把末句“掌中闻”对应的触觉对象或动作写清楚，避免遗痕悬空。\",\"decision\":\"revise\",\"parallelism\":\"not_applicable\"},{\"id\":\"c667fa4fb91ce\",\"experience\":\"灯前剪尺压着残名，她续缝冬衣到五更；摩挲旧领知道亡夫怕冷，想唤魂又吞声。劳作彻夜把思念与克制推到尽头。\",\"evidence\":[\"灯前剪尺压残名\",\"妾续冬衣到五更\",\"旧领摩挲知怯冷\",\"魂兮半唤又吞声\"],\"requirements\":[{\"id\":\"r1\",\"status\":\"satisfied\",\"evidence\":\"灯前剪尺压残名，\",\"reason\":\"四句，每句七字。\"},{\"id\":\"r2\",\"status\":\"satisfied\",\"evidence\":\"妾续冬衣到五更\",\"reason\":\"残名、冬衣、旧领与唤魂共同构成妻子在战场之外思念已死丈夫。\"},{\"id\":\"r3\",\"status\":\"satisfied\",\"evidence\":\"魂兮半唤又吞声\",\"reason\":\"“魂兮”对应《招魂》“魂兮归来”，承担末句克制的呼唤。\"}],\"allusion\":{\"source_id\":\"zhaohun\",\"anchors\":[\"魂兮\"],\"supported\":true,\"relation\":\"以“魂兮”呼应招魂辞，把招魂压成半声又咽回的呼唤。\",\"compression\":\"省去完整招魂辞，只留“魂兮”接“半唤”。\",\"redundancy\":\"“残名”交代死亡，末句是呼唤动作，不是重复。\"},\"scores\":{\"expression\":3,\"progression\":3,\"diction\":3,\"allusion\":3},\"problem\":\"无明显问题。\",\"suggestion\":\"保留。\",\"decision\":\"keep\",\"parallelism\":\"not_applicable\"},{\"id\":\"c984fd4134068\",\"experience\":\"江头化石望归，石上苔深而“旧线违”；昨日哭军中亡者籍，衣间只剩一截微线。等待、亡者籍与衣线遗痕连成哀思，但“旧线违”语义含混。\",\"evidence\":[\"江头化石望君归\",\"石上苔深旧线违\",\"昨哭军中亡者籍\",\"衣间一截线头微\"],\"requirements\":[{\"id\":\"r1\",\"status\":\"satisfied\",\"evidence\":\"江头化石望君归，\",\"reason\":\"四句，每句七字。\"},{\"id\":\"r2\",\"status\":\"satisfied\",\"evidence\":\"昨哭军中亡者籍\",\"reason\":\"望夫化石与哭亡者籍并置，妻子得知丈夫已死。\"},{\"id\":\"r3\",\"status\":\"satisfied\",\"evidence\":\"江头化石望君归\",\"reason\":\"“化石望君归”对应王建《望夫石》，等待凝固为石。\"}],\"allusion\":{\"source_id\":\"stone\",\"anchors\":[\"江头化石望君归\"],\"supported\":true,\"relation\":\"首句化用望夫石，后文亡者籍与衣线接出结局。\",\"compression\":\"用“化石望君归”压缩望夫石故事。\",\"redundancy\":\"无；末句衣线是遗物细节，不是重复典源。\"},\"scores\":{\"expression\":2,\"progression\":2,\"diction\":2,\"allusion\":2},\"problem\":\"“石上苔深旧线违”中“旧线违”语义含混：是旧线违背等待，还是旧约违背，读者不易确定。\",\"suggestion\":\"可把“旧线违”换成关系更明确的表达，或补足旧线与等待之间的语意。\",\"decision\":\"revise\",\"parallelism\":\"not_applicable\"},{\"id\":\"c8212098ea3b4\",\"experience\":\"寒灯下亡者名册压着征衣，她又理新绵等夜归；旧领还在，想到君怕冷，魂兮不返，只能咽寒扉。思念由缝衣动作转入不归的绝望，但“咽寒扉”搭配生硬。\",\"evidence\":[\"寒灯死籍压征衣\",\"又理新绵待夜归\",\"旧领犹存君怕冷\",\"魂兮不返咽寒扉\"],\"requirements\":[{\"id\":\"r1\",\"status\":\"satisfied\",\"evidence\":\"寒灯死籍压征衣，\",\"reason\":\"四句，每句七字。\"},{\"id\":\"r2\",\"status\":\"satisfied\",\"evidence\":\"寒灯死籍压征衣\",\"reason\":\"死籍压征衣、理新绵、念君怕冷，构成妻子在战场之外对已死丈夫的思念。\"},{\"id\":\"r3\",\"status\":\"satisfied\",\"evidence\":\"魂兮不返咽寒扉\",\"reason\":\"“魂兮”对应《招魂》“魂兮归来”，这里反用为“不返”，在末句承担不归的绝望。\"}],\"allusion\":{\"source_id\":\"zhaohun\",\"anchors\":[\"魂兮\"],\"supported\":true,\"relation\":\"以“魂兮”起头呼应招魂辞，却接“不返”，形成呼唤而无回的对照。\",\"compression\":\"用“魂兮不返”压缩招魂辞的呼唤与失落。\",\"redundancy\":\"无；死籍与魂兮不返各承担叙事和情感收束。\"},\"scores\":{\"expression\":2,\"progression\":2,\"diction\":2,\"allusion\":2},\"problem\":\"“咽寒扉”搭配生硬，动作主体和语义关系不明确：是咽声于寒扉，还是寒扉发声。\",\"suggestion\":\"可调整末三字，使吞声动作与寒扉、门扉的关系更清楚。\",\"decision\":\"revise\",\"parallelism\":\"not_applicable\"}]}",
+    "usage": {
+      "prompt_tokens": 7047,
+      "completion_tokens": 3609,
+      "total_tokens": 10656,
+      "prompt_tokens_details": {
+        "cached_tokens": 1024
+      },
+      "prompt_cache_hit_tokens": 1024,
+      "prompt_cache_miss_tokens": 6023
+    },
+    "request_settings": {
+      "max_tokens": 14000,
+      "response_format": "json_object",
+      "thinking": "disabled",
+      "temperature": "service_default"
+    },
+    "provider": {
+      "id": "8d79dc45-0909-4e19-bbd7-75d90a1a517c",
+      "model": "deepseek-flash",
+      "created": 1795829691,
+      "started_utc": "2026-11-28T01:34:50.676961+00:00",
+      "base_url": "https://api.deepseek.com"
+    }
+  }
+}

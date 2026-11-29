@@ -1,0 +1,50 @@
+{
+  "request_sha256": "1b2edf21864a1caaf665621d71eaff2abd75b6d5c07094010fa9ac04ccd7ac53",
+  "request": {
+    "system": "只读给定的一首古诗，检查语句是否能自行成立；你没有题目、创作构思或作者解释，不替作者推测想完成什么任务。\n逐句填写reading，辨认词语的实际搭配、动作与对象。允许省略、换主语、比喻、典语和非线性，不以日常白话顺畅为唯一标准，也不要求每句复述身份。\n若能从诗中读出合理关系，应如实保留。若一个词或词组必须靠额外编造事实、改变字义才能接通，要指出具体缺口，不能列出多种猜想后就判已通。\n只评句法语义，不查是否合题、是否准确用典，不评创意高低，不强迫加故事或解释留白。\n返回JSON {\"status\":\"clear|uncertain|broken\",\"reading\":[{\"passage_id\":\"p1\",\"meaning\":\"此句可读出的实际关系，或具体缺口\"}],\"issues\":[{\"passage_id\":\"p1\",\"importance\":\"central|local\",\"problem\":\"具体词语关系问题\"}],\"reason\":\"整体判断依据\"}。\nreading逐句覆盖所有给定编号，issues无问题可为空；central只指影响主要语意的缺口。不要把示意枚举原样返回。",
+    "user": {
+      "title": "忆江南·铜墨盒",
+      "passages": {
+        "p1": "铜沿小，",
+        "p2": "启盖一声轻。",
+        "p3": "蘸笔残膏黏处润，",
+        "p4": "袖边一抹淡痕生，",
+        "p5": "再拭更分明。"
+      }
+    },
+    "settings": {
+      "thinking": "enabled",
+      "max_tokens": 8192
+    },
+    "model": "deepseek-reasoner"
+  },
+  "response": {
+    "content": "{\"status\":\"clear\",\"reading\":[{\"passage_id\":\"p1\",\"meaning\":\"铜墨盒的边沿细小；“铜沿”作主语，“小”说明其形制。\"},{\"passage_id\":\"p2\",\"meaning\":\"打开盒盖时发出轻轻的一声响；“一声轻”即轻响，动作与声音关系可通。\"},{\"passage_id\":\"p3\",\"meaning\":\"用笔蘸取残膏，残膏发黏之处仍显得润泽；“蘸笔”承题省略所蘸之物，残膏为黏润状态的主体。\"},{\"passage_id\":\"p4\",\"meaning\":\"袖边出现一抹淡淡的痕迹；“一抹淡痕”为量词修饰名词，“生”表示痕迹出现。\"},{\"passage_id\":\"p5\",\"meaning\":\"再次擦拭这痕迹，它变得更加分明；擦拭对象承前省略。\"}],\"issues\":[],\"reason\":\"各句均有可成立的词语搭配和承前省略：写铜墨盒开合、蘸膏及袖边淡痕，末句“再拭”承接前句痕迹，句法语义连贯，未见必须改动字义或补造事实才能接通的缺口。\"}",
+    "usage": {
+      "prompt_tokens": 372,
+      "completion_tokens": 5095,
+      "total_tokens": 5467,
+      "prompt_tokens_details": {
+        "cached_tokens": 128
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 4854
+      },
+      "prompt_cache_hit_tokens": 128,
+      "prompt_cache_miss_tokens": 244
+    },
+    "request_settings": {
+      "max_tokens": 8192,
+      "response_format": "json_object",
+      "thinking": "enabled",
+      "temperature": "service_default"
+    },
+    "provider": {
+      "id": "d8c22946-61ce-44cd-bebf-b647278bae5b",
+      "model": "deepseek-flash",
+      "created": 1795857981,
+      "started_utc": "2026-11-28T09:26:19.816180+00:00",
+      "base_url": "https://api.deepseek.com"
+    }
+  }
+}

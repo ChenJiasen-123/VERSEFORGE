@@ -1,0 +1,73 @@
+{
+  "request_sha256": "5c6b6b514abf2be55ac274373b0b555291f11d79d57a9d6bfb40b7cbae9570c4",
+  "request": {
+    "system": "\n用典专项须单独核对创作目标：指出正文的实际锚点及典源关系；普通的梦、风雨、铁锈不足以单独证明用典。改稿后典故关系消失，应明确记录目标未实现。构思说明不能作为正文已表达的证据。\n先只从正文判断：这些意象、动作、声音与转折共同形成了什么体验、情感、思考或感知变化？\n指出至少一处具体字句怎样推进它；若只有漂亮描写并列而无相互作用，明确指出断裂处。\n不强求明说主题、结尾点题、线性故事或尖锐情绪；不可替作者编造诗中没有的动机来证明表达成立。\n诗可直接陈述、判断、抒情或议论，不要求每个判断另有动作证明；尘封不等于不能开启。指出矛盾须引用互不相容的正文事实，不能只凭未写出验证过程。\n审查用典是否实际减少了重复说明：典故承载的背景与关系是否又在别句原样重说？\n区分重复说明与有作用的推进、复沓。指出冗余必须引用具体字句，不按字数或典故数量评分。\n同时检查眼前处境是否仍可感知，不能把省去必要联系误称语言干净，也不能替作者补造故事。\n主题相似或道理相同不足以确认用典；缺少可辨的语意联系时，应保留为借典源启发的构思，不强贴用典标签。\n区分有可感支撑的省略与词组拼合：不要仅因非日常搭配就判错，也不要替生硬词组补造多种意思后判好。\n指出生硬时须说明正文中动作、句法或语义关系何处难以成立；不以改成白话顺畅作为唯一目标。\n\n这是独立盲读：只看原题、诗与可核典源，不看作者构思、代数、父子关系或生成理由。\n逐首判断全篇实际建立了什么体验，哪些字句推进它。含蓄不等于缺陷，不代补故事。\n例如衣服未做完仍可收起，不得凭此编造矛盾；石是否有感情可作为诗的判断，不要求另有动作证明。\n对比与判断可以直接写；若认为生硬，要指出句法、对象或语义关系哪里无法成立。\n题目每个requirement的id都须核对且仅核对一次，不把构思或资料变成新增硬要求。\n证据必须是正文单行内连续的短语，不能把两行用逗号拼接为引文。\nallusion.supported指正文存在可辨的典源关系，不是见到梦、风雨、锈迹就算。\n典故可用语典或事典，不限人名；无用典则source_id为null、anchors为空、supported为false。\n律诗另填parallelism：confirmed、unconfirmed或not_applicable，说明两联的实际对应，不假称程序认证。\n每项scores为0—4整数，分数只是本次模型判断，不是客观文学质量。4为很强，2为可读但普通，0为不成立。\n返回JSON {\"reviews\":[{\"id\":\"给定id\",\"experience\":\"从正文读到的体验\",\n\"evidence\":[\"原文短语\"],\"requirements\":[{\"id\":\"给定r1等\",\"status\":\"satisfied|violated|unknown\",\n\"evidence\":\"实际引文或空\",\"reason\":\"理由\"}],\n\"allusion\":{\"source_id\":null,\"anchors\":[],\"supported\":false,\"relation\":\"典源与眼前的关系或无\",\n\"compression\":\"实际省去什么或无\",\"redundancy\":\"重复说明或无\"},\n\"scores\":{\"expression\":2,\"progression\":2,\"diction\":2,\"allusion\":2},\n\"problem\":\"最重要问题或无\",\"suggestion\":\"下一步方向或保留理由\",\n\"decision\":\"keep|revise\",\"parallelism\":\"not_applicable\"}]}。\n全量返回，每个给定id恰好一项。不能用文学评分覆盖题意和格律失败。",
+    "user": {
+      "original_prompt": "写五绝一首：义诊棚里今天已无药，来访者却只许诺明年建成大医馆。至少一处用典。",
+      "genre": "wujue",
+      "requirements": {
+        "r1": "写五绝一首",
+        "r2": "诗中写到义诊棚里今天已无药",
+        "r3": "诗中写到来访者只许诺明年建成大医馆",
+        "r4": "至少一处用典"
+      },
+      "allusion_required": true,
+      "sources": {
+        "hezhe": {
+          "title": "《庄子·外物》涸辙之鲋",
+          "url": "https://zh.wikisource.org/wiki/莊子/外物",
+          "text": "君岂有斗升之水而活我哉？",
+          "scope": "眼前只需少量及时救济，却得到遥远大水的承诺。不可反写成歌颂宏愿。",
+          "evidence_kind": "previous_local_source_card",
+          "local_evidence": "research/allusion-practice-20261127T042751Z/summary.json",
+          "verified_on": "2026-11-27"
+        }
+      },
+      "poems": [
+        {
+          "id": "cac095db59fc2",
+          "poem": {
+            "title": "义诊棚无药",
+            "lines": [
+              "今朝药已荒",
+              "客许大医堂",
+              "隔岁营新馆",
+              "谁怜涸鲋伤"
+            ]
+          }
+        }
+      ]
+    },
+    "settings": {
+      "thinking": "disabled",
+      "max_tokens": 14000
+    },
+    "model": "deepseek-reasoner"
+  },
+  "response": {
+    "content": "{\"reviews\": [{\"id\": \"cac095db59fc2\", \"experience\": \"读到的是一次处境与承诺的对照：药棚今日已空，来客许诺来年的大医堂，末句以涸辙之鲋的伤转出对眼前急需者无人顾的质问。前三句递进安排时间落差，末句反问使批判集中。\", \"evidence_ids\": [\"p1\", \"p2\", \"p3\", \"p4\"], \"central_relation\": {\"status\": \"clear\", \"reading\": \"今日棚中药已无，来客只许明年建大医堂，隔年才营新馆，末句以涸鲋之伤质问谁怜眼前急需者。\", \"evidence_ids\": [\"p1\", \"p2\", \"p3\", \"p4\"], \"reason\": \"四句围绕眼前无药与遥远许诺的对照成立，末句反问将读者注意力引向撤药后的眼前人。\", \"evidence\": [\"今朝药已荒\", \"客许大医堂\", \"隔岁营新馆\", \"谁怜涸鲋伤\"]}, \"requirements\": [{\"id\": \"r1\", \"status\": \"satisfied\", \"evidence_id\": null, \"reason\": \"正文四句，每句五字，符合五绝形式。\", \"evidence\": \"\"}, {\"id\": \"r2\", \"status\": \"satisfied\", \"evidence_id\": \"p1\", \"reason\": \"“今朝药已荒”直接写出今日药已空。\", \"evidence\": \"今朝药已荒\"}, {\"id\": \"r3\", \"status\": \"satisfied\", \"evidence_id\": \"p2\", \"reason\": \"“客许大医堂”写出访客许诺大医堂；“隔岁营新馆”补充是隔年营建，与明年相合。\", \"evidence\": \"客许大医堂\"}, {\"id\": \"r4\", \"status\": \"satisfied\", \"evidence_id\": \"p4\", \"reason\": \"“涸鲋”用《庄子》涸辙之鲋典，正文以涸鲋之伤指向眼前无药待救者。\", \"evidence\": \"谁怜涸鲋伤\"}], \"allusion\": {\"source_id\": \"hezhe\", \"anchor_ids\": [\"p4\"], \"supported\": true, \"integration\": \"natural\", \"source_quote\": \"君岂有斗升之水而活我哉？\", \"relation\": \"典源中涸鲋只需斗升之水活命，眼前药棚无药者所需是今日即得救济；正文以“涸鲋伤”将“大医堂”的远诺与眼前急需对照，落到“谁怜”的质问上。\", \"compression\": \"省去涸辙之鲋故事中车辙、鲋鱼开口求救、庄周许诺引西江水等过程，只取“涸鲋”这一急需少量救济的处境。\", \"redundancy\": \"正文未再复述涸辙、斗升之水或庄周故事，典故只以“涸鲋伤”一点带出，无重复说明。\", \"anchors\": [\"谁怜涸鲋伤\"]}, \"scores\": {\"expression\": 2, \"progression\": 2, \"diction\": 2, \"allusion\": 3}, \"problem\": \"整体清楚，但“隔岁营新馆”与“客许大医堂”语义较近，展开略平。\", \"suggestion\": \"可保留对照与用典结构，在“谁怜涸鲋伤”前让“荒”“许”“营”的关系更见紧迫，避免“大医堂/新馆”停留在同义重复。\", \"decision\": \"keep\", \"parallelism\": \"not_applicable\", \"evidence\": [\"今朝药已荒\", \"客许大医堂\", \"隔岁营新馆\", \"谁怜涸鲋伤\"]}]}",
+    "usage": {
+      "prompt_tokens": 2378,
+      "completion_tokens": 681,
+      "total_tokens": 3059,
+      "prompt_tokens_details": {
+        "cached_tokens": 1920
+      },
+      "prompt_cache_hit_tokens": 1920,
+      "prompt_cache_miss_tokens": 458
+    },
+    "request_settings": {
+      "max_tokens": 14000,
+      "response_format": "json_object",
+      "thinking": "disabled",
+      "temperature": "service_default"
+    },
+    "provider": {
+      "id": "bd5c00c4-49e7-465a-8135-9d831c6c9c48",
+      "model": "deepseek-flash",
+      "created": 1795850298,
+      "started_utc": "2026-11-28T07:18:17.334605+00:00",
+      "base_url": "https://api.deepseek.com"
+    }
+  }
+}

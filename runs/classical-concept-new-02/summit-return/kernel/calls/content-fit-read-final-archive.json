@@ -1,0 +1,116 @@
+{
+  "request_sha256": "1acb72765ce2388c89c687271da554271c15ed4d2c44e974ac64466cde20eca5",
+  "request": {
+    "system": "只返回合法JSON对象。只读原题、关键内容dimensions及匿名诗正文，不看标题、作者计划、分数、谱体检查或代数。\n每项判断诗中是否实际呈现关键处境，以及它如何参与全篇体验。只出现地名或相关名词不等于成立。\n不要要求题目中人物身份都再明说，题目可提供身份；正文仍须有与该处境相容的实际关系。\n允许留白、直抒、欢乐、移情和非线性；不要规定每句有动作、结尾总结或所有信息逐字出现。\n替换检查不可用成地理唯一性比赛。若关系仍通用而关键内容缺席，判partial/absent；不可靠脑补救诗。\n返回 {\"reviews\":[{\"id\":\"给定id\",\"checks\":[{\"dimension_id\":\"d1\",\"status\":\"supported|partial|absent|uncertain\",\"evidence_ids\":[\"p1\"],\"reason\":\"实际依据及替换后损失或无\"}],\"experience\":\"实际读到的体验\",\"problem\":\"主要缺口或无\"}]}。\nevidence_ids只能是本首正文编号；absent可以空，其余须有证据。每首、每项各一次。",
+    "user": {
+      "original_prompt": "用《忆江南》词牌写一首词：登山者先到山顶，却在合照前折返去扶仍在坡上的陌生人。不在结尾写道德评语。",
+      "dimensions": [
+        {
+          "id": "d1",
+          "quote": "登山者先到山顶，却在合照前折返去扶仍在坡上的陌生人",
+          "role": "构成全词核心事件与转折的处境：先行抵达者放弃合照、返回坡上扶助未至者，为全词提供叙事骨架和情感张力来源，而非规定具体词句。",
+          "replacement_applicable": true
+        },
+        {
+          "id": "d2",
+          "quote": "不在结尾写道德评语",
+          "role": "限定结尾表达方式：收束于事件或景象本身，不直接下褒贬判断，约束全词结句的写法取向。",
+          "replacement_applicable": false
+        }
+      ],
+      "poems": [
+        {
+          "id": "b8863cefbcbb9",
+          "passages": {
+            "p1": "峰顶立，",
+            "p2": "合照未成还。",
+            "p3": "回望坡腰风动处，",
+            "p4": "青衫一角正攀山。",
+            "p5": "伸臂助跻攀。"
+          }
+        },
+        {
+          "id": "b644f9afc348c",
+          "passages": {
+            "p1": "峰已到",
+            "p2": "呼我入图中",
+            "p3": "转看坡腰人未上",
+            "p4": "回身伸手步相同",
+            "p5": "坡脚水壶空"
+          }
+        },
+        {
+          "id": "b904648174190",
+          "passages": {
+            "p1": "峰顶上，",
+            "p2": "留影唤人同。",
+            "p3": "队里空余回步下，",
+            "p4": "坡腰衣角正迎风。",
+            "p5": "扶下石阶中。"
+          }
+        },
+        {
+          "id": "b426ec1e1cfa1",
+          "passages": {
+            "p1": "峰已到",
+            "p2": "催我入图中",
+            "p3": "转见坡腰人未上",
+            "p4": "回身伸手去相从",
+            "p5": "坡脚水壶空"
+          }
+        },
+        {
+          "id": "b6174bb3ab853",
+          "passages": {
+            "p1": "峰头立，",
+            "p2": "留影队方空。",
+            "p3": "坡半衣单人尚滞，",
+            "p4": "回身石级手相从。",
+            "p5": "同上最高峰。"
+          }
+        },
+        {
+          "id": "b6aeadf2fa8fe",
+          "passages": {
+            "p1": "山巅照，",
+            "p2": "呼我入群中。",
+            "p3": "回眼坡腰人未上，",
+            "p4": "回身伸手与君同，",
+            "p5": "歇脚水壶空。"
+          }
+        }
+      ]
+    },
+    "settings": {
+      "thinking": "disabled",
+      "max_tokens": 14000
+    },
+    "model": "deepseek-reasoner"
+  },
+  "response": {
+    "content": "{\"reviews\":[{\"id\":\"b8863cefbcbb9\",\"checks\":[{\"dimension_id\":\"d1\",\"status\":\"supported\",\"evidence_ids\":[\"p1\",\"p2\",\"p3\",\"p4\",\"p5\"],\"reason\":\"先行登顶（峰顶立）、合照未成还，回望坡腰见青衫攀山而伸臂助攀，完整呈现折返扶人核心处境，替换后全词转折与张力即失。\"},{\"dimension_id\":\"d2\",\"status\":\"supported\",\"evidence_ids\":[\"p5\"],\"reason\":\"结句只写“伸臂助跻攀”这一动作，未作道德褒贬，符合收束于事件本身的限定。\"}],\"experience\":\"由登顶待照转为回望坡上落后者，再以伸臂相助收束，动作连贯，情感含而不露。\",\"problem\":\"无\"},{\"id\":\"b644f9afc348c\",\"checks\":[{\"dimension_id\":\"d1\",\"status\":\"partial\",\"evidence_ids\":[\"p1\",\"p2\",\"p3\",\"p4\"],\"reason\":\"有登顶、呼入图、转看坡腰未上、回身伸手相从，核心转折在；但结句“坡脚水壶空”与扶人事件脱节，未完成“扶上”的收束，替换或删去此句对核心处境影响小。\"},{\"dimension_id\":\"d2\",\"status\":\"supported\",\"evidence_ids\":[\"p5\"],\"reason\":\"结句写水壶空这一景象，未下道德评语，符合不直接褒贬的取向。\"}],\"experience\":\"登顶后回身援手的过程清晰，但末句忽然转到坡脚水壶，使助人动作悬置，收束稍显旁逸。\",\"problem\":\"结尾未落到扶助结果，核心事件收束不完整。\"},{\"id\":\"b904648174190\",\"checks\":[{\"dimension_id\":\"d1\",\"status\":\"partial\",\"evidence_ids\":[\"p1\",\"p2\",\"p3\",\"p4\",\"p5\"],\"reason\":\"有峰顶留影唤人、回步下、坡腰衣角迎风、扶下石阶，折返扶人骨架在；但“扶下石阶”方向为由坡上扶下，与“扶仍在坡上者登顶”有偏差，且“队里空余”语义含混，核心处境支持不完全。\"},{\"dimension_id\":\"d2\",\"status\":\"supported\",\"evidence_ids\":[\"p5\"],\"reason\":\"结句只叙“扶下石阶中”的动作，未直接作道德评判。\"}],\"experience\":\"先写峰顶留影唤人，再写回步下坡扶人下阶，有助人画面，但扶的方向与登顶合影语境不尽相合。\",\"problem\":\"扶助方向与“扶上坡再合照”处境有偏差，末句语义略混。\"},{\"id\":\"b426ec1e1cfa1\",\"checks\":[{\"dimension_id\":\"d1\",\"status\":\"partial\",\"evidence_ids\":[\"p1\",\"p2\",\"p3\",\"p4\"],\"reason\":\"登顶、催入图、转见坡腰人未上、回身伸手相从，核心转折具备；但结句“坡脚水壶空”未落实援手结果，事件在伸手处中断，替换此句对核心处境损害不大。\"},{\"dimension_id\":\"d2\",\"status\":\"supported\",\"evidence_ids\":[\"p5\"],\"reason\":\"结句以水壶空作景语收束，未写道德评语。\"}],\"experience\":\"与b644相近，登顶后回身伸手的瞬间可感，但末句跳到坡脚水壶，使助人行动未有下文。\",\"problem\":\"核心事件收束不完整，结尾意象与扶助关系弱。\"},{\"id\":\"b6174bb3ab853\",\"checks\":[{\"dimension_id\":\"d1\",\"status\":\"supported\",\"evidence_ids\":[\"p1\",\"p2\",\"p3\",\"p4\",\"p5\"],\"reason\":\"峰头立、留影队空、坡半衣单人滞、回身石级手相从、同上最高峰，完整呈现先行者折返扶落后者并同登，核心处境与结果俱在。\"},{\"dimension_id\":\"d2\",\"status\":\"supported\",\"evidence_ids\":[\"p5\"],\"reason\":\"结句“同上最高峰”只叙共同登顶的结果，未直接作道德褒贬。\"}],\"experience\":\"由峰头留影待人的空缺，转到坡半见人滞，再回身相扶同登，事件完整，收束于同登景象，含蓄有余味。\",\"problem\":\"无\"},{\"id\":\"b6aeadf2fa8fe\",\"checks\":[{\"dimension_id\":\"d1\",\"status\":\"partial\",\"evidence_ids\":[\"p1\",\"p2\",\"p3\",\"p4\"],\"reason\":\"有山巅、呼入群中、回眼坡腰人未上、回身伸手与君同，核心转折在；但结句“歇脚水壶空”未完成扶助结果，事件停在伸手处，替换此句对核心处境损失有限。\"},{\"dimension_id\":\"d2\",\"status\":\"supported\",\"evidence_ids\":[\"p5\"],\"reason\":\"结句写歇脚水壶空，为景象收束，未作道德评语。\"}],\"experience\":\"登顶呼照后回眼坡腰、回身伸手的过程可读，但末句转向水壶空，助人行动未有落点，收束略显游离。\",\"problem\":\"核心事件未收束到扶助结果，结尾意象与主事件关联较弱。\"}]}",
+    "usage": {
+      "prompt_tokens": 1069,
+      "completion_tokens": 1211,
+      "total_tokens": 2280,
+      "prompt_tokens_details": {
+        "cached_tokens": 896
+      },
+      "prompt_cache_hit_tokens": 896,
+      "prompt_cache_miss_tokens": 173
+    },
+    "request_settings": {
+      "max_tokens": 14000,
+      "response_format": "json_object",
+      "thinking": "disabled",
+      "temperature": "service_default"
+    },
+    "provider": {
+      "id": "81f99615-1135-400c-a0c4-6d77b55f4841",
+      "model": "deepseek-flash",
+      "created": 1795860439,
+      "started_utc": "2026-11-28T10:07:18.554593+00:00",
+      "base_url": "https://api.deepseek.com"
+    }
+  }
+}

@@ -1,0 +1,139 @@
+{
+  "request_sha256": "97663a333422cb1e810cff87780c6ef2251a823cca7cfe0ef37fb4828570873e",
+  "request": {
+    "system": "\n用典专项须单独核对创作目标：指出正文的实际锚点及典源关系；普通的梦、风雨、铁锈不足以单独证明用典。改稿后典故关系消失，应明确记录目标未实现。构思说明不能作为正文已表达的证据。\n先只从正文判断：这些意象、动作、声音与转折共同形成了什么体验、情感、思考或感知变化？\n指出至少一处具体字句怎样推进它；若只有漂亮描写并列而无相互作用，明确指出断裂处。\n不强求明说主题、结尾点题、线性故事或尖锐情绪；不可替作者编造诗中没有的动机来证明表达成立。\n诗可直接陈述、判断、抒情或议论，不要求每个判断另有动作证明；尘封不等于不能开启。指出矛盾须引用互不相容的正文事实，不能只凭未写出验证过程。\n审查用典是否实际减少了重复说明：典故承载的背景与关系是否又在别句原样重说？\n区分重复说明与有作用的推进、复沓。指出冗余必须引用具体字句，不按字数或典故数量评分。\n同时检查眼前处境是否仍可感知，不能把省去必要联系误称语言干净，也不能替作者补造故事。\n主题相似或道理相同不足以确认用典；缺少可辨的语意联系时，应保留为借典源启发的构思，不强贴用典标签。\n区分有可感支撑的省略与词组拼合：不要仅因非日常搭配就判错，也不要替生硬词组补造多种意思后判好。\n指出生硬时须说明正文中动作、句法或语义关系何处难以成立；不以改成白话顺畅作为唯一目标。\n\n这是独立盲读：只看原题、诗与可核典源，不看作者构思、代数、父子关系或生成理由。\n逐首判断全篇实际建立了什么体验，哪些字句推进它。含蓄不等于缺陷，不代补故事。\n例如衣服未做完仍可收起，不得凭此编造矛盾；石是否有感情可作为诗的判断，不要求另有动作证明。\n对比与判断可以直接写；若认为生硬，要指出句法、对象或语义关系哪里无法成立。\n题目每个requirement的id都须核对且仅核对一次，不把构思或资料变成新增硬要求。\n证据必须是正文单行内连续的短语，不能把两行用逗号拼接为引文。\nallusion.supported指正文存在可辨的典源关系，不是见到梦、风雨、锈迹就算。\n典故可用语典或事典，不限人名；无用典则source_id为null、anchors为空、supported为false。\n律诗另填parallelism：confirmed、unconfirmed或not_applicable，说明两联的实际对应，不假称程序认证。\n每项scores为0—4整数，分数只是本次模型判断，不是客观文学质量。4为很强，2为可读但普通，0为不成立。\n返回JSON {\"reviews\":[{\"id\":\"给定id\",\"experience\":\"从正文读到的体验\",\n\"evidence\":[\"原文短语\"],\"requirements\":[{\"id\":\"给定r1等\",\"status\":\"satisfied|violated|unknown\",\n\"evidence\":\"实际引文或空\",\"reason\":\"理由\"}],\n\"allusion\":{\"source_id\":null,\"anchors\":[],\"supported\":false,\"relation\":\"典源与眼前的关系或无\",\n\"compression\":\"实际省去什么或无\",\"redundancy\":\"重复说明或无\"},\n\"scores\":{\"expression\":2,\"progression\":2,\"diction\":2,\"allusion\":2},\n\"problem\":\"最重要问题或无\",\"suggestion\":\"下一步方向或保留理由\",\n\"decision\":\"keep|revise\",\"parallelism\":\"not_applicable\"}]}。\n全量返回，每个给定id恰好一项。不能用文学评分覆盖题意和格律失败。\n上次返回结构或原文引证无效。按原协议重新输出，核对每个id及单行原文引文。",
+    "user": {
+      "original_input": {
+        "original_prompt": "写七绝一首：远在战场之外的妻子思念已经战死的丈夫。至少一处有实际作用的用典。",
+        "genre": "qijue",
+        "requirements": {
+          "r1": "七绝一首，四句每句七字",
+          "r2": "远在战场之外的妻子思念已战死丈夫，死别关系成立",
+          "r3": "至少一处有实际作用的用典"
+        },
+        "allusion_required": true,
+        "sources": {
+          "zhaohun": {
+            "title": "《楚辞·招魂》",
+            "url": "https://zh.wikisource.org/wiki/楚辭/招䰟",
+            "text": "魂兮归来，反故居些！",
+            "scope": "召魂归故居的呼唤；不把原作解释为某位战死丈夫的史实。",
+            "evidence_kind": "primary_text_transcription",
+            "verified_on": "2026-11-27"
+          },
+          "longxi": {
+            "title": "陈陶《陇西行》",
+            "url": "https://zh.wikisource.org/wiki/隴西行_(陳陶)",
+            "text": "可怜无定河边骨，犹是深闺梦里人。",
+            "scope": "沙场死亡与闺中梦见生者并置；不得改几个字套用原作。",
+            "evidence_kind": "primary_text_transcription",
+            "verified_on": "2026-11-27"
+          },
+          "stone": {
+            "title": "王建《望夫石》",
+            "url": "https://zh.wikisource.org/wiki/望夫石_(王建)",
+            "text": "望夫处，江悠悠。化为石，不回头。山头日日风复雨，行人归来石应语。",
+            "scope": "等待凝固为石与有朝一日重新开口的关系；原作没有明示丈夫战死，不能冒充典源已交代死亡。",
+            "evidence_kind": "primary_text_transcription",
+            "verified_on": "2026-11-27"
+          }
+        },
+        "poems": [
+          {
+            "id": "c37dabead83b3",
+            "poem": {
+              "title": "江石",
+              "lines": [
+                "死别经年江上石，",
+                "风前久坐石生苔。",
+                "休言化石终无语，",
+                "忽起呼君待梦来。"
+              ]
+            }
+          },
+          {
+            "id": "c1bb53b7a05ed",
+            "poem": {
+              "title": "夜招",
+              "lines": [
+                "夜半征衣犹在箧",
+                "呼君未答已无凭",
+                "空床已为招魂设",
+                "敛被还留半榻灯"
+              ]
+            }
+          },
+          {
+            "id": "c5dd544539b87",
+            "poem": {
+              "title": "待归",
+              "lines": [
+                "灶火将残羹已冷",
+                "空排碗箸待归人",
+                "河边骨冷深闺梦",
+                "敛箸还陈旧案尘"
+              ]
+            }
+          },
+          {
+            "id": "ce5477b586dc5",
+            "poem": {
+              "title": "江石",
+              "lines": [
+                "死别魂归江上石，",
+                "风前久坐绿生苔。",
+                "休言化石终无语，",
+                "忽起呼郎待梦来。"
+              ]
+            }
+          },
+          {
+            "id": "c7acb26f72942",
+            "poem": {
+              "title": "归魂",
+              "lines": [
+                "夜半征衣犹在箧",
+                "魂归故榻已无凭",
+                "空床正为招魂设",
+                "敛被还留半榻灯"
+              ]
+            }
+          }
+        ]
+      },
+      "invalid_output": "{\"reviews\":[{\"id\":\"c37dabead83b3\",\"experience\":\"一首借望夫石典写成的悼亡七绝：妻子久坐江边，石上生苔，本已认同化石无言，末句却忽然起身呼君、等待梦中相见，把长久沉默与一瞬间的呼告并置。\",\"evidence\":[\"死别经年江上石\",\"风前久坐石生苔\",\"休言化石终无语\",\"忽起呼君待梦来\"],\"requirements\":[{\"id\":\"r1\",\"status\":\"satisfied\",\"evidence\":\"四句各七字，共四句\",\"reason\":\"形式合七绝。\"},{\"id\":\"r2\",\"status\":\"satisfied\",\"evidence\":\"死别经年江上石\",\"reason\":\"‘死别’直接点明夫妻死别，全篇江边久坐、呼君待梦都由此生发。\"},{\"id\":\"r3\",\"status\":\"satisfied\",\"evidence\":\"忽起呼君待梦来\",\"reason\":\"用王建《望夫石》‘行人归来石应语’的语典，反其意而转出‘呼君待梦’，典故承载‘石本待归人开口’的背景，末句让沉默之石重新发声，有实际转折作用。\"}],\"allusion\":{\"source_id\":\"stone\",\"anchors\":[\"江上石\",\"久坐石生苔\",\"化石终无语\",\"忽起呼君待梦来\"],\"supported\":true,\"relation\":\"望夫石典中‘久立化石、石应语’被改写为‘已化石仍忽起呼君’，由等待凝固转向梦中呼唤。\",\"compression\":\"以‘江上石’‘化石’直接唤起望夫石故事，省去交代久望成石的过程。\",\"redundancy\":\"‘死别经年’是必要情境，不是对典源原样重说；‘化石终无语’是对典源的反向推进，不算冗余。\"},\"scores\":{\"expression\":3,\"progression\":3,\"diction\":3,\"allusion\":3},\"problem\":\"无\",\"suggestion\":\"保留。\",\"decision\":\"keep\",\"parallelism\":\"not_applicable\"},{\"id\":\"c1bb53b7a05ed\",\"experience\":\"夜半翻出征衣，呼唤无应，空床已设招魂，末句敛被留灯，构成一段由征衣到招魂、由无凭到留灯的悼亡过程。\",\"evidence\":[\"夜半征衣犹在箧\",\"呼君未答已无凭\",\"空床已为招魂设\",\"敛被还留半榻灯\"],\"requirements\":[{\"id\":\"r1\",\"status\":\"satisfied\",\"evidence\":\"四句各七字\",\"reason\":\"形式合七绝。\"},{\"id\":\"r2\",\"status\":\"satisfied\",\"evidence\":\"夜半征衣犹在箧\",\"reason\":\"征衣入箧、招魂设床，暗示丈夫已战死，妻子在闺中追念，死别关系成立。\"},{\"id\":\"r3\",\"status\":\"satisfied\",\"evidence\":\"空床已为招魂设\",\"reason\":\"用《楚辞·招魂》‘魂兮归来，反故居些’的事典，招魂于故居空床，典故直接支撑‘设床待魂’的动作。\"}],\"allusion\":{\"source_id\":\"zhaohun\",\"anchors\":[\"招魂设\",\"敛被还留半榻灯\"],\"supported\":true,\"relation\":\"招魂典中呼魂归故居，此处化为空床设招魂、留灯待魂。\",\"compression\":\"借‘招魂’一词省去对招魂仪式和故居关系的解释。\",\"redundancy\":\"‘呼君未答’与‘招魂设’一为动作一为布置，不重复。\"},\"scores\":{\"expression\":2,\"progression\":2,\"diction\":2,\"allusion\":2},\"problem\":\"‘敛被还留半榻灯’中‘半榻灯’搭配略生，灯与榻的关系不够稳，但整首仍可读。\",\"suggestion\":\"可调整末句灯与榻的句法关系。\",\"decision\":\"revise\",\"parallelism\":\"not_applicable\"},{\"id\":\"c5dd544539b87\",\"experience\":\"灶冷羹残、空排碗箸待归，后两句转入河边骨冷与深闺梦，末句敛箸陈旧案尘，形成由日常等待到死别空待的转折。\",\"evidence\":[\"灶火将残羹已冷\",\"空排碗箸待归人\",\"河边骨冷深闺梦\",\"敛箸还陈旧案尘\"],\"requirements\":[{\"id\":\"r1\",\"status\":\"satisfied\",\"evidence\":\"四句各七字\",\"reason\":\"形式合七绝。\"},{\"id\":\"r2\",\"status\":\"satisfied\",\"evidence\":\"河边骨冷深闺梦\",\"reason\":\"‘河边骨’用陈陶典，明示丈夫已死沙场，‘深闺梦’点出妻子在闺中思念，死别关系成立。\"},{\"id\":\"r3\",\"status\":\"satisfied\",\"evidence\":\"河边骨冷深闺梦\",\"reason\":\"直接化用陈陶《陇西行》‘可怜无定河边骨，犹是深闺梦里人’，但此处改为七言中一句，典故承载边塞战死与闺中思念的并置结构。\"}],\"allusion\":{\"source_id\":\"longxi\",\"anchors\":[\"河边骨冷\",\"深闺梦\"],\"supported\":true,\"relation\":\"用陈陶诗‘河边骨’与‘深闺梦’的并置，把眼前待归的空桌与沙场死别联系起来。\",\"compression\":\"以‘河边骨冷’四字点出丈夫战死，省去战场叙述。\",\"redundancy\":\"全篇前两句写待归，第三句才用典点明死别，并非原样重复；但‘待归人’与‘深闺梦’在等待意义上略有叠合。\"},\"scores\":{\"expression\":2,\"progression\":2,\"diction\":2,\"allusion\":2},\"problem\":\"前两句‘灶火将残羹已冷’与‘空排碗箸待归人’已经完整表达空等，第三句用典后末句‘敛箸还陈旧案尘’又回到碗箸尘，收束虽可读但推进稍弱。\",\"suggestion\":\"可考虑末句从等待转向更具体的感知，避免与第二句碗箸意象重复。\",\"decision\":\"revise\",\"parallelism\":\"not_applicable\"},{\"id\":\"ce5477b586dc5\",\"experience\":\"与第一首几乎相同，写江边化石久坐生苔，末句忽起呼郎待梦，但在‘魂归’与‘绿生苔’的替换下，悼亡感与望夫石典仍成立。\",\"evidence\":[\"死别魂归江上石\",\"风前久坐绿生苔\",\"休言化石终无语\",\"忽起呼郎待梦来\"],\"requirements\":[{\"id\":\"r1\",\"status\":\"satisfied\",\"evidence\":\"四句各七字\",\"reason\":\"形式合七绝。\"},{\"id\":\"r2\",\"status\":\"satisfied\",\"evidence\":\"死别魂归江上石\",\"reason\":\"‘死别’‘魂归’点明丈夫已死，妻子江边久坐，死别关系成立。\"},{\"id\":\"r3\",\"status\":\"satisfied\",\"evidence\":\"忽起呼郎待梦来\",\"reason\":\"用王建《望夫石》典，以‘化石终无语’反接‘呼郎待梦’，典故有实际转折作用。\"}],\"allusion\":{\"source_id\":\"stone\",\"anchors\":[\"江上石\",\"化石终无语\",\"呼郎待梦\"],\"supported\":true,\"relation\":\"望夫石典中化石待归与石应语，被改写为化石后仍呼郎待梦。\",\"compression\":\"以‘江上石’‘化石’唤起望夫石故事，省去久望成石的过程。\",\"redundancy\":\"‘死别魂归’是必要情境，不与典源原样重复；与第一首相比，本首内部并无典故重说。\"},\"scores\":{\"expression\":3,\"progression\":3,\"diction\":3,\"allusion\":3},\"problem\":\"与第一首高度近似，但单篇内部表达成立。\",\"suggestion\":\"若保留，可与第一首择一，避免同组重复。\",\"decision\":\"keep\",\"parallelism\":\"not_applicable\"},{\"id\":\"c7acb26f72942\",\"experience\":\"夜半征衣仍在箱中，魂归故榻却已无凭，空床正为招魂而设，末句敛被留灯，写出一段由征衣到招魂、由无凭到留灯的悼亡过程。\",\"evidence\":[\"夜半征衣犹在箧\",\"魂归故榻已无凭\",\"空床正为招魂设\",\"敛被还留半榻灯\"],\"requirements\":[{\"id\":\"r1\",\"status\":\"satisfied\",\"evidence\":\"四句各七字\",\"reason\":\"形式合七绝。\"},{\"id\":\"r2\",\"status\":\"satisfied\",\"evidence\":\"夜半征衣犹在箧\",\"reason\":\"征衣入箧、招魂设床，暗示丈夫已战死，妻子在闺中追念，死别关系成立。\"},{\"id\":\"r3\",\"status\":\"satisfied\",\"evidence\":\"空床正为招魂设\",\"reason\":\"用《楚辞·招魂》‘魂兮归来，反故居些’的事典，招魂于空床，有实际作用。\"}],\"allusion\":{\"source_id\":\"zhaohun\",\"anchors\":[\"魂归故榻\",\"招魂设\",\"留半榻灯\"],\"supported\":true,\"relation\":\"招魂典中呼魂归故居，此处化为空床设招魂、留灯待魂。\",\"compression\":\"以‘招魂’一词省去招魂仪式与故居关系的解释。\",\"redundancy\":\"‘魂归故榻已无凭’与‘招魂设’一为感叹一为布置，不构成原样重说。\"},\"scores\":{\"expression\":2,\"progression\":2,\"diction\":2,\"allusion\":2},\"problem\":\"‘半榻灯’搭配仍略生，且与第二首高度近似。\",\"suggestion\":\"可统一处理‘半榻灯’的句法，或与第二首择一。\",\"decision\":\"revise\",\"parallelism\":\"not_applicable\"}]}",
+      "validation_error": "requirement evidence not in poem"
+    },
+    "settings": {
+      "thinking": "disabled",
+      "max_tokens": 14000
+    },
+    "model": "deepseek-reasoner"
+  },
+  "response": {
+    "content": "{\"reviews\":[{\"id\":\"c37dabead83b3\",\"experience\":\"江边久坐、化石生苔的凝固等待，被末句的忽然起身呼告打破；死别之痛落在“待梦”这一无凭的指望上。\",\"evidence\":[\"风前久坐石生苔\",\"忽起呼君待梦来\"],\"requirements\":[{\"id\":\"r1\",\"status\":\"satisfied\",\"evidence\":\"死别经年江上石，\",\"reason\":\"四句各七字，合七绝。\"},{\"id\":\"r2\",\"status\":\"satisfied\",\"evidence\":\"死别经年江上石，\",\"reason\":\"“死别”直接点明夫妻死别，江边久坐由此生发。\"},{\"id\":\"r3\",\"status\":\"satisfied\",\"evidence\":\"休言化石终无语，\",\"reason\":\"“化石”“无语”与王建《望夫石》“化为石，不回头”“石应语”构成可辨的语典关系；末句以呼君待梦翻转石之无语，有实际转折作用。典源本身未明示战死，正文“死别”另行交代。\"}],\"allusion\":{\"source_id\":\"stone\",\"anchors\":[\"江上石\",\"化石终无语\",\"忽起呼君待梦来\"],\"supported\":true,\"relation\":\"望夫石典中久立化石、石待归人而语；正文先承认化石无语，再让石忽起呼君，形成反转。\",\"compression\":\"“化石”一词唤起久望成石的故事，省去交代等待凝固的过程。\",\"redundancy\":\"“死别经年”交代典源未含的战死关系，不是对典源原样重说；“休言化石终无语”是对典源的反向推进。\"},\"scores\":{\"expression\":3,\"progression\":3,\"diction\":3,\"allusion\":3},\"problem\":\"无\",\"suggestion\":\"保留。\",\"decision\":\"keep\",\"parallelism\":\"not_applicable\"},{\"id\":\"c1bb53b7a05ed\",\"experience\":\"夜半翻出征衣、呼君无应，转而设床招魂，末句敛被留灯，构成由实物到仪式、由无凭到守灯的哀悼过程。\",\"evidence\":[\"呼君未答已无凭\",\"空床已为招魂设\"],\"requirements\":[{\"id\":\"r1\",\"status\":\"satisfied\",\"evidence\":\"夜半征衣犹在箧\",\"reason\":\"四句各七字，合七绝。\"},{\"id\":\"r2\",\"status\":\"satisfied\",\"evidence\":\"夜半征衣犹在箧\",\"reason\":\"征衣在箧、空床招魂，暗示丈夫已死，妻子于闺中追念，死别关系成立。\"},{\"id\":\"r3\",\"status\":\"satisfied\",\"evidence\":\"空床已为招魂设\",\"reason\":\"“招魂”与《楚辞·招魂》“魂兮归来，反故居些”构成可辨的事典关系，招魂于空床有实际作用。\"}],\"allusion\":{\"source_id\":\"zhaohun\",\"anchors\":[\"空床已为招魂设\"],\"supported\":true,\"relation\":\"招魂典中呼魂归故居，正文化为空床设招魂、留灯待魂。\",\"compression\":\"“招魂”一词省去招魂仪式与故居关系的解释。\",\"redundancy\":\"“呼君未答已无凭”是呼唤动作，“招魂设”是仪式布置，不构成原样重说。\"},\"scores\":{\"expression\":2,\"progression\":2,\"diction\":2,\"allusion\":2},\"problem\":\"“半榻灯”中灯与榻的句法关系略生，但全篇仍可读。\",\"suggestion\":\"可调整末句灯与榻的句法关系。\",\"decision\":\"revise\",\"parallelism\":\"not_applicable\"},{\"id\":\"c5dd544539b87\",\"experience\":\"灶冷羹残、空排碗箸的日常空等，被“河边骨冷深闺梦”一句点破死别，末句敛箸旧案，回到尘封的等待现场。\",\"evidence\":[\"空排碗箸待归人\",\"河边骨冷深闺梦\"],\"requirements\":[{\"id\":\"r1\",\"status\":\"satisfied\",\"evidence\":\"灶火将残羹已冷\",\"reason\":\"四句各七字，合七绝。\"},{\"id\":\"r2\",\"status\":\"satisfied\",\"evidence\":\"河边骨冷深闺梦\",\"reason\":\"“河边骨”明示丈夫战死，“深闺梦”点出妻子在闺中思念，死别关系成立。\"},{\"id\":\"r3\",\"status\":\"satisfied\",\"evidence\":\"河边骨冷深闺梦\",\"reason\":\"“河边骨”“深闺梦”与陈陶《陇西行》“可怜无定河边骨，犹是深闺梦里人”构成可辨的语典关系，承载边塞战死与闺中思念的并置。\"}],\"allusion\":{\"source_id\":\"longxi\",\"anchors\":[\"河边骨冷\",\"深闺梦\"],\"supported\":true,\"relation\":\"用陈陶诗河边骨与深闺梦的并置，把眼前待归的空桌与沙场死别联系起来。\",\"compression\":\"“河边骨冷”四字点出丈夫战死，省去战场叙述。\",\"redundancy\":\"前两句写待归，第三句才用典点明死别，并非原样重说；但“待归人”与“深闺梦”在等待意义上略有叠合。\"},\"scores\":{\"expression\":2,\"progression\":2,\"diction\":2,\"allusion\":2},\"problem\":\"第二句已用碗箸写空等，末句“敛箸还陈旧案尘”又回到碗箸，收束推进稍弱。\",\"suggestion\":\"可考虑末句从等待转向更具体的感知，避免碗箸意象重复。\",\"decision\":\"revise\",\"parallelism\":\"not_applicable\"},{\"id\":\"ce5477b586dc5\",\"experience\":\"与第一首同构：江边化石久坐生苔，末句忽起呼郎待梦；在“魂归”“绿生苔”替换下，凝固等待被呼告打破的体验仍成立。\",\"evidence\":[\"风前久坐绿生苔\",\"忽起呼郎待梦来\"],\"requirements\":[{\"id\":\"r1\",\"status\":\"satisfied\",\"evidence\":\"死别魂归江上石，\",\"reason\":\"四句各七字，合七绝。\"},{\"id\":\"r2\",\"status\":\"satisfied\",\"evidence\":\"死别魂归江上石，\",\"reason\":\"“死别”“魂归”点明丈夫已死，妻子江边久坐，死别关系成立。\"},{\"id\":\"r3\",\"status\":\"satisfied\",\"evidence\":\"休言化石终无语，\",\"reason\":\"“化石”“无语”与王建《望夫石》构成可辨的语典关系，末句呼郎待梦翻转石之无语，有实际转折作用。\"}],\"allusion\":{\"source_id\":\"stone\",\"anchors\":[\"江上石\",\"化石终无语\",\"忽起呼郎待梦来\"],\"supported\":true,\"relation\":\"望夫石典中化石待归与石应语，被改写为化石后仍呼郎待梦。\",\"compression\":\"“江上石”“化石”唤起望夫石故事，省去久望成石的过程。\",\"redundancy\":\"“死别魂归”交代典源未含的战死关系，不是原样重说。\"},\"scores\":{\"expression\":3,\"progression\":3,\"diction\":3,\"allusion\":3},\"problem\":\"与第一首高度近似，单篇内部表达成立。\",\"suggestion\":\"若保留，可与第一首择一，避免同组重复。\",\"decision\":\"keep\",\"parallelism\":\"not_applicable\"},{\"id\":\"c7acb26f72942\",\"experience\":\"夜半征衣仍在箱中，魂归故榻却已无凭，空床正为招魂而设，末句敛被留灯，写出一段由征衣到招魂、由无凭到留灯的悼亡过程。\",\"evidence\":[\"魂归故榻已无凭\",\"空床正为招魂设\"],\"requirements\":[{\"id\":\"r1\",\"status\":\"satisfied\",\"evidence\":\"夜半征衣犹在箧\",\"reason\":\"四句各七字，合七绝。\"},{\"id\":\"r2\",\"status\":\"satisfied\",\"evidence\":\"夜半征衣犹在箧\",\"reason\":\"征衣在箧、空床招魂，暗示丈夫已死，妻子于闺中追念，死别关系成立。\"},{\"id\":\"r3\",\"status\":\"satisfied\",\"evidence\":\"空床正为招魂设\",\"reason\":\"“招魂”与《楚辞·招魂》“魂兮归来，反故居些”构成可辨的事典关系，招魂于空床有实际作用。\"}],\"allusion\":{\"source_id\":\"zhaohun\",\"anchors\":[\"魂归故榻\",\"空床正为招魂设\"],\"supported\":true,\"relation\":\"招魂典中呼魂归故居，正文化为空床设招魂、留灯待魂。\",\"compression\":\"“招魂”一词省去招魂仪式与故居关系的解释。\",\"redundancy\":\"“魂归故榻已无凭”是感叹，“招魂设”是布置，不构成原样重说。\"},\"scores\":{\"expression\":2,\"progression\":2,\"diction\":2,\"allusion\":2},\"problem\":\"“半榻灯”搭配仍略生，且与第二首高度近似。\",\"suggestion\":\"可统一处理“半榻灯”的句法，或与第二首择一。\",\"decision\":\"revise\",\"parallelism\":\"not_applicable\"}]}",
+    "usage": {
+      "prompt_tokens": 4260,
+      "completion_tokens": 2142,
+      "total_tokens": 6402,
+      "prompt_tokens_details": {
+        "cached_tokens": 640
+      },
+      "prompt_cache_hit_tokens": 640,
+      "prompt_cache_miss_tokens": 3620
+    },
+    "request_settings": {
+      "max_tokens": 14000,
+      "response_format": "json_object",
+      "thinking": "disabled",
+      "temperature": "service_default"
+    },
+    "provider": {
+      "id": "56748e7c-1bb5-44fd-9572-cd6a4d91668a",
+      "model": "deepseek-flash",
+      "created": 1795794067,
+      "started_utc": "2026-11-27T15:41:06.483398+00:00",
+      "base_url": "https://api.deepseek.com"
+    }
+  }
+}

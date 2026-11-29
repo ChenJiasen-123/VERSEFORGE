@@ -1,0 +1,73 @@
+{
+  "request_sha256": "a067509d94b9d3ab0d780eb26c67746a6e42949b65c824456ae8a96e4d0be5ed",
+  "request": {
+    "system": "\n用典专项须单独核对创作目标：指出正文的实际锚点及典源关系；普通的梦、风雨、铁锈不足以单独证明用典。改稿后典故关系消失，应明确记录目标未实现。构思说明不能作为正文已表达的证据。\n先只从正文判断：这些意象、动作、声音与转折共同形成了什么体验、情感、思考或感知变化？\n指出至少一处具体字句怎样推进它；若只有漂亮描写并列而无相互作用，明确指出断裂处。\n不强求明说主题、结尾点题、线性故事或尖锐情绪；不可替作者编造诗中没有的动机来证明表达成立。\n诗可直接陈述、判断、抒情或议论，不要求每个判断另有动作证明；尘封不等于不能开启。指出矛盾须引用互不相容的正文事实，不能只凭未写出验证过程。\n审查用典是否实际减少了重复说明：典故承载的背景与关系是否又在别句原样重说？\n区分重复说明与有作用的推进、复沓。指出冗余必须引用具体字句，不按字数或典故数量评分。\n同时检查眼前处境是否仍可感知，不能把省去必要联系误称语言干净，也不能替作者补造故事。\n主题相似或道理相同不足以确认用典；缺少可辨的语意联系时，应保留为借典源启发的构思，不强贴用典标签。\n区分有可感支撑的省略与词组拼合：不要仅因非日常搭配就判错，也不要替生硬词组补造多种意思后判好。\n指出生硬时须说明正文中动作、句法或语义关系何处难以成立；不以改成白话顺畅作为唯一目标。\n\n这是独立盲读：只看原题、诗与可核典源，不看作者构思、代数、父子关系或生成理由。\n逐首判断全篇实际建立了什么体验，哪些字句推进它。含蓄不等于缺陷，不代补故事。\n例如衣服未做完仍可收起，不得凭此编造矛盾；石是否有感情可作为诗的判断，不要求另有动作证明。\n对比与判断可以直接写；若认为生硬，要指出句法、对象或语义关系哪里无法成立。\n题目每个requirement的id都须核对且仅核对一次，不把构思或资料变成新增硬要求。\n证据必须是正文单行内连续的短语，不能把两行用逗号拼接为引文。\nallusion.supported指正文存在可辨的典源关系，不是见到梦、风雨、锈迹就算。\n典故可用语典或事典，不限人名；无用典则source_id为null、anchors为空、supported为false。\n律诗另填parallelism：confirmed、unconfirmed或not_applicable，说明两联的实际对应，不假称程序认证。\n每项scores为0—4整数，分数只是本次模型判断，不是客观文学质量。4为很强，2为可读但普通，0为不成立。\n返回JSON {\"reviews\":[{\"id\":\"给定id\",\"experience\":\"从正文读到的体验\",\n\"evidence\":[\"原文短语\"],\"requirements\":[{\"id\":\"给定r1等\",\"status\":\"satisfied|violated|unknown\",\n\"evidence\":\"实际引文或空\",\"reason\":\"理由\"}],\n\"allusion\":{\"source_id\":null,\"anchors\":[],\"supported\":false,\"relation\":\"典源与眼前的关系或无\",\n\"compression\":\"实际省去什么或无\",\"redundancy\":\"重复说明或无\"},\n\"scores\":{\"expression\":2,\"progression\":2,\"diction\":2,\"allusion\":2},\n\"problem\":\"最重要问题或无\",\"suggestion\":\"下一步方向或保留理由\",\n\"decision\":\"keep|revise\",\"parallelism\":\"not_applicable\"}]}。\n全量返回，每个给定id恰好一项。不能用文学评分覆盖题意和格律失败。",
+    "user": {
+      "original_prompt": "写五绝一首：洪水后的村民今天缺粮，却听见来年大赈的许诺。至少一处用典。",
+      "genre": "wujue",
+      "requirements": {
+        "r1": "写五绝一首",
+        "r2": "内容含洪水后村民今天缺粮",
+        "r3": "内容含听见来年大赈的许诺",
+        "r4": "至少一处用典"
+      },
+      "allusion_required": true,
+      "sources": {
+        "hezhe": {
+          "title": "《庄子·外物》涸辙之鲋",
+          "url": "https://zh.wikisource.org/wiki/莊子/外物",
+          "text": "君岂有斗升之水而活我哉？",
+          "scope": "眼前只需少量及时救济，却得到遥远大水的承诺。不可反写成歌颂宏愿。",
+          "evidence_kind": "previous_local_source_card",
+          "local_evidence": "research/allusion-practice-20261127T042751Z/summary.json",
+          "verified_on": "2026-11-27"
+        }
+      },
+      "poems": [
+        {
+          "id": "cc56ef0b5fcad",
+          "poem": {
+            "title": "闻来岁大赈",
+            "lines": [
+              "洪痕尚在墙，",
+              "浊浪卷余粮。",
+              "县吏言来岁，",
+              "空期斗水浆。"
+            ]
+          }
+        }
+      ]
+    },
+    "settings": {
+      "thinking": "disabled",
+      "max_tokens": 14000
+    },
+    "model": "deepseek-reasoner"
+  },
+  "response": {
+    "content": "{\"reviews\": [{\"id\": \"cc56ef0b5fcad\", \"experience\": \"读到的是一场洪水后村庄的即时困境：墙上的洪痕还在，浊浪卷走了余粮；县吏带来的不是眼前的救济，而是推到“来岁”的许诺，末句以“空期”点出期待落空，整体形成一种被拖延、被搪塞的无力感。\", \"evidence_ids\": [\"p1\", \"p2\", \"p3\", \"p4\"], \"requirements\": [{\"id\": \"r1\", \"status\": \"satisfied\", \"evidence_id\": null, \"reason\": \"四行五言，共二十字，符合五绝形制。\", \"evidence\": \"\"}, {\"id\": \"r2\", \"status\": \"satisfied\", \"evidence_id\": \"p1\", \"reason\": \"“洪痕尚在墙”点明洪水刚过，“浊浪卷余粮”写出余粮被卷走、当下缺粮的处境。\", \"evidence\": \"洪痕尚在墙，\"}, {\"id\": \"r3\", \"status\": \"satisfied\", \"evidence_id\": \"p3\", \"reason\": \"“县吏言来岁”直接写出县吏带来的是来年才兑现的许诺，与题面“听见来年大赈的许诺”相合。\", \"evidence\": \"县吏言来岁，\"}, {\"id\": \"r4\", \"status\": \"satisfied\", \"evidence_id\": \"p4\", \"reason\": \"“空期斗水浆”化用《庄子·外物》涸辙之鲋“斗升之水”的典源，以眼前少量及时救济对应“斗水浆”，与县吏空许来岁的语境形成可辨的用典关系。\", \"evidence\": \"空期斗水浆。\"}], \"allusion\": {\"source_id\": \"hezhe\", \"anchor_ids\": [\"p4\"], \"supported\": true, \"relation\": \"典源中涸辙之鲋只需要斗升之水活命，眼前村民也只需要当下救济；正文“空期斗水浆”借“斗水浆”指向这种微小而急迫的求生需求，并以“空期”写出来岁许诺的落空，与典源“远水不救近渴”的语义方向一致。\", \"compression\": \"典故以“斗水浆”三字承载涸辙之鲋急需斗升之水活命的背景，省去了鲫鱼、车辙、激西江之水等叙述。\", \"redundancy\": \"“县吏言来岁”已直接说出许诺来年，末句“空期”再点明期待落空，二者有语义重叠，但前句交代许诺来源、后句交代结果，尚可视为推进而非原样重说。\", \"anchors\": [\"空期斗水浆。\"]}, \"scores\": {\"expression\": 3, \"progression\": 3, \"diction\": 2, \"allusion\": 3}, \"problem\": \"“浊浪卷余粮”中“卷”与“余粮”搭配略生硬，洪水冲走存粮更常见的语义是“卷走”，但“卷余粮”尚可理解为浪卷之中余粮被裹去，不是硬伤；更明显的是“空期斗水浆”的“斗水浆”组合稍显拼合，读者需借典源才能顺畅补出“斗升之水”之意。\", \"suggestion\": \"保留洪痕、县吏来岁、末句用典的骨架；可微调“空期斗水浆”为更自然的五言表达，使典面与“空等少量救济”的语意衔接更顺，同时不削弱末句的落空感。\", \"decision\": \"keep\", \"parallelism\": \"not_applicable\", \"evidence\": [\"洪痕尚在墙，\", \"浊浪卷余粮。\", \"县吏言来岁，\", \"空期斗水浆。\"]}]}",
+    "usage": {
+      "prompt_tokens": 1722,
+      "completion_tokens": 726,
+      "total_tokens": 2448,
+      "prompt_tokens_details": {
+        "cached_tokens": 1280
+      },
+      "prompt_cache_hit_tokens": 1280,
+      "prompt_cache_miss_tokens": 442
+    },
+    "request_settings": {
+      "max_tokens": 14000,
+      "response_format": "json_object",
+      "thinking": "disabled",
+      "temperature": "service_default"
+    },
+    "provider": {
+      "id": "ce4c2adc-c4a4-41ce-b839-0753dd948a3d",
+      "model": "deepseek-flash",
+      "created": 1795835158,
+      "started_utc": "2026-11-28T03:05:57.792213+00:00",
+      "base_url": "https://api.deepseek.com"
+    }
+  }
+}

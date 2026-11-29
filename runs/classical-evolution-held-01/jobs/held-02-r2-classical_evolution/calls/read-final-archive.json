@@ -1,0 +1,175 @@
+{
+  "request_sha256": "19169551faf5b52916a6f1e332000a68cec01cd027dc56c657db4b1ba052efd2",
+  "request": {
+    "system": "\n用典专项须单独核对创作目标：指出正文的实际锚点及典源关系；普通的梦、风雨、铁锈不足以单独证明用典。改稿后典故关系消失，应明确记录目标未实现。构思说明不能作为正文已表达的证据。\n先只从正文判断：这些意象、动作、声音与转折共同形成了什么体验、情感、思考或感知变化？\n指出至少一处具体字句怎样推进它；若只有漂亮描写并列而无相互作用，明确指出断裂处。\n不强求明说主题、结尾点题、线性故事或尖锐情绪；不可替作者编造诗中没有的动机来证明表达成立。\n诗可直接陈述、判断、抒情或议论，不要求每个判断另有动作证明；尘封不等于不能开启。指出矛盾须引用互不相容的正文事实，不能只凭未写出验证过程。\n审查用典是否实际减少了重复说明：典故承载的背景与关系是否又在别句原样重说？\n区分重复说明与有作用的推进、复沓。指出冗余必须引用具体字句，不按字数或典故数量评分。\n同时检查眼前处境是否仍可感知，不能把省去必要联系误称语言干净，也不能替作者补造故事。\n主题相似或道理相同不足以确认用典；缺少可辨的语意联系时，应保留为借典源启发的构思，不强贴用典标签。\n区分有可感支撑的省略与词组拼合：不要仅因非日常搭配就判错，也不要替生硬词组补造多种意思后判好。\n指出生硬时须说明正文中动作、句法或语义关系何处难以成立；不以改成白话顺畅作为唯一目标。\n\n这是独立盲读：只看原题、诗与可核典源，不看作者构思、代数、父子关系或生成理由。\n逐首判断全篇实际建立了什么体验，哪些字句推进它。含蓄不等于缺陷，不代补故事。\n例如衣服未做完仍可收起，不得凭此编造矛盾；石是否有感情可作为诗的判断，不要求另有动作证明。\n对比与判断可以直接写；若认为生硬，要指出句法、对象或语义关系哪里无法成立。\n题目每个requirement的id都须核对且仅核对一次，不把构思或资料变成新增硬要求。\n证据必须是正文单行内连续的短语，不能把两行用逗号拼接为引文。\nallusion.supported指正文存在可辨的典源关系，不是见到梦、风雨、锈迹就算。\n典故可用语典或事典，不限人名；无用典则source_id为null、anchors为空、supported为false。\n律诗另填parallelism：confirmed、unconfirmed或not_applicable，说明两联的实际对应，不假称程序认证。\n每项scores为0—4整数，分数只是本次模型判断，不是客观文学质量。4为很强，2为可读但普通，0为不成立。\n返回JSON {\"reviews\":[{\"id\":\"给定id\",\"experience\":\"从正文读到的体验\",\n\"evidence\":[\"原文短语\"],\"requirements\":[{\"id\":\"给定r1等\",\"status\":\"satisfied|violated|unknown\",\n\"evidence\":\"实际引文或空\",\"reason\":\"理由\"}],\n\"allusion\":{\"source_id\":null,\"anchors\":[],\"supported\":false,\"relation\":\"典源与眼前的关系或无\",\n\"compression\":\"实际省去什么或无\",\"redundancy\":\"重复说明或无\"},\n\"scores\":{\"expression\":2,\"progression\":2,\"diction\":2,\"allusion\":2},\n\"problem\":\"最重要问题或无\",\"suggestion\":\"下一步方向或保留理由\",\n\"decision\":\"keep|revise\",\"parallelism\":\"not_applicable\"}]}。\n全量返回，每个给定id恰好一项。不能用文学评分覆盖题意和格律失败。",
+    "user": {
+      "original_prompt": "写七绝一首：修表匠拆开已故父亲留下的旧钟，听见熟悉的零件声。至少一处用典。",
+      "genre": "qijue",
+      "requirements": {
+        "r1": "七绝一首，四句每句七字",
+        "r2": "修表匠拆已故父亲留下的旧钟，熟悉的声响参与悼念",
+        "r3": "至少一处用典"
+      },
+      "allusion_required": true,
+      "sources": {
+        "sijiu": {
+          "title": "向秀《思旧赋》",
+          "url": "https://zh.wikisource.org/zh/思舊賦",
+          "text": "经其旧庐。邻人有吹笛者，发声寥亮。追思曩昔游宴之好，感音而叹。",
+          "scope": "经过已亡友人旧居，笛声使往日交游重现；不是凡闻笛都算思旧。以“山阳”“闻笛”等语承载时仍需实际的悼友关系。",
+          "evidence_kind": "primary_text_transcription",
+          "verified_on": "2026-11-27"
+        },
+        "chibi": {
+          "title": "杜牧《赤壁》",
+          "url": "https://zh.wikisource.org/zh-hant/赤壁",
+          "text": "折戟沉沙铁未销，自将磨洗认前朝。",
+          "scope": "残存金属与磨洗辨认承载逝去时代；不可把钥匙写成戟，也不可仅有铁锈便声称用典。",
+          "evidence_kind": "primary_text_transcription",
+          "verified_on": "2026-11-27"
+        }
+      },
+      "poems": [
+        {
+          "id": "c5f8d123e2642",
+          "poem": {
+            "title": "拆先父遗钟",
+            "lines": [
+              "手启遗钟分锈壳，",
+              "游丝乍作旧时声。",
+              "山阳笛里人何在，",
+              "斗室钟锤忽自鸣。"
+            ]
+          }
+        },
+        {
+          "id": "c41091c2f8030",
+          "poem": {
+            "title": "开父旧钟",
+            "lines": [
+              "拆壳铜青封夹板",
+              "丁丁碎响故声存",
+              "沉沙折戟须磨洗",
+              "认取亲痕掌底温"
+            ]
+          }
+        },
+        {
+          "id": "c78224e25af08",
+          "poem": {
+            "title": "修表匠拆父遗旧钟",
+            "lines": [
+              "拆出粗叉藏匣底",
+              "铿然落案旧锤声",
+              "山阳笛怨灯初暗",
+              "入匣重安又自行"
+            ]
+          }
+        },
+        {
+          "id": "c23cbbb726895",
+          "poem": {
+            "title": "开父旧钟",
+            "lines": [
+              "拆壳铜青封夹板",
+              "丁丁碎响旧声存",
+              "重磨洗出前朝迹",
+              "抚得遗痕掌底温"
+            ]
+          }
+        },
+        {
+          "id": "c0796aada1e64",
+          "poem": {
+            "title": "修表匠拆父遗旧钟",
+            "lines": [
+              "拆出粗叉藏匣底",
+              "铿然落案旧时声",
+              "山阳笛怨灯初暗",
+              "入匣重安又自行"
+            ]
+          }
+        },
+        {
+          "id": "cbc88535127f5",
+          "poem": {
+            "title": "拆父旧钟",
+            "lines": [
+              "拆壳铜青封夹板，",
+              "丁丁忽作旧锤音。",
+              "沉沙折戟须磨洗，",
+              "洗出亲痕掌底深。"
+            ]
+          }
+        },
+        {
+          "id": "cd6da3856ceb1",
+          "poem": {
+            "title": "开父旧钟",
+            "lines": [
+              "拆壳铜青封夹板",
+              "丁丁碎响故声存",
+              "沉沙折戟须磨洗",
+              "掌底犹温旧刻痕"
+            ]
+          }
+        },
+        {
+          "id": "cd972e7b4e114",
+          "poem": {
+            "title": "修表匠拆父遗旧钟",
+            "lines": [
+              "父制粗叉藏匣底",
+              "铿然落案带遗声",
+              "山阳旧笛灯初暗",
+              "入匣重装摆复行"
+            ]
+          }
+        },
+        {
+          "id": "c9acc1f8c1833",
+          "poem": {
+            "title": "修父旧钟",
+            "lines": [
+              "拆壳铜青封夹板，",
+              "丁丁碎响旧声残。",
+              "沉沙折戟须磨洗，",
+              "认取亲痕掌底寒。"
+            ]
+          }
+        }
+      ]
+    },
+    "settings": {
+      "thinking": "disabled",
+      "max_tokens": 14000
+    },
+    "model": "deepseek-reasoner"
+  },
+  "response": {
+    "content": "{\"reviews\":[{\"id\":\"c5f8d123e2642\",\"experience\":\"拆开父亲遗钟，锈壳开启后游丝发出旧响；由声响触发山阳笛式怀人，末句钟锤自鸣把悼念收束在斗室中。\",\"evidence\":[\"手启遗钟分锈壳\",\"游丝乍作旧时声\",\"山阳笛里人何在\",\"斗室钟锤忽自鸣\"],\"requirements\":[{\"id\":\"r1\",\"status\":\"satisfied\",\"evidence\":\"手启遗钟分锈壳\",\"reason\":\"四句，每句七字，符合七绝格式。\"},{\"id\":\"r2\",\"status\":\"satisfied\",\"evidence\":\"手启遗钟分锈壳\",\"reason\":\"拆遗钟、闻旧声，身份与悼念对象可从“先父遗钟”“山阳笛里人何在”读出来。\"},{\"id\":\"r3\",\"status\":\"satisfied\",\"evidence\":\"山阳笛里人何在\",\"reason\":\"“山阳笛”明确指向向秀《思旧赋》悼亡友的典源，且此处用于悼父，关系可辨。\"}],\"allusion\":{\"source_id\":\"sijiu\",\"anchors\":[\"山阳笛里人何在\"],\"supported\":true,\"relation\":\"借向秀经旧庐闻笛思亡友的典，转写拆父钟闻声而怀人。\",\"compression\":\"以“山阳笛”省去闻笛思旧、物是人非的完整背景。\",\"redundancy\":\"“人何在”与原典悼亡的意思相承，未把典源故事原样重述，但略偏直露。\"},\"scores\":{\"expression\":3,\"progression\":3,\"diction\":3,\"allusion\":3},\"problem\":\"末句“钟锤忽自鸣”虽有画面，但与“游丝乍作旧时声”的声响来源略重复，推进稍弱。\",\"suggestion\":\"可保留山阳笛的怀人关系，让末句从声音转向更具体的动作或触感。\",\"decision\":\"keep\",\"parallelism\":\"not_applicable\"},{\"id\":\"c41091c2f8030\",\"experience\":\"拆开铜青封住的夹板，听到碎响而认定故声仍在；借赤壁磨洗折戟的语典，转向辨认掌底亲痕。\",\"evidence\":[\"拆壳铜青封夹板\",\"丁丁碎响故声存\",\"沉沙折戟须磨洗\",\"认取亲痕掌底温\"],\"requirements\":[{\"id\":\"r1\",\"status\":\"satisfied\",\"evidence\":\"拆壳铜青封夹板\",\"reason\":\"四句七字，符合七绝。\"},{\"id\":\"r2\",\"status\":\"satisfied\",\"evidence\":\"丁丁碎响故声存\",\"reason\":\"拆父旧钟、听熟悉声响并指向亲痕，悼念关系可感。\"},{\"id\":\"r3\",\"status\":\"satisfied\",\"evidence\":\"沉沙折戟须磨洗\",\"reason\":\"直接化用杜牧《赤壁》“折戟沉沙铁未销，自将磨洗认前朝”，以磨洗辨认旧物承载逝去之人。\"}],\"allusion\":{\"source_id\":\"chibi\",\"anchors\":[\"沉沙折戟须磨洗\"],\"supported\":true,\"relation\":\"以折戟沉沙、磨洗认前朝的语典，喻拆钟后从旧件辨认父亲遗痕。\",\"compression\":\"省去旧物经时间掩埋、磨洗后辨认的具体过程，只用折戟磨洗点出。\",\"redundancy\":\"后句“认取亲痕”又把磨洗辨认的意思说了一遍，典源与正文有部分重复说明。\"},\"scores\":{\"expression\":3,\"progression\":2,\"diction\":3,\"allusion\":2},\"problem\":\"“沉沙折戟”与钟表零件之间缺少可感的转接，后句“认取亲痕”又重复了磨洗辨认之意。\",\"suggestion\":\"保留磨洗辨认的典源锚点，减少后句对同一动作的复述，让钟件与旧痕的联系更具体。\",\"decision\":\"revise\",\"parallelism\":\"not_applicable\"},{\"id\":\"c78224e25af08\",\"experience\":\"拆出粗叉落案，铿然旧锤声引出山阳笛怨；末句入匣重安后钟又自行，悼念中带一点物自运转的余响。\",\"evidence\":[\"拆出粗叉藏匣底\",\"铿然落案旧锤声\",\"山阳笛怨灯初暗\",\"入匣重安又自行\"],\"requirements\":[{\"id\":\"r1\",\"status\":\"satisfied\",\"evidence\":\"拆出粗叉藏匣底\",\"reason\":\"四句七字，符合七绝。\"},{\"id\":\"r2\",\"status\":\"satisfied\",\"evidence\":\"铿然落案旧锤声\",\"reason\":\"拆父遗钟、听旧声响并转入悼念，关系可读。\"},{\"id\":\"r3\",\"status\":\"satisfied\",\"evidence\":\"山阳笛怨灯初暗\",\"reason\":\"“山阳笛”明确用向秀《思旧赋》典，悼亡关系可辨。\"}],\"allusion\":{\"source_id\":\"sijiu\",\"anchors\":[\"山阳笛怨灯初暗\"],\"supported\":true,\"relation\":\"借山阳笛的怀旧悼亡意，写拆钟闻声而思父。\",\"compression\":\"以“山阳笛”承载闻笛思旧、旧游不再的背景。\",\"redundancy\":\"“怨”字把典源情绪直接说出，未见把典源故事原样重述，略直露。\"},\"scores\":{\"expression\":3,\"progression\":3,\"diction\":3,\"allusion\":3},\"problem\":\"末句“入匣重安又自行”与悼念主线的关系较隐，钟自行的意味可更明确地参与情感推进。\",\"suggestion\":\"可保留自鸣/自行的转折，但让它与“旧锤声”或“山阳笛怨”形成更清楚的对照。\",\"decision\":\"keep\",\"parallelism\":\"not_applicable\"},{\"id\":\"c23cbbb726895\",\"experience\":\"拆开铜青夹板，碎响存旧声；重磨洗出前朝迹，抚得掌底遗痕而温。\",\"evidence\":[\"拆壳铜青封夹板\",\"丁丁碎响旧声存\",\"重磨洗出前朝迹\",\"抚得遗痕掌底温\"],\"requirements\":[{\"id\":\"r1\",\"status\":\"satisfied\",\"evidence\":\"拆壳铜青封夹板\",\"reason\":\"四句七字，符合七绝。\"},{\"id\":\"r2\",\"status\":\"satisfied\",\"evidence\":\"丁丁碎响旧声存\",\"reason\":\"拆父旧钟、闻旧声、抚遗痕，悼念关系可读。\"},{\"id\":\"r3\",\"status\":\"satisfied\",\"evidence\":\"重磨洗出前朝迹\",\"reason\":\"化用杜牧《赤壁》“自将磨洗认前朝”，以磨洗旧物辨认前朝痕迹。\"}],\"allusion\":{\"source_id\":\"chibi\",\"anchors\":[\"重磨洗出前朝迹\"],\"supported\":true,\"relation\":\"借赤壁折戟磨洗认前朝的语典，转写磨洗钟件辨认父亲遗痕。\",\"compression\":\"省去旧物沉埋与磨洗辨认的完整背景，只以“磨洗”“前朝迹”点出。\",\"redundancy\":\"“重磨洗出前朝迹”后“抚得遗痕”又把辨认旧迹说了一遍，典意有重复。\",\"problem\":\"“前朝迹”用在父亲旧钟上隔了一层，且“磨洗”与“抚得遗痕”动作重复说明。\",\"suggestion\":\"可把“前朝迹”换成更贴近钟件与父亲的具体痕迹，减少后半的复述。\",\"decision\":\"revise\",\"parallelism\":\"not_applicable\"},{\"id\":\"c0796aada1e64\",\"experience\":\"拆粗叉落案闻旧声，山阳笛怨灯暗；入匣重安后钟自行，在静室中留下物是人非的余动。\",\"evidence\":[\"拆出粗叉藏匣底\",\"铿然落案旧时声\",\"山阳笛怨灯初暗\",\"入匣重安又自行\"],\"requirements\":[{\"id\":\"r1\",\"status\":\"satisfied\",\"evidence\":\"拆出粗叉藏匣底\",\"reason\":\"四句七字，符合七绝。\"},{\"id\":\"r2\",\"status\":\"satisfied\",\"evidence\":\"铿然落案旧时声\",\"reason\":\"拆父遗钟、听旧声并转入悼念，关系可感。\"},{\"id\":\"r3\",\"status\":\"satisfied\",\"evidence\":\"山阳笛怨灯初暗\",\"reason\":\"“山阳笛”明确指向向秀《思旧赋》的悼亡典。\"}],\"allusion\":{\"source_id\":\"sijiu\",\"anchors\":[\"山阳笛怨灯初暗\"],\"supported\":true,\"relation\":\"借山阳笛的怀旧悼亡意，写拆钟闻声而思父。\",\"compression\":\"以“山阳笛”省去闻笛思旧的完整故事。\",\"redundancy\":\"“怨”字直接点出情绪，没有把典源故事原样重述。\"},\"scores\":{\"expression\":3,\"progression\":3,\"diction\":3,\"allusion\":3},\"problem\":\"与同组另一首几乎全同，末句“又自行”的意味仍偏隐。\",\"suggestion\":\"保留这一版或合并处理，让末句自行与悼念的关系更清楚。\",\"decision\":\"keep\",\"parallelism\":\"not_applicable\"},{\"id\":\"cbc88535127f5\",\"experience\":\"拆开铜青夹板，丁丁声忽作旧锤音；借折戟磨洗认前朝，洗出掌底亲痕。\",\"evidence\":[\"拆壳铜青封夹板\",\"丁丁忽作旧锤音\",\"沉沙折戟须磨洗\",\"洗出亲痕掌底深\"],\"requirements\":[{\"id\":\"r1\",\"status\":\"satisfied\",\"evidence\":\"拆壳铜青封夹板\",\"reason\":\"四句七字，符合七绝。\"},{\"id\":\"r2\",\"status\":\"satisfied\",\"evidence\":\"丁丁忽作旧锤音\",\"reason\":\"拆父旧钟、听旧锤音并辨认亲痕，悼念关系可读。\"},{\"id\":\"r3\",\"status\":\"satisfied\",\"evidence\":\"沉沙折戟须磨洗\",\"reason\":\"直接化用杜牧《赤壁》折戟沉沙、磨洗认前朝的语典。\"}],\"allusion\":{\"source_id\":\"chibi\",\"anchors\":[\"沉沙折戟须磨洗\"],\"supported\":true,\"relation\":\"以折戟磨洗认前朝的典，写从旧钟零件中洗出父亲痕迹。\",\"compression\":\"省去旧物沉埋、磨洗辨认的完整过程，只留“折戟”“磨洗”作为锚点。\",\"redundancy\":\"“洗出亲痕”又把“磨洗”的意思重说一遍，典源与正文后半重复。\",\"problem\":\"“沉沙折戟”与钟表零件之间没有可感的连接，且“洗出亲痕”重复磨洗之意。\",\"suggestion\":\"可保留赤壁典的磨洗辨认结构，但让钟件的具体部位承担“折戟”的对应，减少后句复述。\",\"decision\":\"revise\",\"parallelism\":\"not_applicable\"},{\"id\":\"cd6da3856ceb1\",\"experience\":\"拆壳见铜青夹板，碎响存故声；折戟磨洗后，掌底犹温的旧刻痕成为辨认父亲的触感。\",\"evidence\":[\"拆壳铜青封夹板\",\"丁丁碎响故声存\",\"沉沙折戟须磨洗\",\"掌底犹温旧刻痕\"],\"requirements\":[{\"id\":\"r1\",\"status\":\"satisfied\",\"evidence\":\"拆壳铜青封夹板\",\"reason\":\"四句七字，符合七绝。\"},{\"id\":\"r2\",\"status\":\"satisfied\",\"evidence\":\"丁丁碎响故声存\",\"reason\":\"拆父旧钟、闻故声、抚旧刻痕，悼念关系可读。\"},{\"id\":\"r3\",\"status\":\"satisfied\",\"evidence\":\"沉沙折戟须磨洗\",\"reason\":\"化用杜牧《赤壁》折戟沉沙、磨洗认前朝。\"}],\"allusion\":{\"source_id\":\"chibi\",\"anchors\":[\"沉沙折戟须磨洗\"],\"supported\":true,\"relation\":\"借折戟磨洗认前朝，转写磨洗辨认旧钟上的父亲刻痕。\",\"compression\":\"用“折戟”“磨洗”省去旧物沉埋与辨认前朝的具体背景。\",\"redundancy\":\"“掌底犹温旧刻痕”转向触感辨认，未把磨洗动作原样重说，比同组他作稍好。\"},\"scores\":{\"expression\":3,\"progression\":3,\"diction\":3,\"allusion\":2},\"problem\":\"“沉沙折戟”仍与钟件关系较隔，读者需自行把磨洗旧物套到钟上。\",\"suggestion\":\"可保留触感收束，把第三句的典源锚点与钟件部位联系得更紧。\",\"decision\":\"revise\",\"parallelism\":\"not_applicable\"},{\"id\":\"cd972e7b4e114\",\"experience\":\"拆出父制粗叉，落案带遗声；山阳旧笛灯暗，重装后摆复行，悼念落在钟摆重新走动上。\",\"evidence\":[\"父制粗叉藏匣底\",\"铿然落案带遗声\",\"山阳旧笛灯初暗\",\"入匣重装摆复行\"],\"requirements\":[{\"id\":\"r1\",\"status\":\"satisfied\",\"evidence\":\"父制粗叉藏匣底\",\"reason\":\"四句七字，符合七绝。\"},{\"id\":\"r2\",\"status\":\"satisfied\",\"evidence\":\"父制粗叉藏匣底\",\"reason\":\"明确父制旧钟零件，拆钟闻遗声并转入悼念。\"},{\"id\":\"r3\",\"status\":\"satisfied\",\"evidence\":\"山阳旧笛灯初暗\",\"reason\":\"“山阳旧笛”明确指向向秀《思旧赋》闻笛思旧的典。\"}],\"allusion\":{\"source_id\":\"sijiu\",\"anchors\":[\"山阳旧笛灯初暗\"],\"supported\":true,\"relation\":\"借向秀山阳闻笛思旧友的典，写拆父钟闻声而怀人。\",\"compression\":\"以“山阳旧笛”省去经旧庐、闻笛思旧的完整故事。\",\"redundancy\":\"没有把典源故事原样重述；“灯初暗”是场景推进，不是重复说明。\"},\"scores\":{\"expression\":3,\"progression\":3,\"diction\":3,\"allusion\":3},\"problem\":\"末句“摆复行”稍偏物理结果，与悼念情绪的接合可更紧。\",\"suggestion\":\"可保留钟摆复行的转折，让它与前句灯暗形成更清楚的物是人非对照。\",\"decision\":\"keep\",\"parallelism\":\"not_applicable\"},{\"id\":\"c9acc1f8c1833\",\"experience\":\"拆开铜青夹板，碎响旧声已残；折戟沉沙须磨洗，最终认取掌底寒的亲痕。\",\"evidence\":[\"拆壳铜青封夹板\",\"丁丁碎响旧声残\",\"沉沙折戟须磨洗\",\"认取亲痕掌底寒\"],\"requirements\":[{\"id\":\"r1\",\"status\":\"satisfied\",\"evidence\":\"拆壳铜青封夹板\",\"reason\":\"四句七字，符合七绝。\"},{\"id\":\"r2\",\"status\":\"satisfied\",\"evidence\":\"丁丁碎响旧声残\",\"reason\":\"拆父旧钟、闻残响并认亲痕，悼念关系可读。\"},{\"id\":\"r3\",\"status\":\"satisfied\",\"evidence\":\"沉沙折戟须磨洗\",\"reason\":\"化用杜牧《赤壁》折戟沉沙、磨洗认前朝。\"}],\"allusion\":{\"source_id\":\"chibi\",\"anchors\":[\"沉沙折戟须磨洗\"],\"supported\":true,\"relation\":\"以折戟磨洗认前朝的语典，写磨洗辨认父亲遗痕。\",\"compression\":\"用“折戟”“磨洗”省去旧物沉埋与辨认前朝的具体背景。\",\"redundancy\":\"“认取亲痕”又把磨洗辨认的意思复述一遍，典意与后句有重复。\"},\"scores\":{\"expression\":3,\"progression\":2,\"diction\":3,\"allusion\":2},\"problem\":\"“沉沙折戟”与钟件缺少可感连接，“认取亲痕”重复磨洗辨认之意；“掌底寒”与悼亡可通，但触感转折来得突然。\",\"suggestion\":\"可保留“磨洗—辨认”的骨架，把“折戟”换成钟件上更具体的旧损或刻痕，并减少后句复述。\",\"decision\":\"revise\",\"parallelism\":\"not_applicable\"}]}",
+    "usage": {
+      "prompt_tokens": 1810,
+      "completion_tokens": 3750,
+      "total_tokens": 5560,
+      "prompt_tokens_details": {
+        "cached_tokens": 768
+      },
+      "prompt_cache_hit_tokens": 768,
+      "prompt_cache_miss_tokens": 1042
+    },
+    "request_settings": {
+      "max_tokens": 14000,
+      "response_format": "json_object",
+      "thinking": "disabled",
+      "temperature": "service_default"
+    },
+    "provider": {
+      "id": "c3be6bad-655f-498e-b6fb-c794d4c8c103",
+      "model": "deepseek-flash",
+      "created": 1795796511,
+      "started_utc": "2026-11-27T16:21:50.111759+00:00",
+      "base_url": "https://api.deepseek.com"
+    }
+  }
+}

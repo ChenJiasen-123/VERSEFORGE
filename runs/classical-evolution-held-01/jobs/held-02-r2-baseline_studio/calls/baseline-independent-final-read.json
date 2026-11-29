@@ -1,0 +1,79 @@
+{
+  "request_sha256": "3798c6a9428f24a1750e0b956609115c51a7bf86e8189e1cca11f3ebd7899b3b",
+  "request": {
+    "system": "\n用典专项须单独核对创作目标：指出正文的实际锚点及典源关系；普通的梦、风雨、铁锈不足以单独证明用典。改稿后典故关系消失，应明确记录目标未实现。构思说明不能作为正文已表达的证据。\n先只从正文判断：这些意象、动作、声音与转折共同形成了什么体验、情感、思考或感知变化？\n指出至少一处具体字句怎样推进它；若只有漂亮描写并列而无相互作用，明确指出断裂处。\n不强求明说主题、结尾点题、线性故事或尖锐情绪；不可替作者编造诗中没有的动机来证明表达成立。\n诗可直接陈述、判断、抒情或议论，不要求每个判断另有动作证明；尘封不等于不能开启。指出矛盾须引用互不相容的正文事实，不能只凭未写出验证过程。\n审查用典是否实际减少了重复说明：典故承载的背景与关系是否又在别句原样重说？\n区分重复说明与有作用的推进、复沓。指出冗余必须引用具体字句，不按字数或典故数量评分。\n同时检查眼前处境是否仍可感知，不能把省去必要联系误称语言干净，也不能替作者补造故事。\n主题相似或道理相同不足以确认用典；缺少可辨的语意联系时，应保留为借典源启发的构思，不强贴用典标签。\n区分有可感支撑的省略与词组拼合：不要仅因非日常搭配就判错，也不要替生硬词组补造多种意思后判好。\n指出生硬时须说明正文中动作、句法或语义关系何处难以成立；不以改成白话顺畅作为唯一目标。\n\n这是独立盲读：只看原题、诗与可核典源，不看作者构思、代数、父子关系或生成理由。\n逐首判断全篇实际建立了什么体验，哪些字句推进它。含蓄不等于缺陷，不代补故事。\n例如衣服未做完仍可收起，不得凭此编造矛盾；石是否有感情可作为诗的判断，不要求另有动作证明。\n对比与判断可以直接写；若认为生硬，要指出句法、对象或语义关系哪里无法成立。\n题目每个requirement的id都须核对且仅核对一次，不把构思或资料变成新增硬要求。\n证据必须是正文单行内连续的短语，不能把两行用逗号拼接为引文。\nallusion.supported指正文存在可辨的典源关系，不是见到梦、风雨、锈迹就算。\n典故可用语典或事典，不限人名；无用典则source_id为null、anchors为空、supported为false。\n律诗另填parallelism：confirmed、unconfirmed或not_applicable，说明两联的实际对应，不假称程序认证。\n每项scores为0—4整数，分数只是本次模型判断，不是客观文学质量。4为很强，2为可读但普通，0为不成立。\n返回JSON {\"reviews\":[{\"id\":\"给定id\",\"experience\":\"从正文读到的体验\",\n\"evidence\":[\"原文短语\"],\"requirements\":[{\"id\":\"给定r1等\",\"status\":\"satisfied|violated|unknown\",\n\"evidence\":\"实际引文或空\",\"reason\":\"理由\"}],\n\"allusion\":{\"source_id\":null,\"anchors\":[],\"supported\":false,\"relation\":\"典源与眼前的关系或无\",\n\"compression\":\"实际省去什么或无\",\"redundancy\":\"重复说明或无\"},\n\"scores\":{\"expression\":2,\"progression\":2,\"diction\":2,\"allusion\":2},\n\"problem\":\"最重要问题或无\",\"suggestion\":\"下一步方向或保留理由\",\n\"decision\":\"keep|revise\",\"parallelism\":\"not_applicable\"}]}。\n全量返回，每个给定id恰好一项。不能用文学评分覆盖题意和格律失败。",
+    "user": {
+      "original_prompt": "写七绝一首：修表匠拆开已故父亲留下的旧钟，听见熟悉的零件声。至少一处用典。",
+      "genre": "qijue",
+      "requirements": {
+        "r1": "七绝一首，四句每句七字",
+        "r2": "修表匠拆已故父亲留下的旧钟，熟悉的声响参与悼念",
+        "r3": "至少一处用典"
+      },
+      "allusion_required": true,
+      "sources": {
+        "sijiu": {
+          "title": "向秀《思旧赋》",
+          "url": "https://zh.wikisource.org/zh/思舊賦",
+          "text": "经其旧庐。邻人有吹笛者，发声寥亮。追思曩昔游宴之好，感音而叹。",
+          "scope": "经过已亡友人旧居，笛声使往日交游重现；不是凡闻笛都算思旧。以“山阳”“闻笛”等语承载时仍需实际的悼友关系。",
+          "evidence_kind": "primary_text_transcription",
+          "verified_on": "2026-11-27"
+        },
+        "chibi": {
+          "title": "杜牧《赤壁》",
+          "url": "https://zh.wikisource.org/zh-hant/赤壁",
+          "text": "折戟沉沙铁未销，自将磨洗认前朝。",
+          "scope": "残存金属与磨洗辨认承载逝去时代；不可把钥匙写成戟，也不可仅有铁锈便声称用典。",
+          "evidence_kind": "primary_text_transcription",
+          "verified_on": "2026-11-27"
+        }
+      },
+      "poems": [
+        {
+          "id": "c3623f6029ea2",
+          "poem": {
+            "title": "拆旧钟",
+            "lines": [
+              "启匣残钟尘未歇",
+              "游丝断处旧声来",
+              "沉沙洗认前朝铁",
+              "父自机心拆后回"
+            ]
+          }
+        }
+      ]
+    },
+    "settings": {
+      "thinking": "disabled",
+      "max_tokens": 6000
+    },
+    "model": "deepseek-reasoner"
+  },
+  "response": {
+    "content": "{\"type\": \"json_object\", \"reviews\": [{\"id\": \"c3623f6029ea2\", \"experience\": \"拆开尘封旧钟、见游丝断处而旧声复起，由物及人地辨认出父辈留下的机心，最终感到父亲仿佛随这拆解动作回来。全篇以'拆—听—认—回'推进，是一段借修理旧物完成的私人悼念。\", \"evidence\": [\"启匣残钟尘未歇\", \"游丝断处旧声来\", \"沉沙洗认前朝铁\", \"父自机心拆后回\"], \"requirements\": [{\"id\": \"r1\", \"status\": \"satisfied\", \"evidence\": \"启匣残钟尘未歇\", \"reason\": \"四句均为七字，符合七绝句式。\"}, {\"id\": \"r2\", \"status\": \"satisfied\", \"evidence\": \"游丝断处旧声来\", \"reason\": \"拆旧钟（启匣、游丝断）与熟悉旧声（旧声来）均出现在正文，声响参与了对父亲的追念。\"}, {\"id\": \"r3\", \"status\": \"satisfied\", \"evidence\": \"沉沙洗认前朝铁\", \"reason\": \"该句化用杜牧《赤壁》'折戟沉沙铁未销，自将磨洗认前朝'，以残钟金属对应沉沙折戟、以洗认对应辨认前朝，存在可辨的语典关系。\"}], \"allusion\": {\"source_id\": \"chibi\", \"anchors\": [\"沉沙洗认前朝铁\"], \"supported\": true, \"relation\": \"以旧钟残铁对应《赤壁》沉沙折戟，以'洗认'对应磨洗辨认前朝，把父亲遗物锚定为承载逝去时代的残存金属。\", \"compression\": \"借'沉沙''洗认''前朝'省去对旧钟年代与父亲往事的铺叙，让残铁自身承担时间纵深。\", \"redundancy\": \"第二句'旧声来'与本句'前朝铁'分别承担声音与年代，未见原样重说典源。\"}, \"scores\": {\"expression\": 3, \"progression\": 3, \"diction\": 3, \"allusion\": 3}, \"problem\": \"第三句借典成立，但'父自机心拆后回'的'自……回'句法稍紧，父亲'回来'是由拆解动作直接带出还是诗中的判断，读者需自行补足；这属于含蓄而非矛盾。\", \"suggestion\": \"可保留借典与'拆—听—认—回'的推进；若再改，可让第四句的'回'与前三句的拆、听、认有更实的动作或感知接续，而不必改成白话解释。\", \"decision\": \"keep\", \"parallelism\": \"not_applicable\"}]}",
+    "usage": {
+      "prompt_tokens": 1261,
+      "completion_tokens": 651,
+      "total_tokens": 1912,
+      "prompt_tokens_details": {
+        "cached_tokens": 640
+      },
+      "prompt_cache_hit_tokens": 640,
+      "prompt_cache_miss_tokens": 621
+    },
+    "request_settings": {
+      "max_tokens": 6000,
+      "response_format": "json_object",
+      "thinking": "disabled",
+      "temperature": "service_default"
+    },
+    "provider": {
+      "id": "790f205e-6d82-454f-8f37-39bed7c1246c",
+      "model": "deepseek-flash",
+      "created": 1795796162,
+      "started_utc": "2026-11-27T16:16:01.647161+00:00",
+      "base_url": "https://api.deepseek.com"
+    }
+  }
+}

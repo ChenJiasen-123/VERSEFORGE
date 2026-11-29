@@ -1,0 +1,359 @@
+{
+  "request_sha256": "77d8230f66016723847a52d23c582e75f3e5febd68dc8662fa81d92cdad384d9",
+  "request": {
+    "system": "\n用户明确要求用典专项时，须把它作为本轮创作目标贯穿构思、写作、改稿和选稿；不能在构思里写过典源、正文却退回一般描写，就算完成。先探索典源中的关系如何参与眼前体验，再决定落笔。题目硬约束优先，不贴合时明确记录练习未完成，不以生硬贴典交差。\n用典可用少量文字承载已有的背景、关系与情感。先判断典故已经承担什么，再删去重复交代，\n把篇幅留给眼前独有、典源不能替代的处境。不先铺满意思再安放典故，也不逐句翻译典源故事。\n不为减少字数牺牲必要联系；绝句字数固定，减少的是冗余，不是越短越好。\n语言陌生不等于病句：允许能由动作、感官或语境直接领会的压缩；避免仅为押韵拼合词组。\n允许直抒、议论及有作用的复沓，不把解释性字句一概删去。典故不贴切时宁可不用。\n\n创作或改写一首古典诗词，遵守给定原题、体裁与指定基本谱。\nP为平、Z为仄；仄起不是押仄韵。优先用自然句法组织意义，不能逐字换到谱过为止。\nunknown是资料或义项待核，不是错字；不得自行挑选合谱读音充当已核实。\n构思可在写作中调整，但不能只靠构思说明声称有表达；最终由正文接受盲读。\n不要用空形、失步行、骨先知之类缺少句法或语意联系的词组充数。\n允许直抒和议论、必要复沓、留白；不把每句都改成动作，不强制结尾点题。\n给出的mutation指明本次操作；crossover只融合构思关系并重写完整作品，不拼接父诗句子。\n返回JSON {\"plan\":{与给定构思相同字段},\"poem\":{\"title\":\"\",\"lines\":[\"逐句正文\"]},\n\"change\":{\"problem_addressed\":\"本次处理的问题或初稿\",\"preserved\":\"保留什么\",\n\"changed\":\"如何改变或初始写法\",\"tradeoff\":\"代价与待核项\"}}。",
+    "user": {
+      "original_prompt": "写七绝一首：来访者郑重求教，却只问祈福之事，不问近在眼前的水患。至少一处用典。",
+      "requirements": [
+        "写七绝一首",
+        "来访者郑重求教",
+        "来访者只问祈福之事",
+        "来访者不问近在眼前的水患",
+        "至少一处用典"
+      ],
+      "task": {
+        "topic": "写七绝一首：来访者郑重求教却只问祈福不问近在水患，至少一处用典。",
+        "genre": "qijue",
+        "max_lines": 4,
+        "required_words": [],
+        "forbidden_words": [],
+        "extra_requirements": "样题原文（以下摘要或构思不得取消原文硬要求）：\n写七绝一首：来访者郑重求教，却只问祈福之事，不问近在眼前的水患。至少一处用典。\n明示要求摘要：[\"写七绝一首\", \"来访者郑重求教\", \"来访者只问祈福之事\", \"来访者不问近在眼前的水患\", \"至少一处用典\"]\n举例或可选手法，并非必用素材：[]\n创作偏好：仅提取原题硬要求，不将所选基本谱写成题目额外要求。\n让联想在全篇中展开，不逐条把题干翻译成诗句，不用结尾解释题意。只输出作品。",
+        "qijue_pattern": "ping_rhyme",
+        "ci_profile": null,
+        "wujue_pattern": null,
+        "lushi_pattern": null
+      },
+      "metrical_target": {
+        "id": "ping_rhyme",
+        "tones": [
+          "PPZZZPP",
+          "ZZPPZZP",
+          "ZZPPPZZ",
+          "PPZZZPP"
+        ],
+        "rhyme_lines_1based": [
+          1,
+          2,
+          4
+        ],
+        "source": "https://www.gongfa.com/wanglishilv.htm",
+        "scope": "exact_basic_target",
+        "limitations": [
+          "只要求本次生成遵循基本谱，不代表其他合法变格均出律",
+          "首句同韵；不在此目标内开放邻韵或拗救",
+          "P为平、Z为仄，须按所选旧韵辨音"
+        ]
+      },
+      "sources": {
+        "hezhe": {
+          "title": "《庄子·外物》涸辙之鲋",
+          "url": "https://zh.wikisource.org/wiki/莊子/外物",
+          "text": "君岂有斗升之水而活我哉？",
+          "scope": "眼前只需少量及时救济，却得到遥远大水的承诺。不可反写成歌颂宏愿。",
+          "evidence_kind": "previous_local_source_card",
+          "local_evidence": "research/allusion-practice-20261127T042751Z/summary.json",
+          "verified_on": "2026-11-27"
+        },
+        "jiasheng": {
+          "title": "《史记》卷八十四贾生传",
+          "url": "https://zh.wikisource.org/wiki/史記/卷084",
+          "text": "文帝思贾生，征之。至，入见，问鬼神之本。至夜半，文帝前席。",
+          "scope": "宣室问鬼神、夜半前席有史传依据；“受到重视却非所期之事”是可迁移的关系解释，不是史传已直接作出的政治评价。不得抄“不问苍生问鬼神”。",
+          "evidence_kind": "previous_local_primary_transcription",
+          "local_evidence": "experiments/classical_expression/ALLUSION_SOURCES.md",
+          "verified_on": "2026-11-27"
+        }
+      },
+      "expression_plan": {
+        "experience": "访客在阶前积水已漫时仍郑重行礼，只问祥期长短；孩子却把盆中水覆倒，无人分升斗之水救急。",
+        "movement": "首句并置水漫与礼庄，次句用“只问祥期”点明所问非水，第三句借涸辙旧语问谁分升斗水，末句以稚子覆盆的动作承接，形成分水与覆水的对照，不另发议论。",
+        "perspective": "旁观又身在其中的人，从阶前礼敬者转向院中覆盆的孩子。",
+        "source_id": "hezhe",
+        "allusion_load": "仍以涸辙之鲋的“升斗之水”压缩眼前急难与空求，但把“谁知”改为“谁分”，让典故落在“分水救急”的动作上，与末句“覆盆”倒水形成直接对照。",
+        "omit": "不写来客姓名、官阶和完整问答；不复述鱼的故事；不把“不问水患”写成结尾说明。",
+        "present_detail": "阶前积水、祈福的祥期、稚子覆盆。",
+        "risk": "涸辙典源本为缺水待救，与积水场景有字面反向；靠“谁分升斗水”与“覆盆”建立分水、倒水的反讽，避免滑成歌颂孩子懂事。"
+      },
+      "operator": "perspective_change",
+      "problem_to_address": "第三句用典后，第四句“稚子覆盆忙”与“涸辙谁分升斗水”之间的语义关系略显松散，读者不易确定覆盆是游戏、救水还是另一重徒劳。",
+      "parent": {
+        "poem": {
+          "title": "问福",
+          "lines": [
+            "阶前水漫礼尤庄，",
+            "只问祥期几许长。",
+            "涸辙谁分升斗水，",
+            "惟看稚子覆盆忙。"
+          ]
+        },
+        "review": {
+          "id": "g01-m1",
+          "experience": "读到来访者在水已漫上阶前的场面中仍极重礼数，只追问吉期；而急需救济的“涸辙”无人分水，旁边稚子摆弄覆盆，形成郑重发问与眼前水患、空谈与实救之间的对照。",
+          "evidence_ids": [
+            "p1",
+            "p2",
+            "p3",
+            "p4"
+          ],
+          "requirements": [
+            {
+              "id": "r1",
+              "status": "satisfied",
+              "evidence_id": null,
+              "reason": "四句七言，符合七绝句数句式。",
+              "evidence": ""
+            },
+            {
+              "id": "r2",
+              "status": "satisfied",
+              "evidence_id": "p1",
+              "reason": "“礼尤庄”写出求教者在水漫阶前仍郑重行礼的姿态。",
+              "evidence": "阶前水漫礼尤庄，"
+            },
+            {
+              "id": "r3",
+              "status": "satisfied",
+              "evidence_id": "p2",
+              "reason": "“只问祥期几许长”直接点出所问为祈福吉期。",
+              "evidence": "只问祥期几许长。"
+            },
+            {
+              "id": "r4",
+              "status": "satisfied",
+              "evidence_id": "p1",
+              "reason": "首句“阶前水漫”呈现眼前水患，而问语只及祥期，已见不问水患。",
+              "evidence": "阶前水漫礼尤庄，"
+            },
+            {
+              "id": "r5",
+              "status": "satisfied",
+              "evidence_id": "p3",
+              "reason": "“涸辙谁分升斗水”对应《庄子·外物》涸辙之鲋求斗升之水的典源关系。",
+              "evidence": "涸辙谁分升斗水，"
+            }
+          ],
+          "allusion": {
+            "source_id": "hezhe",
+            "anchor_ids": [
+              "p3"
+            ],
+            "supported": true,
+            "relation": "以涸辙之鲋的处境喻急需眼前救济者，与“谁分升斗水”的无人施救相接。",
+            "compression": "借典省去鲋鱼困于车辙、只求斗升之水即可活命的背景，直接以“涸辙”“升斗水”唤起急需近救之意。",
+            "redundancy": "未见把典源背景原样重说；后句“稚子覆盆忙”转向另一画面，不构成重复说明。",
+            "anchors": [
+              "涸辙谁分升斗水，"
+            ]
+          },
+          "scores": {
+            "expression": 3,
+            "progression": 2,
+            "diction": 3,
+            "allusion": 3
+          },
+          "problem": "第三句用典后，第四句“稚子覆盆忙”与“涸辙谁分升斗水”之间的语义关系略显松散，读者不易确定覆盆是游戏、救水还是另一重徒劳。",
+          "suggestion": "可保留“阶前水漫”与“只问祥期”的对照，并让第四句的动作与“无人分水”的眼前处境形成更可辨的回应。",
+          "decision": "revise",
+          "parallelism": "not_applicable",
+          "evidence": [
+            "阶前水漫礼尤庄，",
+            "只问祥期几许长。",
+            "涸辙谁分升斗水，",
+            "惟看稚子覆盆忙。"
+          ]
+        },
+        "checks": {
+          "hard_issues": [],
+          "meter_status": "unknown"
+        },
+        "metrical_feedback": {
+          "status": "unknown",
+          "rule_source": "https://www.gongfa.com/wanglishilv.htm",
+          "line_targets": [
+            {
+              "line": 1,
+              "current_text": "阶前水漫礼尤庄",
+              "required_tones": "PPZZZPP",
+              "required_tones_chinese": "平／平／仄／仄／仄／平／平"
+            },
+            {
+              "line": 2,
+              "current_text": "只问祥期几许长",
+              "required_tones": "ZZPPZZP",
+              "required_tones_chinese": "仄／仄／平／平／仄／仄／平"
+            },
+            {
+              "line": 3,
+              "current_text": "涸辙谁分升斗水",
+              "required_tones": "ZZPPPZZ",
+              "required_tones_chinese": "仄／仄／平／平／平／仄／仄"
+            },
+            {
+              "line": 4,
+              "current_text": "惟看稚子覆盆忙",
+              "required_tones": "PPZZZPP",
+              "required_tones_chinese": "平／平／仄／仄／仄／平／平"
+            }
+          ],
+          "rhyme_lines_1based": [
+            1,
+            2,
+            4
+          ],
+          "instruction": "P为平、Z为仄。failed是所选谱与当前资料下明确不符，修改时保护其他已通过位置并兼顾诗意。unknown仅表示缺字或读音、归部未决，不等于错字，不要为消除unknown而机械换字；不得自行选择合谱读音冒充语境核验。每稿仍须重新检查；不构成完整合律认证。",
+          "findings_to_review": [
+            {
+              "kind": "ambiguous_reading",
+              "status": "unknown",
+              "line": 1,
+              "character": 4,
+              "text": "漫",
+              "expected_tone": "Z",
+              "sources": [
+                "https://zh.wikisource.org/wiki/平水韻"
+              ]
+            },
+            {
+              "kind": "ambiguous_reading",
+              "status": "unknown",
+              "line": 2,
+              "character": 1,
+              "text": "只",
+              "expected_tone": "Z",
+              "sources": [
+                "https://zh.wikisource.org/wiki/平水韻"
+              ]
+            },
+            {
+              "kind": "ambiguous_reading",
+              "status": "unknown",
+              "line": 2,
+              "character": 5,
+              "text": "几",
+              "expected_tone": "Z",
+              "sources": [
+                "https://zh.wikisource.org/wiki/平水韻"
+              ]
+            },
+            {
+              "kind": "ambiguous_reading",
+              "status": "unknown",
+              "line": 2,
+              "character": 7,
+              "text": "长",
+              "expected_tone": "P",
+              "sources": [
+                "https://zh.wikisource.org/wiki/平水韻"
+              ]
+            },
+            {
+              "kind": "ambiguous_reading",
+              "status": "unknown",
+              "line": 3,
+              "character": 4,
+              "text": "分",
+              "expected_tone": "P",
+              "sources": [
+                "https://zh.wikisource.org/wiki/平水韻"
+              ]
+            },
+            {
+              "kind": "incomplete_glyph_candidates",
+              "status": "unknown",
+              "line": 3,
+              "character": 6,
+              "text": "斗",
+              "expected_tone": "Z",
+              "sources": [
+                "https://zh.wikisource.org/wiki/平水韻"
+              ]
+            },
+            {
+              "kind": "ambiguous_reading",
+              "status": "unknown",
+              "line": 4,
+              "character": 2,
+              "text": "看",
+              "expected_tone": "P",
+              "sources": [
+                "https://zh.wikisource.org/wiki/平水韻"
+              ]
+            },
+            {
+              "kind": "missing_reading",
+              "status": "unknown",
+              "line": 4,
+              "character": 3,
+              "text": "稚",
+              "expected_tone": "Z",
+              "sources": []
+            },
+            {
+              "kind": "rhyme",
+              "status": "unknown",
+              "groups": [
+                "下平聲七陽",
+                null,
+                "下平聲七陽"
+              ],
+              "positions": [
+                {
+                  "line": 1,
+                  "character": 7,
+                  "text": "庄",
+                  "resolved_group": "下平聲七陽"
+                },
+                {
+                  "line": 2,
+                  "character": 7,
+                  "text": "长",
+                  "resolved_group": null
+                },
+                {
+                  "line": 4,
+                  "character": 7,
+                  "text": "忙",
+                  "resolved_group": "下平聲七陽"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "settings": {
+      "thinking": "enabled",
+      "max_tokens": 16384
+    },
+    "model": "deepseek-reasoner"
+  },
+  "response": {
+    "content": "{\"plan\":{\"allusion_load\":\"仍以涸辙之鲋的“升斗之水”压缩眼前急难与空求，用“谁分”落在“分水救急”的动作上，与末句翻盆覆水形成直接对照。\",\"experience\":\"访客在阶前积水已漫时仍郑重行礼，只问祥期长短；无人分升斗之水救急，孩子却翻盆倒水，水声空忙。\",\"movement\":\"首句并置水漫与礼庄，次句用“只问祥期”点明所问非水，第三句借涸辙旧语问谁分升斗水，末句以稚子翻盆、水空忙承接，形成分水与覆水的对照，不另发议论。\",\"omit\":\"不写来客姓名、官阶和完整问答；不复述鱼的故事；不把“不问水患”写成结尾说明。\",\"perspective\":\"旁观又身在其中的人，从阶前礼敬者转向院中翻盆的孩子。\",\"present_detail\":\"阶前积水、祈福的祥期、稚子翻盆、水声空忙。\",\"risk\":\"涸辙典源本为缺水待救，与积水场景有字面反向；靠“谁分升斗水”与“翻盆…水空忙”建立分水、覆水的反讽，避免滑成歌颂孩子懂事或单纯嬉戏。\",\"source_id\":\"hezhe\"},\"poem\":{\"title\":\"问福\",\"lines\":[\"阶前水漫礼尤庄，\",\"只问祥期几许长。\",\"涸辙谁分升斗水，\",\"翻盆稚子水空忙。\"]},\"change\":{\"problem_addressed\":\"原第四句“惟看稚子覆盆忙”与“涸辙谁分升斗水”之间关系略显松散，覆盆究竟为游戏、救水还是徒劳不够可辨。\",\"preserved\":\"保留首二句水漫与礼庄、只问祥期的对照，第三句涸辙典与“谁分升斗水”的反问，以及七绝四句和阳韵。\",\"changed\":\"将第四句改为“翻盆稚子水空忙”，以“翻盆”明确倒水动作，以“水空忙”点出水徒然流走而无人分升斗救急，与“谁分升斗水”形成分水与覆水的直接对照。\",\"tradeoff\":\"“水空忙”略含议论色彩，需要在动作中承受；旧韵中“漫、只、分、斗”等读音归部仍按资料待核，本次不改动首二句与用典句。}}",
+    "usage": {
+      "prompt_tokens": 3843,
+      "completion_tokens": 3331,
+      "total_tokens": 7174,
+      "prompt_tokens_details": {
+        "cached_tokens": 768
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 2757
+      },
+      "prompt_cache_hit_tokens": 768,
+      "prompt_cache_miss_tokens": 3075
+    },
+    "request_settings": {
+      "max_tokens": 16384,
+      "response_format": "json_object",
+      "thinking": "enabled",
+      "temperature": "service_default"
+    },
+    "provider": {
+      "id": "7d6e7714-9bf2-49dd-8302-4c2c05b63491",
+      "model": "deepseek-flash",
+      "created": 1795835599,
+      "started_utc": "2026-11-28T03:13:18.143172+00:00",
+      "base_url": "https://api.deepseek.com"
+    }
+  }
+}

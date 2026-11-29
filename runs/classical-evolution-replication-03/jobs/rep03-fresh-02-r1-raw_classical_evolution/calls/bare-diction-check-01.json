@@ -1,0 +1,49 @@
+{
+  "request_sha256": "e2eb821eb7c5e327013d07f228b15d25e9873616559e72b7a9061c229f529663",
+  "request": {
+    "system": "只读给定的一首古诗，检查语句是否能自行成立；你没有题目、创作构思或作者解释，不替作者推测想完成什么任务。\n逐句填写reading，辨认词语的实际搭配、动作与对象。允许省略、换主语、比喻、典语和非线性，不以日常白话顺畅为唯一标准，也不要求每句复述身份。\n若能从诗中读出合理关系，应如实保留。若一个词或词组必须靠额外编造事实、改变字义才能接通，要指出具体缺口，不能列出多种猜想后就判已通。\n只评句法语义，不查是否合题、是否准确用典，不评创意高低，不强迫加故事或解释留白。\n返回JSON {\"status\":\"clear|uncertain|broken\",\"reading\":[{\"passage_id\":\"p1\",\"meaning\":\"此句可读出的实际关系，或具体缺口\"}],\"issues\":[{\"passage_id\":\"p1\",\"importance\":\"central|local\",\"problem\":\"具体词语关系问题\"}],\"reason\":\"整体判断依据\"}。\nreading逐句覆盖所有给定编号，issues无问题可为空；central只指影响主要语意的缺口。不要把示意枚举原样返回。",
+    "user": {
+      "title": "雨夜理亡友遗棋闻邻人微吟",
+      "passages": {
+        "p1": "灯昏雨暗理君棋，",
+        "p2": "按谱才安又敛时。",
+        "p3": "隔牖微吟停一拍，",
+        "p4": "山阳旧曲待君随。"
+      }
+    },
+    "settings": {
+      "thinking": "enabled",
+      "max_tokens": 8192
+    },
+    "model": "deepseek-reasoner"
+  },
+  "response": {
+    "content": "{\"status\":\"clear\",\"reading\":[{\"passage_id\":\"p1\",\"meaning\":\"在灯昏雨暗的环境中，我整理、摆弄你的棋具；“理”支配“棋”，“君”修饰“棋”。\"},{\"passage_id\":\"p2\",\"meaning\":\"按棋谱刚把棋子安放好，又到了收拢、收起棋子的时候；“安”“敛”的宾语承前省为棋，“时”指收棋之时。\"},{\"passage_id\":\"p3\",\"meaning\":\"隔着窗户，有轻声吟唱的声音停了一拍；“隔牖”限定声音来处，“停一拍”说明微吟的顿挫。\"},{\"passage_id\":\"p4\",\"meaning\":\"山阳旧曲等待着你去跟随、应和；“待”的宾语是“君随”这一主谓内容，“随”后承前省去所随之曲或声。\"}],\"issues\":[],\"reason\":\"四句都能建立可理解的主谓关系或动作—对象关系；安、敛、随等省略成分可由句内或前句承前补出，不需改变字义或加入外部事实。\"}",
+    "usage": {
+      "prompt_tokens": 375,
+      "completion_tokens": 5289,
+      "total_tokens": 5664,
+      "prompt_tokens_details": {
+        "cached_tokens": 128
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 5053
+      },
+      "prompt_cache_hit_tokens": 128,
+      "prompt_cache_miss_tokens": 247
+    },
+    "request_settings": {
+      "max_tokens": 8192,
+      "response_format": "json_object",
+      "thinking": "enabled",
+      "temperature": "service_default"
+    },
+    "provider": {
+      "id": "008a6b4c-841b-47a5-a1af-eb99c0616b92",
+      "model": "deepseek-flash",
+      "created": 1795852488,
+      "started_utc": "2026-11-28T07:54:46.940692+00:00",
+      "base_url": "https://api.deepseek.com"
+    }
+  }
+}

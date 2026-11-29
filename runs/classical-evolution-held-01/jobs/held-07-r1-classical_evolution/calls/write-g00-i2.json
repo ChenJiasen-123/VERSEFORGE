@@ -1,0 +1,103 @@
+{
+  "request_sha256": "7b89f9d11db34f25ce3ed955fc0b659d6e689f43291d8e37eae5a0022ac02ae0",
+  "request": {
+    "system": "\n用户明确要求用典专项时，须把它作为本轮创作目标贯穿构思、写作、改稿和选稿；不能在构思里写过典源、正文却退回一般描写，就算完成。先探索典源中的关系如何参与眼前体验，再决定落笔。题目硬约束优先，不贴合时明确记录练习未完成，不以生硬贴典交差。\n用典可用少量文字承载已有的背景、关系与情感。先判断典故已经承担什么，再删去重复交代，\n把篇幅留给眼前独有、典源不能替代的处境。不先铺满意思再安放典故，也不逐句翻译典源故事。\n不为减少字数牺牲必要联系；绝句字数固定，减少的是冗余，不是越短越好。\n语言陌生不等于病句：允许能由动作、感官或语境直接领会的压缩；避免仅为押韵拼合词组。\n允许直抒、议论及有作用的复沓，不把解释性字句一概删去。典故不贴切时宁可不用。\n\n创作或改写一首古典诗词，遵守给定原题、体裁与指定基本谱。\nP为平、Z为仄；仄起不是押仄韵。优先用自然句法组织意义，不能逐字换到谱过为止。\nunknown是资料或义项待核，不是错字；不得自行挑选合谱读音充当已核实。\n构思可在写作中调整，但不能只靠构思说明声称有表达；最终由正文接受盲读。\n不要用空形、失步行、骨先知之类缺少句法或语意联系的词组充数。\n允许直抒和议论、必要复沓、留白；不把每句都改成动作，不强制结尾点题。\n给出的mutation指明本次操作；crossover只融合构思关系并重写完整作品，不拼接父诗句子。\n返回JSON {\"plan\":{与给定构思相同字段},\"poem\":{\"title\":\"\",\"lines\":[\"逐句正文\"]},\n\"change\":{\"problem_addressed\":\"本次处理的问题或初稿\",\"preserved\":\"保留什么\",\n\"changed\":\"如何改变或初始写法\",\"tradeoff\":\"代价与待核项\"}}。",
+    "user": {
+      "original_prompt": "写七绝一首：来访者郑重求教，却只问祈福之事，不问近在眼前的水患。至少一处用典。",
+      "requirements": [
+        "七绝一首，四句每句七字",
+        "郑重求教与忽略眼前水患构成关系",
+        "至少一处用典"
+      ],
+      "task": {
+        "topic": "写七绝一首：来访者郑重求教，却只问祈福之事，不问近在眼前的水患。至少一处用典。",
+        "genre": "qijue",
+        "max_lines": 4,
+        "required_words": [],
+        "forbidden_words": [],
+        "extra_requirements": "",
+        "qijue_pattern": "ping_no_rhyme",
+        "ci_profile": null,
+        "wujue_pattern": null,
+        "lushi_pattern": null
+      },
+      "metrical_target": {
+        "id": "ping_no_rhyme",
+        "tones": [
+          "PPZZPPZ",
+          "ZZPPZZP",
+          "ZZPPPZZ",
+          "PPZZZPP"
+        ],
+        "rhyme_lines_1based": [
+          2,
+          4
+        ],
+        "source": "https://www.gongfa.com/wanglishilv.htm",
+        "scope": "exact_basic_target",
+        "limitations": [
+          "只要求本次生成遵循基本谱，不代表其他合法变格均出律",
+          "首句同韵；不在此目标内开放邻韵或拗救",
+          "P为平、Z为仄，须按所选旧韵辨音"
+        ]
+      },
+      "sources": {
+        "jiasheng": {
+          "title": "《史记》卷八十四贾生传",
+          "url": "https://zh.wikisource.org/wiki/史記/卷084",
+          "text": "文帝思贾生，征之。至，入见，问鬼神之本。至夜半，文帝前席。",
+          "scope": "宣室问鬼神、夜半前席有史传依据；“受到重视却非所期之事”是可迁移的关系解释，不是史传已直接作出的政治评价。不得抄“不问苍生问鬼神”。",
+          "evidence_kind": "previous_local_primary_transcription",
+          "local_evidence": "experiments/classical_expression/ALLUSION_SOURCES.md",
+          "verified_on": "2026-11-27"
+        }
+      },
+      "expression_plan": {
+        "experience": "来客走时仍问福报何时到，我望着他踏过正在渗水的门槛，觉得郑重本身成了遮掩。",
+        "movement": "先写送客时他最后一问，转写门槛渗水，第三句用典点出这份郑重的偏斜，末句让水势与背影同在，不单留背影。",
+        "perspective": "送客的主人，语气平静。",
+        "source_id": "jiasheng",
+        "allusion_load": "以问鬼神之典承“所求郑重却避实就虚”的评价，不逐句翻译史事；典源只提供错位关系，不提供来客走时问福报等情节，这些由眼前体验补足。",
+        "omit": "不写求教全过程、不铺陈仪式、不解释典源故事。",
+        "present_detail": "门槛渗水、他提袍角跳过水洼仍回头问福报。",
+        "risk": "末句若只写背影会丢掉水患，须让水势留在句中；用典句不可变成对史事的复述。"
+      },
+      "operator": "initial",
+      "problem_to_address": "初稿"
+    },
+    "settings": {
+      "thinking": "enabled",
+      "max_tokens": 16384
+    },
+    "model": "deepseek-reasoner"
+  },
+  "response": {
+    "content": "{\"plan\":{\"allusion_load\":\"以“汉帝前席”暗用宣室问鬼神事，只取“郑重却所问非急”的错位关系，不逐句复述史事。\",\"experience\":\"来客肃穆求教，临去却只问祈恩何日到来；门槛边水正漫开，他仍低回回头。\",\"movement\":\"首句写宾客郑重求渡，次句转出他只问祈恩，第三句借汉帝前席礼点出郑重之偏，末句让水势与低回身影同现。\",\"omit\":\"不写求教全过程，不铺陈仪式，不解释典故故事。\",\"perspective\":\"送客的主人，语气平静。\",\"present_detail\":\"门槛边涓涓水漫，来客低回回头问祈恩。\",\"risk\":\"“前席礼”须让读者由汉帝、前席识典，不能变成史事复述；末句须同时留住水势与客影。\",\"source_id\":\"jiasheng\"},\"poem\":{\"title\":\"客问\",\"lines\":[\"宾来肃穆求津渡\",\"但问祈恩甚日来\",\"汉帝空勤前席礼\",\"涓涓水漫客低回\"]},\"change\":{\"problem_addressed\":\"初稿需在七绝四句内完成“郑重求教却只问福、不问眼前水患”并用典，且合给定平起首句不入韵谱。\",\"preserved\":\"保留来客肃穆求教、只问祈恩、水与客影同现的关系。\",\"changed\":\"用“汉帝空勤前席礼”暗用宣室前席事，不直述史事；末句以“涓涓水漫客低回”并置水势与回头身影。\",\"tradeoff\":\"“前席礼”较含蓄，需由汉帝与前席识典；二、四句按谱押“来、回”。“漫”取水溢义，待核。\"}}",
+    "usage": {
+      "prompt_tokens": 1242,
+      "completion_tokens": 7686,
+      "total_tokens": 8928,
+      "prompt_tokens_details": {
+        "cached_tokens": 384
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 7257
+      },
+      "prompt_cache_hit_tokens": 384,
+      "prompt_cache_miss_tokens": 858
+    },
+    "request_settings": {
+      "max_tokens": 16384,
+      "response_format": "json_object",
+      "thinking": "enabled",
+      "temperature": "service_default"
+    },
+    "provider": {
+      "id": "8c0ea272-4c4a-4e9f-af19-202360b163d5",
+      "model": "deepseek-flash",
+      "created": 1795795332,
+      "started_utc": "2026-11-27T16:02:11.357117+00:00",
+      "base_url": "https://api.deepseek.com"
+    }
+  }
+}

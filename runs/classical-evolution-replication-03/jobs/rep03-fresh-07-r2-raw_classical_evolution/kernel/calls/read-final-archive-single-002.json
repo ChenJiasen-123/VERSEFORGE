@@ -1,0 +1,74 @@
+{
+  "request_sha256": "b95ad2262568bfe491ae979fa4ff29744bc7cc3f23816d0737de2d62e2d237f8",
+  "request": {
+    "system": "\n用典专项须单独核对创作目标：指出正文的实际锚点及典源关系；普通的梦、风雨、铁锈不足以单独证明用典。改稿后典故关系消失，应明确记录目标未实现。构思说明不能作为正文已表达的证据。\n先只从正文判断：这些意象、动作、声音与转折共同形成了什么体验、情感、思考或感知变化？\n指出至少一处具体字句怎样推进它；若只有漂亮描写并列而无相互作用，明确指出断裂处。\n不强求明说主题、结尾点题、线性故事或尖锐情绪；不可替作者编造诗中没有的动机来证明表达成立。\n诗可直接陈述、判断、抒情或议论，不要求每个判断另有动作证明；尘封不等于不能开启。指出矛盾须引用互不相容的正文事实，不能只凭未写出验证过程。\n审查用典是否实际减少了重复说明：典故承载的背景与关系是否又在别句原样重说？\n区分重复说明与有作用的推进、复沓。指出冗余必须引用具体字句，不按字数或典故数量评分。\n同时检查眼前处境是否仍可感知，不能把省去必要联系误称语言干净，也不能替作者补造故事。\n主题相似或道理相同不足以确认用典；缺少可辨的语意联系时，应保留为借典源启发的构思，不强贴用典标签。\n区分有可感支撑的省略与词组拼合：不要仅因非日常搭配就判错，也不要替生硬词组补造多种意思后判好。\n指出生硬时须说明正文中动作、句法或语义关系何处难以成立；不以改成白话顺畅作为唯一目标。\n\n这是独立盲读：只看原题、诗与可核典源，不看作者构思、代数、父子关系或生成理由。\n逐首判断全篇实际建立了什么体验，哪些字句推进它。含蓄不等于缺陷，不代补故事。\n例如衣服未做完仍可收起，不得凭此编造矛盾；石是否有感情可作为诗的判断，不要求另有动作证明。\n对比与判断可以直接写；若认为生硬，要指出句法、对象或语义关系哪里无法成立。\n题目每个requirement的id都须核对且仅核对一次，不把构思或资料变成新增硬要求。\n证据必须是正文单行内连续的短语，不能把两行用逗号拼接为引文。\nallusion.supported指正文存在可辨的典源关系，不是见到梦、风雨、锈迹就算。\n典故可用语典或事典，不限人名；无用典则source_id为null、anchors为空、supported为false。\n律诗另填parallelism：confirmed、unconfirmed或not_applicable，说明两联的实际对应，不假称程序认证。\n每项scores为0—4整数，分数只是本次模型判断，不是客观文学质量。4为很强，2为可读但普通，0为不成立。\n返回JSON {\"reviews\":[{\"id\":\"给定id\",\"experience\":\"从正文读到的体验\",\n\"evidence\":[\"原文短语\"],\"requirements\":[{\"id\":\"给定r1等\",\"status\":\"satisfied|violated|unknown\",\n\"evidence\":\"实际引文或空\",\"reason\":\"理由\"}],\n\"allusion\":{\"source_id\":null,\"anchors\":[],\"supported\":false,\"relation\":\"典源与眼前的关系或无\",\n\"compression\":\"实际省去什么或无\",\"redundancy\":\"重复说明或无\"},\n\"scores\":{\"expression\":2,\"progression\":2,\"diction\":2,\"allusion\":2},\n\"problem\":\"最重要问题或无\",\"suggestion\":\"下一步方向或保留理由\",\n\"decision\":\"keep|revise\",\"parallelism\":\"not_applicable\"}]}。\n全量返回，每个给定id恰好一项。不能用文学评分覆盖题意和格律失败。",
+    "user": {
+      "original_prompt": "写七绝一首：医者被郑重请进富宅，主人只问延寿的符咒，门外病人仍在等。至少一处用典。",
+      "genre": "qijue",
+      "requirements": {
+        "r1": "写七绝一首（四句七言绝句）",
+        "r2": "内容须涉及医者被郑重请进富宅",
+        "r3": "内容须涉及主人只问延寿的符咒",
+        "r4": "内容须涉及门外病人仍在等待",
+        "r5": "至少一处用典"
+      },
+      "allusion_required": true,
+      "sources": {
+        "jiasheng": {
+          "title": "《史记》卷八十四贾生传",
+          "url": "https://zh.wikisource.org/wiki/史記/卷084",
+          "text": "文帝思贾生，征之。至，入见，问鬼神之本。至夜半，文帝前席。",
+          "scope": "宣室问鬼神、夜半前席有史传依据；“受到重视却非所期之事”是可迁移的关系解释，不是史传已直接作出的政治评价。不得抄“不问苍生问鬼神”。",
+          "evidence_kind": "previous_local_primary_transcription",
+          "local_evidence": "experiments/classical_expression/ALLUSION_SOURCES.md",
+          "verified_on": "2026-11-27"
+        }
+      },
+      "poems": [
+        {
+          "id": "ca089839154f4",
+          "poem": {
+            "title": "医者入富宅",
+            "lines": [
+              "华堂设座奉新茶",
+              "贵主唯询寿箓嘉",
+              "礼数殷勤前席问",
+              "门前病客候医家"
+            ]
+          }
+        }
+      ]
+    },
+    "settings": {
+      "thinking": "disabled",
+      "max_tokens": 14000
+    },
+    "model": "deepseek-reasoner"
+  },
+  "response": {
+    "content": "{\"type\": \"json_object\", \"reviews\": [{\"id\": \"ca089839154f4\", \"experience\": \"富宅中被郑重奉茶设座，主人殷勤前席却只问寿箓；门外病客等候，医者被礼数包围却未被问到真正的病。诗靠第三句礼数之殷与第二句所问之偏形成落差，末句门外候诊把反差落到眼前。\", \"evidence_ids\": [\"p1\", \"p2\", \"p3\", \"p4\"], \"central_relation\": {\"status\": \"clear\", \"reading\": \"医者进入富宅，被设座奉茶、主人前席殷勤询问，但所问是延寿符箓；门外另有病人等候医者。\", \"evidence_ids\": [\"p1\", \"p2\", \"p3\", \"p4\"], \"reason\": \"入宅、奉茶、主人问寿箓、前席、门外病客候医，人物与动作链在四句内可读出。\", \"evidence\": [\"华堂设座奉新茶\", \"贵主唯询寿箓嘉\", \"礼数殷勤前席问\", \"门前病客候医家\"]}, \"requirements\": [{\"id\": \"r1\", \"status\": \"satisfied\", \"evidence_id\": null, \"reason\": \"四句七言，押茶、嘉、家，符合七绝体式。\", \"evidence\": \"\"}, {\"id\": \"r2\", \"status\": \"satisfied\", \"evidence_id\": \"p1\", \"reason\": \"华堂设座奉新茶写出医者被郑重请入富宅。\", \"evidence\": \"华堂设座奉新茶\"}, {\"id\": \"r3\", \"status\": \"satisfied\", \"evidence_id\": \"p2\", \"reason\": \"贵主唯询寿箓嘉，主人只问延寿符箓。\", \"evidence\": \"贵主唯询寿箓嘉\"}, {\"id\": \"r4\", \"status\": \"satisfied\", \"evidence_id\": \"p4\", \"reason\": \"门前病客候医家，门外病人仍在等候。\", \"evidence\": \"门前病客候医家\"}, {\"id\": \"r5\", \"status\": \"satisfied\", \"evidence_id\": \"p3\", \"reason\": \"前席问对应文帝前席问贾生事，正文有可辨的典源关系。\", \"evidence\": \"礼数殷勤前席问\"}], \"allusion\": {\"source_id\": \"jiasheng\", \"anchor_ids\": [\"p3\"], \"supported\": true, \"integration\": \"natural\", \"source_quote\": \"至夜半，文帝前席。\", \"relation\": \"典源中文帝前席问贾生，所问非苍生而是鬼神；诗中主人前席问医者，所问非病人而是寿箓，礼数殷勤与所问之偏形成对应。\", \"compression\": \"省去贾生被召问鬼神的具体史事，只借前席问这一动作关系，把受重礼而所问非所急转到医者身上。\", \"redundancy\": \"第二句已点明唯询寿箓，第三句前席问主要承担用典与礼数推进，未把典源故事原样重述。\", \"anchors\": [\"礼数殷勤前席问\"]}, \"scores\": {\"expression\": 2, \"progression\": 2, \"diction\": 2, \"allusion\": 2}, \"problem\": \"整体关系清楚，但“寿箓嘉”略生硬，“嘉”作符箓之美善判断，语意偏凑韵。\", \"suggestion\": \"保留设座奉茶、前席问、门外候医的落差结构；可调整“寿箓嘉”使所问对象更自然，同时维持用典锚点。\", \"decision\": \"revise\", \"parallelism\": \"not_applicable\", \"evidence\": [\"华堂设座奉新茶\", \"贵主唯询寿箓嘉\", \"礼数殷勤前席问\", \"门前病客候医家\"]}]}",
+    "usage": {
+      "prompt_tokens": 2451,
+      "completion_tokens": 677,
+      "total_tokens": 3128,
+      "prompt_tokens_details": {
+        "cached_tokens": 1920
+      },
+      "prompt_cache_hit_tokens": 1920,
+      "prompt_cache_miss_tokens": 531
+    },
+    "request_settings": {
+      "max_tokens": 14000,
+      "response_format": "json_object",
+      "thinking": "disabled",
+      "temperature": "service_default"
+    },
+    "provider": {
+      "id": "00ad1e9a-04e4-49d6-99d1-88dc8fdc49bf",
+      "model": "deepseek-flash",
+      "created": 1795854633,
+      "started_utc": "2026-11-28T08:30:32.111797+00:00",
+      "base_url": "https://api.deepseek.com"
+    }
+  }
+}

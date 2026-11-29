@@ -1,6 +1,12 @@
 """Auditable classical-specific planning, writing and blind reading contracts."""
 import json
 from poetry_agent.allusion_policy import WRITER, READER
+from poetry_agent.method_examples import instruction as example_instruction
+
+# Whole classical poems belong in the classical engine, not the shared modern
+# writing instructions imported by allusion_policy and core.
+WRITER += example_instruction('writer')
+READER += example_instruction('reader')
 
 VERSION = 'classical-evolution-0.1'
 PLAN_FIELDS = ('experience', 'movement', 'perspective', 'source_id', 'allusion_load',

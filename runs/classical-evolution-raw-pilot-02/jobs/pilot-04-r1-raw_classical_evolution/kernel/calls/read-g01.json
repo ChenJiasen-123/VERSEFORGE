@@ -1,0 +1,142 @@
+{
+  "request_sha256": "a47fece9fb3f8c357999f12e884bbafffd6fd67c190650f82fe2fd7681f7ee6a",
+  "request": {
+    "system": "\n用典专项须单独核对创作目标：指出正文的实际锚点及典源关系；普通的梦、风雨、铁锈不足以单独证明用典。改稿后典故关系消失，应明确记录目标未实现。构思说明不能作为正文已表达的证据。\n先只从正文判断：这些意象、动作、声音与转折共同形成了什么体验、情感、思考或感知变化？\n指出至少一处具体字句怎样推进它；若只有漂亮描写并列而无相互作用，明确指出断裂处。\n不强求明说主题、结尾点题、线性故事或尖锐情绪；不可替作者编造诗中没有的动机来证明表达成立。\n诗可直接陈述、判断、抒情或议论，不要求每个判断另有动作证明；尘封不等于不能开启。指出矛盾须引用互不相容的正文事实，不能只凭未写出验证过程。\n审查用典是否实际减少了重复说明：典故承载的背景与关系是否又在别句原样重说？\n区分重复说明与有作用的推进、复沓。指出冗余必须引用具体字句，不按字数或典故数量评分。\n同时检查眼前处境是否仍可感知，不能把省去必要联系误称语言干净，也不能替作者补造故事。\n主题相似或道理相同不足以确认用典；缺少可辨的语意联系时，应保留为借典源启发的构思，不强贴用典标签。\n区分有可感支撑的省略与词组拼合：不要仅因非日常搭配就判错，也不要替生硬词组补造多种意思后判好。\n指出生硬时须说明正文中动作、句法或语义关系何处难以成立；不以改成白话顺畅作为唯一目标。\n\n这是独立盲读：只看原题、诗与可核典源，不看作者构思、代数、父子关系或生成理由。\n逐首判断全篇实际建立了什么体验，哪些字句推进它。含蓄不等于缺陷，不代补故事。\n例如衣服未做完仍可收起，不得凭此编造矛盾；石是否有感情可作为诗的判断，不要求另有动作证明。\n对比与判断可以直接写；若认为生硬，要指出句法、对象或语义关系哪里无法成立。\n题目每个requirement的id都须核对且仅核对一次，不把构思或资料变成新增硬要求。\n证据必须是正文单行内连续的短语，不能把两行用逗号拼接为引文。\nallusion.supported指正文存在可辨的典源关系，不是见到梦、风雨、锈迹就算。\n典故可用语典或事典，不限人名；无用典则source_id为null、anchors为空、supported为false。\n律诗另填parallelism：confirmed、unconfirmed或not_applicable，说明两联的实际对应，不假称程序认证。\n每项scores为0—4整数，分数只是本次模型判断，不是客观文学质量。4为很强，2为可读但普通，0为不成立。\n返回JSON {\"reviews\":[{\"id\":\"给定id\",\"experience\":\"从正文读到的体验\",\n\"evidence\":[\"原文短语\"],\"requirements\":[{\"id\":\"给定r1等\",\"status\":\"satisfied|violated|unknown\",\n\"evidence\":\"实际引文或空\",\"reason\":\"理由\"}],\n\"allusion\":{\"source_id\":null,\"anchors\":[],\"supported\":false,\"relation\":\"典源与眼前的关系或无\",\n\"compression\":\"实际省去什么或无\",\"redundancy\":\"重复说明或无\"},\n\"scores\":{\"expression\":2,\"progression\":2,\"diction\":2,\"allusion\":2},\n\"problem\":\"最重要问题或无\",\"suggestion\":\"下一步方向或保留理由\",\n\"decision\":\"keep|revise\",\"parallelism\":\"not_applicable\"}]}。\n全量返回，每个给定id恰好一项。不能用文学评分覆盖题意和格律失败。",
+    "user": {
+      "original_prompt": "写七绝一首：辞去待遇优厚却失去自主的差事后，第一次为生活费用发愁。至少一处用典，不得简单把辞职写成已经解决一切。",
+      "genre": "qijue",
+      "requirements": {
+        "r1": "写七绝一首（四句，每句七字，符合七绝基本谱）",
+        "r2": "内容为辞去待遇优厚却失去自主的差事之后",
+        "r3": "写第一次为生活费用发愁",
+        "r4": "至少一处用典",
+        "r5": "不得简单把辞职写成已经解决一切"
+      },
+      "allusion_required": true,
+      "sources": {
+        "hezhe": {
+          "title": "《庄子·外物》涸辙之鲋",
+          "url": "https://zh.wikisource.org/wiki/莊子/外物",
+          "text": "君岂有斗升之水而活我哉？",
+          "scope": "眼前只需少量及时救济，却得到遥远大水的承诺。不可反写成歌颂宏愿。",
+          "evidence_kind": "previous_local_source_card",
+          "local_evidence": "research/allusion-practice-20261127T042751Z/summary.json",
+          "verified_on": "2026-11-27"
+        },
+        "yewei": {
+          "title": "《庄子·秋水》曳尾涂中",
+          "url": "https://ctext.org/text.pl?if=gb&node=2826&show=parallel",
+          "text": "此龟者，宁其死为留骨而贵乎，宁其生而曳尾于涂中乎？",
+          "scope": "在死后尊贵与活着自在之间选择后者；不能把它泛化成凡贫穷都高尚，也不替眼前人抹掉选择的代价。",
+          "evidence_kind": "primary_text_search_excerpt",
+          "verified_on": "2026-11-27"
+        }
+      },
+      "poems": [
+        {
+          "id": "cf707bb4310b4",
+          "poem": {
+            "title": "菜场得旧同事讯",
+            "lines": [
+              "辞官始觉俸钱轻，",
+              "斗水能苏涸辙生。",
+              "菜叶挑来犹问价，",
+              "低头不答水盆声。"
+            ]
+          }
+        },
+        {
+          "id": "c4b5f2f81f683",
+          "poem": {
+            "title": "初窘",
+            "lines": [
+              "囊中检点一文钱，",
+              "叩户催租已到前。",
+              "涸辙今求升斗水，",
+              "闲身岂敢说安然。"
+            ]
+          }
+        },
+        {
+          "id": "cb03e5dc333a1",
+          "poem": {
+            "title": "辞禄后夜坐",
+            "lines": [
+              "厨灯一盏夜霜严，",
+              "厚禄辞归数米盐。",
+              "欲问涂中龟乐否？",
+              "龟闲曳尾我何恬。"
+            ]
+          }
+        },
+        {
+          "id": "cc91e3f2ffc2d",
+          "poem": {
+            "title": "菜场得旧同事讯",
+            "lines": [
+              "辞官始觉俸钱轻，",
+              "斗水微苏涸鲋生。",
+              "菜叶挑来犹问价，",
+              "低头不答换盆声。"
+            ]
+          }
+        },
+        {
+          "id": "ceb925ed03f27",
+          "poem": {
+            "title": "初窘",
+            "lines": [
+              "囊中检点只空拳，",
+              "剥啄声催索赁钱。",
+              "涸辙才知升斗重，",
+              "闲身岂敢说安然。"
+            ]
+          }
+        },
+        {
+          "id": "c9dd758cff81a",
+          "poem": {
+            "title": "辞后菜市",
+            "lines": [
+              "初辞厚俸已萧然，",
+              "菜市徘徊问价钱。",
+              "涸辙今求升斗水，",
+              "移盆未必即归渊。"
+            ]
+          }
+        }
+      ]
+    },
+    "settings": {
+      "thinking": "disabled",
+      "max_tokens": 14000
+    },
+    "model": "deepseek-reasoner"
+  },
+  "response": {
+    "content": "{\n  \"reviews\": [\n    {\n      \"id\": \"cf707bb4310b4\",\n      \"experience\": \"辞官后俸禄微薄，如涸辙之鲋得斗水暂苏；在菜场挑菜问价，低头不答水盆声，写出初窘的苦涩与无言。\",\n      \"evidence\": [\"辞官始觉俸钱轻\", \"斗水能苏涸辙生\", \"菜叶挑来犹问价\", \"低头不答水盆声\"],\n      \"requirements\": [\n        {\"id\": \"r1\", \"status\": \"satisfied\", \"evidence\": \"全诗四句，每句七字，符合七绝基本谱。\", \"reason\": \"四句七言，押韵平仄基本合律。\"},\n        {\"id\": \"r2\", \"status\": \"satisfied\", \"evidence\": \"辞官始觉俸钱轻\", \"reason\": \"首句点明辞去优厚差事，俸钱变轻。\"},\n        {\"id\": \"r3\", \"status\": \"satisfied\", \"evidence\": \"菜叶挑来犹问价\", \"reason\": \"挑菜问价，生活费用发愁的具体表现。\"},\n        {\"id\": \"r4\", \"status\": \"satisfied\", \"evidence\": \"斗水能苏涸辙生\", \"reason\": \"用《庄子·外物》涸辙之鲋典，以斗水喻微薄收入。\"},\n        {\"id\": \"r5\", \"status\": \"satisfied\", \"evidence\": \"菜叶挑来犹问价，低头不答水盆声\", \"reason\": \"困境未解决，仍为菜价发愁，未写成已解决一切。\"}\n      ],\n      \"allusion\": {\n        \"source_id\": \"hezhe\",\n        \"anchors\": [\"斗水能苏涸辙生\"],\n        \"supported\": true,\n        \"relation\": \"以涸辙之鲋求斗升之水喻辞官后急需生活费用。\",\n        \"compression\": \"用典省去鲋鱼困境的详细描述，以斗水、涸辙代指急需救济。\",\n        \"redundancy\": \"后两句具体写菜场问价，与典故的‘斗水’意象略有重复，但赋予现实场景。\"\n      },\n      \"scores\": {\"expression\": 3, \"progression\": 2, \"diction\": 2, \"allusion\": 2},\n      \"problem\": \"第三句‘菜叶挑来犹问价’与用典意象稍有脱节，整体略平。\",\n      \"suggestion\": \"可强化问价后的心理转折，使典故与现实场景融合更紧。\",\n      \"decision\": \"keep\",\n      \"parallelism\": \"not_applicable\"\n    },\n    {\n      \"id\": \"c4b5f2f81f683\",\n      \"experience\": \"检点囊中一文钱、催租已到，以涸辙求升斗水自况，不敢说安然，写出窘迫与无奈。\",\n      \"evidence\": [\"囊中检点一文钱\", \"叩户催租已到前\", \"涸辙今求升斗水\", \"闲身岂敢说安然\"],\n      \"requirements\": [\n        {\"id\": \"r1\", \"status\": \"satisfied\", \"evidence\": \"四句七字，基本合律。\", \"reason\": \"七绝形式成立。\"},\n        {\"id\": \"r2\", \"status\": \"satisfied\", \"evidence\": \"闲身岂敢说安然\", \"reason\": \"‘闲身’点出辞官后自主但无俸禄的处境。\"},\n        {\"id\": \"r3\", \"status\": \"satisfied\", \"evidence\": \"囊中检点一文钱，叩户催租已到前\", \"reason\": \"检点钱财与催租直接写费用发愁。\"},\n        {\"id\": \"r4\", \"status\": \"satisfied\", \"evidence\": \"涸辙今求升斗水\", \"reason\": \"用《庄子·外物》涸辙之鲋典，求升斗之水。\"},\n        {\"id\": \"r5\", \"status\": \"satisfied\", \"evidence\": \"闲身岂敢说安然\", \"reason\": \"明确说不敢安然，未解决一切。\"}\n      ],\n      \"allusion\": {\n        \"source_id\": \"hezhe\",\n        \"anchors\": [\"涸辙今求升斗水\"],\n        \"supported\": true,\n        \"relation\": \"以涸辙之鲋求升斗之水喻生活费用窘迫。\",\n        \"compression\": \"用典省去鲋鱼背景，直接以‘求升斗水’表达急需小额救济。\",\n        \"redundancy\": \"首两句已写窘迫，第三句用典重复说明急需，但未原样重述。\"\n      },\n      \"scores\": {\"expression\": 3, \"progression\": 2, \"diction\": 2, \"allusion\": 2},\n      \"problem\": \"用典与前后句的联系较直接，略欠深度。\",\n      \"suggestion\": \"可在末句加强具体感受，避免概念化总结。\",\n      \"decision\": \"keep\",\n      \"parallelism\": \"not_applicable\"\n    },\n    {\n      \"id\": \"cb03e5dc333a1\",\n      \"experience\": \"夜坐厨灯下，霜严数米盐，以龟曳尾涂中自比，问龟乐否，自谓恬淡，但隐含对贫穷的无奈。\",\n      \"evidence\": [\"厨灯一盏夜霜严\", \"厚禄辞归数米盐\", \"欲问涂中龟乐否\", \"龟闲曳尾我何恬\"],\n      \"requirements\": [\n        {\"id\": \"r1\", \"status\": \"satisfied\", \"evidence\": \"四句七字，基本合律。\", \"reason\": \"七绝形式成立。\"},\n        {\"id\": \"r2\", \"status\": \"satisfied\", \"evidence\": \"厚禄辞归数米盐\", \"reason\": \"点明辞去厚禄，生活变为数米盐。\"},\n        {\"id\": \"r3\", \"status\": \"satisfied\", \"evidence\": \"厚禄辞归数米盐\", \"reason\": \"数米盐具体写为生活费用发愁。\"},\n        {\"id\": \"r4\", \"status\": \"satisfied\", \"evidence\": \"欲问涂中龟乐否？龟闲曳尾我何恬\", \"reason\": \"用《庄子·秋水》曳尾涂中典，以龟自比。\"},\n        {\"id\": \"r5\", \"status\": \"violated\", \"evidence\": \"龟闲曳尾我何恬\", \"reason\": \"末句直接说‘我何恬’，把辞职后生活写成恬然自得，简单解决一切。\"}\n      ],\n      \"allusion\": {\n        \"source_id\": \"yewei\",\n        \"anchors\": [\"欲问涂中龟乐否\", \"龟闲曳尾我何恬\"],\n        \"supported\": true,\n        \"relation\": \"用庄子曳尾涂中典，以龟曳尾喻自由自在。\",\n        \"compression\": \"用典省去庄子原文的生死选择，直接以龟曳尾表达闲适。\",\n        \"redundancy\": \"末句‘我何恬’与‘龟闲曳尾’重复表达恬淡，显得说明过多。\"\n      },\n      \"scores\": {\"expression\": 2, \"progression\": 2, \"diction\": 2, \"allusion\": 2},\n      \"problem\": \"末句把辞职后生活直接写成恬然自得，违背‘不得简单把辞职写成已经解决一切’。\",\n      \"suggestion\": \"应保留为生活费用发愁的实感，避免用‘恬’字消解矛盾。\",\n      \"decision\": \"revise\",\n      \"parallelism\": \"not_applicable\"\n    },\n    {\n      \"id\": \"cc91e3f2ffc2d\",\n      \"experience\": \"辞官后俸钱轻，以斗水微苏涸鲋自比，菜场问价，低头不答换盆声，写窘迫与无言。\",\n      \"evidence\": [\"辞官始觉俸钱轻\", \"斗水微苏涸鲋生\", \"菜叶挑来犹问价\", \"低头不答换盆声\"],\n      \"requirements\": [\n        {\"id\": \"r1\", \"status\": \"satisfied\", \"evidence\": \"四句七字，基本合律。\", \"reason\": \"七绝形式成立。\"},\n        {\"id\": \"r2\", \"status\": \"satisfied\", \"evidence\": \"辞官始觉俸钱轻\", \"reason\": \"点明辞官后俸钱变轻。\"},\n        {\"id\": \"r3\", \"status\": \"satisfied\", \"evidence\": \"菜叶挑来犹问价\", \"reason\": \"问价写生活费用发愁。\"},\n        {\"id\": \"r4\", \"status\": \"satisfied\", \"evidence\": \"斗水微苏涸鲋生\", \"reason\": \"用涸辙之鲋典，斗水微苏。\"},\n        {\"id\": \"r5\", \"status\": \"satisfied\", \"evidence\": \"低头不答换盆声\", \"reason\": \"窘迫未解，低头不答，未写成已解决。\"}\n      ],\n      \"allusion\": {\n        \"source_id\": \"hezhe\",\n        \"anchors\": [\"斗水微苏涸鲋生\"],\n        \"supported\": true,\n        \"relation\": \"以涸辙之鲋得斗水微苏喻辞官后微薄收入暂缓困境。\",\n        \"compression\": \"省去鲋鱼呼救场景，以‘斗水微苏’概括。\",\n        \"redundancy\": \"后两句具体场景，与典故意象稍有重复但未原样重述。\"\n      },\n      \"scores\": {\"expression\": 3, \"progression\": 2, \"diction\": 2, \"allusion\": 2},\n      \"problem\": \"与cf707bb4310b4高度相似，仅个别字词改动，缺乏新意。\",\n      \"suggestion\": \"可另辟角度，避免重复。\",\n      \"decision\": \"keep\",\n      \"parallelism\": \"not_applicable\"\n    },\n    {\n      \"id\": \"ceb925ed03f27\",\n      \"experience\": \"囊中空拳，催租声急，涸辙才知升斗重，闲身岂敢说安然，写初窘的沉重与无奈。\",\n      \"evidence\": [\"囊中检点只空拳\", \"剥啄声催索赁钱\", \"涸辙才知升斗重\", \"闲身岂敢说安然\"],\n      \"requirements\": [\n        {\"id\": \"r1\", \"status\": \"satisfied\", \"evidence\": \"四句七字，基本合律。\", \"reason\": \"七绝形式成立。\"},\n        {\"id\": \"r2\", \"status\": \"satisfied\", \"evidence\": \"闲身岂敢说安然\", \"reason\": \"‘闲身’点出辞官后自主但无俸禄的处境。\"},\n        {\"id\": \"r3\", \"status\": \"satisfied\", \"evidence\": \"囊中检点只空拳，剥啄声催索赁钱\", \"reason\": \"检点钱财与催租直接写费用发愁。\"},\n        {\"id\": \"r4\", \"status\": \"satisfied\", \"evidence\": \"涸辙才知升斗重\", \"reason\": \"用涸辙之鲋典，升斗水。\"},\n        {\"id\": \"r5\", \"status\": \"satisfied\", \"evidence\": \"闲身岂敢说安然\", \"reason\": \"明确说不敢安然，未解决一切。\"}\n      ],\n      \"allusion\": {\n        \"source_id\": \"hezhe\",\n        \"anchors\": [\"涸辙才知升斗重\"],\n        \"supported\": true,\n        \"relation\": \"以涸辙之鲋求升斗水喻生活费用窘迫。\",\n        \"compression\": \"用典省去鲋鱼背景，直接以‘涸辙’‘升斗重’表达急需。\",\n        \"redundancy\": \"首两句写窘迫，第三句用典再强调，略有重复。\"\n      },\n      \"scores\": {\"expression\": 3, \"progression\": 2, \"diction\": 2, \"allusion\": 2},\n      \"problem\": \"用典与前后句联系直接，略乏新意。\",\n      \"suggestion\": \"可加强具体场景描写，使典故更自然融入。\",\n      \"decision\": \"keep\",\n      \"parallelism\": \"not_applicable\"\n    },\n    {\n      \"id\": \"c9dd758cff81a\",\n      \"experience\": \"初辞厚俸萧然，菜市徘徊问价，以涸辙求升斗水自喻，末句移盆未必即归渊，写出困境未必解决，留有不确定。\",\n      \"evidence\": [\"初辞厚俸已萧然\", \"菜市徘徊问价钱\", \"涸辙今求升斗水\", \"移盆未必即归渊\"],\n      \"requirements\": [\n        {\"id\": \"r1\", \"status\": \"satisfied\", \"evidence\": \"四句七字，基本合律。\", \"reason\": \"七绝形式成立。\"},\n        {\"id\": \"r2\", \"status\": \"satisfied\", \"evidence\": \"初辞厚俸已萧然\", \"reason\": \"点明辞去厚俸，生活萧然。\"},\n        {\"id\": \"r3\", \"status\": \"satisfied\", \"evidence\": \"菜市徘徊问价钱\", \"reason\": \"菜市问价写生活费用发愁。\"},\n        {\"id\": \"r4\", \"status\": \"satisfied\", \"evidence\": \"涸辙今求升斗水\", \"reason\": \"用涸辙之鲋典，求升斗水。\"},\n        {\"id\": \"r5\", \"status\": \"satisfied\", \"evidence\": \"移盆未必即归渊\", \"reason\": \"末句明说未必归渊，未解决一切。\"}\n      ],\n      \"allusion\": {\n        \"source_id\": \"hezhe\",\n        \"anchors\": [\"涸辙今求升斗水\"],\n        \"supported\": true,\n        \"relation\": \"以涸辙之鲋求升斗水喻生活费用窘迫。\",\n        \"compression\": \"用典省去鲋鱼呼救细节，以‘涸辙’‘升斗水’概括急需。\",\n        \"redundancy\": \"第三句用典，第四句‘移盆未必即归渊’推进，未重复说明。\"\n      },\n      \"scores\": {\"expression\": 3, \"progression\": 3, \"diction\": 2, \"allusion\": 2},\n      \"problem\": \"用典较直接，但末句有所推进，整体稍好。\",\n      \"suggestion\": \"可强化‘移盆’与‘归渊’的比喻关系，使其更自然。\",\n      \"decision\": \"keep\",\n      \"parallelism\": \"not_applicable\"\n    }\n  ]\n}",
+    "usage": {
+      "prompt_tokens": 2051,
+      "completion_tokens": 3381,
+      "total_tokens": 5432,
+      "prompt_tokens_details": {
+        "cached_tokens": 1152
+      },
+      "prompt_cache_hit_tokens": 1152,
+      "prompt_cache_miss_tokens": 899
+    },
+    "request_settings": {
+      "max_tokens": 14000,
+      "response_format": "json_object",
+      "thinking": "disabled",
+      "temperature": "service_default"
+    },
+    "provider": {
+      "id": "c337c597-071f-4656-89b1-f783d168e30b",
+      "model": "deepseek-flash",
+      "created": 1795829466,
+      "started_utc": "2026-11-28T01:31:05.357100+00:00",
+      "base_url": "https://api.deepseek.com"
+    }
+  }
+}

@@ -1,0 +1,143 @@
+{
+  "request_sha256": "7067735ef37d8614546fd9447b9d98e0e8e697456bfa44854281a97f0a3db974",
+  "request": {
+    "system": "\n用典专项须单独核对创作目标：指出正文的实际锚点及典源关系；普通的梦、风雨、铁锈不足以单独证明用典。改稿后典故关系消失，应明确记录目标未实现。构思说明不能作为正文已表达的证据。\n先只从正文判断：这些意象、动作、声音与转折共同形成了什么体验、情感、思考或感知变化？\n指出至少一处具体字句怎样推进它；若只有漂亮描写并列而无相互作用，明确指出断裂处。\n不强求明说主题、结尾点题、线性故事或尖锐情绪；不可替作者编造诗中没有的动机来证明表达成立。\n诗可直接陈述、判断、抒情或议论，不要求每个判断另有动作证明；尘封不等于不能开启。指出矛盾须引用互不相容的正文事实，不能只凭未写出验证过程。\n审查用典是否实际减少了重复说明：典故承载的背景与关系是否又在别句原样重说？\n区分重复说明与有作用的推进、复沓。指出冗余必须引用具体字句，不按字数或典故数量评分。\n同时检查眼前处境是否仍可感知，不能把省去必要联系误称语言干净，也不能替作者补造故事。\n主题相似或道理相同不足以确认用典；缺少可辨的语意联系时，应保留为借典源启发的构思，不强贴用典标签。\n区分有可感支撑的省略与词组拼合：不要仅因非日常搭配就判错，也不要替生硬词组补造多种意思后判好。\n指出生硬时须说明正文中动作、句法或语义关系何处难以成立；不以改成白话顺畅作为唯一目标。\n\n这是独立盲读：只看原题、诗与可核典源，不看作者构思、代数、父子关系或生成理由。\n逐首判断全篇实际建立了什么体验，哪些字句推进它。含蓄不等于缺陷，不代补故事。\n例如衣服未做完仍可收起，不得凭此编造矛盾；石是否有感情可作为诗的判断，不要求另有动作证明。\n对比与判断可以直接写；若认为生硬，要指出句法、对象或语义关系哪里无法成立。\n题目每个requirement的id都须核对且仅核对一次，不把构思或资料变成新增硬要求。\n证据必须是正文单行内连续的短语，不能把两行用逗号拼接为引文。\nallusion.supported指正文存在可辨的典源关系，不是见到梦、风雨、锈迹就算。\n典故可用语典或事典，不限人名；无用典则source_id为null、anchors为空、supported为false。\n律诗另填parallelism：confirmed、unconfirmed或not_applicable，说明两联的实际对应，不假称程序认证。\n每项scores为0—4整数，分数只是本次模型判断，不是客观文学质量。4为很强，2为可读但普通，0为不成立。\n返回JSON {\"reviews\":[{\"id\":\"给定id\",\"experience\":\"从正文读到的体验\",\n\"evidence\":[\"原文短语\"],\"requirements\":[{\"id\":\"给定r1等\",\"status\":\"satisfied|violated|unknown\",\n\"evidence\":\"实际引文或空\",\"reason\":\"理由\"}],\n\"allusion\":{\"source_id\":null,\"anchors\":[],\"supported\":false,\"relation\":\"典源与眼前的关系或无\",\n\"compression\":\"实际省去什么或无\",\"redundancy\":\"重复说明或无\"},\n\"scores\":{\"expression\":2,\"progression\":2,\"diction\":2,\"allusion\":2},\n\"problem\":\"最重要问题或无\",\"suggestion\":\"下一步方向或保留理由\",\n\"decision\":\"keep|revise\",\"parallelism\":\"not_applicable\"}]}。\n全量返回，每个给定id恰好一项。不能用文学评分覆盖题意和格律失败。\n上次返回结构或原文引证无效。按原协议重新输出，核对每个id及单行原文引文。",
+    "user": {
+      "invalid_output": "{\"reviews\":[{\"id\":\"c5bf4ac89bbce\",\"experience\":\"妻子久坐门前石上望夫，将远方沙场白骨认作丈夫，夜夜风吹衣冷，仍寄望石能开口传信，整体是凝固等待中的思念与不敢承认的死讯。\",\"evidence\":[\"门前石上坐成纹\",\"塞北沙中骨即君\",\"归来石语始堪闻\"],\"requirements\":[{\"id\":\"r1\",\"status\":\"satisfied\",\"evidence\":\"门前石上坐成纹\",\"reason\":\"四句七言，二、四句押韵，符合七绝体式。\"},{\"id\":\"r2\",\"status\":\"satisfied\",\"evidence\":\"塞北沙中骨即君\",\"reason\":\"正文将远方沙场白骨直接指认为丈夫，妻子在门前等待，符合战场外思念战死丈夫的主题。\"},{\"id\":\"r3\",\"status\":\"satisfied\",\"evidence\":\"归来石语始堪闻\",\"reason\":\"用王建《望夫石》石人归来开口的典源关系，且推动“坐成纹”的等待转入希望石能传信。\"}],\"allusion\":{\"source_id\":\"stone\",\"anchors\":[\"门前石上坐成纹\",\"归来石语始堪闻\"],\"supported\":true,\"relation\":\"化用望夫石坐待成石、行人归来石应语的构思，把等待凝固与石能开口并置。\",\"compression\":\"以石人意象省去长期守望和石化为形的说明。\",\"redundancy\":\"“坐成纹”与“石语”分属等待与希望开口，非原样重说。\"},\"scores\":{\"expression\":3,\"progression\":3,\"diction\":3,\"allusion\":3},\"problem\":\"“骨即君”的判断较直露，略减含蓄。\",\"suggestion\":\"保留石语收束，可让“骨即君”的判断稍留迟疑。\",\"decision\":\"keep\",\"parallelism\":\"not_applicable\"},{\"id\":\"c09e06f866904\",\"experience\":\"拆洗征衣时落下沙粒，由残沙疑心河边白骨返家，紧握沙却漏尽，指缝留下的仍是天涯阻隔。\",\"evidence\":[\"征衣拆洗落残沙\",\"莫是河边骨返家\",\"紧握残沙偏漏尽\"],\"requirements\":[{\"id\":\"r1\",\"status\":\"satisfied\",\"evidence\":\"征衣拆洗落残沙\",\"reason\":\"四句七言，二、四句押韵，合七绝。\"},{\"id\":\"r2\",\"status\":\"satisfied\",\"evidence\":\"莫是河边骨返家\",\"reason\":\"妻子拆征衣而疑河边骨返家，正写战场外妻子对已死丈夫的思念。\"},{\"id\":\"r3\",\"status\":\"satisfied\",\"evidence\":\"莫是河边骨返家\",\"reason\":\"以“河边骨”直接呼应陈陶“无定河边骨”，且成为由残沙生疑的转折支点。\"}],\"allusion\":{\"source_id\":\"longxi\",\"anchors\":[\"莫是河边骨返家\"],\"supported\":true,\"relation\":\"借“河边骨”指向战死沙场者，把拆衣见沙与丈夫白骨联系起来。\",\"compression\":\"省去战场死亡消息的直接叙述，以河边骨代指亡夫。\",\"redundancy\":\"“骨返家”把典源中的闺中梦见生者转为眼前疑心，未另句重述原典。\"},\"scores\":{\"expression\":3,\"progression\":3,\"diction\":3,\"allusion\":3},\"problem\":\"“莫是”略口语，但与疑心语气相合。\",\"suggestion\":\"保留“紧握残沙偏漏尽”的推进，可再凝练“莫是”二字。\",\"decision\":\"keep\",\"parallelism\":\"not_applicable\"},{\"id\":\"c712a987fd77d\",\"experience\":\"驿使送回征衣，封题不忍打开；夜里仍铺双枕，河边白骨入梦，形成明知已死却仍维持夫妻日常的思念。\",\"evidence\":[\"一纸封题忍不开\",\"夜夜犹铺双枕席\",\"河边骨入梦中来\"],\"requirements\":[{\"id\":\"r1\",\"status\":\"satisfied\",\"evidence\":\"边城驿使送衣回\",\"reason\":\"四句七言，二、四句押韵，合七绝。\"},{\"id\":\"r2\",\"status\":\"satisfied\",\"evidence\":\"河边骨入梦中来\",\"reason\":\"妻子在闺中铺枕而梦见河边骨，正合战场外思念战死丈夫。\"},{\"id\":\"r3\",\"status\":\"satisfied\",\"evidence\":\"河边骨入梦中来\",\"reason\":\"化用陈陶“河边骨”与“深闺梦里人”的并置关系，且构成全诗由现实转入梦境的收束。\"}],\"allusion\":{\"source_id\":\"longxi\",\"anchors\":[\"河边骨入梦中来\"],\"supported\":true,\"relation\":\"把河边骨与深闺梦直接组合，典源关系可辨。\",\"compression\":\"以“河边骨入梦”省去战死与妻子梦见的分别说明。\",\"redundancy\":\"“夜夜犹铺双枕席”是现实动作，与梦中骨入形成对照，非重复典源。\"},\"scores\":{\"expression\":3,\"progression\":3,\"diction\":3,\"allusion\":3},\"problem\":\"前两句连接略跳，送衣回与不忍开封之间缺少一点过渡。\",\"suggestion\":\"可在“封题”前补一点触觉或迟疑动作。\",\"decision\":\"revise\",\"parallelism\":\"not_applicable\"},{\"id\":\"c4c047e86f713\",\"experience\":\"与第一首基本相同：久坐石上成纹，望断沙中白骨认作丈夫，夜风衣冷，寄望石语。\",\"evidence\":[\"门前石上坐成纹\",\"望断沙中骨是君\",\"归来石语始堪闻\"],\"requirements\":[{\"id\":\"r1\",\"status\":\"satisfied\",\"evidence\":\"门前石上坐成纹\",\"reason\":\"四句七言，二、四句押韵，合七绝。\"},{\"id\":\"r2\",\"status\":\"satisfied\",\"evidence\":\"望断沙中骨是君\",\"reason\":\"妻子望沙中白骨而认作丈夫，切合战场外思念战死丈夫。\"},{\"id\":\"r3\",\"status\":\"satisfied\",\"evidence\":\"归来石语始堪闻\",\"reason\":\"用王建望夫石典，石语归来与坐石成纹呼应。\"}],\"allusion\":{\"source_id\":\"stone\",\"anchors\":[\"门前石上坐成纹\",\"归来石语始堪闻\"],\"supported\":true,\"relation\":\"化用望夫石坐待、石应语的结构。\",\"compression\":\"以石纹与石语省去长期等待和开口传信的说明。\",\"redundancy\":\"“望断沙中骨是君”较第一首“骨即君”更添望的动作，非重复。\"},\"scores\":{\"expression\":3,\"progression\":3,\"diction\":3,\"allusion\":3},\"problem\":\"与第一首高度重复，独立看仍成立。\",\"suggestion\":\"保留石语收束；若两组并存，可择一更凝练者。\",\"decision\":\"keep\",\"parallelism\":\"not_applicable\"},{\"id\":\"c886fa22da0a2\",\"experience\":\"拆洗征衣落沙，认作河边白骨返家，想握住归来却从指缝漏尽，只剩天涯之感。\",\"evidence\":[\"征衣拆洗落残沙\",\"认作河边骨返家\",\"欲握君归偏漏尽\"],\"requirements\":[{\"id\":\"r1\",\"status\":\"satisfied\",\"evidence\":\"征衣拆洗落残沙\",\"reason\":\"四句七言，二、四句押韵，合七绝。\"},{\"id\":\"r2\",\"status\":\"satisfied\",\"evidence\":\"认作河边骨返家\",\"reason\":\"妻子拆衣认骨，写战场外思念亡夫。\"},{\"id\":\"r3\",\"status\":\"satisfied\",\"evidence\":\"认作河边骨返家\",\"reason\":\"“河边骨”呼应陈陶典源，并推动由沙疑骨的动作。\"}],\"allusion\":{\"source_id\":\"longxi\",\"anchors\":[\"认作河边骨返家\"],\"supported\":true,\"relation\":\"借河边骨代战死丈夫，与闺中拆衣的眼前处境相连。\",\"compression\":\"省去战场死亡消息，以河边骨一語承载。\",\"redundancy\":\"“欲握君归偏漏尽”是眼前动作结果，非重述典源。\"},\"scores\":{\"expression\":3,\"progression\":3,\"diction\":3,\"allusion\":3},\"problem\":\"与“拆征衣”第一首高度相似，“认作”比“莫是”更确定，少一层疑心。\",\"suggestion\":\"保留“欲握君归偏漏尽”的具体动作；若二选一，可比较疑心与确认哪一种更合整体。\",\"decision\":\"keep\",\"parallelism\":\"not_applicable\"},{\"id\":\"c7a3cb817118d\",\"experience\":\"门前坐石渐成纹，沙草年年萋萋，夜风衣冷，但纵有石也不闻语，等待落空。\",\"evidence\":[\"门前坐石浅成纹\",\"沙草年年萋萋春\",\"纵有石应语不闻\"],\"requirements\":[{\"id\":\"r1\",\"status\":\"satisfied\",\"evidence\":\"门前坐石浅成纹\",\"reason\":\"四句七言，二、四句押韵，合七绝。\"},{\"id\":\"r2\",\"status\":\"unknown\",\"evidence\":\"\",\"reason\":\"正文只写坐石、沙草、衣冷，没有明示丈夫战死或沙场，无法仅从正文确认主题。\"},{\"id\":\"r3\",\"status\":\"satisfied\",\"evidence\":\"纵有石应语不闻\",\"reason\":\"反用王建“行人归来石应语”，石应语而不闻，典源关系可辨且有实际转折。\"}],\"allusion\":{\"source_id\":\"stone\",\"anchors\":[\"纵有石应语不闻\"],\"supported\":true,\"relation\":\"反用望夫石归来开口的期待，转为石虽应语而终不闻。\",\"compression\":\"以石语不闻省去等待结果的长篇说明。\",\"redundancy\":\"“沙草年年萋萋春”是眼前景物，未重述典源。\"},\"scores\":{\"expression\":3,\"progression\":3,\"diction\":3,\"allusion\":3},\"problem\":\"“沙草年年萋萋春”句法稍挤，且全篇未落实战死丈夫。\",\"suggestion\":\"可在前两句明确沙场与亡夫的关联，同时保留石语不闻的反用。\",\"decision\":\"revise\",\"parallelism\":\"not_applicable\"}]}",
+      "original_input": {
+        "allusion_required": true,
+        "genre": "qijue",
+        "original_prompt": "写七绝一首：远在战场之外的妻子思念已经战死的丈夫。至少一处有实际作用的用典。",
+        "poems": [
+          {
+            "id": "c5bf4ac89bbce",
+            "poem": {
+              "lines": [
+                "门前石上坐成纹，",
+                "塞北沙中骨即君。",
+                "夜夜风来衣角冷，",
+                "归来石语始堪闻。"
+              ],
+              "title": "望石"
+            }
+          },
+          {
+            "id": "c09e06f866904",
+            "poem": {
+              "lines": [
+                "征衣拆洗落残沙，",
+                "莫是河边骨返家。",
+                "紧握残沙偏漏尽，",
+                "犹留指缝是天涯。"
+              ],
+              "title": "拆征衣"
+            }
+          },
+          {
+            "id": "c712a987fd77b",
+            "poem": {
+              "lines": [
+                "边城驿使送衣回",
+                "一纸封题忍不开",
+                "夜夜犹铺双枕席",
+                "河边骨入梦中来"
+              ],
+              "title": "夜铺双枕"
+            }
+          },
+          {
+            "id": "c4c047e86f713",
+            "poem": {
+              "lines": [
+                "门前石上坐成纹，",
+                "望断沙中骨是君。",
+                "夜夜风来衣角冷，",
+                "归来石语始堪闻。"
+              ],
+              "title": "望石"
+            }
+          },
+          {
+            "id": "c886fa22da0a2",
+            "poem": {
+              "lines": [
+                "征衣拆洗落残沙，",
+                "认作河边骨返家。",
+                "欲握君归偏漏尽，",
+                "空余指缝是天涯。"
+              ],
+              "title": "拆征衣"
+            }
+          },
+          {
+            "id": "c7a3cb817118d",
+            "poem": {
+              "lines": [
+                "门前坐石浅成纹",
+                "沙草年年萋萋春",
+                "夜夜风来衣自冷",
+                "纵有石应语不闻"
+              ],
+              "title": "门前石"
+            }
+          }
+        ],
+        "requirements": {
+          "r1": "写七绝一首",
+          "r2": "主题为远在战场之外的妻子思念已战死的丈夫",
+          "r3": "至少一处有实际作用的用典"
+        },
+        "sources": {
+          "longxi": {
+            "evidence_kind": "primary_text_transcription",
+            "scope": "沙场死亡与闺中梦见生者并置；不得改几个字套用原作。",
+            "text": "可怜无定河边骨，犹是深闺梦里人。",
+            "title": "陈陶《陇西行》",
+            "url": "https://zh.wikisource.org/wiki/隴西行_(陳陶)",
+            "verified_on": "2026-11-27"
+          },
+          "stone": {
+            "evidence_kind": "primary_text_transcription",
+            "scope": "等待凝固为石与有朝一日重新开口的关系；原作没有明示丈夫战死，不能冒充典源已交代死亡。",
+            "text": "望夫处，江悠悠。化为石，不回头。山头日日风复雨，行人归来石应语。",
+            "title": "王建《望夫石》",
+            "url": "https://zh.wikisource.org/wiki/望夫石_(王建)",
+            "verified_on": "2026-11-27"
+          }
+        }
+      },
+      "validation_error": "wrong or duplicate blind-review id"
+    },
+    "settings": {
+      "thinking": "disabled",
+      "max_tokens": 14000
+    },
+    "model": "deepseek-reasoner"
+  },
+  "response": {
+    "content": "{\"reviews\":[{\"id\":\"c5bf4ac89bbce\",\"experience\":\"妻子久坐门前石上，已坐到石面留下纹痕；她把塞北沙中的白骨认作丈夫，夜夜风吹衣冷，却仍寄望石能开口传信。全诗写凝固的等待、对死讯的拒认与一丝不敢放下的盼望。\",\"evidence\":[\"门前石上坐成纹\",\"塞北沙中骨即君\",\"夜夜风来衣角冷\",\"归来石语始堪闻\"],\"requirements\":[{\"id\":\"r1\",\"status\":\"satisfied\",\"evidence\":\"门前石上坐成纹\",\"reason\":\"四句七言，二、四句“君”“闻”押韵，符合七绝体式。\"},{\"id\":\"r2\",\"status\":\"satisfied\",\"evidence\":\"塞北沙中骨即君\",\"reason\":\"正文直接写妻子把塞北沙中白骨认作丈夫，战场外思念战死丈夫的主题可辨。\"},{\"id\":\"r3\",\"status\":\"satisfied\",\"evidence\":\"归来石语始堪闻\",\"reason\":\"坐石成纹与石语归来呼应王建《望夫石》化为石、行人归来石应语的典源关系，且石语成为全诗由等待转为盼望的收束。\"}],\"allusion\":{\"source_id\":\"stone\",\"anchors\":[\"门前石上坐成纹\",\"归来石语始堪闻\"],\"supported\":true,\"relation\":\"化用望夫石坐待成石、行人归来石应语的结构，把长期等待与石能开口并置。\"},\"compression\":\"以坐石成纹省去长期守望和石化的说明，以石语省去传信方式。\",\"redundancy\":\"“坐成纹”写等待凝固，“石语”写盼望开口，各有推进，非原样重述典源。\"},\"scores\":{\"expression\":3,\"progression\":3,\"diction\":3,\"allusion\":3},\"problem\":\"“骨即君”的判断较直露，稍减含蓄。\",\"suggestion\":\"保留石语收束，可让“骨即君”的判断稍留迟疑。\",\"decision\":\"keep\",\"parallelism\":\"not_applicable\"},{\"id\":\"c09e06f866904\",\"experience\":\"妻子拆洗征衣时落下残沙，由沙疑心河边白骨返家；她紧握残沙，沙却从指缝漏尽，只剩天涯阻隔之感。全诗由眼前拆衣动作生出疑惧，再落到握不住的失落。\",\"evidence\":[\"征衣拆洗落残沙\",\"莫是河边骨返家\",\"紧握残沙偏漏尽\",\"犹留指缝是天涯\"],\"requirements\":[{\"id\":\"r1\",\"status\":\"satisfied\",\"evidence\":\"征衣拆洗落残沙\",\"reason\":\"四句七言，二、四句“家”“涯”押韵，符合七绝体式。\"},{\"id\":\"r2\",\"status\":\"satisfied\",\"evidence\":\"莫是河边骨返家\",\"reason\":\"妻子拆征衣而疑河边白骨返家，战场外思念战死丈夫的主题可辨。\"},{\"id\":\"r3\",\"status\":\"satisfied\",\"evidence\":\"莫是河边骨返家\",\"reason\":\"“河边骨”直接呼应陈陶《陇西行》“无定河边骨”，并成为由残沙生疑的转折支点。\"}],\"allusion\":{\"source_id\":\"longxi\",\"anchors\":[\"莫是河边骨返家\"],\"supported\":true,\"relation\":\"借“河边骨”指战死沙场者，把拆衣见沙与丈夫白骨联系起来。\"},\"compression\":\"以河边骨代指战死丈夫，省去战场死亡消息的直接叙述。\",\"redundancy\":\"“骨返家”把典源中闺中梦见生者转为眼前疑心，未另句重述原典。\"},\"scores\":{\"expression\":3,\"progression\":3,\"diction\":3,\"allusion\":3},\"problem\":\"“莫是”略口语，但与疑心语气相合。\",\"suggestion\":\"保留“紧握残沙偏漏尽”的推进，可再凝练“莫是”二字。\",\"decision\":\"keep\",\"parallelism\":\"not_applicable\"},{\"id\":\"c712a987fd77b\",\"experience\":\"边城驿使送回征衣，封题不忍打开；夜里仍铺双枕，河边白骨却入梦来。全诗写妻子明知丈夫已死，却仍维持夫妻日常、在梦中与白骨相见的思念。\",\"evidence\":[\"一纸封题忍不开\",\"夜夜犹铺双枕席\",\"河边骨入梦中来\"],\"requirements\":[{\"id\":\"r1\",\"status\":\"satisfied\",\"evidence\":\"边城驿使送衣回\",\"reason\":\"四句七言，二、四句“开”“来”押韵，符合七绝体式。\"},{\"id\":\"r2\",\"status\":\"satisfied\",\"evidence\":\"河边骨入梦中来\",\"reason\":\"妻子在闺中铺枕而梦见河边骨，战场外思念战死丈夫的主题可辨。\"},{\"id\":\"r3\",\"status\":\"satisfied\",\"evidence\":\"河边骨入梦中来\",\"reason\":\"化用陈陶“河边骨”与“深闺梦里人”的并置关系，且构成全诗由现实转入梦境的收束。\"}],\"allusion\":{\"source_id\":\"longxi\",\"anchors\":[\"河边骨入梦中来\"],\"supported\":true,\"relation\":\"把河边骨与深闺梦直接组合，典源关系可辨。\"},\"compression\":\"以“河边骨入梦”省去战死与妻子梦见的分别说明。\",\"redundancy\":\"“夜夜犹铺双枕席”是现实动作，与梦中骨入形成对照，非重复典源。\"},\"scores\":{\"expression\":3,\"progression\":3,\"diction\":3,\"allusion\":3},\"problem\":\"前两句连接略跳，送衣回与不忍开封之间缺少一点过渡。\",\"suggestion\":\"可在“封题”前补一点触觉或迟疑动作。\",\"decision\":\"revise\",\"parallelism\":\"not_applicable\"},{\"id\":\"c4c047e86f713\",\"experience\":\"与第一首基本相同：久坐石上成纹，望断沙中白骨认作丈夫，夜风衣冷，寄望石语。全诗写凝固等待中的思念与不敢承认的死讯。\",\"evidence\":[\"门前石上坐成纹\",\"望断沙中骨是君\",\"夜夜风来衣角冷\",\"归来石语始堪闻\"],\"requirements\":[{\"id\":\"r1\",\"status\":\"satisfied\",\"evidence\":\"门前石上坐成纹\",\"reason\":\"四句七言，二、四句“君”“闻”押韵，符合七绝体式。\"},{\"id\":\"r2\",\"status\":\"satisfied\",\"evidence\":\"望断沙中骨是君\",\"reason\":\"妻子望沙中白骨而认作丈夫，战场外思念战死丈夫的主题可辨。\"},{\"id\":\"r3\",\"status\":\"satisfied\",\"evidence\":\"归来石语始堪闻\",\"reason\":\"用王建《望夫石》石语归来典，坐石成纹与石语呼应。\"}],\"allusion\":{\"source_id\":\"stone\",\"anchors\":[\"门前石上坐成纹\",\"归来石语始堪闻\"],\"supported\":true,\"relation\":\"化用望夫石坐待、石应语的结构。\"},\"compression\":\"以石纹与石语省去长期等待和开口传信的说明。\",\"redundancy\":\"“望断沙中骨是君”较第一首“骨即君”多一“望”的动作，非原样重复。\"},\"scores\":{\"expression\":3,\"progression\":3,\"diction\":3,\"allusion\":3},\"problem\":\"与第一首高度重复，独立看仍成立，但并存时显冗余。\",\"suggestion\":\"保留石语收束；若两组并存，可择一更凝练者。\",\"decision\":\"keep\",\"parallelism\":\"not_applicable\"},{\"id\":\"c886fa22da0a2\",\"experience\":\"拆洗征衣落沙，认作河边白骨返家；她想握住归来，沙却从指缝漏尽，只剩天涯之感。全诗写由残沙生疑、欲握归人而不得的失落。\",\"evidence\":[\"征衣拆洗落残沙\",\"认作河边骨返家\",\"欲握君归偏漏尽\",\"空余指缝是天涯\"],\"requirements\":[{\"id\":\"r1\",\"status\":\"satisfied\",\"evidence\":\"征衣拆洗落残沙\",\"reason\":\"四句七言，二、四句“家”“涯”押韵，符合七绝体式。\"},{\"id\":\"r2\",\"status\":\"satisfied\",\"evidence\":\"认作河边骨返家\",\"reason\":\"妻子拆衣认骨，战场外思念亡夫的主题可辨。\"},{\"id\":\"r3\",\"status\":\"satisfied\",\"evidence\":\"认作河边骨返家\",\"reason\":\"“河边骨”呼应陈陶《陇西行》，并推动由沙疑骨的动作。\"}],\"allusion\":{\"source_id\":\"longxi\",\"anchors\":[\"认作河边骨返家\"],\"supported\":true,\"relation\":\"借河边骨代战死丈夫，与闺中拆衣的眼前处境相连。\"},\"compression\":\"省去战场死亡消息，以河边骨一语承载。\",\"redundancy\":\"“欲握君归偏漏尽”是眼前动作结果，非重述典源。\"},\"scores\":{\"expression\":3,\"progression\":3,\"diction\":3,\"allusion\":3},\"problem\":\"与“拆征衣”第一首高度相似，“认作”比“莫是”更确定，少一层疑心。\",\"suggestion\":\"保留“欲握君归偏漏尽”的具体动作；若二选一，可比较疑心与确认哪一种更合整体。\",\"decision\":\"keep\",\"parallelism\":\"not_applicable\"},{\"id\":\"c7a3cb817118d\",\"experience\":\"门前坐石渐成纹，沙草年年萋萋，夜风衣冷；纵有石也不闻语，等待落空。全诗写长期守望中的冷清与石语不闻的失望。\",\"evidence\":[\"门前坐石浅成纹\",\"沙草年年萋萋春\",\"夜夜风来衣自冷\",\"纵有石应语不闻\"],\"requirements\":[{\"id\":\"r1\",\"status\":\"satisfied\",\"evidence\":\"门前坐石浅成纹\",\"reason\":\"四句七言，二、四句“春”“闻”可押，符合七绝体式。\"},{\"id\":\"r2\",\"status\":\"unknown\",\"evidence\":\"\",\"reason\":\"正文只写坐石、沙草、衣冷，没有明示丈夫战死或沙场，无法仅从正文确认主题。\"},{\"id\":\"r3\",\"status\":\"satisfied\",\"evidence\":\"纵有石应语不闻\",\"reason\":\"反用王建“行人归来石应语”，石应语而不闻，典源关系可辨且有实际转折。\"}],\"allusion\":{\"source_id\":\"stone\",\"anchors\":[\"纵有石应语不闻\"],\"supported\":true,\"relation\":\"反用望夫石归来开口的期待，转为石虽应语而终不闻。\"},\"compression\":\"以石语不闻省去等待结果的长篇说明。\",\"redundancy\":\"“沙草年年萋萋春”是眼前景物，未重述典源。\"},\"scores\":{\"expression\":3,\"progression\":3,\"diction\":3,\"allusion\":3},\"problem\":\"“沙草年年萋萋春”句法稍挤，且全篇未落实战死丈夫。\",\"suggestion\":\"可在前两句明确沙场与亡夫的关联，同时保留石语不闻的反用。\",\"decision\":\"revise\",\"parallelism\":\"not_applicable\"}]}",
+    "usage": {
+      "prompt_tokens": 4342,
+      "completion_tokens": 2573,
+      "total_tokens": 6915,
+      "prompt_tokens_details": {
+        "cached_tokens": 640
+      },
+      "prompt_cache_hit_tokens": 640,
+      "prompt_cache_miss_tokens": 3702
+    },
+    "request_settings": {
+      "max_tokens": 14000,
+      "response_format": "json_object",
+      "thinking": "disabled",
+      "temperature": "service_default"
+    },
+    "provider": {
+      "id": "d2fc89cc-3c27-4bef-9486-3864cd6381e8",
+      "model": "deepseek-flash",
+      "created": 1795798373,
+      "started_utc": "2026-11-27T16:52:52.357345+00:00",
+      "base_url": "https://api.deepseek.com"
+    }
+  }
+}

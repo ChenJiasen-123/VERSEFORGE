@@ -1,0 +1,49 @@
+{
+  "request_sha256": "18e6c282d96a5449a757aee23fdcf073605cbfc9704efc8d9cfcd39fe7bafc34",
+  "request": {
+    "system": "只读给定的一首古诗，检查语句是否能自行成立；你没有题目、创作构思或作者解释，不替作者推测想完成什么任务。\n逐句填写reading，辨认词语的实际搭配、动作与对象。允许省略、换主语、比喻、典语和非线性，不以日常白话顺畅为唯一标准，也不要求每句复述身份。\n若能从诗中读出合理关系，应如实保留。若一个词或词组必须靠额外编造事实、改变字义才能接通，要指出具体缺口，不能列出多种猜想后就判已通。\n只评句法语义，不查是否合题、是否准确用典，不评创意高低，不强迫加故事或解释留白。\n返回JSON {\"status\":\"clear|uncertain|broken\",\"reading\":[{\"passage_id\":\"p1\",\"meaning\":\"此句可读出的实际关系，或具体缺口\"}],\"issues\":[{\"passage_id\":\"p1\",\"importance\":\"central|local\",\"problem\":\"具体词语关系问题\"}],\"reason\":\"整体判断依据\"}。\nreading逐句覆盖所有给定编号，issues无问题可为空；central只指影响主要语意的缺口。不要把示意枚举原样返回。",
+    "user": {
+      "title": "菜畦断瓦",
+      "passages": {
+        "p1": "离离故苑作新畦，",
+        "p2": "断瓦平铺桶下泥。",
+        "p3": "拇指轻摩绳迹浅，",
+        "p4": "无人更问黍离题。"
+      }
+    },
+    "settings": {
+      "thinking": "enabled",
+      "max_tokens": 8192
+    },
+    "model": "deepseek-reasoner"
+  },
+  "response": {
+    "content": "{\"status\":\"clear\",\"reading\":[{\"passage_id\":\"p1\",\"meaning\":\"故苑草木离离，如今被辟作新的菜畦。\"},{\"passage_id\":\"p2\",\"meaning\":\"断瓦平铺在桶下的泥地上；句中省略了处所介词。\"},{\"passage_id\":\"p3\",\"meaning\":\"拇指轻轻摩挲绳迹，绳迹显得很浅。\"},{\"passage_id\":\"p4\",\"meaning\":\"没有人再追问《黍离》这一题旨。\"}],\"issues\":[],\"reason\":\"四句均有可辨认的主谓、动宾或省略介词的关系；p2的“桶下泥”虽凝缩，但可作处所理解，未出现必须改变字义才能接通的缺口。\"}",
+    "usage": {
+      "prompt_tokens": 368,
+      "completion_tokens": 1682,
+      "total_tokens": 2050,
+      "prompt_tokens_details": {
+        "cached_tokens": 128
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 1522
+      },
+      "prompt_cache_hit_tokens": 128,
+      "prompt_cache_miss_tokens": 240
+    },
+    "request_settings": {
+      "max_tokens": 8192,
+      "response_format": "json_object",
+      "thinking": "enabled",
+      "temperature": "service_default"
+    },
+    "provider": {
+      "id": "44b096d8-3246-47e4-93f8-c2f0d88a66bd",
+      "model": "deepseek-flash",
+      "created": 1795850654,
+      "started_utc": "2026-11-28T07:24:13.035306+00:00",
+      "base_url": "https://api.deepseek.com"
+    }
+  }
+}

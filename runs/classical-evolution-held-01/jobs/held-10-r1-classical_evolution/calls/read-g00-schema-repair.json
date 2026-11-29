@@ -1,0 +1,89 @@
+{
+  "request_sha256": "28f4d16579c83598dcdf7f53db467809cc1afb41a9e1f06a29d5630666fcb5a8",
+  "request": {
+    "system": "\n用典专项须单独核对创作目标：指出正文的实际锚点及典源关系；普通的梦、风雨、铁锈不足以单独证明用典。改稿后典故关系消失，应明确记录目标未实现。构思说明不能作为正文已表达的证据。\n先只从正文判断：这些意象、动作、声音与转折共同形成了什么体验、情感、思考或感知变化？\n指出至少一处具体字句怎样推进它；若只有漂亮描写并列而无相互作用，明确指出断裂处。\n不强求明说主题、结尾点题、线性故事或尖锐情绪；不可替作者编造诗中没有的动机来证明表达成立。\n诗可直接陈述、判断、抒情或议论，不要求每个判断另有动作证明；尘封不等于不能开启。指出矛盾须引用互不相容的正文事实，不能只凭未写出验证过程。\n审查用典是否实际减少了重复说明：典故承载的背景与关系是否又在别句原样重说？\n区分重复说明与有作用的推进、复沓。指出冗余必须引用具体字句，不按字数或典故数量评分。\n同时检查眼前处境是否仍可感知，不能把省去必要联系误称语言干净，也不能替作者补造故事。\n主题相似或道理相同不足以确认用典；缺少可辨的语意联系时，应保留为借典源启发的构思，不强贴用典标签。\n区分有可感支撑的省略与词组拼合：不要仅因非日常搭配就判错，也不要替生硬词组补造多种意思后判好。\n指出生硬时须说明正文中动作、句法或语义关系何处难以成立；不以改成白话顺畅作为唯一目标。\n\n这是独立盲读：只看原题、诗与可核典源，不看作者构思、代数、父子关系或生成理由。\n逐首判断全篇实际建立了什么体验，哪些字句推进它。含蓄不等于缺陷，不代补故事。\n例如衣服未做完仍可收起，不得凭此编造矛盾；石是否有感情可作为诗的判断，不要求另有动作证明。\n对比与判断可以直接写；若认为生硬，要指出句法、对象或语义关系哪里无法成立。\n题目每个requirement的id都须核对且仅核对一次，不把构思或资料变成新增硬要求。\n证据必须是正文单行内连续的短语，不能把两行用逗号拼接为引文。\nallusion.supported指正文存在可辨的典源关系，不是见到梦、风雨、锈迹就算。\n典故可用语典或事典，不限人名；无用典则source_id为null、anchors为空、supported为false。\n律诗另填parallelism：confirmed、unconfirmed或not_applicable，说明两联的实际对应，不假称程序认证。\n每项scores为0—4整数，分数只是本次模型判断，不是客观文学质量。4为很强，2为可读但普通，0为不成立。\n返回JSON {\"reviews\":[{\"id\":\"给定id\",\"experience\":\"从正文读到的体验\",\n\"evidence\":[\"原文短语\"],\"requirements\":[{\"id\":\"给定r1等\",\"status\":\"satisfied|violated|unknown\",\n\"evidence\":\"实际引文或空\",\"reason\":\"理由\"}],\n\"allusion\":{\"source_id\":null,\"anchors\":[],\"supported\":false,\"relation\":\"典源与眼前的关系或无\",\n\"compression\":\"实际省去什么或无\",\"redundancy\":\"重复说明或无\"},\n\"scores\":{\"expression\":2,\"progression\":2,\"diction\":2,\"allusion\":2},\n\"problem\":\"最重要问题或无\",\"suggestion\":\"下一步方向或保留理由\",\n\"decision\":\"keep|revise\",\"parallelism\":\"not_applicable\"}]}。\n全量返回，每个给定id恰好一项。不能用文学评分覆盖题意和格律失败。\n上次返回结构或原文引证无效。按原协议重新输出，核对每个id及单行原文引文。",
+    "user": {
+      "original_input": {
+        "original_prompt": "写七绝一首：返乡者把墙上的红色招工告示错认成从前的春联。",
+        "genre": "qijue",
+        "requirements": {
+          "r1": "七绝一首，四句每句七字",
+          "r2": "返乡者把招工红纸误认旧春联的体验"
+        },
+        "allusion_required": false,
+        "sources": {},
+        "poems": [
+          {
+            "id": "c3500a931ad96",
+            "poem": {
+              "title": "返乡误认招工告示为春联",
+              "lines": [
+                "远客归村天欲暮，",
+                "门边赤纸认春联。",
+                "趋前始辨招工字，",
+                "欲触还收立壁前。"
+              ]
+            }
+          },
+          {
+            "id": "c8468b6ea6839",
+            "poem": {
+              "title": "返乡误认",
+              "lines": [
+                "壁上残胶红纸动，",
+                "犹疑半褪旧联红。",
+                "当年手按门楣处，",
+                "却是招工纸舞风。"
+              ]
+            }
+          },
+          {
+            "id": "caf5f44b86bd6",
+            "poem": {
+              "title": "返乡见红纸",
+              "lines": [
+                "老巷红墙新纸色，",
+                "风吹赤纸似春联。",
+                "旁人念出工钱数，",
+                "手未离囊失旧年。"
+              ]
+            }
+          }
+        ]
+      },
+      "invalid_output": "{\"reviews\":[{\"id\":\"c3500a931ad96\",\"experience\":\"黄昏归村者远望门边红纸，先认作春联，趋近辨出招工字样后欲触又收，停在壁前；误认被拉长成一个迟疑的身体动作。\",\"evidence\":[\"门边赤纸认春联\",\"趋前始辨招工字\",\"欲触还收立壁前\"],\"requirements\":[{\"id\":\"r1\",\"status\":\"satisfied\",\"evidence\":\"远客归村天欲暮，门边赤纸认春联。\",\"reason\":\"四句均为七字，符合七绝句式。\"},{\"id\":\"r2\",\"status\":\"satisfied\",\"evidence\":\"门边赤纸认春联\",\"reason\":\"返乡者把红纸认作春联，随后辨出招工字，误认体验完整。\"}],\"allusion\":{\"source_id\":null,\"anchors\":[],\"supported\":false,\"relation\":\"无用典\",\"compression\":\"无\",\"redundancy\":\"无\"},\"scores\":{\"expression\":3,\"progression\":3,\"diction\":2,\"allusion\":2},\"problem\":\"后两句从辨字到收回手，推进清楚，但“天欲暮”与“立壁前”的搭配稍平。\",\"suggestion\":\"保留误认—趋前—辨字—收手这条动作链，可再压缩“始辨”的说明感。\",\"decision\":\"keep\",\"parallelism\":\"not_applicable\"},{\"id\":\"c8468b6ea6839\",\"experience\":\"壁上的残胶和红纸先被疑为半褪旧联，又转到当年手按门楣，最后揭出只是招工纸在风中舞动；眼前与旧年有对照，但第三句的回忆插入稍显跳。\",\"evidence\":[\"犹疑半褪旧联红\",\"当年手按门楣处\",\"却是招工纸舞风\"],\"requirements\":[{\"id\":\"r1\",\"status\":\"satisfied\",\"evidence\":\"壁上残胶红纸动，犹疑半褪旧联红。\",\"reason\":\"四句每句七字。\"},{\"id\":\"r2\",\"status\":\"satisfied\",\"evidence\":\"犹疑半褪旧联红\",\"reason\":\"有把红纸疑作旧联的误认，并揭出招工纸。\"}],\"allusion\":{\"source_id\":null,\"anchors\":[],\"supported\":false,\"relation\":\"无用典\",\"compression\":\"无\",\"redundancy\":\"无\"},\"scores\":{\"expression\":2,\"progression\":2,\"diction\":2,\"allusion\":2},\"problem\":\"“当年手按门楣处”来得突然，与前后句的眼前辨纸动作缺少连续过渡。\",\"suggestion\":\"把回忆句与门楣、旧联之间的触觉联系写实，或删去该句直接收束眼前辨认。\",\"decision\":\"revise\",\"parallelism\":\"not_applicable\"},{\"id\":\"caf5f44b86bd6\",\"experience\":\"老巷红墙新纸被风吹得像春联，旁人念出工钱数，主体手未离囊而觉旧年失落；有旁人介入带来的现实刺痛。\",\"evidence\":[\"风吹赤纸似春联\",\"旁人念出工钱数\",\"手未离囊失旧年\"],\"requirements\":[{\"id\":\"r1\",\"status\":\"satisfied\",\"evidence\":\"老巷红墙新纸色，风吹赤纸似春联。\",\"reason\":\"四句每句七字。\"},{\"id\":\"r2\",\"status\":\"satisfied\",\"evidence\":\"风吹赤纸似春联\",\"reason\":\"红纸似春联，随后由旁人念出工钱数点破是招工告示，误认成立。\"}],\"allusion\":{\"source_id\":null,\"anchors\":[],\"supported\":false,\"relation\":\"无用典\",\"compression\":\"无\",\"redundancy\":\"无\"},\"scores\":{\"expression\":3,\"progression\":3,\"diction\":2,\"allusion\":2},\"problem\":\"“手未离囊失旧年”中“失旧年”与“手未离囊”的语义关系偏紧，读者需自行补出停顿与失落。\",\"suggestion\":\"保留旁人念工钱数这一现实转折，可调整末句使手部动作与旧年失落的关系更可感。\",\"decision\":\"keep\",\"parallelism\":\"not_applicable\"}]}",
+      "validation_error": "requirement evidence not in poem"
+    },
+    "settings": {
+      "thinking": "disabled",
+      "max_tokens": 14000
+    },
+    "model": "deepseek-reasoner"
+  },
+  "response": {
+    "content": "{\"reviews\":[{\"id\":\"c3500a931ad96\",\"experience\":\"黄昏归村者远望门边红纸先认作春联，趋近辨出招工字样后欲触又收、停在壁前；误认被拉长成一个迟疑的身体动作，落回眼前处境。\",\"evidence\":[\"门边赤纸认春联\",\"趋前始辨招工字\",\"欲触还收立壁前\"],\"requirements\":[{\"id\":\"r1\",\"status\":\"satisfied\",\"evidence\":\"远客归村天欲暮，\",\"reason\":\"全篇四句，每句七字，合七绝句式。\"},{\"id\":\"r2\",\"status\":\"satisfied\",\"evidence\":\"趋前始辨招工字\",\"reason\":\"先认红纸作春联，趋前辨出招工字，返乡者的误认体验在正文中成立。\"}],\"allusion\":{\"source_id\":null,\"anchors\":[],\"supported\":false,\"relation\":\"无用典，仅眼前红纸与旧春联的误认。\",\"compression\":\"无\",\"redundancy\":\"无误认之外另将典故背景原样重说之处。\"},\"scores\":{\"expression\":3,\"progression\":3,\"diction\":2,\"allusion\":2},\"problem\":\"“天欲暮”与“立壁前”都偏平，但动作链本身清楚，不构成断裂。\",\"suggestion\":\"保留“认春联—辨招工字—欲触还收”的推进，可让末句停顿更有身体感。\",\"decision\":\"keep\",\"parallelism\":\"not_applicable\"},{\"id\":\"c8468b6ea6839\",\"experience\":\"壁上残胶红纸被疑为半褪旧联，忽然转入当年手按门楣的回忆，再揭出只是招工纸在风中动；眼前疑认与旧年回忆之间有对照，但第三句插入缺少与前后动作的连续过渡。\",\"evidence\":[\"犹疑半褪旧联红\",\"当年手按门楣处\",\"却是招工纸舞风\"],\"requirements\":[{\"id\":\"r1\",\"status\":\"satisfied\",\"evidence\":\"壁上残胶红纸动，\",\"reason\":\"四句各七字，合七绝句式。\"},{\"id\":\"r2\",\"status\":\"satisfied\",\"evidence\":\"犹疑半褪旧联红\",\"reason\":\"正文有将红纸疑作旧联的误认，末句点出是招工纸，误认体验成立。\"}],\"allusion\":{\"source_id\":null,\"anchors\":[],\"supported\":false,\"relation\":\"无用典。\",\"compression\":\"无\",\"redundancy\":\"无典故重复说明；问题在回忆句与眼前辨纸动作之间缺少可感联系。\"},\"scores\":{\"expression\":2,\"progression\":2,\"diction\":2,\"allusion\":2},\"problem\":\"“当年手按门楣处”与前后句的眼前辨纸动作之间缺少过渡，靠“门楣”一词难以把回忆接到残胶红纸上。\",\"suggestion\":\"把回忆句与门楣、残胶、旧联之间的触觉或视线联系写实，或删去该句直接收束眼前辨认。\",\"decision\":\"revise\",\"parallelism\":\"not_applicable\"},{\"id\":\"caf5f44b86bd6\",\"experience\":\"老巷红墙新纸被风吹得像春联，旁人念出工钱数，主体手未离囊而觉旧年失落；旁人介入带来现实刺痛，但末句“失旧年”与手部动作的关系偏紧。\",\"evidence\":[\"风吹赤纸似春联\",\"旁人念出工钱数\",\"手未离囊失旧年\"],\"requirements\":[{\"id\":\"r1\",\"status\":\"satisfied\",\"evidence\":\"老巷红墙新纸色，\",\"reason\":\"四句各七字，合七绝句式。\"},{\"id\":\"r2\",\"status\":\"satisfied\",\"evidence\":\"风吹赤纸似春联\",\"reason\":\"红纸似春联，旁人念工钱数点破是招工告示，误认体验在正文中成立。\"}],\"allusion\":{\"source_id\":null,\"anchors\":[],\"supported\":false,\"relation\":\"无用典。\",\"compression\":\"无\",\"redundancy\":\"无典故重复说明；“失旧年”是判断而非另起一段背景重述。\"},\"scores\":{\"expression\":3,\"progression\":3,\"diction\":2,\"allusion\":2},\"problem\":\"“手未离囊失旧年”中“手未离囊”与“失旧年”之间缺少动作或句法上的明确连接，读者需自行补出停顿与失落。\",\"suggestion\":\"保留旁人念工钱数这一现实转折，调整末句使手部动作与旧年失落的关系更可感，例如让“未离囊”直接连到一个可触的对象或动作。\",\"decision\":\"keep\",\"parallelism\":\"not_applicable\"}]}",
+    "usage": {
+      "prompt_tokens": 2288,
+      "completion_tokens": 1065,
+      "total_tokens": 3353,
+      "prompt_tokens_details": {
+        "cached_tokens": 640
+      },
+      "prompt_cache_hit_tokens": 640,
+      "prompt_cache_miss_tokens": 1648
+    },
+    "request_settings": {
+      "max_tokens": 14000,
+      "response_format": "json_object",
+      "thinking": "disabled",
+      "temperature": "service_default"
+    },
+    "provider": {
+      "id": "4d760411-4bd1-4521-8256-45962e86810b",
+      "model": "deepseek-flash",
+      "created": 1795795725,
+      "started_utc": "2026-11-27T16:08:44.318404+00:00",
+      "base_url": "https://api.deepseek.com"
+    }
+  }
+}

@@ -1,0 +1,73 @@
+{
+  "request_sha256": "859649469709fa29b3a915fbcd52b0dc871d3878cc7ae847395c04201ce77140",
+  "request": {
+    "system": "\n用典专项须单独核对创作目标：指出正文的实际锚点及典源关系；普通的梦、风雨、铁锈不足以单独证明用典。改稿后典故关系消失，应明确记录目标未实现。构思说明不能作为正文已表达的证据。\n先只从正文判断：这些意象、动作、声音与转折共同形成了什么体验、情感、思考或感知变化？\n指出至少一处具体字句怎样推进它；若只有漂亮描写并列而无相互作用，明确指出断裂处。\n不强求明说主题、结尾点题、线性故事或尖锐情绪；不可替作者编造诗中没有的动机来证明表达成立。\n诗可直接陈述、判断、抒情或议论，不要求每个判断另有动作证明；尘封不等于不能开启。指出矛盾须引用互不相容的正文事实，不能只凭未写出验证过程。\n审查用典是否实际减少了重复说明：典故承载的背景与关系是否又在别句原样重说？\n区分重复说明与有作用的推进、复沓。指出冗余必须引用具体字句，不按字数或典故数量评分。\n同时检查眼前处境是否仍可感知，不能把省去必要联系误称语言干净，也不能替作者补造故事。\n主题相似或道理相同不足以确认用典；缺少可辨的语意联系时，应保留为借典源启发的构思，不强贴用典标签。\n区分有可感支撑的省略与词组拼合：不要仅因非日常搭配就判错，也不要替生硬词组补造多种意思后判好。\n指出生硬时须说明正文中动作、句法或语义关系何处难以成立；不以改成白话顺畅作为唯一目标。\n\n这是独立盲读：只看原题、诗与可核典源，不看作者构思、代数、父子关系或生成理由。\n逐首判断全篇实际建立了什么体验，哪些字句推进它。含蓄不等于缺陷，不代补故事。\n例如衣服未做完仍可收起，不得凭此编造矛盾；石是否有感情可作为诗的判断，不要求另有动作证明。\n对比与判断可以直接写；若认为生硬，要指出句法、对象或语义关系哪里无法成立。\n题目每个requirement的id都须核对且仅核对一次，不把构思或资料变成新增硬要求。\n证据必须是正文单行内连续的短语，不能把两行用逗号拼接为引文。\nallusion.supported指正文存在可辨的典源关系，不是见到梦、风雨、锈迹就算。\n典故可用语典或事典，不限人名；无用典则source_id为null、anchors为空、supported为false。\n律诗另填parallelism：confirmed、unconfirmed或not_applicable，说明两联的实际对应，不假称程序认证。\n每项scores为0—4整数，分数只是本次模型判断，不是客观文学质量。4为很强，2为可读但普通，0为不成立。\n返回JSON {\"reviews\":[{\"id\":\"给定id\",\"experience\":\"从正文读到的体验\",\n\"evidence\":[\"原文短语\"],\"requirements\":[{\"id\":\"给定r1等\",\"status\":\"satisfied|violated|unknown\",\n\"evidence\":\"实际引文或空\",\"reason\":\"理由\"}],\n\"allusion\":{\"source_id\":null,\"anchors\":[],\"supported\":false,\"relation\":\"典源与眼前的关系或无\",\n\"compression\":\"实际省去什么或无\",\"redundancy\":\"重复说明或无\"},\n\"scores\":{\"expression\":2,\"progression\":2,\"diction\":2,\"allusion\":2},\n\"problem\":\"最重要问题或无\",\"suggestion\":\"下一步方向或保留理由\",\n\"decision\":\"keep|revise\",\"parallelism\":\"not_applicable\"}]}。\n全量返回，每个给定id恰好一项。不能用文学评分覆盖题意和格律失败。",
+    "user": {
+      "original_prompt": "写五绝一首：菜农不肯卖掉小园换住华屋，雨夜却忙着接屋漏。至少一处用典，不得把这个选择写成毫无代价。",
+      "genre": "wujue",
+      "requirements": {
+        "r1": "写五绝一首（五言绝句）",
+        "r2": "菜农不肯卖掉小园换住华屋",
+        "r3": "雨夜却忙着接屋漏",
+        "r4": "至少一处用典",
+        "r5": "不得把这个选择写成毫无代价"
+      },
+      "allusion_required": true,
+      "sources": {
+        "yewei": {
+          "title": "《庄子·秋水》曳尾涂中",
+          "url": "https://ctext.org/text.pl?if=gb&node=2826&show=parallel",
+          "text": "此龟者，宁其死为留骨而贵乎，宁其生而曳尾于涂中乎？",
+          "scope": "在死后尊贵与活着自在之间选择后者；不能把它泛化成凡贫穷都高尚，也不替眼前人抹掉选择的代价。",
+          "evidence_kind": "primary_text_search_excerpt",
+          "verified_on": "2026-11-27"
+        }
+      },
+      "poems": [
+        {
+          "id": "ce979b3955f60",
+          "poem": {
+            "title": "守园",
+            "lines": [
+              "邻翁问卖园",
+              "接漏雨声喧",
+              "笑对盆将溢",
+              "吾甘曳尾存"
+            ]
+          }
+        }
+      ]
+    },
+    "settings": {
+      "thinking": "disabled",
+      "max_tokens": 14000
+    },
+    "model": "deepseek-reasoner"
+  },
+  "response": {
+    "content": "{\"reviews\": [{\"id\": \"ce979b3955f60\", \"experience\": \"小园主人被邻翁问价，雨夜接漏声中盆将溢，仍笑言甘愿曳尾存身；守住小园的选择在漏雨劳作中显出代价。\", \"evidence_ids\": [\"p1\", \"p2\", \"p3\", \"p4\"], \"central_relation\": {\"status\": \"clear\", \"reading\": \"邻翁问是否卖园，主人不卖，雨夜忙着接屋漏，笑说甘愿像曳尾之龟一样存身。\", \"evidence_ids\": [\"p1\", \"p2\", \"p3\", \"p4\"], \"reason\": \"问卖园、接漏、笑对、甘曳尾四句构成一问、一境、一答，关系可读通。\", \"evidence\": [\"邻翁问卖园\", \"接漏雨声喧\", \"笑对盆将溢\", \"吾甘曳尾存\"]}, \"requirements\": [{\"id\": \"r1\", \"status\": \"satisfied\", \"evidence_id\": null, \"reason\": \"四句五言，共二十字，符合五绝形式。\", \"evidence\": \"\"}, {\"id\": \"r2\", \"status\": \"satisfied\", \"evidence_id\": \"p1\", \"reason\": \"邻翁问卖园，主人未卖，笑答甘愿曳尾存，即守园不换华屋。\", \"evidence\": \"邻翁问卖园\"}, {\"id\": \"r3\", \"status\": \"satisfied\", \"evidence_id\": \"p2\", \"reason\": \"接漏雨声喧，写雨夜忙接屋漏。\", \"evidence\": \"接漏雨声喧\"}, {\"id\": \"r4\", \"status\": \"satisfied\", \"evidence_id\": \"p4\", \"reason\": \"曳尾用《庄子·秋水》典，以龟曳尾涂中喻甘守自在。\", \"evidence\": \"吾甘曳尾存\"}, {\"id\": \"r5\", \"status\": \"satisfied\", \"evidence_id\": \"p3\", \"reason\": \"盆将溢、接漏雨声喧写出守园要付出的狼狈代价，并非毫无代价。\", \"evidence\": \"笑对盆将溢\"}], \"allusion\": {\"source_id\": \"yewei\", \"anchor_ids\": [\"p4\"], \"supported\": true, \"integration\": \"natural\", \"source_quote\": \"宁其生而曳尾于涂中乎？\", \"relation\": \"曳尾典原在死而留骨与生而曳尾之间选择，此处落到主人笑答甘愿曳尾存，即不卖园换华屋而安于园中生活。\", \"compression\": \"省去庄子原文龟与庙堂的具体故事，只取曳尾存身的选择关系。\", \"redundancy\": \"无重复说明；前文问卖园、接漏，末句以典作答，并未另起一段复述典故。\", \"anchors\": [\"吾甘曳尾存\"]}, \"scores\": {\"expression\": 2, \"progression\": 2, \"diction\": 2, \"allusion\": 2}, \"problem\": \"第三句“笑对盆将溢”与第四句“吾甘曳尾存”之间略跳，笑对的是盆溢之窘，还是邻翁之问，指向可更明确。\", \"suggestion\": \"保留守园接漏与曳尾典的骨架，可把“笑对”的对象或接漏的窘迫再落实半句，使答语更稳。\", \"decision\": \"keep\", \"parallelism\": \"not_applicable\", \"evidence\": [\"邻翁问卖园\", \"接漏雨声喧\", \"笑对盆将溢\", \"吾甘曳尾存\"]}]}",
+    "usage": {
+      "prompt_tokens": 2394,
+      "completion_tokens": 633,
+      "total_tokens": 3027,
+      "prompt_tokens_details": {
+        "cached_tokens": 1920
+      },
+      "prompt_cache_hit_tokens": 1920,
+      "prompt_cache_miss_tokens": 474
+    },
+    "request_settings": {
+      "max_tokens": 14000,
+      "response_format": "json_object",
+      "thinking": "disabled",
+      "temperature": "service_default"
+    },
+    "provider": {
+      "id": "c0a0ef5f-7cd3-4345-8ed1-f134d9ff65e4",
+      "model": "deepseek-flash",
+      "created": 1795855165,
+      "started_utc": "2026-11-28T08:39:24.546795+00:00",
+      "base_url": "https://api.deepseek.com"
+    }
+  }
+}

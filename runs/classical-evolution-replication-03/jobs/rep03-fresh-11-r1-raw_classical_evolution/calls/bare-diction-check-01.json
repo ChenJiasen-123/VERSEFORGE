@@ -1,0 +1,49 @@
+{
+  "request_sha256": "5735aaf82b3d165eedd34d8124825814b125c78e408a0d0f76fcb6a31e9795a9",
+  "request": {
+    "system": "只读给定的一首古诗，检查语句是否能自行成立；你没有题目、创作构思或作者解释，不替作者推测想完成什么任务。\n逐句填写reading，辨认词语的实际搭配、动作与对象。允许省略、换主语、比喻、典语和非线性，不以日常白话顺畅为唯一标准，也不要求每句复述身份。\n若能从诗中读出合理关系，应如实保留。若一个词或词组必须靠额外编造事实、改变字义才能接通，要指出具体缺口，不能列出多种猜想后就判已通。\n只评句法语义，不查是否合题、是否准确用典，不评创意高低，不强迫加故事或解释留白。\n返回JSON {\"status\":\"clear|uncertain|broken\",\"reading\":[{\"passage_id\":\"p1\",\"meaning\":\"此句可读出的实际关系，或具体缺口\"}],\"issues\":[{\"passage_id\":\"p1\",\"importance\":\"central|local\",\"problem\":\"具体词语关系问题\"}],\"reason\":\"整体判断依据\"}。\nreading逐句覆盖所有给定编号，issues无问题可为空；central只指影响主要语意的缺口。不要把示意枚举原样返回。",
+    "user": {
+      "title": "守园夜漏",
+      "passages": {
+        "p1": "穿茅漏似绳，",
+        "p2": "不卖小园藤。",
+        "p3": "涸鲋辞高厦，",
+        "p4": "持盆接斗升。"
+      }
+    },
+    "settings": {
+      "thinking": "enabled",
+      "max_tokens": 8192
+    },
+    "model": "deepseek-reasoner"
+  },
+  "response": {
+    "content": "{\"status\":\"clear\",\"reading\":[{\"passage_id\":\"p1\",\"meaning\":\"茅屋漏水，水穿过茅草流下，水线像绳子一样。\"},{\"passage_id\":\"p2\",\"meaning\":\"（守园者）不出卖小园里的藤蔓。\"},{\"passage_id\":\"p3\",\"meaning\":\"涸辙之鲋（用作困顿者的自喻）辞别高厦。\"},{\"passage_id\":\"p4\",\"meaning\":\"手持盆接住漏下的水，斗升代指所接的少量水。\"}],\"issues\":[],\"reason\":\"四句都有可辨认的动作和对象：漏雨穿茅、不出卖园藤、涸鲋辞厦、持盆接水；主语省略、比喻和以斗升代水都可由诗句本身补足，不必改变词义或编造额外事实。\"}",
+    "usage": {
+      "prompt_tokens": 361,
+      "completion_tokens": 7593,
+      "total_tokens": 7954,
+      "prompt_tokens_details": {
+        "cached_tokens": 128
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 7411
+      },
+      "prompt_cache_hit_tokens": 128,
+      "prompt_cache_miss_tokens": 233
+    },
+    "request_settings": {
+      "max_tokens": 8192,
+      "response_format": "json_object",
+      "thinking": "enabled",
+      "temperature": "service_default"
+    },
+    "provider": {
+      "id": "cd7bea00-0b41-4faa-9a94-6d01e48c1591",
+      "model": "deepseek-flash",
+      "created": 1795853453,
+      "started_utc": "2026-11-28T08:10:52.722880+00:00",
+      "base_url": "https://api.deepseek.com"
+    }
+  }
+}

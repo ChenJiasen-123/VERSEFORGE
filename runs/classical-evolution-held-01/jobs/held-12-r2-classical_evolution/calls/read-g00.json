@@ -1,0 +1,85 @@
+{
+  "request_sha256": "53b061add1383f17cca669c12be7d6e5a81c43ad06296220d0aab9ab3093940b",
+  "request": {
+    "system": "\n用典专项须单独核对创作目标：指出正文的实际锚点及典源关系；普通的梦、风雨、铁锈不足以单独证明用典。改稿后典故关系消失，应明确记录目标未实现。构思说明不能作为正文已表达的证据。\n先只从正文判断：这些意象、动作、声音与转折共同形成了什么体验、情感、思考或感知变化？\n指出至少一处具体字句怎样推进它；若只有漂亮描写并列而无相互作用，明确指出断裂处。\n不强求明说主题、结尾点题、线性故事或尖锐情绪；不可替作者编造诗中没有的动机来证明表达成立。\n诗可直接陈述、判断、抒情或议论，不要求每个判断另有动作证明；尘封不等于不能开启。指出矛盾须引用互不相容的正文事实，不能只凭未写出验证过程。\n审查用典是否实际减少了重复说明：典故承载的背景与关系是否又在别句原样重说？\n区分重复说明与有作用的推进、复沓。指出冗余必须引用具体字句，不按字数或典故数量评分。\n同时检查眼前处境是否仍可感知，不能把省去必要联系误称语言干净，也不能替作者补造故事。\n主题相似或道理相同不足以确认用典；缺少可辨的语意联系时，应保留为借典源启发的构思，不强贴用典标签。\n区分有可感支撑的省略与词组拼合：不要仅因非日常搭配就判错，也不要替生硬词组补造多种意思后判好。\n指出生硬时须说明正文中动作、句法或语义关系何处难以成立；不以改成白话顺畅作为唯一目标。\n\n这是独立盲读：只看原题、诗与可核典源，不看作者构思、代数、父子关系或生成理由。\n逐首判断全篇实际建立了什么体验，哪些字句推进它。含蓄不等于缺陷，不代补故事。\n例如衣服未做完仍可收起，不得凭此编造矛盾；石是否有感情可作为诗的判断，不要求另有动作证明。\n对比与判断可以直接写；若认为生硬，要指出句法、对象或语义关系哪里无法成立。\n题目每个requirement的id都须核对且仅核对一次，不把构思或资料变成新增硬要求。\n证据必须是正文单行内连续的短语，不能把两行用逗号拼接为引文。\nallusion.supported指正文存在可辨的典源关系，不是见到梦、风雨、锈迹就算。\n典故可用语典或事典，不限人名；无用典则source_id为null、anchors为空、supported为false。\n律诗另填parallelism：confirmed、unconfirmed或not_applicable，说明两联的实际对应，不假称程序认证。\n每项scores为0—4整数，分数只是本次模型判断，不是客观文学质量。4为很强，2为可读但普通，0为不成立。\n返回JSON {\"reviews\":[{\"id\":\"给定id\",\"experience\":\"从正文读到的体验\",\n\"evidence\":[\"原文短语\"],\"requirements\":[{\"id\":\"给定r1等\",\"status\":\"satisfied|violated|unknown\",\n\"evidence\":\"实际引文或空\",\"reason\":\"理由\"}],\n\"allusion\":{\"source_id\":null,\"anchors\":[],\"supported\":false,\"relation\":\"典源与眼前的关系或无\",\n\"compression\":\"实际省去什么或无\",\"redundancy\":\"重复说明或无\"},\n\"scores\":{\"expression\":2,\"progression\":2,\"diction\":2,\"allusion\":2},\n\"problem\":\"最重要问题或无\",\"suggestion\":\"下一步方向或保留理由\",\n\"decision\":\"keep|revise\",\"parallelism\":\"not_applicable\"}]}。\n全量返回，每个给定id恰好一项。不能用文学评分覆盖题意和格律失败。",
+    "user": {
+      "original_prompt": "写七绝一首：新桥通车以后，旧渡口的早食摊仍按原来的时辰生火。",
+      "genre": "qijue",
+      "requirements": {
+        "r1": "七绝一首，四句每句七字",
+        "r2": "新桥通车与旧渡早食摊照旧生火形成关系"
+      },
+      "allusion_required": false,
+      "sources": {},
+      "poems": [
+        {
+          "id": "cc81691dc507b",
+          "poem": {
+            "title": "旧渡早食摊",
+            "lines": [
+              "旧渡新桥灯影直",
+              "车声尽入隔江烟",
+              "晨炊暗贴寒汀水",
+              "一釜温汤待渡船"
+            ]
+          }
+        },
+        {
+          "id": "c8523bcc43e27",
+          "poem": {
+            "title": "新桥通车后旧渡早食摊",
+            "lines": [
+              "凳脚砖支桥影乱",
+              "零钱盒压塑胶平",
+              "添柴火舌伸锅底",
+              "滚沸声高盖笛鸣"
+            ]
+          }
+        },
+        {
+          "id": "cc45de28359e6",
+          "poem": {
+            "title": "新桥通车后旧渡早食摊仍依时生火",
+            "lines": [
+              "破晓新桥人步急，",
+              "回看旧渡灶烟寒。",
+              "蒸笼白气车灯冷，",
+              "老妇依时火未阑。"
+            ]
+          }
+        }
+      ]
+    },
+    "settings": {
+      "thinking": "disabled",
+      "max_tokens": 14000
+    },
+    "model": "deepseek-reasoner"
+  },
+  "response": {
+    "content": "{\"reviews\":[{\"id\":\"cc81691dc507b\",\"experience\":\"从灯影、车声、晨炊与待渡船四个片段，读到新桥启用后旧渡早食摊仍按旧时生火的静默坚守，以及等待的悬置感。\",\"evidence\":[\"旧渡新桥灯影直\",\"车声尽入隔江烟\",\"晨炊暗贴寒汀水\",\"一釜温汤待渡船\"],\"requirements\":[{\"id\":\"r1\",\"status\":\"satisfied\",\"evidence\":\"旧渡新桥灯影直；车声尽入隔江烟；晨炊暗贴寒汀水；一釜温汤待渡船\",\"reason\":\"四句均为七字，共四句，符合七绝形式。\"},{\"id\":\"r2\",\"status\":\"satisfied\",\"evidence\":\"旧渡新桥灯影直；一釜温汤待渡船\",\"reason\":\"首句并置旧渡与新桥，末句以一釜温汤待渡船写出早食摊照旧生火、仍候渡客的情境，形成新旧对照关系。\"}],\"allusion\":{\"source_id\":null,\"anchors\":[],\"supported\":false,\"relation\":\"无典源关系\",\"compression\":\"无\",\"redundancy\":\"无\"},\"scores\":{\"expression\":3,\"progression\":2,\"diction\":3,\"allusion\":2},\"problem\":\"第三句“晨炊暗贴寒汀水”与前后句的关系稍显跳脱，“贴”的动作对象偏虚，推进略弱。\",\"suggestion\":\"可保留现有的新旧对照与静候感，考虑让第三句的炊烟或水边动作更具体地衔接前后。\",\"decision\":\"keep\",\"parallelism\":\"not_applicable\"},{\"id\":\"c8523bcc43e27\",\"experience\":\"从凳脚砖支、零钱盒压塑胶、添柴火舌与滚沸声盖笛鸣，读到旧渡早食摊的简陋、忙碌与喧腾，新桥车笛被摊上沸声压过，形成新旧声音的对抗。\",\"evidence\":[\"凳脚砖支桥影乱\",\"零钱盒压塑胶平\",\"添柴火舌伸锅底\",\"滚沸声高盖笛鸣\"],\"requirements\":[{\"id\":\"r1\",\"status\":\"satisfied\",\"evidence\":\"凳脚砖支桥影乱；零钱盒压塑胶平；添柴火舌伸锅底；滚沸声高盖笛鸣\",\"reason\":\"四句均为七字，共四句，符合七绝形式。\"},{\"id\":\"r2\",\"status\":\"satisfied\",\"evidence\":\"凳脚砖支桥影乱；滚沸声高盖笛鸣\",\"reason\":\"首句以桥影落在旧摊凳脚旁点出新桥，末句以滚沸声盖过车笛写出旧摊照常生火的声景，新桥与旧摊形成并置关系。\"}],\"allusion\":{\"source_id\":null,\"anchors\":[],\"supported\":false,\"relation\":\"无典源关系\",\"compression\":\"无\",\"redundancy\":\"无\"},\"scores\":{\"expression\":3,\"progression\":3,\"diction\":3,\"allusion\":2},\"problem\":\"第二句“零钱盒压塑胶平”中“平”字略凑韵，动作关系可懂但稍显生硬。\",\"suggestion\":\"可保留摊前细节，考虑调整第二句的句法使“压”与“平”的关系更自然。\",\"decision\":\"keep\",\"parallelism\":\"not_applicable\"},{\"id\":\"cc45de28359e6\",\"experience\":\"从破晓新桥行人急、回看旧渡灶烟寒，到蒸笼白气与车灯冷并置，最后老妇依时火未阑，读到新旧交替中一位老妇仍按时生火的坚持与清冷对照。\",\"evidence\":[\"破晓新桥人步急\",\"回看旧渡灶烟寒\",\"蒸笼白气车灯冷\",\"老妇依时火未阑\"],\"requirements\":[{\"id\":\"r1\",\"status\":\"satisfied\",\"evidence\":\"破晓新桥人步急；回看旧渡灶烟寒；蒸笼白气车灯冷；老妇依时火未阑\",\"reason\":\"四句均为七字，共四句，符合七绝形式。\"},{\"id\":\"r2\",\"status\":\"satisfied\",\"evidence\":\"破晓新桥人步急；回看旧渡灶烟寒；老妇依时火未阑\",\"reason\":\"首句写新桥行人急，第二句回看旧渡灶烟寒，末句点出老妇依时火未阑，新旧场景与照旧生火形成明确关系。\"}],\"allusion\":{\"source_id\":null,\"anchors\":[],\"supported\":false,\"relation\":\"无典源关系\",\"compression\":\"无\",\"redundancy\":\"无\"},\"scores\":{\"expression\":3,\"progression\":3,\"diction\":3,\"allusion\":2},\"problem\":\"第三句“蒸笼白气车灯冷”将蒸笼白气与车灯冷并置，意象并列清楚，但与前两句的叙事推进稍显断裂，更多是画面叠加。\",\"suggestion\":\"可保留老妇依时生火的核心画面，考虑让第三句的白气与车灯更直接地承接“回看”的视角或时间推进。\",\"decision\":\"keep\",\"parallelism\":\"not_applicable\"}]}",
+    "usage": {
+      "prompt_tokens": 1144,
+      "completion_tokens": 1166,
+      "total_tokens": 2310,
+      "prompt_tokens_details": {
+        "cached_tokens": 768
+      },
+      "prompt_cache_hit_tokens": 768,
+      "prompt_cache_miss_tokens": 376
+    },
+    "request_settings": {
+      "max_tokens": 14000,
+      "response_format": "json_object",
+      "thinking": "disabled",
+      "temperature": "service_default"
+    },
+    "provider": {
+      "id": "ad153c25-577c-4fde-a63a-cbee7356fffb",
+      "model": "deepseek-flash",
+      "created": 1795797643,
+      "started_utc": "2026-11-27T16:40:42.782438+00:00",
+      "base_url": "https://api.deepseek.com"
+    }
+  }
+}

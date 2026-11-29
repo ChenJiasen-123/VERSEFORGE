@@ -1,0 +1,80 @@
+{
+  "request_sha256": "ba46ecadb3cb352bc73fa71ce2a08ce29a2ad393eb787d743eb4fd5a059a4a00",
+  "request": {
+    "system": "\n用典专项须单独核对创作目标：指出正文的实际锚点及典源关系；普通的梦、风雨、铁锈不足以单独证明用典。改稿后典故关系消失，应明确记录目标未实现。构思说明不能作为正文已表达的证据。\n先只从正文判断：这些意象、动作、声音与转折共同形成了什么体验、情感、思考或感知变化？\n指出至少一处具体字句怎样推进它；若只有漂亮描写并列而无相互作用，明确指出断裂处。\n不强求明说主题、结尾点题、线性故事或尖锐情绪；不可替作者编造诗中没有的动机来证明表达成立。\n诗可直接陈述、判断、抒情或议论，不要求每个判断另有动作证明；尘封不等于不能开启。指出矛盾须引用互不相容的正文事实，不能只凭未写出验证过程。\n审查用典是否实际减少了重复说明：典故承载的背景与关系是否又在别句原样重说？\n区分重复说明与有作用的推进、复沓。指出冗余必须引用具体字句，不按字数或典故数量评分。\n同时检查眼前处境是否仍可感知，不能把省去必要联系误称语言干净，也不能替作者补造故事。\n主题相似或道理相同不足以确认用典；缺少可辨的语意联系时，应保留为借典源启发的构思，不强贴用典标签。\n区分有可感支撑的省略与词组拼合：不要仅因非日常搭配就判错，也不要替生硬词组补造多种意思后判好。\n指出生硬时须说明正文中动作、句法或语义关系何处难以成立；不以改成白话顺畅作为唯一目标。\n\n这是独立盲读：只看原题、诗与可核典源，不看作者构思、代数、父子关系或生成理由。\n逐首判断全篇实际建立了什么体验，哪些字句推进它。含蓄不等于缺陷，不代补故事。\n例如衣服未做完仍可收起，不得凭此编造矛盾；石是否有感情可作为诗的判断，不要求另有动作证明。\n对比与判断可以直接写；若认为生硬，要指出句法、对象或语义关系哪里无法成立。\n题目每个requirement的id都须核对且仅核对一次，不把构思或资料变成新增硬要求。\n证据必须是正文单行内连续的短语，不能把两行用逗号拼接为引文。\nallusion.supported指正文存在可辨的典源关系，不是见到梦、风雨、锈迹就算。\n典故可用语典或事典，不限人名；无用典则source_id为null、anchors为空、supported为false。\n律诗另填parallelism：confirmed、unconfirmed或not_applicable，说明两联的实际对应，不假称程序认证。\n每项scores为0—4整数，分数只是本次模型判断，不是客观文学质量。4为很强，2为可读但普通，0为不成立。\n返回JSON {\"reviews\":[{\"id\":\"给定id\",\"experience\":\"从正文读到的体验\",\n\"evidence\":[\"原文短语\"],\"requirements\":[{\"id\":\"给定r1等\",\"status\":\"satisfied|violated|unknown\",\n\"evidence\":\"实际引文或空\",\"reason\":\"理由\"}],\n\"allusion\":{\"source_id\":null,\"anchors\":[],\"supported\":false,\"relation\":\"典源与眼前的关系或无\",\n\"compression\":\"实际省去什么或无\",\"redundancy\":\"重复说明或无\"},\n\"scores\":{\"expression\":2,\"progression\":2,\"diction\":2,\"allusion\":2},\n\"problem\":\"最重要问题或无\",\"suggestion\":\"下一步方向或保留理由\",\n\"decision\":\"keep|revise\",\"parallelism\":\"not_applicable\"}]}。\n全量返回，每个给定id恰好一项。不能用文学评分覆盖题意和格律失败。",
+    "user": {
+      "original_prompt": "写七绝一首：雨夜整理已故朋友留下的棋子，窗外有人哼起你们从前常哼的曲调。至少一处有实际作用的用典。",
+      "genre": "qijue",
+      "requirements": {
+        "r1": "七言绝句（四句，每句七字）",
+        "r2": "写雨夜整理已故朋友留下的棋子",
+        "r3": "写窗外有人哼起你们从前常哼的曲调",
+        "r4": "至少一处用典，且该典故在诗中有实际作用"
+      },
+      "allusion_required": true,
+      "sources": {
+        "sijiu": {
+          "title": "向秀《思旧赋》",
+          "url": "https://zh.wikisource.org/zh/思舊賦",
+          "text": "经其旧庐。邻人有吹笛者，发声寥亮。追思曩昔游宴之好，感音而叹。",
+          "scope": "经过已亡友人旧居，笛声使往日交游重现；不是凡闻笛都算思旧。以“山阳”“闻笛”等语承载时仍需实际的悼友关系。",
+          "evidence_kind": "primary_text_transcription",
+          "verified_on": "2026-11-27"
+        },
+        "lanke": {
+          "title": "刘禹锡《酬乐天扬州初逢席上见赠》",
+          "url": "https://zh.wikisource.org/zh-hant/酬樂天揚州初逢席上見贈",
+          "text": "怀旧空吟闻笛赋，到乡翻似烂柯人。",
+          "scope": "归乡时的物是人非；只借诗中明确关系，不自行编造故事，不把钥匙当作斧柄。",
+          "evidence_kind": "primary_text_transcription",
+          "verified_on": "2026-11-27"
+        }
+      },
+      "poems": [
+        {
+          "id": "cc5b157aeb036",
+          "poem": {
+            "title": "雨夜理亡友遗棋闻曲",
+            "lines": [
+              "灯前夜雨理遗棋",
+              "指触磨痕忽住时",
+              "牖外谁哼前度曲",
+              "山阳笛里手还迟"
+            ]
+          }
+        }
+      ]
+    },
+    "settings": {
+      "thinking": "disabled",
+      "max_tokens": 14000
+    },
+    "model": "deepseek-reasoner"
+  },
+  "response": {
+    "content": "{\"type\":\"json_object\",\"reviews\":[{\"id\":\"cc5b157aeb036\",\"experience\":\"雨夜灯前整理亡友遗下的棋子，指触磨痕而忽然停住；窗外有人哼起旧日共唱的曲调，于是手更迟缓。全诗把“触物—闻声—迟滞”串成一条悼友的当下反应链，情绪克制。\",\"evidence_ids\":[\"p1\",\"p2\",\"p3\",\"p4\"],\"central_relation\":{\"status\":\"clear\",\"reading\":\"诗人雨夜在灯前整理已故朋友的棋子，指尖触到棋子上的磨痕时忽然停住；窗外有人哼起从前二人常哼的曲调，笛声（曲声）中手更迟疑。\",\"evidence_ids\":[\"p1\",\"p2\",\"p3\",\"p4\"],\"reason\":\"首句交代雨夜、灯前、遗棋与“理”，次句“指触磨痕”承接整理动作，“忽住”点出停顿；三句“牖外谁哼前度曲”明确窗外有人哼旧曲，四句以“手还迟”收束当下动作，人物、对象、时序均能接上。\",\"review\":\"关系成立。\"},\"requirements\":[{\"id\":\"r1\",\"status\":\"satisfied\",\"evidence_id\":null,\"reason\":\"四句，每句七字，符合七言绝句形式。\"},{\"id\":\"r2\",\"status\":\"satisfied\",\"evidence_id\":\"p1\",\"reason\":\"“灯前夜雨理遗棋”直接写雨夜灯前整理亡友遗留的棋子；“指触磨痕”进一步落实整理时的触感。\"},{\"id\":\"r3\",\"status\":\"satisfied\",\"evidence_id\":\"p3\",\"reason\":\"“牖外谁哼前度曲”写窗外有人哼起从前共唱的曲调，且“前度”与二人旧日关系相合。\"},{\"id\":\"r4\",\"status\":\"satisfied\",\"evidence_id\":\"p4\",\"reason\":\"“山阳笛里”用向秀《思旧赋》闻笛思亡友之事，与眼前闻旧曲而悼亡友的关系实际对应；“手还迟”把典源的情感落到当下整理棋子的动作上，有实际作用。\"}],\"allusion\":{\"source_id\":\"sijiu\",\"anchor_ids\":[\"p4\"],\"supported\":true,\"integration\":\"natural\",\"source_quote\":\"经其旧庐。邻人有吹笛者，发声寥亮。追思曩昔游宴之好，感音而叹。\",\"relation\":\"向秀经过亡友旧居，闻邻人笛声而追思往昔交游；本诗则是雨夜整理亡友遗棋时，窗外有人哼起旧日共唱的曲调，闻声而手迟。典源“闻笛思旧友”的关系落在眼前的“闻前度曲—悼亡友—动作迟滞”上，人物与情感对应清楚。\",\"compression\":\"省去了向秀经过旧庐、作赋的具体情节，只以“山阳笛”唤起闻声思旧友的关系，并以“手还迟”呈现当下反应。\",\"redundancy\":\"第三句已写“谁哼前度曲”，第四句“山阳笛里”是把同一闻声情境接入典源，并非另起一事重复说明；但“笛”与“曲”在字面上略有重复之嫌，尚不构成冗余说明。\"},\"scores\":{\"expression\":3,\"progression\":3,\"diction\":3,\"allusion\":3},\"problem\":\"“山阳笛里手还迟”中“笛里”与“手还迟”的句法稍紧，读者需自行把“笛里”理解为笛声之中；但整体仍可解，未到生硬断裂。\",\"suggestion\":\"可保留现状；“山阳笛”已自然接入闻曲悼友的当下关系，末句“手还迟”也有实际动作收束。若再改，只需让“笛里”与“手还迟”的衔接更顺，不必另换典故。\",\"decision\":\"keep\",\"parallelism\":\"not_applicable\"}]}]}",
+    "usage": {
+      "prompt_tokens": 2565,
+      "completion_tokens": 891,
+      "total_tokens": 3456,
+      "prompt_tokens_details": {
+        "cached_tokens": 1920
+      },
+      "prompt_cache_hit_tokens": 1920,
+      "prompt_cache_miss_tokens": 645
+    },
+    "request_settings": {
+      "max_tokens": 14000,
+      "response_format": "json_object",
+      "thinking": "disabled",
+      "temperature": "service_default"
+    },
+    "provider": {
+      "id": "c9457b2f-a0c8-4915-ad4f-6175eafbddac",
+      "model": "deepseek-flash",
+      "created": 1795850126,
+      "started_utc": "2026-11-28T07:15:25.248069+00:00",
+      "base_url": "https://api.deepseek.com"
+    }
+  }
+}

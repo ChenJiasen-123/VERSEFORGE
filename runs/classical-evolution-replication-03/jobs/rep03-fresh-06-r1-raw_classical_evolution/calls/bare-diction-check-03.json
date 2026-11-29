@@ -1,0 +1,49 @@
+{
+  "request_sha256": "90a3e89f622ffc4761030d162f46a734a218307bb6b60b4f75a2e13a32391751",
+  "request": {
+    "system": "只读给定的一首古诗，检查语句是否能自行成立；你没有题目、创作构思或作者解释，不替作者推测想完成什么任务。\n逐句填写reading，辨认词语的实际搭配、动作与对象。允许省略、换主语、比喻、典语和非线性，不以日常白话顺畅为唯一标准，也不要求每句复述身份。\n若能从诗中读出合理关系，应如实保留。若一个词或词组必须靠额外编造事实、改变字义才能接通，要指出具体缺口，不能列出多种猜想后就判已通。\n只评句法语义，不查是否合题、是否准确用典，不评创意高低，不强迫加故事或解释留白。\n返回JSON {\"status\":\"clear|uncertain|broken\",\"reading\":[{\"passage_id\":\"p1\",\"meaning\":\"此句可读出的实际关系，或具体缺口\"}],\"issues\":[{\"passage_id\":\"p1\",\"importance\":\"central|local\",\"problem\":\"具体词语关系问题\"}],\"reason\":\"整体判断依据\"}。\nreading逐句覆盖所有给定编号，issues无问题可为空；central只指影响主要语意的缺口。不要把示意枚举原样返回。",
+    "user": {
+      "title": "旧门",
+      "passages": {
+        "p1": "钱来不换旧家门",
+        "p2": "卸下门扉护旧痕",
+        "p3": "漆就新门存旧板",
+        "p4": "灯昏暗里摸余温"
+      }
+    },
+    "settings": {
+      "thinking": "enabled",
+      "max_tokens": 8192
+    },
+    "model": "deepseek-reasoner"
+  },
+  "response": {
+    "content": "{\"status\":\"clear\",\"reading\":[{\"passage_id\":\"p1\",\"meaning\":\"“钱来”表示钱财到来这一条件；“不换”是谓语，省略的主语可理解为持门者；“旧家门”是“不换”的对象：即使有钱财到来，也不拿旧家的门去交换/更换。\"},{\"passage_id\":\"p2\",\"meaning\":\"“卸下”是动作，“门扉”是其对象；“护旧痕”表示卸下门扉的目的，即保护门上的旧痕迹。\"},{\"passage_id\":\"p3\",\"meaning\":\"“漆就”可读作漆饰完成/漆成，“新门”是漆饰的对象或结果；“存旧板”是另一并列动作，保存旧木板。\"},{\"passage_id\":\"p4\",\"meaning\":\"“灯昏暗里”是昏暗灯光下的处所背景；“摸余温”是动作及其对象，即触摸残留的温度。\"}],\"issues\":[],\"reason\":\"四句都能在字面读出可成立的动作、对象与目的/处所关系；省略主语或宾语不影响句法成立，没有必须靠额外事实或改换词义才能接通的词语。\"}",
+    "usage": {
+      "prompt_tokens": 359,
+      "completion_tokens": 3808,
+      "total_tokens": 4167,
+      "prompt_tokens_details": {
+        "cached_tokens": 128
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 3563
+      },
+      "prompt_cache_hit_tokens": 128,
+      "prompt_cache_miss_tokens": 231
+    },
+    "request_settings": {
+      "max_tokens": 8192,
+      "response_format": "json_object",
+      "thinking": "enabled",
+      "temperature": "service_default"
+    },
+    "provider": {
+      "id": "83021553-46db-412a-b200-0b869306ee88",
+      "model": "deepseek-flash",
+      "created": 1795852974,
+      "started_utc": "2026-11-28T08:02:53.506694+00:00",
+      "base_url": "https://api.deepseek.com"
+    }
+  }
+}

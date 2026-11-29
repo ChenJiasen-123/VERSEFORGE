@@ -1,0 +1,53 @@
+{
+  "request_sha256": "4bd21d78349a2f4b09d1c52abcb31249f81be5f5085c416cd60fe2c5dc096c07",
+  "request": {
+    "system": "只读给定的一首古诗，检查语句是否能自行成立；你没有题目、创作构思或作者解释，不替作者推测想完成什么任务。\n逐句填写reading，辨认词语的实际搭配、动作与对象。允许省略、换主语、比喻、典语和非线性，不以日常白话顺畅为唯一标准，也不要求每句复述身份。\n若能从诗中读出合理关系，应如实保留。若一个词或词组必须靠额外编造事实、改变字义才能接通，要指出具体缺口，不能列出多种猜想后就判已通。\n只评句法语义，不查是否合题、是否准确用典，不评创意高低，不强迫加故事或解释留白。\n返回JSON {\"status\":\"clear|uncertain|broken\",\"reading\":[{\"passage_id\":\"p1\",\"meaning\":\"此句可读出的实际关系，或具体缺口\"}],\"issues\":[{\"passage_id\":\"p1\",\"importance\":\"central|local\",\"problem\":\"具体词语关系问题\"}],\"reason\":\"整体判断依据\"}。\nreading逐句覆盖所有给定编号，issues无问题可为空；central只指影响主要语意的缺口。不要把示意枚举原样返回。",
+    "user": {
+      "title": "苏州运河旧书铺搬迁",
+      "passages": {
+        "p1": "端阳过后柳阴凉，",
+        "p2": "旧肆移书就小航。",
+        "p3": "岸上相呼频递箧，",
+        "p4": "船头仰接屡添箱。",
+        "p5": "开箱检页询何客，",
+        "p6": "倚岸沾灰答小郎。",
+        "p7": "笑指书眉题字处，",
+        "p8": "儿曹旧墨此中藏。"
+      }
+    },
+    "settings": {
+      "thinking": "enabled",
+      "max_tokens": 8192
+    },
+    "model": "deepseek-reasoner"
+  },
+  "response": {
+    "content": "{\"status\":\"clear\",\"reading\":[{\"passage_id\":\"p1\",\"meaning\":\"端阳过后，柳荫清凉；写时令与柳荫给人的凉意。\"},{\"passage_id\":\"p2\",\"meaning\":\"旧书铺（的人）把书搬到小船上；“就”表示移向、靠近小船。\"},{\"passage_id\":\"p3\",\"meaning\":\"岸上的人相互招呼，频频递送书箱。\"},{\"passage_id\":\"p4\",\"meaning\":\"船头的人仰起头或仰身接取，屡次把箱子添上船。\"},{\"passage_id\":\"p5\",\"meaning\":\"打开箱子翻检书页，询问是哪位客人或为哪位客人的书。\"},{\"passage_id\":\"p6\",\"meaning\":\"有人倚着岸边、沾着灰尘，回答那位小郎。\"},{\"passage_id\":\"p7\",\"meaning\":\"笑着指点书页上端题字的地方。\"},{\"passage_id\":\"p8\",\"meaning\":\"说儿辈旧日的墨迹藏在这里；“旧墨”指旧日字迹。\"}],\"issues\":[],\"reason\":\"各句均有可成立的句法与语义关系；主语、宾语虽多省略，但可由前后句承接，未出现必须靠额外编造事实或改字义才能接通的词语。\"}",
+    "usage": {
+      "prompt_tokens": 425,
+      "completion_tokens": 5848,
+      "total_tokens": 6273,
+      "prompt_tokens_details": {
+        "cached_tokens": 256
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 5579
+      },
+      "prompt_cache_hit_tokens": 256,
+      "prompt_cache_miss_tokens": 169
+    },
+    "request_settings": {
+      "max_tokens": 8192,
+      "response_format": "json_object",
+      "thinking": "enabled",
+      "temperature": "service_default"
+    },
+    "provider": {
+      "id": "09546e28-9137-4040-9d7e-797f5cabd14f",
+      "model": "deepseek-flash",
+      "created": 1795860458,
+      "started_utc": "2026-11-28T10:07:37.204725+00:00",
+      "base_url": "https://api.deepseek.com"
+    }
+  }
+}

@@ -1,0 +1,393 @@
+{
+  "request_sha256": "83abd5082291f449a5d71fbc73a4408c903eb9615a894bef0c3e358e5fd37fb8",
+  "request": {
+    "system": "\n写一首能独立阅读的古典诗词。原题规定任务边界，表达由你决定。\n从构思中选出真正想让读者经历的一种处境、情绪或思考，让各句共同推动它。朴素喜悦、犹疑、牵挂与复杂心情都值得写。\n原题不预定悲喜，是把选择留给创作，并非要求写成不悲不喜。开放处由你选定有分量的态度、愿望或感受，让表现方式承载它。\n让叙述位置、时间、动作、感知或判断之间发生关系；景物与细节承担这层关系。语言以凝练、自然、准确和声情为重。\n用典时认清源文的人物关系，取其中能省去背景的一层，把篇幅留给当前处境的新内容。顺承、换位或反用都可；原典事实与本诗的新选择分别交代。\n给定构思是起点；若语言中发现更适合的表达，可以重组整篇，返回与成诗一致的最终构思。局部修订保留有效关系，整篇重建重新安排表现方式。\n遵守原题的体裁、字数、必用和禁用要求，以及给定基本谱。P为平、Z为仄；读音按句义，不自行选音凑谱。unknown留给后续核音。\n先呈现正文，再精简说明最终构思与改动。只返回JSON：\n{\"poem\":{\"title\":\"\",\"lines\":[\"逐句正文\"]},\n\"plan\":{\"experience\":\"体验\",\"movement\":\"推进\",\"perspective\":\"发话位置\",\n\"source_id\":null,\"allusion_load\":\"典源承担什么\",\"omit\":\"省去什么\",\n\"present_detail\":\"当下内容\",\"risk\":\"待核处\"},\n\"change\":{\"problem_addressed\":\"本次处理的问题或初稿\",\"preserved\":\"保留什么\",\n\"changed\":\"如何改变或初始写法\",\"tradeoff\":\"代价或待核项\"}}。\nsource_id取给定资料id，未用典为null。原题要求用典时须实际落实。\n\n完整诗例与近似反例（古人诗作为公有领域原文；项目原创另标来源；机制分析不冒称原作者自述）：把完整作品中的关系迁移到新题，不能抄句、改写古诗冒充新作。\n[{\"work\":\"李贺《李凭箜篌引》\",\"source\":\"https://zh.wikisource.org/w/index.php?title=李憑箜篌引&oldid=2330933\",\"lines\":[\"吳絲蜀桐張高秋\",\"空山凝雲頹不流\",\"江娥啼竹素女愁\",\"李憑中國彈箜篌\",\"崑山玉碎鳳凰叫\",\"芙蓉泣露香蘭笑\",\"十二門前融冷光\",\"二十三絲動紫皇\",\"女媧煉石補天處\",\"石破天驚逗秋雨\",\"夢入神山教神嫗\",\"老魚跳波瘦蛟舞\",\"吳質不眠倚桂樹\",\"露腳斜飛濕寒兔\"],\"mechanism\":\"全篇由音乐组织感官、天地与神话的反应：凝云的停滞、玉碎凤叫的声势、花的泣笑、补天石破后的秋雨、鱼蛟之舞与月中不眠，使听觉经验不断扩大和变形，末尾湿寒之境又延长余响。意象共同表现乐声的力量与感染，不靠最后一句解释主题，也不必讲一个现实人物的小故事。\",\"what_is_compressed\":\"神话人物和补天、月桂等背景被直接调入音乐造成的想象世界，省去逐一叙述神话。石破、雨落等新变化属于诗的创造，不能说神话原本记载李凭演奏惊破补天石。表现效果可越过现实因果，前提是全篇的音乐经验把它们联在一起。\"},{\"work\":\"孟浩然《望洞庭湖赠张丞相》\",\"source\":\"https://zh.wikisource.org/w/index.php?title=望洞庭湖贈張丞相&oldid=2029253\",\"lines\":[\"八月湖水平\",\"涵虛混太清\",\"氣蒸雲夢澤\",\"波撼岳陽城\",\"欲濟無舟楫\",\"端居恥聖明\",\"坐觀垂釣者\",\"徒有羨魚情\"],\"mechanism\":\"前四句把湖写得浩大，欲济使同一湖水成为有志而缺少凭借的处境；端居耻圣明把水上欲渡与用世之愿接起来，垂钓、羡鱼继续写旁观与想要参与的距离。结合赠丞相的题目，可读为含蓄求援的表达。这是本项目的文本分析，不把每项景物硬解为某个人物。\",\"what_is_compressed\":\"舟楫、垂钓与羡鱼留在望湖的语境中，也承担所愿与所缺，省去一封逐项说明才志、困境与求助的书信。前文的气象并非全是冗余，读到欲济时会获得新的关系；压缩不是把诗缩成一句求人。\"},{\"work\":\"白居易《邯郸冬至夜思家》\",\"source\":\"https://zh.wikisource.org/w/index.php?title=邯鄲冬至夜思家&oldid=1991976\",\"lines\":[\"邯鄲驛裏逢冬至\",\"抱膝燈前影伴身\",\"想得家中夜深坐\",\"還應說著遠行人\"],\"mechanism\":\"前两句是远行者独坐，后两句设想家人也在说起自己。发话者借家人的感知位置回照自己，孤独因相互牵挂而有了另一面；不是另添一组家乡景物。\",\"what_is_compressed\":\"不逐项交代家人的履历，也不叙写一次真实回家。想得、还应标明这是此刻的设想，不能将设想当已证实的家中事实。\"},{\"work\":\"刘禹锡《酬乐天扬州初逢席上见赠》\",\"source\":\"https://zh.wikisource.org/w/index.php?title=酬樂天揚州初逢席上見贈&oldid=1796694\",\"lines\":[\"巴山楚水淒涼地\",\"二十三年棄置身\",\"懷舊空吟聞笛賦\",\"到鄉翻似爛柯人\",\"沉舟側畔千帆過\",\"病樹前頭萬木春\",\"今日聽君歌一曲\",\"暫憑杯酒長精神\"],\"mechanism\":\"闻笛与烂柯承载悼旧和隔世；沉舟、病树让主体与仍在前行生长的世界相对；结尾回到眼前友人之歌与酒。全诗并不止于已经交给典故的怀旧。\",\"what_is_compressed\":\"不重讲山阳闻笛和观棋烂柯故事，把篇幅留给此刻自己与世界、与友人的关系。但二十三年与怀旧并非因同属往事就必须删，它们有自身交代作用。\"},{\"work\":\"李商隐《贾生》\",\"source\":\"https://zh.wikisource.org/w/index.php?title=賈生&oldid=2288408\",\"lines\":[\"宣室求賢訪逐臣\",\"賈生才調更無倫\",\"可憐夜半虛前席\",\"不問蒼生問鬼神\"],\"mechanism\":\"先写求贤与人才，再由虚字重新理解夜半前席：礼遇之殷与实际发问的方向发生错位，批判落在不问苍生。不是说贾生不会回答鬼神。末句直接判断，前文为它提供关系，不能因为不是写景就删去。\",\"what_is_compressed\":\"借已有宣室故事迅速建立召见与发问背景，诗人的批判落在这一次选择怎样被理解。史传中问鬼神的发问者是文帝，不是贾生答非所问；不问苍生是这首诗的表达，不能冒称中性史传原文已下同一判断。\"},{\"work\":\"《雨夜共灯》原创教学示范\",\"source\":\"project:research/complete-poem-examples-01/original-teaching-v3/reviewed-poem.txt\",\"lines\":[\"长街雨急千灯灭\",\"隔户移灯始见人\",\"既坐云胡还畏客\",\"人犹默对影相亲\"],\"mechanism\":\"移来的灯使隔户的人第一次相见并同坐；还与犹留下同处却未熟的拘谨；影相亲反衬人的默然。描写围绕人与人正在改变但未消失的距离，不是灯影景物的清单。\",\"what_is_compressed\":\"化用《风雨》既见君子、云胡不喜的期待，翻写为同坐仍畏客，省去一段本以为相聚便可自在的心理说明。不重讲鸡鸣风雨；云为语助，云胡问为何，不要求后接否定。\"}]\n上次返回结构或原文引证无效。按原协议重新输出，核对每个id及单行原文引文。",
+    "user": {
+      "original_input": {
+        "original_prompt": "同窗先登第，明日赴任。尚留故里的你写一首送行七绝，至少一处用典；体验、情绪与表达路径由你选择。",
+        "requirements": [
+          "七绝一首",
+          "同窗先登第明日赴任，送行者尚留故里",
+          "至少一处用典"
+        ],
+        "task": {
+          "topic": "同窗先登第，明日赴任。尚留故里的你写一首送行七绝，至少一处用典；体验、情绪与表达路径由你选择。",
+          "genre": "qijue",
+          "max_lines": 4,
+          "required_words": [],
+          "forbidden_words": [],
+          "extra_requirements": "",
+          "qijue_pattern": "ping_no_rhyme",
+          "ci_profile": null,
+          "wujue_pattern": null,
+          "lushi_pattern": null
+        },
+        "metrical_target": {
+          "id": "ping_no_rhyme",
+          "tones": [
+            "PPZZPPZ",
+            "ZZPPZZP",
+            "ZZPPPZZ",
+            "PPZZZPP"
+          ],
+          "rhyme_lines_1based": [
+            2,
+            4
+          ],
+          "source": "https://www.gongfa.com/wanglishilv.htm",
+          "scope": "exact_basic_target",
+          "limitations": [
+            "只要求本次生成遵循基本谱，不代表其他合法变格均出律",
+            "首句同韵；不在此目标内开放邻韵或拗救",
+            "P为平、Z为仄，须按所选旧韵辨音"
+          ]
+        },
+        "sources": {
+          "zusheng": {
+            "title": "刘琨《与亲故书》，《全晋文》卷一百八辑录",
+            "url": "https://zh.wikisource.org/w/index.php?title=全晉文/卷一百八&oldid=2584331",
+            "text": "吾枕戈待旦，志梟逆虜，常恐祖生先吾著鞭。",
+            "scope": "辑本篇题注明时闻祖逖被用。说话者为刘琨，祖生指祖逖：自己怀有功业之志，担心友人先行。可迁移为友人先达时的相期、自励、比较，也可转写选择；不能把原文说成祖逖向刘琨认输，或自动断定二人决裂嫉恨。枕戈、先鞭可各取相关的一层，不须搬来全部战事。",
+            "evidence_kind": "primary_collected_text_transcription",
+            "verified_on": "2026-11-29"
+          },
+          "ningwo": {
+            "title": "《世说新语·品藻》第三十五则",
+            "url": "https://zh.wikisource.org/w/index.php?title=世說新語/品藻&oldid=1532655",
+            "text": "桓公少與殷侯齊名，常有競心。桓問殷：「卿何如我？」殷云：「我與我周旋久，寧作我。」",
+            "scope": "桓温与殷浩齐名，桓温发问谁高谁下，殷浩回答宁作自己。可压缩比较情境中的自处；不等于原文裁定殷浩胜过桓温，也不是一个已经证实毫无竞争心的心理传记。移用时让眼前关系使选择有分量，不把宁作我当通用劝慰标语。",
+            "evidence_kind": "primary_text_transcription",
+            "verified_on": "2026-11-29"
+          }
+        },
+        "expression_plan": {
+          "experience": "送同窗先赴任，惜别中带着被先行的微微不甘，但最终选择安顿自己、各走各路。",
+          "movement": "首句以饯别酒席间不追问先后起笔，把比较心按下；二句承认明日对方扬帆先行；三句转回自己与故里久处的关系；四句落到灯下读书的当下自处。由人及己、由外向内。",
+          "perspective": "留在故里的送行者，目光先向对方将去的方向，再折回自身案头。",
+          "source_id": "zusheng",
+          "allusion_load": "取刘琨“常恐祖生先吾著鞭”中友人先行、我心不甘又自持这一层，化“先著鞭”为“谁先著”，不搬战争背景，不写成嫉恨或决裂。",
+          "omit": "省去典源的枕戈待旦、功业细目与官职；也不复述历史人物关系。",
+          "present_detail": "饯别一杯酒、明日风帆、故山旧居、灯下读书台。",
+          "risk": "“著”在此读zhuó（著鞭之著），属仄声，需列入待核；“周旋久”借《世说新语》殷浩“宁作我”语，已作第二处用典，典源为ningwo，但schema仅容一个source_id，故记于此备核。"
+        },
+        "operator": "meter_repair",
+        "problem_to_address": "保留比较与自处的关系，重写不自然或声律冲突的句子。“明日风帆各自开”容易把留者也写成出发，原题只有同窗赴任而自己留在故里。周旋的旋读xuán，不能借去声候选来凑谱。保留典源关系不等于保留“故山周旋”的搭配。末句须参与表达：这种自处是坚定、自我安慰，还是其他体验？由你选择，通过全篇关系使它成立。已给定的平起首句不入韵基本谱不变，各行对照后再输出，不因修谱丢掉实际用典。",
+        "parent": {
+          "poem": {
+            "title": "送同窗赴任",
+            "lines": [
+              "樽前莫问谁先著",
+              "明日风帆各自开",
+              "我与故山周旋久",
+              "一灯留照读书台"
+            ]
+          },
+          "review": {
+            "id": "g01-m1",
+            "experience": "送别酒席上不比较谁先登第，明日各自扬帆；自己与故山长久相守，留一盏灯照读书台。体验是克制自守、以读书生活自处的从容，兼有对同窗赴任的送行。",
+            "evidence_ids": [
+              "p1",
+              "p2",
+              "p3",
+              "p4"
+            ],
+            "central_relation": {
+              "status": "clear",
+              "reading": "送行者在樽前劝不必问谁先登第，明日同窗赴任、自己留故里，各自开帆；自己与故山相伴已久，一灯照着读书台。",
+              "evidence_ids": [
+                "p1",
+                "p2",
+                "p3",
+                "p4"
+              ],
+              "reason": "p1发问对象明确为“谁先著”，p2以“各自开”回应分途，p3“我”与“故山”建立留者位置，p4灯与读书台落在留居生活，人物与时间关系可读。",
+              "evidence": [
+                "樽前莫问谁先著",
+                "明日风帆各自开",
+                "我与故山周旋久",
+                "一灯留照读书台"
+              ]
+            },
+            "requirements": [
+              {
+                "id": "r1",
+                "status": "satisfied",
+                "evidence_id": null,
+                "reason": "四句七言，共二十八字，符合七绝形制。",
+                "evidence": ""
+              },
+              {
+                "id": "r2",
+                "status": "satisfied",
+                "evidence_id": "p2",
+                "reason": "p2“明日风帆各自开”点出明日分途，p1“谁先著”暗含同窗先登第，p3“我与故山周旋久”表明自己留故里，p4读书台亦为留居读书之处。",
+                "evidence": "明日风帆各自开"
+              },
+              {
+                "id": "r3",
+                "status": "satisfied",
+                "evidence_id": "p3",
+                "reason": "p3“我与故山周旋久”化用《世说新语》“我与我周旋久，宁作我”，以“故山”替换“我”，构成与典源可辨的语意联系，且与留居自处的当下关系相接。",
+                "evidence": "我与故山周旋久"
+              }
+            ],
+            "allusion": {
+              "source_id": "ningwo",
+              "anchor_ids": [
+                "p3"
+              ],
+              "supported": true,
+              "integration": "natural",
+              "source_quote": "我與我周旋久，寧作我。",
+              "relation": "典源是殷浩在比较中回答“宁作我”；此处“我与故山周旋久”把比较对象从他人转为故山，以留居故里的自处回应“谁先著”的竞争发问，典源的自处关系在眼前人物与动作中落地。",
+              "compression": "省去桓温与殷浩的问答故事及“宁作我”的完整判断，只留“周旋久”与“我”的自我关系，把篇幅让给送别与读书台。",
+              "redundancy": "p4“一灯留照读书台”是留居生活的具体展开，不是对典源故事的重复说明；p1已问“谁先著”，p3不再重述比较而转为自处，未形成原样复述。",
+              "anchors": [
+                "我与故山周旋久"
+              ]
+            },
+            "scores": {
+              "expression": 2,
+              "progression": 2,
+              "diction": 2,
+              "allusion": 2
+            },
+            "problem": "表达整体可读，但“樽前莫问谁先著”略直，“我与故山周旋久”借典后“故山”与“周旋”的搭配有新意却稍欠自然；“一灯留照读书台”收束平稳，未使体验更深入。",
+            "suggestion": "可保留借“宁作我”转写自处的主干，调整“周旋”与“故山”的搭配使语意更顺，并让末句的灯与读书台承担更具体的留居体验，而非仅作场景收束。",
+            "decision": "revise",
+            "parallelism": "not_applicable",
+            "evidence": [
+              "樽前莫问谁先著",
+              "明日风帆各自开",
+              "我与故山周旋久",
+              "一灯留照读书台"
+            ]
+          },
+          "checks": {
+            "hard_issues": [
+              "按所选基本谱及当前主表，第2句第1字“明”应为Z，已见为P；须核音义并修改",
+              "按所选基本谱及当前主表，第3句第3字“故”应为P，已见为Z；须核音义并修改",
+              "按所选基本谱及当前主表，第4句第1字“一”应为P，已见为Z；须核音义并修改"
+            ],
+            "meter_status": "failed"
+          },
+          "metrical_feedback": {
+            "status": "failed",
+            "rule_source": "https://www.gongfa.com/wanglishilv.htm",
+            "line_targets": [
+              {
+                "line": 1,
+                "current_text": "樽前莫问谁先著",
+                "required_tones": "PPZZPPZ",
+                "required_tones_chinese": "平／平／仄／仄／平／平／仄"
+              },
+              {
+                "line": 2,
+                "current_text": "明日风帆各自开",
+                "required_tones": "ZZPPZZP",
+                "required_tones_chinese": "仄／仄／平／平／仄／仄／平"
+              },
+              {
+                "line": 3,
+                "current_text": "我与故山周旋久",
+                "required_tones": "ZZPPPZZ",
+                "required_tones_chinese": "仄／仄／平／平／平／仄／仄"
+              },
+              {
+                "line": 4,
+                "current_text": "一灯留照读书台",
+                "required_tones": "PPZZZPP",
+                "required_tones_chinese": "平／平／仄／仄／仄／平／平"
+              }
+            ],
+            "rhyme_lines_1based": [
+              2,
+              4
+            ],
+            "instruction": "P为平、Z为仄。failed是所选谱与当前资料下明确不符，修改时保护其他已通过位置并兼顾诗意。unknown仅表示缺字或读音、归部未决，不等于错字，不要为消除unknown而机械换字；不得自行选择合谱读音冒充语境核验。每稿仍须重新检查；不构成完整合律认证。",
+            "findings_to_review": [
+              {
+                "kind": "missing_reading",
+                "status": "unknown",
+                "line": 1,
+                "character": 1,
+                "text": "樽",
+                "expected_tone": "P",
+                "sources": []
+              },
+              {
+                "kind": "ambiguous_reading",
+                "status": "unknown",
+                "line": 1,
+                "character": 6,
+                "text": "先",
+                "expected_tone": "P",
+                "sources": [
+                  "https://www.sou-yun.cn/QR.aspx?c=%E5%85%88&ct=%E5%85%88",
+                  "https://zh.wikisource.org/wiki/平水韻"
+                ]
+              },
+              {
+                "kind": "tone",
+                "status": "failed",
+                "line": 2,
+                "character": 1,
+                "text": "明",
+                "expected_tone": "Z",
+                "actual_tone": "P",
+                "sources": [
+                  "https://zh.wikisource.org/wiki/平水韻"
+                ]
+              },
+              {
+                "kind": "ambiguous_reading",
+                "status": "unknown",
+                "line": 2,
+                "character": 4,
+                "text": "帆",
+                "expected_tone": "P",
+                "sources": [
+                  "https://zh.wikisource.org/wiki/平水韻"
+                ]
+              },
+              {
+                "kind": "ambiguous_reading",
+                "status": "unknown",
+                "line": 3,
+                "character": 2,
+                "text": "与",
+                "expected_tone": "Z",
+                "sources": [
+                  "https://zh.wikisource.org/wiki/平水韻"
+                ]
+              },
+              {
+                "kind": "tone",
+                "status": "failed",
+                "line": 3,
+                "character": 3,
+                "text": "故",
+                "expected_tone": "P",
+                "actual_tone": "Z",
+                "sources": [
+                  "https://zh.wikisource.org/wiki/平水韻"
+                ]
+              },
+              {
+                "kind": "incomplete_glyph_candidates",
+                "status": "unknown",
+                "line": 3,
+                "character": 5,
+                "text": "周",
+                "expected_tone": "P",
+                "sources": [
+                  "https://zh.wikisource.org/wiki/平水韻"
+                ]
+              },
+              {
+                "kind": "incomplete_glyph_candidates",
+                "status": "unknown",
+                "line": 3,
+                "character": 6,
+                "text": "旋",
+                "expected_tone": "Z",
+                "sources": [
+                  "https://zh.wikisource.org/wiki/平水韻"
+                ]
+              },
+              {
+                "kind": "tone",
+                "status": "failed",
+                "line": 4,
+                "character": 1,
+                "text": "一",
+                "expected_tone": "P",
+                "actual_tone": "Z",
+                "sources": [
+                  "https://zh.wikisource.org/wiki/平水韻"
+                ]
+              },
+              {
+                "kind": "ambiguous_reading",
+                "status": "unknown",
+                "line": 4,
+                "character": 3,
+                "text": "留",
+                "expected_tone": "Z",
+                "sources": [
+                  "https://zh.wikisource.org/wiki/平水韻"
+                ]
+              },
+              {
+                "kind": "incomplete_glyph_candidates",
+                "status": "unknown",
+                "line": 4,
+                "character": 7,
+                "text": "台",
+                "expected_tone": "P",
+                "sources": [
+                  "https://zh.wikisource.org/wiki/平水韻"
+                ]
+              },
+              {
+                "kind": "rhyme",
+                "status": "unknown",
+                "groups": [
+                  "上平聲十灰",
+                  null
+                ],
+                "positions": [
+                  {
+                    "line": 2,
+                    "character": 7,
+                    "text": "开",
+                    "resolved_group": "上平聲十灰"
+                  },
+                  {
+                    "line": 4,
+                    "character": 7,
+                    "text": "台",
+                    "resolved_group": null
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      },
+      "invalid_output": "{\n  \"poem\": {\n    \"title\": \"送同窗赴任\",\n    \"lines\": [\n      \"樽前不道着鞭先\",\n      \"明日江帆各一天\",\n      \"我自故山成小隐\",\n      \"一灯还照读书年\"\n    ]\n  },\n  \"plan\": {\n    \"experience\": \"送别同窗先登第赴任，席间不比较先后，各自踏上前路；自己留在故里，以隐居读书自处，带着自持的安然。\",\n    \"movement\": \"首句把“谁先”的竞争发问按下；次句送对方江帆远去；三句转向自己选择留居故山；末句以灯下读书收束，落在当下的生活状态。\",\n    \"perspective\": \"留在故里的送行者，先看对方明日行程，再回到自身。\",\n    \"source_id\": null,\n    \"allusion_load\": null,\n    \"omit\": null,\n    \"present_detail\": \"饯别酒杯、江上帆影、故山隐逸、灯下读书。\",\n    \"risk\": \"用典关系暂未明确标注；“着鞭先”需确认“着”的读音与平仄；“成小隐”为直写，未用典，待后续核验。\"\n  },\n  \"change\": {\n    \"problem_addressed\": \"原稿不合基本谱，且“明日风帆各自开”把留者写成也出发，“故山周旋久”搭配不自然；“周旋”旋读平声不能凑仄。\",\n    \"preserved\": \"保留“樽前莫问谁先着”的直压比较心与末句读书台的留居意象，整体送行与自处的关系。\",\n    \"changed\": \"首句改为“樽前不道着鞭先”，次句改为“明日江帆各一天”以区分送者与行者；三句改为“我自故山成小隐”；末句改为“一灯还照读书年”。平仄基本合谱。\",\n    \"tradeoff\": \"暂未落实典源；原典“先吾著鞭”与“宁作我”的用典关系待后处理，可能需另选句法嵌入典源。“着”的读音需核。\"\n  }\n}",
+      "validation_error": "invalid expression-plan field"
+    },
+    "settings": {
+      "thinking": "disabled",
+      "max_tokens": 6000
+    },
+    "model": "deepseek-v4-pro"
+  },
+  "response": {
+    "content": "{\n  \"poem\": {\n    \"title\": \"送同窗赴任\",\n    \"lines\": [\n      \"樽前不道着鞭先\",\n      \"明日江帆各一天\",\n      \"我自故山成小隐\",\n      \"一灯还照读书年\"\n    ]\n  },\n  \"plan\": {\n    \"experience\": \"送别同窗先登第赴任，席间不比较先后，各自踏上前路；自己留在故里，以隐居读书自处，带着自持的安然。\",\n    \"movement\": \"首句把“谁先”的竞争发问按下；次句送对方江帆远去；三句转向自己选择留居故山；末句以灯下读书收束，落在当下的生活状态。\",\n    \"perspective\": \"留在故里的送行者，先看对方明日行程，再回到自身。\",\n    \"source_id\": null,\n    \"allusion_load\": null,\n    \"omit\": null,\n    \"present_detail\": \"饯别酒杯、江上帆影、故山隐逸、灯下读书。\",\n    \"risk\": \"用典关系暂未明确标注；“着鞭先”需确认“着”的读音与平仄；“成小隐”为直写，未用典，待后续核验。\"\n  },\n  \"change\": {\n    \"problem_addressed\": \"原稿不合基本谱，且“明日风帆各自开”把留者写成也出发，“故山周旋久”搭配不自然；“周旋”旋读平声不能凑仄。\",\n    \"preserved\": \"保留“樽前莫问谁先着”的直压比较心与末句读书台的留居意象，整体送行与自处的关系。\",\n    \"changed\": \"首句改为“樽前不道着鞭先”，次句改为“明日江帆各一天”以区分送者与行者；三句改为“我自故山成小隐”；末句改为“一灯还照读书年”。平仄基本合谱。\",\n    \"tradeoff\": \"暂未落实典源；原典“先吾著鞭”与“宁作我”的用典关系待后处理，可能需另选句法嵌入典源。“着”的读音需核。\"\n  }\n}",
+    "usage": {
+      "prompt_tokens": 6104,
+      "completion_tokens": 499,
+      "total_tokens": 6603,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "prompt_cache_hit_tokens": 0,
+      "prompt_cache_miss_tokens": 6104
+    },
+    "request_settings": {
+      "max_tokens": 6000,
+      "response_format": "json_object",
+      "thinking": "disabled",
+      "temperature": "service_default"
+    },
+    "provider": {
+      "id": "8a3e2303-66d2-4535-b2cb-310cc6f1265c",
+      "model": "deepseek-v4-pro",
+      "created": 1795921528,
+      "started_utc": "2026-11-29T03:05:28.535978+00:00",
+      "base_url": "https://api.deepseek.com"
+    }
+  }
+}

@@ -1,0 +1,55 @@
+{
+  "request_sha256": "ec6673341e13f4c6a83c25f2fab64b7c82fffbcc1e29766cdb5c997b793cea51",
+  "request": {
+    "system": "\n除主题立意外，单独审查表现方式：正文怎样使体验成立，是纯粹罗列描写，还是借用典、视角、虚实、比兴等形成关系？直抒也可成立，不能强迫所有题都用同一手法。\n重点核典源锚点、具体转化与压缩作用：删除典语后损失了什么？典源承担的意思是否又被逐句讲完？引文存在不等于对应关系成立。\n压缩不是把一切背景字样都删掉。交代器物归属、建立典故锚点与展开新体验可以各有作用；判冗余必须指出重复的具体意义，不按相同词语或同属悼友就判重复。\n表达方向不必由一句金句或反转兑现；情绪温度、感知位置、关系的微小变化也能组织全篇。不要把第二重心变成强制戏剧化或手法表演。\n不要把作者计划里的手法当成正文证据。仅有手法名、主题相似或靠补造故事才相接，应退回重构，而非换字润色后放行。\n语言典雅不等于艰涩；句法对象不明、强行搭配、无关收尾不能以含蓄压缩为由通过。\n\n只看原题、编号正文和已核典源，不接收作者构思或拟用手法。只返回JSON：\n{\"status\":\"pass|revise|uncertain\",\"methods\":[\"实际成立的表现方式\"],\"evidence_ids\":[\"p1\"],\n\"allusion_used\":false,\"source_id\":null,\"source_quote\":\"\",\"anchor_ids\":[],\n\"relation\":\"典源与当下的实际关系或未用典\",\"compression\":\"省去何种交代或未用典\",\n\"problem\":\"具体缺陷或无\",\"revision_target\":\"whole_concept|allusion|syntax|none\"}。\n用典成立必须引给定典源连续原文，并在正文有可辨锚点。普通描写不因漂亮即自动判通过。\nallusion_required为true且正文未实际用典时必须revise。压缩过度、硬贴、套写典源或搭配生硬均退回。\nsources是可选资料库，不是必用清单；除非原题明示，不可指定某个典为核心典，也不可要求一首用遍多个典源。\n不得仅因琴与笛等器物不同就判典故迁移失败；须判断人物关系、语境和转化是否有实际锚点。\n视角可在诗中转换，省略主语也可成立；指出不清须说明有哪两种实质不同且无法辨别的读法，不强迫每句重复人称。\n判断词性必须联系整句谓语结构，优先检验自然可通的读法；一个词能作名词，不代表在动词位置只能作名词。不可凭生造的歧义编出人物身份矛盾。\n区分明确语义错误与艺术上普通、单薄、偏直。前者须有实际不相容证据，后者说明表达效果不足，不冒充题意冲突。\n",
+    "user": {
+      "original_prompt": "写七绝：雪夜访友未遇，却同邻家孩子堆了半夜雪人。至少一处用典。写这一夜意外的尽兴，不以议论总结。",
+      "passages": {
+        "p1": "访戴空回夜未阑",
+        "p2": "邻儿唤我雪中欢",
+        "p3": "阶前砌雪齐肩白",
+        "p4": "一笑同呵十指寒"
+      },
+      "sources": {
+        "fangdai": {
+          "title": "《世说新语·任诞》47",
+          "url": "https://zh.wikisource.org/wiki/世說新語/任誕",
+          "text": "忽憶戴安道。時戴在剡，即便夜乘小船就之。經宿方至，造門不前而返。吾本乘興而行，興盡而返，何必見戴？",
+          "scope": "原典主动到门不入，非访友不在；本题未遇是新处境，不能说原典戴不在家。可迁移不以见友为唯一收获的关系，不照写原故事。"
+        }
+      },
+      "allusion_required": true
+    },
+    "settings": {
+      "thinking": "disabled",
+      "max_tokens": 6000
+    },
+    "model": "deepseek-reasoner"
+  },
+  "response": {
+    "content": "{\"status\":\"pass\",\"methods\":[\"用典\",\"叙事\"],\"evidence_ids\":[\"p1\",\"p2\",\"p3\",\"p4\"],\"allusion_used\":true,\"source_id\":\"fangdai\",\"source_quote\":\"吾本乘興而行，興盡而返，何必見戴？\",\"anchor_ids\":[\"p1\"],\"relation\":\"首句'访戴空回'以王子猷雪夜访戴的典源为锚点，将原典'造门不前而返'的主动兴尽，转化为本题'访友未遇'的被动空回，但'夜未阑'保留雪夜乘兴氛围，为后文与邻儿堆雪的意外尽兴作铺垫，构成'访友不遇而另得欢趣'的迁移关系。\",\"compression\":\"省去访戴原典中'造门不前'的主动选择与'兴尽而返'的自我说明，仅以'访戴空回'四字压缩典故，不展开原故事，把重心让给后三句的堆雪体验。\",\"problem\":\"无\",\"revision_target\":\"none\"}",
+    "usage": {
+      "prompt_tokens": 871,
+      "completion_tokens": 240,
+      "total_tokens": 1111,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "prompt_cache_hit_tokens": 0,
+      "prompt_cache_miss_tokens": 871
+    },
+    "request_settings": {
+      "max_tokens": 6000,
+      "response_format": "json_object",
+      "thinking": "disabled",
+      "temperature": "service_default"
+    },
+    "provider": {
+      "id": "00ba379d-af85-4282-8f75-4c164c706a26",
+      "model": "deepseek-flash",
+      "created": 1795879651,
+      "started_utc": "2026-11-28T15:27:30.475228+00:00",
+      "base_url": "https://api.deepseek.com"
+    }
+  }
+}

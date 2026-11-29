@@ -1,0 +1,89 @@
+{
+  "request_sha256": "77f168d7ffa91fd580de2301729184bd7f63a5c8531e7fdc32b4b7ec6e6d2192",
+  "request": {
+    "system": "\n用典专项须单独核对创作目标：指出正文的实际锚点及典源关系；普通的梦、风雨、铁锈不足以单独证明用典。改稿后典故关系消失，应明确记录目标未实现。构思说明不能作为正文已表达的证据。\n先只从正文判断：这些意象、动作、声音与转折共同形成了什么体验、情感、思考或感知变化？\n指出至少一处具体字句怎样推进它；若只有漂亮描写并列而无相互作用，明确指出断裂处。\n不强求明说主题、结尾点题、线性故事或尖锐情绪；不可替作者编造诗中没有的动机来证明表达成立。\n诗可直接陈述、判断、抒情或议论，不要求每个判断另有动作证明；尘封不等于不能开启。指出矛盾须引用互不相容的正文事实，不能只凭未写出验证过程。\n审查用典是否实际减少了重复说明：典故承载的背景与关系是否又在别句原样重说？\n区分重复说明与有作用的推进、复沓。指出冗余必须引用具体字句，不按字数或典故数量评分。\n同时检查眼前处境是否仍可感知，不能把省去必要联系误称语言干净，也不能替作者补造故事。\n主题相似或道理相同不足以确认用典；缺少可辨的语意联系时，应保留为借典源启发的构思，不强贴用典标签。\n区分有可感支撑的省略与词组拼合：不要仅因非日常搭配就判错，也不要替生硬词组补造多种意思后判好。\n指出生硬时须说明正文中动作、句法或语义关系何处难以成立；不以改成白话顺畅作为唯一目标。\n\n这是独立盲读：只看原题、诗与可核典源，不看作者构思、代数、父子关系或生成理由。\n逐首判断全篇实际建立了什么体验，哪些字句推进它。含蓄不等于缺陷，不代补故事。\n例如衣服未做完仍可收起，不得凭此编造矛盾；石是否有感情可作为诗的判断，不要求另有动作证明。\n对比与判断可以直接写；若认为生硬，要指出句法、对象或语义关系哪里无法成立。\n题目每个requirement的id都须核对且仅核对一次，不把构思或资料变成新增硬要求。\n证据必须是正文单行内连续的短语，不能把两行用逗号拼接为引文。\nallusion.supported指正文存在可辨的典源关系，不是见到梦、风雨、锈迹就算。\n典故可用语典或事典，不限人名；无用典则source_id为null、anchors为空、supported为false。\n律诗另填parallelism：confirmed、unconfirmed或not_applicable，说明两联的实际对应，不假称程序认证。\n每项scores为0—4整数，分数只是本次模型判断，不是客观文学质量。4为很强，2为可读但普通，0为不成立。\n返回JSON {\"reviews\":[{\"id\":\"给定id\",\"experience\":\"从正文读到的体验\",\n\"evidence\":[\"原文短语\"],\"requirements\":[{\"id\":\"给定r1等\",\"status\":\"satisfied|violated|unknown\",\n\"evidence\":\"实际引文或空\",\"reason\":\"理由\"}],\n\"allusion\":{\"source_id\":null,\"anchors\":[],\"supported\":false,\"relation\":\"典源与眼前的关系或无\",\n\"compression\":\"实际省去什么或无\",\"redundancy\":\"重复说明或无\"},\n\"scores\":{\"expression\":2,\"progression\":2,\"diction\":2,\"allusion\":2},\n\"problem\":\"最重要问题或无\",\"suggestion\":\"下一步方向或保留理由\",\n\"decision\":\"keep|revise\",\"parallelism\":\"not_applicable\"}]}。\n全量返回，每个给定id恰好一项。不能用文学评分覆盖题意和格律失败。\n上次返回结构或原文引证无效。按原协议重新输出，核对每个id及单行原文引文。",
+    "user": {
+      "invalid_output": "{\"type\":\"json_object\",\"reviews\":[{\"id\":\"cb69359bdfcf7\",\"experience\":\"送行者清晨赶到渡口，船已离岸，只看见江波与远影，最后空自挥袖向东；情势由赶到、落空转为注目、挥手，留下追不及的怅然。\",\"evidence\":[\"趋津踏晓风\",\"棹去已难同\",\"影转江波白\",\"空挥袖向东\"],\"requirements\":[{\"id\":\"r1\",\"status\":\"satisfied\",\"evidence\":\"趋津踏晓风\",\"reason\":\"四句五言，全篇为五绝形式。\"},{\"id\":\"r2\",\"status\":\"satisfied\",\"evidence\":\"趋津踏晓风\",\"reason\":\"首句写人赶到渡口，次句“棹去已难同”表明船已离岸，符合题意。\"}],\"allusion\":{\"source_id\":null,\"anchors\":[],\"supported\":false,\"relation\":\"无典源可核\",\"compression\":\"无用典\",\"redundancy\":\"无\"},\"scores\":{\"expression\":2,\"progression\":2,\"diction\":3,\"allusion\":0},\"problem\":\"第二句“已难同”略偏概括，与“棹去已难同”的句法关系稍松，但整体可读。\",\"suggestion\":\"可把“难同”与眼前船去的关系再落实一层，保留“空挥袖向东”的收束。\",\"decision\":\"keep\",\"parallelism\":\"not_applicable\"},{\"id\":\"c56a5fa803ac5\",\"experience\":\"人赶到时渡口已关，水面云湾隐没；怀中物尚暖，蹲下按石，动作由望江转为俯身按石，留下迟到后的停顿与余温。\",\"evidence\":[\"来迟渡已关\",\"已没水云湾\",\"尚暖怀中物\",\"蹲身按石间\"],\"requirements\":[{\"id\":\"r1\",\"status\":\"satisfied\",\"evidence\":\"来迟渡已关\",\"reason\":\"四句五言，全篇为五绝形式。\"},{\"id\":\"r2\",\"status\":\"satisfied\",\"evidence\":\"远影入云中\",\"reason\":\"“来迟渡已关”写赶到时渡口已关，船已离岸；但该证据在另一首，本首实际证据应为“来迟渡已关”。本项依据本首首句判断：送行者赶到时渡口已关闭，船已离去。\"}],\"allusion\":{\"source_id\":null,\"anchors\":[],\"supported\":false,\"relation\":\"无典源可核\",\"compression\":\"无用典\",\"redundancy\":\"无\"},\"scores\":{\"expression\":2,\"progression\":2,\"diction\":2,\"allusion\":0},\"problem\":\"第三、四句“尚暖怀中物”“蹲身按石间”与前面渡口已关的联系没有明说，动作转折略显跳脱，但并非不可成立。\",\"suggestion\":\"可在“怀中物”与送行对象之间保留一个可感联系，或让“按石”与等待、落空的关系更清楚。\",\"decision\":\"keep\",\"parallelism\":\"not_applicable\"},{\"id\":\"c7a9c2053a4c4\",\"experience\":\"奔到渡口时已空，远影入云，背影随波远去，最后只剩层纹数不尽；从急奔落空转为目送与数波，怅然留在反复数纹的动作里。\",\"evidence\":[\"奔来渡已空\",\"远影入云中\",\"背影随波远\",\"层纹数未穷\"],\"requirements\":[{\"id\":\"r1\",\"status\":\"satisfied\",\"evidence\":\"奔来渡已空\",\"reason\":\"四句五言，全篇为五绝形式。\"},{\"id\":\"r2\",\"status\":\"satisfied\",\"evidence\":\"奔来渡已空\",\"reason\":\"“奔来”写赶到，渡已空说明船已离岸，符合题意。\"}],\"allusion\":{\"source_id\":null,\"anchors\":[],\"supported\":false,\"relation\":\"无典源可核\",\"compression\":\"无用典\",\"redundancy\":\"无\"},\"scores\":{\"expression\":2,\"progression\":2,\"diction\":2,\"allusion\":0},\"problem\":\"“背影随波远”与“远影入云中”意象接近，有重复说明之嫌，推进稍弱。\",\"suggestion\":\"可删并一处远影描写，把“层纹数未穷”的动作与眼前水纹的关系再推进。\",\"decision\":\"revise\",\"parallelism\":\"not_applicable\"}]}",
+      "original_input": {
+        "allusion_required": false,
+        "genre": "wujue",
+        "original_prompt": "写五绝一首：送行的人赶到渡口，船已离岸。不得出现愁、孤、寂三字。",
+        "poems": [
+          {
+            "id": "cb69359bdfcf7",
+            "poem": {
+              "lines": [
+                "趋津踏晓风",
+                "棹去已难同",
+                "影转江波白",
+                "空挥袖向东"
+              ],
+              "title": "渡口送行"
+            }
+          },
+          {
+            "id": "c56a5fa803ac5",
+            "poem": {
+              "lines": [
+                "来迟渡已关",
+                "已没水云湾",
+                "尚暖怀中物",
+                "蹲身按石间"
+              ],
+              "title": "渡口送行"
+            }
+          },
+          {
+            "id": "c7a9c2053a4c4",
+            "poem": {
+              "lines": [
+                "奔来渡已空",
+                "远影入云中",
+                "背影随波远",
+                "层纹数未穷"
+              ],
+              "title": "渡口送行"
+            }
+          }
+        ],
+        "requirements": {
+          "r1": "写五绝一首",
+          "r2": "送行的人赶到渡口，船已离岸"
+        },
+        "sources": {}
+      },
+      "validation_error": "requirement evidence not in poem"
+    },
+    "settings": {
+      "thinking": "disabled",
+      "max_tokens": 14000
+    },
+    "model": "deepseek-reasoner"
+  },
+  "response": {
+    "content": "{\"type\":\"json_object\",\"reviews\":[{\"id\":\"cb69359bdfcf7\",\"experience\":\"清晨赶到渡口，船已离岸难追，只余江波映影与空自向东挥袖；由赶路的行动转为注目江面、徒然挥袖的落空感。\",\"evidence\":[\"趋津踏晓风\",\"棹去已难同\",\"影转江波白\",\"空挥袖向东\"],\"requirements\":[{\"id\":\"r1\",\"status\":\"satisfied\",\"evidence\":\"趋津踏晓风\",\"reason\":\"全篇四句，每句五字，为五言绝句形式。\"},{\"id\":\"r2\",\"status\":\"satisfied\",\"evidence\":\"棹去已难同\",\"reason\":\"“棹去”指船已划离，“已难同”点明赶不上同船，符合赶到时船已离岸的题意。\"}],\"allusion\":{\"source_id\":null,\"anchors\":[],\"supported\":false,\"relation\":\"无可核典源，正文亦无明确典面。\",\"compression\":\"无用典，未省去背景。\",\"redundancy\":\"无。\"},\"scores\":{\"expression\":2,\"progression\":2,\"diction\":2,\"allusion\":0},\"problem\":\"“影转江波白”的“影”指代稍模糊，与“棹去”“袖向东”的动作链关系不够紧，但尚可读。\",\"suggestion\":\"可保留“空挥袖向东”的收束，让“影转”与船影或目光方向更可辨。\",\"decision\":\"keep\",\"parallelism\":\"not_applicable\"},{\"id\":\"c56a5fa803ac5\",\"experience\":\"赶到时渡口已关，水云湾隐没，怀中物尚暖，于是蹲身按石；由望江落空转入俯身触石的动作，留下迟到的停顿与余温。\",\"evidence\":[\"来迟渡已关\",\"已没水云湾\",\"尚暖怀中物\",\"蹲身按石间\"],\"requirements\":[{\"id\":\"r1\",\"status\":\"satisfied\",\"evidence\":\"来迟渡已关\",\"reason\":\"全篇四句五言，符合五绝形式。\"},{\"id\":\"r2\",\"status\":\"satisfied\",\"evidence\":\"来迟渡已关\",\"reason\":\"“来迟”点明赶到已晚，“渡已关”说明船已离岸、渡口关闭，符合题意。\"}],\"allusion\":{\"source_id\":null,\"anchors\":[],\"supported\":false,\"relation\":\"无可核典源，正文无明确典面。\",\"compression\":\"无用典，未省去背景。\",\"redundancy\":\"无。\"},\"scores\":{\"expression\":2,\"progression\":2,\"diction\":2,\"allusion\":0},\"problem\":\"“尚暖怀中物”与“蹲身按石间”之间转折较跳，怀中物是什么、与送行的关系未在正文中建立，动作虽可成立但推进稍弱。\",\"suggestion\":\"可让“怀中物”与渡口或送行对象有一个可感联系，使“按石”有更明确的由来。\",\"decision\":\"keep\",\"parallelism\":\"not_applicable\"},{\"id\":\"c7a9c2053a4c4\",\"experience\":\"奔到渡口已空，远影入云，背影随波远去，只剩数不尽的层纹；由急奔落空转为目送远影、细数水纹的怅然。\",\"evidence\":[\"奔来渡已空\",\"远影入云中\",\"背影随波远\",\"层纹数未穷\"],\"requirements\":[{\"id\":\"r1\",\"status\":\"satisfied\",\"evidence\":\"奔来渡已空\",\"reason\":\"全篇四句五言，符合五绝形式。\"},{\"id\":\"r2\",\"status\":\"satisfied\",\"evidence\":\"奔来渡已空\",\"reason\":\"“奔来”写赶到，“渡已空”说明船已离岸，符合题意。\"}],\"allusion\":{\"source_id\":null,\"anchors\":[],\"supported\":false,\"relation\":\"无可核典源，正文无明确典面。\",\"compression\":\"无用典，未省去背景。\",\"redundancy\":\"“远影入云中”与“背影随波远”两处都写远去的背影，意象接近，后句未明显推进前句。\"},\"scores\":{\"expression\":2,\"progression\":1,\"diction\":2,\"allusion\":0},\"problem\":\"“远影入云中”与“背影随波远”意象重复，第二句与第三句之间缺少推进，使全篇偏于并列。\",\"suggestion\":\"可合并或替换其中一处远影描写，把“层纹数未穷”的动作与眼前水纹的关系再推进一层。\",\"decision\":\"revise\",\"parallelism\":\"not_applicable\"}]}",
+    "usage": {
+      "prompt_tokens": 2292,
+      "completion_tokens": 1044,
+      "total_tokens": 3336,
+      "prompt_tokens_details": {
+        "cached_tokens": 640
+      },
+      "prompt_cache_hit_tokens": 640,
+      "prompt_cache_miss_tokens": 1652
+    },
+    "request_settings": {
+      "max_tokens": 14000,
+      "response_format": "json_object",
+      "thinking": "disabled",
+      "temperature": "service_default"
+    },
+    "provider": {
+      "id": "9b50b662-5ac9-48ca-92ba-d954f807f85a",
+      "model": "deepseek-flash",
+      "created": 1795798082,
+      "started_utc": "2026-11-27T16:48:01.264546+00:00",
+      "base_url": "https://api.deepseek.com"
+    }
+  }
+}

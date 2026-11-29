@@ -1,0 +1,49 @@
+{
+  "request_sha256": "df66673567e2a262f35da9fc72cf49745964db1e6a34f3f2c4f320020d7bb2b8",
+  "request": {
+    "system": "只读给定的一首古诗，检查语句是否能自行成立；你没有题目、创作构思或作者解释，不替作者推测想完成什么任务。\n逐句填写reading，辨认词语的实际搭配、动作与对象。允许省略、换主语、比喻、典语和非线性，不以日常白话顺畅为唯一标准，也不要求每句复述身份。\n若能从诗中读出合理关系，应如实保留。若一个词或词组必须靠额外编造事实、改变字义才能接通，要指出具体缺口，不能列出多种猜想后就判已通。\n只评句法语义，不查是否合题、是否准确用典，不评创意高低，不强迫加故事或解释留白。\n返回JSON {\"status\":\"clear|uncertain|broken\",\"reading\":[{\"passage_id\":\"p1\",\"meaning\":\"此句可读出的实际关系，或具体缺口\"}],\"issues\":[{\"passage_id\":\"p1\",\"importance\":\"central|local\",\"problem\":\"具体词语关系问题\"}],\"reason\":\"整体判断依据\"}。\nreading逐句覆盖所有给定编号，issues无问题可为空；central只指影响主要语意的缺口。不要把示意枚举原样返回。",
+    "user": {
+      "title": "归握",
+      "passages": {
+        "p1": "归来袖尚凉，",
+        "p2": "指暗觉新伤。",
+        "p3": "路滑无他语，",
+        "p4": "才松握更长。"
+      }
+    },
+    "settings": {
+      "thinking": "enabled",
+      "max_tokens": 8192
+    },
+    "model": "deepseek-reasoner"
+  },
+  "response": {
+    "content": "{\"status\":\"uncertain\",\"reading\":[{\"passage_id\":\"p1\",\"meaning\":\"（有人）归来时，衣袖仍然是凉的；主语省略，‘袖’、‘尚’、‘凉’搭配成立。\"},{\"passage_id\":\"p2\",\"meaning\":\"手指暗暗觉出新的伤处；‘指’可作感受主体或感受所在，‘觉新伤’有实际搭配。\"},{\"passage_id\":\"p3\",\"meaning\":\"路上湿滑，（此时）没有别的话；‘路滑’与‘无他语’为并列或顺承关系，主语省略。\"},{\"passage_id\":\"p4\",\"meaning\":\"只能明确读出刚刚松开握持这一层；‘更长’没有明确的主语和比较对象，无法确定是什么更长或与什么相比。\"}],\"issues\":[{\"passage_id\":\"p4\",\"importance\":\"central\",\"problem\":\"‘才松握更长’中‘松’与‘握’是动宾还是其他关系不明，‘更长’又缺少明确主语与比较对象，句法语义不能自行补足。\"}],\"reason\":\"前三句可依省略和诗语句法得到基本可读的关系；末句关键谓语‘更长’的指代与比较关系不明，影响全诗收束，因此整体判为不确定。\"}",
+    "usage": {
+      "prompt_tokens": 355,
+      "completion_tokens": 4553,
+      "total_tokens": 4908,
+      "prompt_tokens_details": {
+        "cached_tokens": 128
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 4286
+      },
+      "prompt_cache_hit_tokens": 128,
+      "prompt_cache_miss_tokens": 227
+    },
+    "request_settings": {
+      "max_tokens": 8192,
+      "response_format": "json_object",
+      "thinking": "enabled",
+      "temperature": "service_default"
+    },
+    "provider": {
+      "id": "a3fb1c64-a70b-4329-9730-dbf693e7b85d",
+      "model": "deepseek-flash",
+      "created": 1795854598,
+      "started_utc": "2026-11-28T08:29:57.154080+00:00",
+      "base_url": "https://api.deepseek.com"
+    }
+  }
+}

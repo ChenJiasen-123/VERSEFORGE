@@ -1,0 +1,95 @@
+{
+  "request_sha256": "f86804c44362430fa6368391b4f600da1b9d0b9c0d374816e6af847bcc6a6434",
+  "request": {
+    "system": "只返回合法JSON对象。只读原题、关键内容dimensions及匿名诗正文，不看标题、作者计划、分数、谱体检查或代数。\n每项判断诗中是否实际呈现关键处境，以及它如何参与全篇体验。只出现地名或相关名词不等于成立。\n不要要求题目中人物身份都再明说，题目可提供身份；正文仍须有与该处境相容的实际关系。\n允许留白、直抒、欢乐、移情和非线性；不要规定每句有动作、结尾总结或所有信息逐字出现。\n替换检查不可用成地理唯一性比赛。若关系仍通用而关键内容缺席，判partial/absent；不可靠脑补救诗。\n返回 {\"reviews\":[{\"id\":\"给定id\",\"checks\":[{\"dimension_id\":\"d1\",\"status\":\"supported|partial|absent|uncertain\",\"evidence_ids\":[\"p1\"],\"reason\":\"实际依据及替换后损失或无\"}],\"experience\":\"实际读到的体验\",\"problem\":\"主要缺口或无\"}]}。\nevidence_ids只能是本首正文编号；absent可以空，其余须有证据。每首、每项各一次。",
+    "user": {
+      "original_prompt": "写七绝一首：修琴师把亡友未完成的琴交给初学的女儿。至少一处用典，让典故压缩背景、把篇幅留给眼前交付带来的体验；不要复述典源故事，不以琴声与怀念的描写清单代替表达。",
+      "dimensions": [
+        {
+          "id": "d1",
+          "quote": "修琴师把亡友未完成的琴交给初学的女儿",
+          "role": "限定人物关系与核心事件：亡友—修琴师—初学女儿之间构成托付与传承链条，诗应让这个交琴处境参与表达，而非泛写赠琴或学艺。",
+          "replacement_applicable": true
+        },
+        {
+          "id": "d2",
+          "quote": "未完成的琴",
+          "role": "赋予所交之物未完成状态，使交付同时指向留下的缺口与继续完成的需要，而非一件完整成品或普通乐器。",
+          "replacement_applicable": true
+        },
+        {
+          "id": "d3",
+          "quote": "至少一处用典，让典故压缩背景、把篇幅留给眼前交付带来的体验",
+          "role": "要求用典承担背景压缩功能，把典源故事收进一个词或一句，从而腾出篇幅写交付当下的体验；不能展开复述典源，也不能只贴典名。",
+          "replacement_applicable": false
+        },
+        {
+          "id": "d4",
+          "quote": "不要复述典源故事，不以琴声与怀念的描写清单代替表达",
+          "role": "排除两种替代写法：展开讲典故、用琴声和怀念的罗列顶替对交付本身的书写；诗应把重心落在初学女儿接琴这一具体处境上。",
+          "replacement_applicable": false
+        }
+      ],
+      "poems": [
+        {
+          "id": "b6ebac71fe075",
+          "passages": {
+            "p1": "胶痕未拭指犹寒，",
+            "p2": "故友遗琴轸未安。",
+            "p3": "莫向山阳寻旧笛，",
+            "p4": "初教小女抱琴看。"
+          }
+        },
+        {
+          "id": "bdf13691452e5",
+          "passages": {
+            "p1": "胶痕未合旧徽残，",
+            "p2": "故友遗琴未忍弹。",
+            "p3": "岂待山阳邻笛怨，",
+            "p4": "琴传小女认徽看。"
+          }
+        },
+        {
+          "id": "b8fb53cfe0200",
+          "passages": {
+            "p1": "胶痕未洗指尖寒",
+            "p2": "故友遗琴尚未完",
+            "p3": "莫续山阳邻笛怨",
+            "p4": "亲交小女认徽看"
+          }
+        }
+      ]
+    },
+    "settings": {
+      "thinking": "disabled",
+      "max_tokens": 14000
+    },
+    "model": "deepseek-reasoner"
+  },
+  "response": {
+    "content": "{\"reviews\":[{\"id\":\"b6ebac71fe075\",\"checks\":[{\"dimension_id\":\"d1\",\"status\":\"supported\",\"evidence_ids\":[\"p1\",\"p2\",\"p4\"],\"reason\":\"诗中呈现故友遗琴与初学小女接琴的具体场景（p2、p4），修琴师处理琴的痕迹（p1），构成托付、传承的处境，而非泛泛赠琴。\"},{\"dimension_id\":\"d2\",\"status\":\"supported\",\"evidence_ids\":[\"p1\",\"p2\"],\"reason\":\"胶痕未拭、轸未安明确呈现琴的未完成状态，使交付带着缺口与继续完成的需要。\"},{\"dimension_id\":\"d3\",\"status\":\"supported\",\"evidence_ids\":[\"p3\"],\"reason\":\"用“山阳旧笛”典，以一词压缩向秀思旧背景，将篇幅留给眼前交付；未展开复述典源。\"},{\"dimension_id\":\"d4\",\"status\":\"supported\",\"evidence_ids\":[\"p3\",\"p4\"],\"reason\":\"未复述典源故事，也未以琴声与怀念清单代替表达；重心落在小女抱琴看这一接琴处境。\"}],\"experience\":\"读来有修琴师面对亡友未完成之琴的怅然，以及将琴交给初学女儿时郑重而克制的传承感；典故点到即止，不喧宾夺主。\",\"problem\":\"无\"},{\"id\":\"bdf13691452e5\",\"checks\":[{\"dimension_id\":\"d1\",\"status\":\"supported\",\"evidence_ids\":[\"p2\",\"p4\"],\"reason\":\"故友遗琴与琴传小女直接呈现亡友、修琴师与初学女儿之间的托付传承关系，交琴处境参与全篇。\"},{\"dimension_id\":\"d2\",\"status\":\"supported\",\"evidence_ids\":[\"p1\",\"p2\"],\"reason\":\"胶痕未合、旧徽残、未忍弹，均表明琴处于未完成或未了状态，指向留下的缺口与继续完成的需要。\"},{\"dimension_id\":\"d3\",\"status\":\"supported\",\"evidence_ids\":[\"p3\"],\"reason\":\"“山阳邻笛”典以简省词语压缩怀旧背景，篇幅留给眼前小女认徽，未复述典源。\"},{\"dimension_id\":\"d4\",\"status\":\"supported\",\"evidence_ids\":[\"p3\",\"p4\"],\"reason\":\"没有展开典故故事，也没有以琴声与怀念清单替代交付书写；重心在小女认徽接琴。\"}],\"experience\":\"整体传达出修琴师对亡友遗琴的珍重与不忍，以及将未完成之琴传给初学女儿时含蓄的延续意味；用典节制。\",\"problem\":\"无\"},{\"id\":\"b8fb53cfe0200\",\"checks\":[{\"dimension_id\":\"d1\",\"status\":\"supported\",\"evidence_ids\":[\"p2\",\"p4\"],\"reason\":\"故友遗琴与亲交小女认徽构成亡友—修琴师—初学女儿之间的托付关系，交琴场景被实际书写。\"},{\"dimension_id\":\"d2\",\"status\":\"supported\",\"evidence_ids\":[\"p1\",\"p2\"],\"reason\":\"胶痕未洗、琴尚未完明确呈现琴的未完成状态，使交付带有缺口与待续意味。\"},{\"dimension_id\":\"d3\",\"status\":\"supported\",\"evidence_ids\":[\"p3\"],\"reason\":\"用“山阳邻笛”典，以简省典故压缩背景，未展开典源故事，篇幅留给眼前交付。\"},{\"dimension_id\":\"d4\",\"status\":\"supported\",\"evidence_ids\":[\"p3\",\"p4\"],\"reason\":\"没有复述典源，也没有用琴声与怀念清单代替表达；重心在小女认徽看琴的具体处境。\"}],\"experience\":\"读来有修琴师面对亡友未竟之琴的感伤，以及将琴交到初学女儿手中、让其认徽接续的克制传递感；典故只作背景点染。\",\"problem\":\"无\"}]}",
+    "usage": {
+      "prompt_tokens": 1008,
+      "completion_tokens": 856,
+      "total_tokens": 1864,
+      "prompt_tokens_details": {
+        "cached_tokens": 640
+      },
+      "prompt_cache_hit_tokens": 640,
+      "prompt_cache_miss_tokens": 368
+    },
+    "request_settings": {
+      "max_tokens": 14000,
+      "response_format": "json_object",
+      "thinking": "disabled",
+      "temperature": "service_default"
+    },
+    "provider": {
+      "id": "266491a1-5a85-4b5a-bec4-4f9e35d80c20",
+      "model": "deepseek-flash",
+      "created": 1795862448,
+      "started_utc": "2026-11-28T10:40:46.917708+00:00",
+      "base_url": "https://api.deepseek.com"
+    }
+  }
+}

@@ -1,0 +1,80 @@
+{
+  "request_sha256": "2b970e34af672c334e4529fbd1e32f4348bd6a8431b08dc75729c00c96dd45c6",
+  "request": {
+    "system": "\n用典专项须单独核对创作目标：指出正文的实际锚点及典源关系；普通的梦、风雨、铁锈不足以单独证明用典。改稿后典故关系消失，应明确记录目标未实现。构思说明不能作为正文已表达的证据。\n先只从正文判断：这些意象、动作、声音与转折共同形成了什么体验、情感、思考或感知变化？\n指出至少一处具体字句怎样推进它；若只有漂亮描写并列而无相互作用，明确指出断裂处。\n不强求明说主题、结尾点题、线性故事或尖锐情绪；不可替作者编造诗中没有的动机来证明表达成立。\n诗可直接陈述、判断、抒情或议论，不要求每个判断另有动作证明；尘封不等于不能开启。指出矛盾须引用互不相容的正文事实，不能只凭未写出验证过程。\n审查用典是否实际减少了重复说明：典故承载的背景与关系是否又在别句原样重说？\n区分重复说明与有作用的推进、复沓。指出冗余必须引用具体字句，不按字数或典故数量评分。\n同时检查眼前处境是否仍可感知，不能把省去必要联系误称语言干净，也不能替作者补造故事。\n主题相似或道理相同不足以确认用典；缺少可辨的语意联系时，应保留为借典源启发的构思，不强贴用典标签。\n区分有可感支撑的省略与词组拼合：不要仅因非日常搭配就判错，也不要替生硬词组补造多种意思后判好。\n指出生硬时须说明正文中动作、句法或语义关系何处难以成立；不以改成白话顺畅作为唯一目标。\n\n这是独立盲读：只看原题、诗与可核典源，不看作者构思、代数、父子关系或生成理由。\n逐首判断全篇实际建立了什么体验，哪些字句推进它。含蓄不等于缺陷，不代补故事。\n例如衣服未做完仍可收起，不得凭此编造矛盾；石是否有感情可作为诗的判断，不要求另有动作证明。\n对比与判断可以直接写；若认为生硬，要指出句法、对象或语义关系哪里无法成立。\n题目每个requirement的id都须核对且仅核对一次，不把构思或资料变成新增硬要求。\n证据必须是正文单行内连续的短语，不能把两行用逗号拼接为引文。\nallusion.supported指正文存在可辨的典源关系，不是见到梦、风雨、锈迹就算。\n典故可用语典或事典，不限人名；无用典则source_id为null、anchors为空、supported为false。\n律诗另填parallelism：confirmed、unconfirmed或not_applicable，说明两联的实际对应，不假称程序认证。\n每项scores为0—4整数，分数只是本次模型判断，不是客观文学质量。4为很强，2为可读但普通，0为不成立。\n返回JSON {\"reviews\":[{\"id\":\"给定id\",\"experience\":\"从正文读到的体验\",\n\"evidence\":[\"原文短语\"],\"requirements\":[{\"id\":\"给定r1等\",\"status\":\"satisfied|violated|unknown\",\n\"evidence\":\"实际引文或空\",\"reason\":\"理由\"}],\n\"allusion\":{\"source_id\":null,\"anchors\":[],\"supported\":false,\"relation\":\"典源与眼前的关系或无\",\n\"compression\":\"实际省去什么或无\",\"redundancy\":\"重复说明或无\"},\n\"scores\":{\"expression\":2,\"progression\":2,\"diction\":2,\"allusion\":2},\n\"problem\":\"最重要问题或无\",\"suggestion\":\"下一步方向或保留理由\",\n\"decision\":\"keep|revise\",\"parallelism\":\"not_applicable\"}]}。\n全量返回，每个给定id恰好一项。不能用文学评分覆盖题意和格律失败。",
+    "user": {
+      "original_prompt": "写七绝一首：雨夜整理已故朋友留下的棋子，窗外有人哼起你们从前常哼的曲调。至少一处有实际作用的用典。",
+      "genre": "qijue",
+      "requirements": {
+        "r1": "七言绝句（四句，每句七字）",
+        "r2": "写雨夜整理已故朋友留下的棋子",
+        "r3": "写窗外有人哼起你们从前常哼的曲调",
+        "r4": "至少一处用典，且该典故在诗中有实际作用"
+      },
+      "allusion_required": true,
+      "sources": {
+        "sijiu": {
+          "title": "向秀《思旧赋》",
+          "url": "https://zh.wikisource.org/zh/思舊賦",
+          "text": "经其旧庐。邻人有吹笛者，发声寥亮。追思曩昔游宴之好，感音而叹。",
+          "scope": "经过已亡友人旧居，笛声使往日交游重现；不是凡闻笛都算思旧。以“山阳”“闻笛”等语承载时仍需实际的悼友关系。",
+          "evidence_kind": "primary_text_transcription",
+          "verified_on": "2026-11-27"
+        },
+        "lanke": {
+          "title": "刘禹锡《酬乐天扬州初逢席上见赠》",
+          "url": "https://zh.wikisource.org/zh-hant/酬樂天揚州初逢席上見贈",
+          "text": "怀旧空吟闻笛赋，到乡翻似烂柯人。",
+          "scope": "归乡时的物是人非；只借诗中明确关系，不自行编造故事，不把钥匙当作斧柄。",
+          "evidence_kind": "primary_text_transcription",
+          "verified_on": "2026-11-27"
+        }
+      },
+      "poems": [
+        {
+          "id": "cff5aed5804a3",
+          "poem": {
+            "title": "雨夜理亡友遗棋",
+            "lines": [
+              "孤枰夜雨湿遗棋，",
+              "欲补残棋少故知。",
+              "隔雨邻家歌旧曲，",
+              "山阳一笛为谁悲。"
+            ]
+          }
+        }
+      ]
+    },
+    "settings": {
+      "thinking": "disabled",
+      "max_tokens": 14000
+    },
+    "model": "deepseek-reasoner"
+  },
+  "response": {
+    "content": "{\"reviews\": [{\"id\": \"cff5aed5804a3\", \"experience\": \"雨夜整理亡友遗棋，想续棋局却已无人对弈；隔雨听见邻家唱起旧曲，笛声般的曲调勾起山阳闻笛之悲。全篇由眼前物到心中缺，再由窗外声引向悼亡典故，情绪层层推进。\", \"evidence_ids\": [\"p1\", \"p2\", \"p3\", \"p4\"], \"central_relation\": {\"status\": \"clear\", \"reading\": \"诗人在雨夜面对亡友遗留的棋盘棋子，因缺故知而无法补全棋局；邻家旧曲传入，触发对亡友的追思。\", \"evidence_ids\": [\"p1\", \"p2\", \"p3\", \"p4\"], \"reason\": \"首句点明孤枰、夜雨、遗棋；次句‘少故知’确指亡友；三句‘邻家歌旧曲’是窗外人哼曲；四句用山阳笛典收束悲情，人物、动作、时间关系连贯。\", \"evidence\": [\"孤枰夜雨湿遗棋，\", \"欲补残棋少故知。\", \"隔雨邻家歌旧曲，\", \"山阳一笛为谁悲。\"]}, \"requirements\": [{\"id\": \"r1\", \"status\": \"satisfied\", \"evidence_id\": null, \"reason\": \"四句，每句七字，符合七言绝句。\", \"evidence\": \"\"}, {\"id\": \"r2\", \"status\": \"satisfied\", \"evidence_id\": \"p1\", \"reason\": \"‘孤枰夜雨湿遗棋’直接写雨夜整理亡友留下的棋子。\", \"evidence\": \"孤枰夜雨湿遗棋，\"}, {\"id\": \"r3\", \"status\": \"satisfied\", \"evidence_id\": \"p3\", \"reason\": \"‘隔雨邻家歌旧曲’写窗外有人哼起旧曲。\", \"evidence\": \"隔雨邻家歌旧曲，\"}, {\"id\": \"r4\", \"status\": \"satisfied\", \"evidence_id\": \"p4\", \"reason\": \"‘山阳一笛’用向秀《思旧赋》闻笛思旧典，与悼亡友、闻旧曲的实际情境相合，有收束全诗的作用。\", \"evidence\": \"山阳一笛为谁悲。\"}], \"allusion\": {\"source_id\": \"sijiu\", \"anchor_ids\": [\"p4\"], \"supported\": true, \"integration\": \"natural\", \"source_quote\": \"邻人有吹笛者，发声寥亮。追思曩昔游宴之好，感音而叹。\", \"relation\": \"向秀经亡友旧居闻笛而追思往昔交游；此诗闻邻家旧曲而悲亡友，‘山阳一笛’正落在悼友与闻音的关系上。\", \"compression\": \"省去向秀过旧庐、作赋的具体本事，只以‘山阳一笛’点出闻笛思旧之意。\", \"redundancy\": \"前句‘隔雨邻家歌旧曲’已写闻曲，末句用典再次点明‘笛’与‘悲’，略有重复说明之嫌，但典故同时收束全诗，尚未完全冗余。\", \"anchors\": [\"山阳一笛为谁悲。\"]}, \"scores\": {\"expression\": 3, \"progression\": 3, \"diction\": 3, \"allusion\": 3}, \"problem\": \"末句‘山阳一笛为谁悲’与第三句‘隔雨邻家歌旧曲’在‘闻曲’上稍显重复，且‘为谁悲’的指向略直。\", \"suggestion\": \"可保留整体结构；若求更紧凑，可让末句的典故关系与第三句的旧曲形成递进而非重复点明。\", \"decision\": \"keep\", \"parallelism\": \"not_applicable\", \"evidence\": [\"孤枰夜雨湿遗棋，\", \"欲补残棋少故知。\", \"隔雨邻家歌旧曲，\", \"山阳一笛为谁悲。\"]}]}",
+    "usage": {
+      "prompt_tokens": 2570,
+      "completion_tokens": 713,
+      "total_tokens": 3283,
+      "prompt_tokens_details": {
+        "cached_tokens": 1920
+      },
+      "prompt_cache_hit_tokens": 1920,
+      "prompt_cache_miss_tokens": 650
+    },
+    "request_settings": {
+      "max_tokens": 14000,
+      "response_format": "json_object",
+      "thinking": "disabled",
+      "temperature": "service_default"
+    },
+    "provider": {
+      "id": "2e353717-a307-48f9-b9c1-19a95f44ce93",
+      "model": "deepseek-flash",
+      "created": 1795850449,
+      "started_utc": "2026-11-28T07:20:48.254375+00:00",
+      "base_url": "https://api.deepseek.com"
+    }
+  }
+}

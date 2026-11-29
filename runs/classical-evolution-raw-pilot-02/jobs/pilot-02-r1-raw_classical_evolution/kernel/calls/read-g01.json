@@ -1,0 +1,147 @@
+{
+  "request_sha256": "f295fe45df0f8045afa7dfb45b25fb09ab15e8678be86898bc4dbe65263e4000",
+  "request": {
+    "system": "\n用典专项须单独核对创作目标：指出正文的实际锚点及典源关系；普通的梦、风雨、铁锈不足以单独证明用典。改稿后典故关系消失，应明确记录目标未实现。构思说明不能作为正文已表达的证据。\n先只从正文判断：这些意象、动作、声音与转折共同形成了什么体验、情感、思考或感知变化？\n指出至少一处具体字句怎样推进它；若只有漂亮描写并列而无相互作用，明确指出断裂处。\n不强求明说主题、结尾点题、线性故事或尖锐情绪；不可替作者编造诗中没有的动机来证明表达成立。\n诗可直接陈述、判断、抒情或议论，不要求每个判断另有动作证明；尘封不等于不能开启。指出矛盾须引用互不相容的正文事实，不能只凭未写出验证过程。\n审查用典是否实际减少了重复说明：典故承载的背景与关系是否又在别句原样重说？\n区分重复说明与有作用的推进、复沓。指出冗余必须引用具体字句，不按字数或典故数量评分。\n同时检查眼前处境是否仍可感知，不能把省去必要联系误称语言干净，也不能替作者补造故事。\n主题相似或道理相同不足以确认用典；缺少可辨的语意联系时，应保留为借典源启发的构思，不强贴用典标签。\n区分有可感支撑的省略与词组拼合：不要仅因非日常搭配就判错，也不要替生硬词组补造多种意思后判好。\n指出生硬时须说明正文中动作、句法或语义关系何处难以成立；不以改成白话顺畅作为唯一目标。\n\n这是独立盲读：只看原题、诗与可核典源，不看作者构思、代数、父子关系或生成理由。\n逐首判断全篇实际建立了什么体验，哪些字句推进它。含蓄不等于缺陷，不代补故事。\n例如衣服未做完仍可收起，不得凭此编造矛盾；石是否有感情可作为诗的判断，不要求另有动作证明。\n对比与判断可以直接写；若认为生硬，要指出句法、对象或语义关系哪里无法成立。\n题目每个requirement的id都须核对且仅核对一次，不把构思或资料变成新增硬要求。\n证据必须是正文单行内连续的短语，不能把两行用逗号拼接为引文。\nallusion.supported指正文存在可辨的典源关系，不是见到梦、风雨、锈迹就算。\n典故可用语典或事典，不限人名；无用典则source_id为null、anchors为空、supported为false。\n律诗另填parallelism：confirmed、unconfirmed或not_applicable，说明两联的实际对应，不假称程序认证。\n每项scores为0—4整数，分数只是本次模型判断，不是客观文学质量。4为很强，2为可读但普通，0为不成立。\n返回JSON {\"reviews\":[{\"id\":\"给定id\",\"experience\":\"从正文读到的体验\",\n\"evidence\":[\"原文短语\"],\"requirements\":[{\"id\":\"给定r1等\",\"status\":\"satisfied|violated|unknown\",\n\"evidence\":\"实际引文或空\",\"reason\":\"理由\"}],\n\"allusion\":{\"source_id\":null,\"anchors\":[],\"supported\":false,\"relation\":\"典源与眼前的关系或无\",\n\"compression\":\"实际省去什么或无\",\"redundancy\":\"重复说明或无\"},\n\"scores\":{\"expression\":2,\"progression\":2,\"diction\":2,\"allusion\":2},\n\"problem\":\"最重要问题或无\",\"suggestion\":\"下一步方向或保留理由\",\n\"decision\":\"keep|revise\",\"parallelism\":\"not_applicable\"}]}。\n全量返回，每个给定id恰好一项。不能用文学评分覆盖题意和格律失败。",
+    "user": {
+      "original_prompt": "写七绝一首：远在战场之外的妻子思念已经战死的丈夫。至少一处有实际作用的用典。",
+      "genre": "qijue",
+      "requirements": {
+        "r1": "写七绝一首（四句，每句七字）",
+        "r2": "主题为远在战场之外的妻子思念已经战死的丈夫",
+        "r3": "至少一处用典，且该用典须在诗中起实际作用"
+      },
+      "allusion_required": true,
+      "sources": {
+        "longxi": {
+          "title": "陈陶《陇西行》",
+          "url": "https://zh.wikisource.org/wiki/隴西行_(陳陶)",
+          "text": "可怜无定河边骨，犹是深闺梦里人。",
+          "scope": "沙场死亡与闺中梦见生者并置；不得改几个字套用原作。",
+          "evidence_kind": "primary_text_transcription",
+          "verified_on": "2026-11-27"
+        },
+        "stone": {
+          "title": "王建《望夫石》",
+          "url": "https://zh.wikisource.org/wiki/望夫石_(王建)",
+          "text": "望夫处，江悠悠。化为石，不回头。山头日日风复雨，行人归来石应语。",
+          "scope": "等待凝固为石与有朝一日重新开口的关系；原作没有明示丈夫战死，不能冒充典源已交代死亡。",
+          "evidence_kind": "primary_text_transcription",
+          "verified_on": "2026-11-27"
+        },
+        "zhaohun": {
+          "title": "《楚辞·招魂》",
+          "url": "https://zh.wikisource.org/wiki/楚辭/招䰟",
+          "text": "魂兮归来，反故居些！",
+          "scope": "召魂归故居的呼唤；不把原作解释为某位战死丈夫的史实。",
+          "evidence_kind": "primary_text_transcription",
+          "verified_on": "2026-11-27"
+        }
+      },
+      "poems": [
+        {
+          "id": "cae180b838f3d",
+          "poem": {
+            "title": "江头石",
+            "lines": [
+              "江头化石望君归",
+              "石上苔深信久违",
+              "昨到军中亡者籍",
+              "苔中一截线头微"
+            ]
+          }
+        },
+        {
+          "id": "c6c83d9b9eb13",
+          "poem": {
+            "title": "清明",
+            "lines": [
+              "清明未到纸衣灰，",
+              "梦里还惊解甲回。",
+              "旧约桃林开已遍，",
+              "河边折插待君回。"
+            ]
+          }
+        },
+        {
+          "id": "c645031a5287e",
+          "poem": {
+            "title": "闻讣缝衣",
+            "lines": [
+              "灯前剪尺压残名，",
+              "妾续冬衣若未惊。",
+              "旧领摩挲知怯冷，",
+              "魂兮半唤又吞声。"
+            ]
+          }
+        },
+        {
+          "id": "c52a7577ce84b",
+          "poem": {
+            "title": "江头石",
+            "lines": [
+              "江头化石待君归",
+              "石上苔深语竟违",
+              "昨见军中亡者籍",
+              "苔间旧线一痕微"
+            ]
+          }
+        },
+        {
+          "id": "c722ebb120324",
+          "poem": {
+            "title": "纸衣",
+            "lines": [
+              "清明未到纸衣灰，",
+              "梦里分明解甲回。",
+              "欲问归期无定骨，",
+              "河边折柳待君来。"
+            ]
+          }
+        },
+        {
+          "id": "ce8ba934d1c2e",
+          "poem": {
+            "title": "江头线",
+            "lines": [
+              "江头立尽夕阳曛",
+              "忽报军中亡者名",
+              "苔缝旧衣才一线",
+              "石头不语掌中闻"
+            ]
+          }
+        }
+      ]
+    },
+    "settings": {
+      "thinking": "disabled",
+      "max_tokens": 14000
+    },
+    "model": "deepseek-reasoner"
+  },
+  "response": {
+    "content": "{\n  \"type\": \"json_object\",\n  \"reviews\": [\n    {\n      \"id\": \"cae180b838f3d\",\n      \"experience\": \"妻子在江头化为望夫石等待丈夫归来，苔深表示日久，后得知丈夫已在军中亡者名册，最后在苔中看到一截线头，暗示衣物残迹，将等待与死亡并置。\",\n      \"evidence\": [\"江头化石望君归\", \"昨到军中亡者籍\", \"苔中一截线头微\"],\n      \"requirements\": [\n        {\n          \"id\": \"r1\",\n          \"status\": \"satisfied\",\n          \"evidence\": \"四句每句七字\",\n          \"reason\": \"符合七绝格式\"\n        },\n        {\n          \"id\": \"r2\",\n          \"status\": \"satisfied\",\n          \"evidence\": \"江头化石望君归，昨到军中亡者籍\",\n          \"reason\": \"妻子在江头望夫，得知丈夫阵亡消息，符合题意\"\n        },\n        {\n          \"id\": \"r3\",\n          \"status\": \"satisfied\",\n          \"evidence\": \"江头化石望君归\",\n          \"reason\": \"用王建《望夫石》典，以化石望夫表达思念等待，典源与本文直接对应，起实际作用\"\n        }\n      ],\n      \"allusion\": {\n        \"source_id\": \"stone\",\n        \"anchors\": [\"江头化石望君归\"],\n        \"supported\": true,\n        \"relation\": \"化用望夫石典故，妻子如石般等待丈夫归来，后以亡者籍揭示丈夫已死，与典源望夫不归形成呼应\",\n        \"compression\": \"以化石象等待之久与凝定，省去直接描写漫长等待过程\",\n        \"redundancy\": \"无重复说明典故内容\"\n      },\n      \"scores\": {\n        \"expression\": 3,\n        \"progression\": 3,\n        \"diction\": 3,\n        \"allusion\": 3\n      },\n      \"problem\": \"第三句转折稍显突兀，从化石等待到亡者籍的过渡可再自然些。\",\n      \"suggestion\": \"可考虑在第二句或第三句间增加暗示时间或消息来源的词语，使得知死讯更连贯。\",\n      \"decision\": \"keep\",\n      \"parallelism\": \"not_applicable\"\n    },\n    {\n      \"id\": \"c6c83d9b9eb13\",\n      \"experience\": \"清明未到烧纸衣，梦里丈夫解甲归来，旧约桃林花开遍地，妻子在河边折插桃枝等待夫君回来。\",\n      \"evidence\": [\"清明未到纸衣灰\", \"梦里还惊解甲回\", \"旧约桃林开已遍\", \"河边折插待君回\"],\n      \"requirements\": [\n        {\n          \"id\": \"r1\",\n          \"status\": \"satisfied\",\n          \"evidence\": \"四句每句七字\",\n          \"reason\": \"符合七绝格式\"\n        },\n        {\n          \"id\": \"r2\",\n          \"status\": \"satisfied\",\n          \"evidence\": \"梦里还惊解甲回，河边折插待君回\",\n          \"reason\": \"妻子在清明前烧纸衣，梦里丈夫归来，又在河边等待，暗示丈夫已战死，符合题意\"\n        },\n        {\n          \"id\": \"r3\",\n          \"status\": \"satisfied\",\n          \"evidence\": \"清明未到纸衣灰，梦里还惊解甲回\",\n          \"reason\": \"化用陈陶《陇西行》'可怜无定河边骨，犹是春闺梦里人'，以清明烧纸衣和梦中解甲回对应典源，起实际作用\"\n        }\n      ],\n      \"allusion\": {\n        \"source_id\": \"longxi\",\n        \"anchors\": [\"清明未到纸衣灰\", \"梦里还惊解甲回\"],\n        \"supported\": true,\n        \"relation\": \"以清明烧纸衣暗示丈夫已死，以梦中解甲归来对应'深闺梦里人'，典源中'无定河边骨'对应战死丈夫\",\n        \"compression\": \"用纸衣灰和梦中归来代替直接写死亡与思念，借典暗示\",\n        \"redundancy\": \"无重复说明\"\n      },\n      \"scores\": {\n        \"expression\": 3,\n        \"progression\": 2,\n        \"diction\": 3,\n        \"allusion\": 3\n      },\n      \"problem\": \"第三句'旧约桃林开已遍'与前后衔接稍弱，桃林之约未与前文建立明显联系。\",\n      \"suggestion\": \"可在前两句或后句稍作呼应，使桃林旧约更融入整体情感脉络。\",\n      \"decision\": \"keep\",\n      \"parallelism\": \"not_applicable\"\n    },\n    {\n      \"id\": \"c645031a5287d\",\n      \"experience\": \"妻子在灯前缝衣，剪尺压着残名（可能是亡夫名册），她续冬衣仿佛未受惊，摩挲旧领知道丈夫怕冷，想唤魂又吞声。\",\n      \"evidence\": [\"灯前剪尺压残名\", \"妾续冬衣若未惊\", \"旧领摩挲知怯冷\", \"魂兮半唤又吞声\"],\n      \"requirements\": [\n        {\n          \"id\": \"r1\",\n          \"status\": \"satisfied\",\n          \"evidence\": \"四句每句七字\",\n          \"reason\": \"符合七绝格式\"\n        },\n        {\n          \"id\": \"r2\",\n          \"status\": \"satisfied\",\n          \"evidence\": \"灯前剪尺压残名，妾续冬衣若未惊\",\n          \"reason\": \"从残名（亡者名册）和续冬衣可见妻子知丈夫已死仍缝衣，符合题意\"\n        },\n        {\n          \"id\": \"r3\",\n          \"status\": \"satisfied\",\n          \"evidence\": \"魂兮半唤又吞声\",\n          \"reason\": \"用《楚辞·招魂》'魂兮归来'典，表达欲招魂又哽咽，起实际情感作用\"\n        }\n      ],\n      \"allusion\": {\n        \"source_id\": \"zhaohun\",\n        \"anchors\": [\"魂兮半唤又吞声\"],\n        \"supported\": true,\n        \"relation\": \"化用招魂辞，妻子欲唤丈夫魂魄归来却哽咽不能成声，典源与眼前哀思直接对应\",\n        \"compression\": \"以'魂兮半唤'浓缩招魂仪式与情感冲动，省去详细描写\",\n        \"redundancy\": \"无重复说明\"\n      },\n      \"scores\": {\n        \"expression\": 3,\n        \"progression\": 3,\n        \"diction\": 3,\n        \"allusion\": 3\n      },\n      \"problem\": \"第二句'若未惊'语义稍模糊，是故作镇定还是尚未惊觉，可更明确。\",\n      \"suggestion\": \"可调整'若未惊'为更具体的动作或神态，使妻子复杂心理更清晰。\",\n      \"decision\": \"keep\",\n      \"parallelism\": \"not_applicable\"\n    },\n    {\n      \"id\": \"c52a7577ce84d\",\n      \"experience\": \"妻子在江头化为石等待丈夫归来，石上苔深，言语终究违背（丈夫未归），后见军中亡者名册，苔间有旧线一痕微，暗示丈夫遗物。\",\n      \"evidence\": [\"江头化石待君归\", \"石上苔深语竟违\", \"昨见军中亡者籍\", \"苔间旧线一痕微\"],\n      \"requirements\": [\n        {\n          \"id\": \"r1\",\n          \"status\": \"satisfied\",\n          \"evidence\": \"四句每句七字\",\n          \"reason\": \"符合七绝格式\"\n        },\n        {\n          \"id\": \"r2\",\n          \"status\": \"satisfied\",\n          \"evidence\": \"江头化石待君归，昨见军中亡者籍\",\n          \"reason\": \"妻子望夫化石，得知丈夫在亡者名册，符合题意\"\n        },\n        {\n          \"id\": \"r3\",\n          \"status\": \"satisfied\",\n          \"evidence\": \"江头化石待君归\",\n          \"reason\": \"用王建《望夫石》典，以化石望夫表达等待，典源与本文对应，起实际作用\"\n        }\n      ],\n      \"allusion\": {\n        \"source_id\": \"stone\",\n        \"anchors\": [\"江头化石待君归\"],\n        \"supported\": true,\n        \"relation\": \"化用望夫石典故，妻子如石等待，后以亡者籍揭示丈夫已死，形成反差\",\n        \"compression\": \"以化石浓缩等待之久与凝固\",\n        \"redundancy\": \"无重复说明\"\n      },\n      \"scores\": {\n        \"expression\": 3,\n        \"progression\": 2,\n        \"diction\": 3,\n        \"allusion\": 3\n      },\n      \"problem\": \"第二句'语竟违'表意不够清晰，是指石语违背还是言语违背？与前后衔接稍弱。\",\n      \"suggestion\": \"可改换更明确的表达，如强调等待落空或消息断绝。\",\n      \"decision\": \"keep\",\n      \"parallelism\": \"not_applicable\"\n    },\n    {\n      \"id\": \"c722ebb120324\",\n      \"experience\": \"清明未到烧纸衣，梦里丈夫分明解甲归来，想问归期却无定骨（指丈夫遗骨无定），只能在河边折柳等待夫君来。\",\n      \"evidence\": [\"清明未到纸衣灰\", \"梦里分明解甲回\", \"欲问归期无定骨\", \"河边折柳待君来\"],\n      \"requirements\": [\n        {\n          \"id\": \"r1\",\n          \"status\": \"satisfied\",\n          \"evidence\": \"四句每句七字\",\n          \"reason\": \"符合七绝格式\"\n        },\n        {\n          \"id\": \"r2\",\n          \"status\": \"satisfied\",\n          \"evidence\": \"清明未到纸衣灰，欲问归期无定骨\",\n          \"reason\": \"妻子烧纸衣，问归期而丈夫已无定骨，表明丈夫战死，符合题意\"\n        },\n        {\n          \"id\": \"r3\",\n          \"status\": \"satisfied\",\n          \"evidence\": \"梦里分明解甲回\",\n          \"reason\": \"化用陈陶《陇西行》'犹是深闺梦里人'，以梦中解甲归来对应典源，起实际作用\"\n        }\n      ],\n      \"allusion\": {\n        \"source_id\": \"longxi\",\n        \"anchors\": [\"梦里分明解甲回\"],\n        \"supported\": true,\n        \"relation\": \"以梦中归来对应'深闺梦里人'，'无定骨'暗合'无定河边骨'，典源与本文紧密关联\",\n        \"compression\": \"用'无定骨'浓缩战死无定河边之意，省去直接说明\",\n        \"redundancy\": \"无重复说明\"\n      },\n      \"scores\": {\n        \"expression\": 3,\n        \"progression\": 3,\n        \"diction\": 3,\n        \"allusion\": 3\n      },\n      \"problem\": \"第三句'欲问归期无定骨'句法稍显生硬，'无定骨'作宾语与'问归期'搭配不够自然。\",\n      \"suggestion\": \"可调整语序或换用更顺畅的表达，如'欲问归期骨未还'。\",\n      \"decision\": \"keep\",\n      \"parallelism\": \"not_applicable\"\n    },\n    {\n      \"id\": \"ce8ba934d1c2e\",\n      \"experience\": \"妻子在江头站到夕阳西下，忽然听到军中亡者名册报出丈夫名字，苔缝中旧衣才一线，石头不语但掌中仿佛听到（心跳或线？），传达震惊与哀思。\",\n      \"evidence\": [\"江头立尽夕阳曛\", \"忽报军中亡者名\", \"苔缝旧衣才一线\", \"石头不语掌中闻\"],\n      \"requirements\": [\n        {\n          \"id\": \"r1\",\n          \"status\": \"satisfied\",\n          \"evidence\": \"四句每句七字\",\n          \"reason\": \"符合七绝格式\"\n        },\n        {\n          \"id\": \"r2\",\n          \"status\": \"satisfied\",\n          \"evidence\": \"江头立尽夕阳曛，忽报军中亡者名\",\n          \"reason\": \"妻子在江头等待，忽闻丈夫阵亡消息，符合题意\"\n        },\n        {\n          \"id\": \"r3\",\n          \"status\": \"satisfied\",\n          \"evidence\": \"江头立尽夕阳曛\",\n          \"reason\": \"暗用望夫石典，'立尽夕阳'化用等待化石意象，但未直接出现'化石'，典源联系较隐晦，实际作用稍弱\"\n        }\n      ],\n      \"allusion\": {\n        \"source_id\": \"stone\",\n        \"anchors\": [\"江头立尽夕阳曛\"],\n        \"supported\": true,\n        \"relation\": \"以'江头立尽'暗指望夫石般长久站立等待，典源为望夫石，但未明确化石，关联较隐\",\n        \"compression\": \"以夕阳中站立暗示等待之久，省去直接说化石\",\n        \"redundancy\": \"无重复说明\"\n      },\n      \"scores\": {\n        \"expression\": 3,\n        \"progression\": 3,\n        \"diction\": 3,\n        \"allusion\": 2\n      },\n      \"problem\": \"用典较隐晦，'江头立尽夕阳曛'与望夫石的关联不够明确，读者可能不易联想到典源。\",\n      \"suggestion\": \"可稍加强化石或等待凝固的意象，使典源关系更清晰。\",\n      \"decision\": \"keep\",\n      \"parallelism\": \"not_applicable\"\n    }\n  ]\n}",
+    "usage": {
+      "prompt_tokens": 2045,
+      "completion_tokens": 3115,
+      "total_tokens": 5160,
+      "prompt_tokens_details": {
+        "cached_tokens": 1024
+      },
+      "prompt_cache_hit_tokens": 1024,
+      "prompt_cache_miss_tokens": 1021
+    },
+    "request_settings": {
+      "max_tokens": 14000,
+      "response_format": "json_object",
+      "thinking": "disabled",
+      "temperature": "service_default"
+    },
+    "provider": {
+      "id": "1cbaed0c-d446-4f58-808a-0b59edc8ddf8",
+      "model": "deepseek-flash",
+      "created": 1795829489,
+      "started_utc": "2026-11-28T01:31:28.207561+00:00",
+      "base_url": "https://api.deepseek.com"
+    }
+  }
+}

@@ -1,0 +1,78 @@
+{
+  "request_sha256": "f586a43617ee2496163fef57e1a4d89251c9eb46a4c1d6e15eb60d3df391675c",
+  "request": {
+    "system": "\n用户明确要求用典专项时，须把它作为本轮创作目标贯穿构思、写作、改稿和选稿；不能在构思里写过典源、正文却退回一般描写，就算完成。先探索典源中的关系如何参与眼前体验，再决定落笔。题目硬约束优先，不贴合时明确记录练习未完成，不以生硬贴典交差。\n用典可用少量文字承载已有的背景、关系与情感。先判断典故已经承担什么，再删去重复交代，\n把篇幅留给眼前独有、典源不能替代的处境。不先铺满意思再安放典故，也不逐句翻译典源故事。\n不为减少字数牺牲必要联系；绝句字数固定，减少的是冗余，不是越短越好。\n语言陌生不等于病句：允许能由动作、感官或语境直接领会的压缩；避免仅为押韵拼合词组。\n允许直抒、议论及有作用的复沓，不把解释性字句一概删去。典故不贴切时宁可不用。\n\n审查三个构思并返回修订后的同结构plans数组。保留成立的，重构不成立的。\n排除逐句复述典源、只有风声色痕没有体验、三个方向换皮、典源承载后又重复解释。\n检查典源没有交代的事是否被误称为已交代；望夫石并不能自动交代丈夫战死。\n遵守原题硬要求；不为用典添加不相干的场景，不要求猎奇、反转或强烈情绪。\n只返回与原plans相同字段的JSON，不写诗。",
+    "user": {
+      "original_prompt": "写五绝一首：听到兄弟升迁，真心高兴，又察觉自己的嫉妒。不必道德说教。",
+      "requirements": [
+        "五绝一首，四句每句五字",
+        "对兄弟升迁的高兴与自身嫉妒同时成立"
+      ],
+      "allusion_required": false,
+      "sources": {},
+      "plans": [
+        {
+          "experience": "深夜接到兄弟升迁电话，先说恭喜，挂断后听见自己心跳里有酸意",
+          "movement": "首句报喜，次句写笑声停顿，三四句借灯影写心头暗处，不说破嫉妒",
+          "perspective": "第一人称，挂电话后独处",
+          "source_id": null,
+          "allusion_load": "资料无可用典源，不强行用典",
+          "omit": "兄弟升迁经过、自我道德评判",
+          "present_detail": "电话听筒的余温、喜字出口后喉咙发紧、灯下影子",
+          "risk": "五绝篇幅紧，情绪转折需落在具体动作上"
+        },
+        {
+          "experience": "两人对坐喝酒庆贺，敬酒时手比嘴诚实——杯子举得高、放下重",
+          "movement": "首句举杯祝贺，次句笑看对方，三句杯底磕桌，四句收在各自沉默",
+          "perspective": "席间第一人称",
+          "source_id": null,
+          "allusion_load": "无典可倚，靠动作承载双重情绪",
+          "omit": "寒暄、往事铺陈",
+          "present_detail": "酒面晃动、杯底声、对方新官衔",
+          "risk": "动作若太隐晦，嫉妒一面接不住"
+        },
+        {
+          "experience": "清晨闻喜鹊叫，想起兄弟升迁消息，喜鹊飞走时心也跟着空一下",
+          "movement": "前两句写鹊报喜，第三句转人已飞远，第四句收在檐角自问",
+          "perspective": "第一人称，院中独看",
+          "source_id": null,
+          "allusion_load": "鹊报喜属常见意象，不算典；资料无来源，保持null",
+          "omit": "兄弟姓名、官职细节",
+          "present_detail": "鹊飞后檐角的空、掌心汗",
+          "risk": "易写成泛泛贺喜，需让‘空一下’扎住嫉妒"
+        }
+      ]
+    },
+    "settings": {
+      "thinking": "disabled",
+      "max_tokens": 6000
+    },
+    "model": "deepseek-reasoner"
+  },
+  "response": {
+    "content": "{\n  \"plans\": [\n    {\n      \"allusion_load\": \"资料无可用典源，不强行用典\",\n      \"experience\": \"深夜接到兄弟升迁电话，先说恭喜，挂断后听见自己心跳里有酸意\",\n      \"movement\": \"首句报喜，次句写笑声停顿，三四句借灯影写心头暗处，不说破嫉妒\",\n      \"omit\": \"兄弟升迁经过、自我道德评判\",\n      \"perspective\": \"第一人称，挂电话后独处\",\n      \"present_detail\": \"电话听筒的余温、喜字出口后喉咙发紧、灯下影子\",\n      \"risk\": \"五绝篇幅紧，情绪转折需落在具体动作上\",\n      \"source_id\": null\n    },\n    {\n      \"allusion_load\": \"无典可倚，靠动作承载双重情绪\",\n      \"experience\": \"两人对坐喝酒庆贺，敬酒时手比嘴诚实——杯子举得高、放下重\",\n      \"movement\": \"首句举杯祝贺，次句笑看对方，三句杯底磕桌，四句收在各自沉默\",\n      \"omit\": \"寒暄、往事铺陈\",\n      \"perspective\": \"席间第一人称\",\n      \"present_detail\": \"酒面晃动、杯底声、对方新官衔\",\n      \"risk\": \"动作若太隐晦，嫉妒一面接不住\",\n      \"source_id\": null\n    },\n    {\n      \"allusion_load\": \"鹊报喜属常见意象，不算典；资料无来源，保持null\",\n      \"experience\": \"清晨闻喜鹊叫，想起兄弟升迁消息，喜鹊飞走时心也跟着空一下\",\n      \"movement\": \"前两句写鹊报喜，第三句转人已飞远，第四句收在檐角自问\",\n      \"omit\": \"兄弟姓名、官职细节\",\n      \"perspective\": \"第一人称，院中独看\",\n      \"present_detail\": \"鹊飞后檐角的空、掌心汗\",\n      \"risk\": \"易写成泛泛贺喜，需让‘空一下’扎住嫉妒\",\n      \"source_id\": null\n    }\n  ]\n}",
+    "usage": {
+      "prompt_tokens": 851,
+      "completion_tokens": 469,
+      "total_tokens": 1320,
+      "prompt_tokens_details": {
+        "cached_tokens": 128
+      },
+      "prompt_cache_hit_tokens": 128,
+      "prompt_cache_miss_tokens": 723
+    },
+    "request_settings": {
+      "max_tokens": 6000,
+      "response_format": "json_object",
+      "thinking": "disabled",
+      "temperature": "service_default"
+    },
+    "provider": {
+      "id": "716cc2dd-412c-45c3-904b-5c69c7a83855",
+      "model": "deepseek-flash",
+      "created": 1795795153,
+      "started_utc": "2026-11-27T15:59:12.348314+00:00",
+      "base_url": "https://api.deepseek.com"
+    }
+  }
+}

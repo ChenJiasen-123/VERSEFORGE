@@ -1,0 +1,222 @@
+{
+  "request_sha256": "07cacde2a3248e735142d5ff53f35c47aa3a732ffa60652fe471d8b05f10e2a3",
+  "request": {
+    "system": "\n表达审读须区分“复述发生了什么”和“读出了怎样的体验、关系或判断”。古雅词汇、合题、物象数量本身不加表达分。\nexpression：0=关系无法成立；1=大部分只将题面换成古语或堆叠景物，局部可取；2=正文建立可感的关系，多数句子共同起作用；3=表达集中准确，有自己的发现；4=关系与语言高度完成。\nprogression看各句使经验如何变化、深入、受阻或回应，不把换地点、加景物本身当作推进。朴素喜悦、平稳展开、直抒和必要复沓都可能有效，不强制反转、冲突、故事或金句。\ndiction看实际句法和语意搭配，压缩可以含蓄，但不能替生硬短语补造事件。指出具体原文的对象或语义问题；不要只说“略直、可更含蓄”，也不为解释清楚而要求改成白话。\n给experience、problem和suggestion填写上述实际阅读，而不是复述作者可能想写什么；评分可以低，不能为保证出稿把明显未成立处评过门槛。\n\n解释原题时区分限制范围和逐项覆盖：“只能写其形、声、用、痕”规定允许的描写范围，不等于四项必须全部出现；原题明说逐项须有时才逐项核对。\n原题给定的人物关系也是阅读语境，不要求诗中复述身份标签；结合实际动作、称谓、语意与给定典源判断有无支持，不把“没有逐字说出身份”等同于违题。正文若与题定关系矛盾或没有支持，则如实指出。\n对面落笔、移情可以不用典源，不能因为没有典源就否定这些表达路径。用典仍只认给定已核材料及正文实际建立的对应，不自行补造出处。\n\n用典专项须单独核对创作目标：指出正文的实际锚点及典源关系；普通的梦、风雨、铁锈不足以单独证明用典。改稿后典故关系消失，应明确记录目标未实现。构思说明不能作为正文已表达的证据。\n先只从正文判断：这些意象、动作、声音与转折共同形成了什么体验、情感、思考或感知变化？\n指出至少一处具体字句怎样推进它；若只有漂亮描写并列而无相互作用，明确指出断裂处。\n不强求明说主题、结尾点题、线性故事或尖锐情绪；不可替作者编造诗中没有的动机来证明表达成立。\n诗可直接陈述、判断、抒情或议论，不要求每个判断另有动作证明；尘封不等于不能开启。指出矛盾须引用互不相容的正文事实，不能只凭未写出验证过程。\n审查用典是否实际减少了重复说明：典故承载的背景与关系是否又在别句原样重说？\n区分重复说明与有作用的推进、复沓。指出冗余必须引用具体字句，不按字数或典故数量评分。\n同时检查眼前处境是否仍可感知，不能把省去必要联系误称语言干净，也不能替作者补造故事。\n主题相似或道理相同不足以确认用典；缺少可辨的语意联系时，应保留为借典源启发的构思，不强贴用典标签。\n区分有可感支撑的省略与词组拼合：不要仅因非日常搭配就判错，也不要替生硬词组补造多种意思后判好。\n指出生硬时须说明正文中动作、句法或语义关系何处难以成立；不以改成白话顺畅作为唯一目标。\n\n这是独立盲读：只看原题、诗与可核典源，不看作者构思、代数、父子关系或生成理由。\n逐首判断全篇实际建立了什么体验，哪些字句推进它。含蓄不等于缺陷，不代补故事。\n例如衣服未做完仍可收起，不得凭此编造矛盾；石是否有感情可作为诗的判断，不要求另有动作证明。\n对比与判断可以直接写；若认为生硬，要指出句法、对象或语义关系哪里无法成立。\n题目每个requirement的id都须核对且仅核对一次，不把构思或资料变成新增硬要求。\n证据必须是正文单行内连续的短语，不能把两行用逗号拼接为引文。\nallusion.supported指正文存在可辨的典源关系，不是见到梦、风雨、锈迹就算。\n典故可用语典或事典，不限人名；无用典则source_id为null、anchors为空、supported为false。\n律诗另填parallelism：confirmed、unconfirmed或not_applicable，说明两联的实际对应，不假称程序认证。\n每项scores为0—4整数，分数只是本次模型判断，不是客观文学质量。4为很强，2为可读但普通，0为不成立。\n返回JSON {\"reviews\":[{\"id\":\"给定id\",\"experience\":\"从正文读到的体验\",\n\"evidence\":[\"原文短语\"],\"requirements\":[{\"id\":\"给定r1等\",\"status\":\"satisfied|violated|unknown\",\n\"evidence\":\"实际引文或空\",\"reason\":\"理由\"}],\n\"allusion\":{\"source_id\":null,\"anchors\":[],\"supported\":false,\"relation\":\"典源与眼前的关系或无\",\n\"compression\":\"实际省去什么或无\",\"redundancy\":\"重复说明或无\"},\n\"scores\":{\"expression\":2,\"progression\":2,\"diction\":2,\"allusion\":2},\n\"problem\":\"最重要问题或无\",\"suggestion\":\"下一步方向或保留理由\",\n\"decision\":\"keep|revise\",\"parallelism\":\"not_applicable\"}]}。\n全量返回，每个给定id恰好一项。不能用文学评分覆盖题意和格律失败。\n原文证据改用每首poem_passages内的编号，程序会取回对应原文。不要重抄或拼接诗句。\n每项review用evidence_ids:[\"p1\"]替代evidence；每项requirements用evidence_id:\"p1\"替代evidence，无需引文的否定或行数判断可用null并在reason说明。\nallusion用anchor_ids:[\"p1\"]替代anchors；不用典时为空数组。p0是标题，仅requirements可引用；表达和用典的依据须在p1起的正文。\n编号是每首诗局部的，不可借用另一首的编号。其他字段及所有实际判断要求仍按原协议，全量返回给定id。\n",
+    "user": {
+      "allusion_required": false,
+      "genre": "qijue",
+      "original_prompt": "为旧饭盒题七绝一首。诗题须标注饭盒，正文不得出现饭、盒二字，只能写它的形、声、用、痕。",
+      "poems": [
+        {
+          "id": "c6840af3fd0bc",
+          "poem": {
+            "lines": [
+              "提梁响处见微痕，",
+              "合拢还留掌上温。",
+              "按盖须听微扣答，",
+              "多年磕影至今存。"
+            ],
+            "title": "题旧饭盒"
+          },
+          "poem_passages": {
+            "p0": "题旧饭盒",
+            "p1": "提梁响处见微痕，",
+            "p2": "合拢还留掌上温。",
+            "p3": "按盖须听微扣答，",
+            "p4": "多年磕影至今存。"
+          }
+        },
+        {
+          "id": "c0e1bf7bed050",
+          "poem": {
+            "lines": [
+              "轻揩暗扣锈痕浓，",
+              "柜角深藏旧日踪。",
+              "偶启犹闻清响落，",
+              "空留此响待归逢。"
+            ],
+            "title": "旧饭盒"
+          },
+          "poem_passages": {
+            "p0": "旧饭盒",
+            "p1": "轻揩暗扣锈痕浓，",
+            "p2": "柜角深藏旧日踪。",
+            "p3": "偶启犹闻清响落，",
+            "p4": "空留此响待归逢。"
+          }
+        },
+        {
+          "id": "c24cb1fa27afb",
+          "poem": {
+            "lines": [
+              "边棱转角尚分明，",
+              "启盖偏摇线轴声。",
+              "四角磨来添细迹，",
+              "提来且作线囊轻。"
+            ],
+            "title": "旧饭盒"
+          },
+          "poem_passages": {
+            "p0": "旧饭盒",
+            "p1": "边棱转角尚分明，",
+            "p2": "启盖偏摇线轴声。",
+            "p3": "四角磨来添细迹，",
+            "p4": "提来且作线囊轻。"
+          }
+        },
+        {
+          "id": "c63a7e66c5e80",
+          "poem": {
+            "lines": [
+              "提梁响处似敲门，",
+              "合拢还留掌上温。",
+              "按盖时闻微扣答，",
+              "多年磕影证晨昏。"
+            ],
+            "title": "题旧饭盒"
+          },
+          "poem_passages": {
+            "p0": "题旧饭盒",
+            "p1": "提梁响处似敲门，",
+            "p2": "合拢还留掌上温。",
+            "p3": "按盖时闻微扣答，",
+            "p4": "多年磕影证晨昏。"
+          }
+        },
+        {
+          "id": "cfe2ff8a7ffaf",
+          "poem": {
+            "lines": [
+              "轻揩暗扣锈痕浓，",
+              "柜角深藏旧日踪。",
+              "偶启犹闻清响落，",
+              "虚分半格待重逢。"
+            ],
+            "title": "旧饭盒"
+          },
+          "poem_passages": {
+            "p0": "旧饭盒",
+            "p1": "轻揩暗扣锈痕浓，",
+            "p2": "柜角深藏旧日踪。",
+            "p3": "偶启犹闻清响落，",
+            "p4": "虚分半格待重逢。"
+          }
+        },
+        {
+          "id": "cddd0396802cd",
+          "poem": {
+            "lines": [
+              "提梁响处暗尘翻，",
+              "合拢犹余掌上温。",
+              "独置时闻轻扣答，",
+              "多年磕影为谁存。"
+            ],
+            "title": "题旧饭盒"
+          },
+          "poem_passages": {
+            "p0": "题旧饭盒",
+            "p1": "提梁响处暗尘翻，",
+            "p2": "合拢犹余掌上温。",
+            "p3": "独置时闻轻扣答，",
+            "p4": "多年磕影为谁存。"
+          }
+        },
+        {
+          "id": "c5de0abbe6db2",
+          "poem": {
+            "lines": [
+              "轻揩暗扣锈痕浓，",
+              "柜角深藏旧日踪。",
+              "偶启犹闻清响落，",
+              "空留一格待重逢。"
+            ],
+            "title": "旧饭盒"
+          },
+          "poem_passages": {
+            "p0": "旧饭盒",
+            "p1": "轻揩暗扣锈痕浓，",
+            "p2": "柜角深藏旧日踪。",
+            "p3": "偶启犹闻清响落，",
+            "p4": "空留一格待重逢。"
+          }
+        },
+        {
+          "id": "c4d5ad5c843b0",
+          "poem": {
+            "lines": [
+              "边棱转角尚分明，",
+              "启盖微倾轴有声。",
+              "四角磨来添细迹，",
+              "提梁响处线囊轻。"
+            ],
+            "title": "旧饭盒"
+          },
+          "poem_passages": {
+            "p0": "旧饭盒",
+            "p1": "边棱转角尚分明，",
+            "p2": "启盖微倾轴有声。",
+            "p3": "四角磨来添细迹，",
+            "p4": "提梁响处线囊轻。"
+          }
+        },
+        {
+          "id": "ce7ccfaaf3a67",
+          "poem": {
+            "lines": [
+              "边棱损处久含明，",
+              "扣盖犹传一响清。",
+              "半格空留曾共贮，",
+              "提梁尚带旧时声。"
+            ],
+            "title": "题旧饭盒"
+          },
+          "poem_passages": {
+            "p0": "题旧饭盒",
+            "p1": "边棱损处久含明，",
+            "p2": "扣盖犹传一响清。",
+            "p3": "半格空留曾共贮，",
+            "p4": "提梁尚带旧时声。"
+          }
+        }
+      ],
+      "requirements": {
+        "r1": "体裁为七绝",
+        "r2": "诗题须标注饭盒",
+        "r3": "正文不得出现“饭”“盒”二字",
+        "r4": "只能写旧饭盒的形、声、用、痕"
+      },
+      "sources": {}
+    },
+    "settings": {
+      "thinking": "disabled",
+      "max_tokens": 14000
+    },
+    "model": "deepseek-reasoner"
+  },
+  "response": {
+    "content": "{\n  \"reviews\": [\n    {\n      \"id\": \"c6840af3fd0bc\",\n      \"experience\": \"从提梁响声与微痕起笔，写合拢后的掌温、按盖时的扣答，最后落到多年磕影，呈现一件旧器被反复使用、触摸而留下的触觉记忆与时间痕迹。\",\n      \"evidence_ids\": [\"p1\", \"p2\", \"p3\", \"p4\"],\n      \"requirements\": [\n        {\n          \"id\": \"r1\",\n          \"status\": \"satisfied\",\n          \"evidence_id\": null,\n          \"reason\": \"四句七言，押平声韵（痕、温、存），符合七绝格式。\"\n        },\n        {\n          \"id\": \"r2\",\n          \"status\": \"satisfied\",\n          \"evidence_id\": \"p0\",\n          \"reason\": \"诗题为《题旧饭盒》，明确标注饭盒。\"\n        },\n        {\n          \"id\": \"r3\",\n          \"status\": \"satisfied\",\n          \"evidence_id\": null,\n          \"reason\": \"正文四句均未出现“饭”“盒”二字。\"\n        },\n        {\n          \"id\": \"r4\",\n          \"status\": \"satisfied\",\n          \"evidence_id\": \"p1\",\n          \"reason\": \"提梁响、微痕写形与声；合拢留温、按盖扣答写用与声；多年磕影写痕，均在形、声、用、痕范围内。\"\n        }\n      ],\n      \"allusion\": {\n        \"source_id\": null,\n        \"anchor_ids\": [],\n        \"supported\": false,\n        \"relation\": \"无典源关系。\",\n        \"compression\": \"无\",\n        \"redundancy\": \"无\"\n      },\n      \"scores\": {\n        \"expression\": 3,\n        \"progression\": 3,\n        \"diction\": 3,\n        \"allusion\": 4\n      },\n      \"problem\": \"无重大表达问题；个别意象（微扣答）略拟人化但可接受。\",\n      \"suggestion\": \"保留。\",\n      \"decision\": \"keep\",\n      \"parallelism\": \"not_applicable\"\n    },\n    {\n      \"id\": \"c0e1bf7bed050\",\n      \"experience\": \"从擦拭锈痕、柜角深藏写旧物封存，偶启时清响落下，末句“空留此响待归逢”将声音转为等待重逢的悬置感。\",\n      \"evidence_ids\": [\"p1\", \"p2\", \"p3\", \"p4\"],\n      \"requirements\": [\n        {\n          \"id\": \"r1\",\n          \"status\": \"satisfied\",\n          \"evidence_id\": null,\n          \"reason\": \"四句七言，押平声韵（浓、踪、逢），符合七绝格式。\"\n        },\n        {\n          \"id\": \"r2\",\n          \"status\": \"satisfied\",\n          \"evidence_id\": \"p0\",\n          \"reason\": \"诗题《旧饭盒》含“饭盒”二字。\"\n        },\n        {\n          \"id\": \"r3\",\n          \"status\": \"satisfied\",\n          \"evidence_id\": null,\n          \"reason\": \"正文未出现“饭”“盒”二字。\"\n        },\n        {\n          \"id\": \"r4\",\n          \"status\": \"satisfied\",\n          \"evidence_id\": \"p1\",\n          \"reason\": \"锈痕、暗扣写形与痕；清响写声；启盖写用；均在形、声、用、痕范围内。\"\n        }\n      ],\n      \"allusion\": {\n        \"source_id\": null,\n        \"anchor_ids\": [],\n        \"supported\": false,\n        \"relation\": \"无典源关系。\",\n        \"compression\": \"无\",\n        \"redundancy\": \"无\"\n      },\n      \"scores\": {\n        \"expression\": 2,\n        \"progression\": 2,\n        \"diction\": 2,\n        \"allusion\": 4\n      },\n      \"problem\": \"“空留此响待归逢”中“此响”与上句“清响”重复，且“待归逢”的主语（响）稍显生硬，声音本身无法“待”。\",\n      \"suggestion\": \"可考虑将“此响”替换为更具体的物象或改换等待的主体，使末句关系更自然。\",\n      \"decision\": \"revise\",\n      \"parallelism\": \"not_applicable\"\n    },\n    {\n      \"id\": \"c24cb1fa27afb\",\n      \"experience\": \"写旧饭盒边棱转角仍分明，启盖时摇出线轴声，四角磨出细迹，最后提作线囊。呈现旧物被改作他用后的形、声与痕。\",\n      \"evidence_ids\": [\"p1\", \"p2\", \"p3\", \"p4\"],\n      \"requirements\": [\n        {\n          \"id\": \"r1\",\n          \"status\": \"satisfied\",\n          \"evidence_id\": null,\n          \"reason\": \"四句七言，押平声韵（明、声、轻），符合七绝格式。\"\n        },\n        {\n          \"id\": \"r2\",\n          \"status\": \"satisfied\",\n          \"evidence_id\": \"p0\",\n          \"reason\": \"诗题《旧饭盒》标注饭盒。\"\n        },\n        {\n          \"id\": \"r3\",\n          \"status\": \"satisfied\",\n          \"evidence_id\": null,\n          \"reason\": \"正文未出现“饭”“盒”二字。\"\n        },\n        {\n          \"id\": \"r4\",\n          \"status\": \"satisfied\",\n          \"evidence_id\": \"p1\",\n          \"reason\": \"边棱转角、四角细迹写形与痕；启盖轴声写声；提作线囊写用；在范围内。\"\n        }\n      ],\n      \"allusion\": {\n        \"source_id\": null,\n        \"anchor_ids\": [],\n        \"supported\": false,\n        \"relation\": \"无典源关系。\",\n        \"compression\": \"无\",\n        \"redundancy\": \"无\"\n      },\n      \"scores\": {\n        \"expression\": 2,\n        \"progression\": 2,\n        \"diction\": 2,\n        \"allusion\": 4\n      },\n      \"problem\": \"“启盖偏摇线轴声”中“线轴声”与前文“边棱转角”的描写跳跃较大，且“偏摇”与“线轴声”搭配稍生硬，声音来源不够清晰。\",\n      \"suggestion\": \"可调整“启盖”句，使声音的发出更自然（如“启盖犹闻线轴声”），并注意前后意象的连贯。\",\n      \"decision\": \"revise\",\n      \"parallelism\": \"not_applicable\"\n    },\n    {\n      \"id\": \"c63a7e66c5e80\",\n      \"experience\": \"提梁响似敲门，合拢留温，按盖闻扣答，多年磕影见证晨昏。较前首多出“似敲门”的比喻和“证晨昏”的时间维度。\",\n      \"evidence_ids\": [\"p1\", \"p2\", \"p3\", \"p4\"],\n      \"requirements\": [\n        {\n          \"id\": \"r1\",\n          \"status\": \"satisfied\",\n          \"evidence_id\": null,\n          \"reason\": \"四句七言，押平声韵（门、温、昏），符合七绝格式。\"\n        },\n        {\n          \"id\": \"r2\",\n          \"status\": \"satisfied\",\n          \"evidence_id\": \"p0\",\n          \"reason\": \"诗题《题旧饭盒》含饭盒。\"\n        },\n        {\n          \"id\": \"r3\",\n          \"status\": \"satisfied\",\n          \"evidence_id\": null,\n          \"reason\": \"正文未出现“饭”“盒”二字。\"\n        },\n        {\n          \"id\": \"r4\",\n          \"status\": \"satisfied\",\n          \"evidence_id\": \"p1\",\n          \"reason\": \"提梁响、合拢温、按盖扣答、多年磕影，涉及形、声、用、痕。\"\n        }\n      ],\n      \"allusion\": {\n        \"source_id\": null,\n        \"anchor_ids\": [],\n        \"supported\": false,\n        \"relation\": \"无典源关系。\",\n        \"compression\": \"无\",\n        \"redundancy\": \"无\"\n      },\n      \"scores\": {\n        \"expression\": 3,\n        \"progression\": 3,\n        \"diction\": 3,\n        \"allusion\": 4\n      },\n      \"problem\": \"“提梁响处似敲门”的比喻稍显突兀，敲门声与提梁响声的联想可以更自然。\",\n      \"suggestion\": \"保留，或微调比喻使联想更贴切。\",\n      \"decision\": \"keep\",\n      \"parallelism\": \"not_applicable\"\n    },\n    {\n      \"id\": \"cfe2ff8a7ffaf\",\n      \"experience\": \"擦拭锈痕、柜角深藏，偶启闻清响，末句“虚分半格待重逢”将空置的格子与等待重逢联系起来，有物是人非的期待。\",\n      \"evidence_ids\": [\"p1\", \"p2\", \"p3\", \"p4\"],\n      \"requirements\": [\n        {\n          \"id\": \"r1\",\n          \"status\": \"satisfied\",\n          \"evidence_id\": null,\n          \"reason\": \"四句七言，押平声韵（浓、踪、逢），符合七绝格式。\"\n        },\n        {\n          \"id\": \"r2\",\n          \"status\": \"satisfied\",\n          \"evidence_id\": \"p0\",\n          \"reason\": \"诗题《旧饭盒》标注饭盒。\"\n        },\n        {\n          \"id\": \"r3\",\n          \"status\": \"satisfied\",\n          \"evidence_id\": null,\n          \"reason\": \"正文未出现“饭”“盒”二字。\"\n        },\n        {\n          \"id\": \"r4\",\n          \"status\": \"satisfied\",\n          \"evidence_id\": \"p4\",\n          \"reason\": \"锈痕、暗扣写痕；清响写声；启盖写用；虚分半格写形与用，在范围内。\"\n        }\n      ],\n      \"allusion\": {\n        \"source_id\": null,\n        \"anchor_ids\": [],\n        \"supported\": false,\n        \"relation\": \"无典源关系。\",\n        \"compression\": \"无\",\n        \"redundancy\": \"无\"\n      },\n      \"scores\": {\n        \"expression\": 2,\n        \"progression\": 2,\n        \"diction\": 2,\n        \"allusion\": 4\n      },\n      \"problem\": \"“虚分半格”与“待重逢”之间缺少过渡，半格空置如何与重逢相关，诗中没有交代，读来稍显跳跃。\",\n      \"suggestion\": \"可增加一句或调整措辞，使半格空置与重逢的期待之间关系更明确。\",\n      \"decision\": \"revise\",\n      \"parallelism\": \"not_applicable\"\n    },\n    {\n      \"id\": \"cddd0396802cd\",\n      \"experience\": \"提梁响处暗尘翻，合拢犹温，独置时闻轻扣答，末句问多年磕影为谁存，透出物在人非的怅惘。\",\n      \"evidence_ids\": [\"p1\", \"p2\", \"p3\", \"p4\"],\n      \"requirements\": [\n        {\n          \"id\": \"r1\",\n          \"status\": \"satisfied\",\n          \"evidence_id\": null,\n          \"reason\": \"四句七言，押平声韵（翻、温、存），符合七绝格式。\"\n        },\n        {\n          \"id\": \"r2\",\n          \"status\": \"satisfied\",\n          \"evidence_id\": \"p0\",\n          \"reason\": \"诗题《题旧饭盒》含饭盒。\"\n        },\n        {\n          \"id\": \"r3\",\n          \"status\": \"satisfied\",\n          \"evidence_id\": null,\n          \"reason\": \"正文未出现“饭”“盒”二字。\"\n        },\n        {\n          \"id\": \"r4\",\n          \"status\": \"satisfied\",\n          \"evidence_id\": \"p1\",\n          \"reason\": \"暗尘翻、掌温、扣答、磕影，涵盖声、用、痕。\"\n        }\n      ],\n      \"allusion\": {\n        \"source_id\": null,\n        \"anchor_ids\": [],\n        \"supported\": false,\n        \"relation\": \"无典源关系。\",\n        \"compression\": \"无\",\n        \"redundancy\": \"无\"\n      },\n      \"scores\": {\n        \"expression\": 3,\n        \"progression\": 3,\n        \"diction\": 3,\n        \"allusion\": 4\n      },\n      \"problem\": \"“独置时闻轻扣答”中“独置”与“轻扣答”的因果关系稍弱，独自放置时如何发出扣答声，需读者自行补足。\",\n      \"suggestion\": \"可考虑微调，使声音的触发更合理，或保留其含蓄。\",\n      \"decision\": \"keep\",\n      \"parallelism\": \"not_applicable\"\n    },\n    {\n      \"id\": \"c5de0abbe6db2\",\n      \"experience\": \"与前首类似，擦拭锈痕、柜藏旧踪，偶启闻响，末句“空留一格待重逢”将空置的格子与重逢期待相连。\",\n      \"evidence_ids\": [\"p1\", \"p2\", \"p3\", \"p4\"],\n      \"requirements\": [\n        {\n          \"id\": \"r1\",\n          \"status\": \"satisfied\",\n          \"evidence_id\": null,\n          \"reason\": \"四句七言，押平声韵（浓、踪、逢），符合七绝格式。\"\n        },\n        {\n          \"id\": \"r2\",\n          \"status\": \"satisfied\",\n          \"evidence_id\": \"p0\",\n          \"reason\": \"诗题《旧饭盒》标注饭盒。\"\n        },\n        {\n          \"id\": \"r3\",\n          \"status\": \"satisfied\",\n          \"evidence_id\": null,\n          \"reason\": \"正文未出现“饭”“盒”二字。\"\n        },\n        {\n          \"id\": \"r4\",\n          \"status\": \"satisfied\",\n          \"evidence_id\": \"p4\",\n          \"reason\": \"锈痕、清响、启盖、空留一格，涉及形、声、用、痕。\"\n        }\n      ],\n      \"allusion\": {\n        \"source_id\": null,\n        \"anchor_ids\": [],\n        \"supported\": false,\n        \"relation\": \"无典源关系。\",\n        \"compression\": \"无\",\n        \"redundancy\": \"无\"\n      },\n      \"scores\": {\n        \"expression\": 2,\n        \"progression\": 2,\n        \"diction\": 2,\n        \"allusion\": 4\n      },\n      \"problem\": \"与cfe2ff8a7ffaf类似，“空留一格”与“待重逢”之间的逻辑联系不足，且“一格”与前文“柜角”的描写稍显割裂。\",\n      \"suggestion\": \"可调整末句，使空格的意象与重逢的期待更自然衔接。\",\n      \"decision\": \"revise\",\n      \"parallelism\": \"not_applicable\"\n    },\n    {\n      \"id\": \"c4d5ad5c843b0\",\n      \"experience\": \"边棱转角分明，启盖微倾有轴声，四角磨出细迹，提梁响处线囊轻。呈现旧物改作线囊后的形、声与痕。\",\n      \"evidence_ids\": [\"p1\", \"p2\", \"p3\", \"p4\"],\n      \"requirements\": [\n        {\n          \"id\": \"r1\",\n          \"status\": \"satisfied\",\n          \"evidence_id\": null,\n          \"reason\": \"四句七言，押平声韵（明、声、轻），符合七绝格式。\"\n        },\n        {\n          \"id\": \"r2\",\n          \"status\": \"satisfied\",\n          \"evidence_id\": \"p0\",\n          \"reason\": \"诗题《旧饭盒》含饭盒。\"\n        },\n        {\n          \"id\": \"r3\",\n          \"status\": \"satisfied\",\n          \"evidence_id\": null,\n          \"reason\": \"正文未出现“饭”“盒”二字。\"\n        },\n        {\n          \"id\": \"r4\",\n          \"status\": \"satisfied\",\n          \"evidence_id\": \"p1\",\n          \"reason\": \"边棱转角、四角细迹写形与痕；轴有声写声；提梁响处线囊轻写用，在范围内。\"\n        }\n      ],\n      \"allusion\": {\n        \"source_id\": null,\n        \"anchor_ids\": [],\n        \"supported\": false,\n        \"relation\": \"无典源关系。\",\n        \"compression\": \"无\",\n        \"redundancy\": \"无\"\n      },\n      \"scores\": {\n        \"expression\": 2,\n        \"progression\": 2,\n        \"diction\": 2,\n        \"allusion\": 4\n      },\n      \"problem\": \"“提梁响处线囊轻”中“提梁响处”与“线囊轻”的组合稍显生硬，提梁响与线囊轻之间的因果关系不够清晰。\",\n      \"suggestion\": \"可考虑调整语序或措辞，使“提梁响”与“线囊轻”的关系更自然。\",\n      \"decision\": \"revise\",\n      \"parallelism\": \"not_applicable\"\n    },\n    {\n      \"id\": \"ce7ccfaaf3a67\",\n      \"experience\": \"边棱损处久含明，扣盖传一响清，半格空留曾共贮，提梁尚带旧时声。写旧物损处、声响与空留的半格，有共贮的回忆。\",\n      \"evidence_ids\": [\"p1\", \"p2\", \"p3\", \"p4\"],\n      \"requirements\": [\n        {\n          \"id\": \"r1\",\n          \"status\": \"satisfied\",\n          \"evidence_id\": null,\n          \"reason\": \"四句七言，押平声韵（明、清、声），符合七绝格式。\"\n        },\n        {\n          \"id\": \"r2\",\n          \"status\": \"satisfied\",\n          \"evidence_id\": \"p0\",\n          \"reason\": \"诗题《题旧饭盒》含饭盒。\"\n        },\n        {\n          \"id\": \"r3\",\n          \"status\": \"satisfied\",\n          \"evidence_id\": null,\n          \"reason\": \"正文未出现“饭”“盒”二字。\"\n        },\n        {\n          \"id\": \"r4\",\n          \"status\": \"satisfied\",\n          \"evidence_id\": \"p1\",\n          \"reason\": \"边棱损处、半格空留写形与痕；扣盖一响清、提梁旧时声写声；共贮写用，在范围内。\"\n        }\n      ],\n      \"allusion\": {\n        \"source_id\": null,\n        \"anchor_ids\": [],\n        \"supported\": false,\n        \"relation\": \"无典源关系。\",\n        \"compression\": \"无\",\n        \"redundancy\": \"无\"\n      },\n      \"scores\": {\n        \"expression\": 3,\n        \"progression\": 3,\n        \"diction\": 3,\n        \"allusion\": 4\n      },\n      \"problem\": \"“半格空留曾共贮”中“曾共贮”的宾语省略（贮何物），与饭盒的关联需读者自行补足，稍显含混。\",\n      \"suggestion\": \"可保留其含蓄，或微调使“共贮”的对象更明确。\",\n      \"decision\": \"keep\",\n      \"parallelism\": \"not_applicable\"\n    }\n  ]\n}",
+    "usage": {
+      "prompt_tokens": 2726,
+      "completion_tokens": 4433,
+      "total_tokens": 7159,
+      "prompt_tokens_details": {
+        "cached_tokens": 1280
+      },
+      "prompt_cache_hit_tokens": 1280,
+      "prompt_cache_miss_tokens": 1446
+    },
+    "request_settings": {
+      "max_tokens": 14000,
+      "response_format": "json_object",
+      "thinking": "disabled",
+      "temperature": "service_default"
+    },
+    "provider": {
+      "id": "a0611299-b50a-4991-9bc7-81c4e2517f1b",
+      "model": "deepseek-flash",
+      "created": 1795830139,
+      "started_utc": "2026-11-28T01:42:18.575940+00:00",
+      "base_url": "https://api.deepseek.com"
+    }
+  }
+}

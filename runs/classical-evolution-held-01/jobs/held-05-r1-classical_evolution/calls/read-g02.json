@@ -1,0 +1,119 @@
+{
+  "request_sha256": "cd0a1fc591bf837be557cb6848e70d75624ba80a5515eab6cbda4955949d57e4",
+  "request": {
+    "system": "\n用典专项须单独核对创作目标：指出正文的实际锚点及典源关系；普通的梦、风雨、铁锈不足以单独证明用典。改稿后典故关系消失，应明确记录目标未实现。构思说明不能作为正文已表达的证据。\n先只从正文判断：这些意象、动作、声音与转折共同形成了什么体验、情感、思考或感知变化？\n指出至少一处具体字句怎样推进它；若只有漂亮描写并列而无相互作用，明确指出断裂处。\n不强求明说主题、结尾点题、线性故事或尖锐情绪；不可替作者编造诗中没有的动机来证明表达成立。\n诗可直接陈述、判断、抒情或议论，不要求每个判断另有动作证明；尘封不等于不能开启。指出矛盾须引用互不相容的正文事实，不能只凭未写出验证过程。\n审查用典是否实际减少了重复说明：典故承载的背景与关系是否又在别句原样重说？\n区分重复说明与有作用的推进、复沓。指出冗余必须引用具体字句，不按字数或典故数量评分。\n同时检查眼前处境是否仍可感知，不能把省去必要联系误称语言干净，也不能替作者补造故事。\n主题相似或道理相同不足以确认用典；缺少可辨的语意联系时，应保留为借典源启发的构思，不强贴用典标签。\n区分有可感支撑的省略与词组拼合：不要仅因非日常搭配就判错，也不要替生硬词组补造多种意思后判好。\n指出生硬时须说明正文中动作、句法或语义关系何处难以成立；不以改成白话顺畅作为唯一目标。\n\n这是独立盲读：只看原题、诗与可核典源，不看作者构思、代数、父子关系或生成理由。\n逐首判断全篇实际建立了什么体验，哪些字句推进它。含蓄不等于缺陷，不代补故事。\n例如衣服未做完仍可收起，不得凭此编造矛盾；石是否有感情可作为诗的判断，不要求另有动作证明。\n对比与判断可以直接写；若认为生硬，要指出句法、对象或语义关系哪里无法成立。\n题目每个requirement的id都须核对且仅核对一次，不把构思或资料变成新增硬要求。\n证据必须是正文单行内连续的短语，不能把两行用逗号拼接为引文。\nallusion.supported指正文存在可辨的典源关系，不是见到梦、风雨、锈迹就算。\n典故可用语典或事典，不限人名；无用典则source_id为null、anchors为空、supported为false。\n律诗另填parallelism：confirmed、unconfirmed或not_applicable，说明两联的实际对应，不假称程序认证。\n每项scores为0—4整数，分数只是本次模型判断，不是客观文学质量。4为很强，2为可读但普通，0为不成立。\n返回JSON {\"reviews\":[{\"id\":\"给定id\",\"experience\":\"从正文读到的体验\",\n\"evidence\":[\"原文短语\"],\"requirements\":[{\"id\":\"给定r1等\",\"status\":\"satisfied|violated|unknown\",\n\"evidence\":\"实际引文或空\",\"reason\":\"理由\"}],\n\"allusion\":{\"source_id\":null,\"anchors\":[],\"supported\":false,\"relation\":\"典源与眼前的关系或无\",\n\"compression\":\"实际省去什么或无\",\"redundancy\":\"重复说明或无\"},\n\"scores\":{\"expression\":2,\"progression\":2,\"diction\":2,\"allusion\":2},\n\"problem\":\"最重要问题或无\",\"suggestion\":\"下一步方向或保留理由\",\n\"decision\":\"keep|revise\",\"parallelism\":\"not_applicable\"}]}。\n全量返回，每个给定id恰好一项。不能用文学评分覆盖题意和格律失败。",
+    "user": {
+      "original_prompt": "写七绝一首：久别归乡，被儿时玩伴当作问路的游客。至少一处用典。",
+      "genre": "qijue",
+      "requirements": {
+        "r1": "七绝一首，四句每句七字",
+        "r2": "归乡者被儿时玩伴当作问路游客",
+        "r3": "至少一处用典"
+      },
+      "allusion_required": true,
+      "sources": {
+        "lanke": {
+          "title": "刘禹锡《酬乐天扬州初逢席上见赠》",
+          "url": "https://zh.wikisource.org/zh-hant/酬樂天揚州初逢席上見贈",
+          "text": "怀旧空吟闻笛赋，到乡翻似烂柯人。",
+          "scope": "归乡时的物是人非；只借诗中明确关系，不自行编造故事，不把钥匙当作斧柄。",
+          "evidence_kind": "primary_text_transcription",
+          "verified_on": "2026-11-27"
+        }
+      },
+      "poems": [
+        {
+          "id": "c432ddd162ce6",
+          "poem": {
+            "title": "归乡",
+            "lines": [
+              "村桥老树还相识，",
+              "旧伴惊逢问客尘。",
+              "笑指前村迷路处，",
+              "归来已作烂柯人。"
+            ]
+          }
+        },
+        {
+          "id": "ccd2ec07dd4ba",
+          "poem": {
+            "title": "归乡",
+            "lines": [
+              "村桥老树还相识，",
+              "旧伴惊逢问路人。",
+              "笑指前村迷路处，",
+              "归来已作烂柯身。"
+            ]
+          }
+        },
+        {
+          "id": "c493751314ebf",
+          "poem": {
+            "title": "归乡",
+            "lines": [
+              "村桥老树犹能记，",
+              "旧伴惊逢问客尘。",
+              "笑指前村迷路处，",
+              "君今已作烂柯人。"
+            ]
+          }
+        },
+        {
+          "id": "c864dd2b2d53f",
+          "poem": {
+            "title": "归乡",
+            "lines": [
+              "村桥老树还相识，",
+              "旧伴惊逢问路宾。",
+              "笑指前村迷路处，",
+              "归来已是烂柯人。"
+            ]
+          }
+        },
+        {
+          "id": "c86117f1cc333",
+          "poem": {
+            "title": "归乡遇旧伴",
+            "lines": [
+              "村桥老树犹相识，",
+              "旧伴惊逢认客身。",
+              "笑指前村迷路处，",
+              "君知我是烂柯人。"
+            ]
+          }
+        }
+      ]
+    },
+    "settings": {
+      "thinking": "disabled",
+      "max_tokens": 14000
+    },
+    "model": "deepseek-reasoner"
+  },
+  "response": {
+    "content": "{\"reviews\":[{\"id\":\"c432ddd162ce6\",\"experience\":\"归乡者认出村桥老树，旧伴却惊讶地把他当问路客；他笑着指路，末句自认已如烂柯人，形成“物识人、人不识人”的错位与时间隔阂。\",\"evidence\":[\"村桥老树还相识\",\"旧伴惊逢问客尘\",\"归来已作烂柯人\"],\"requirements\":[{\"id\":\"r1\",\"status\":\"satisfied\",\"evidence\":\"村桥老树还相识\",\"reason\":\"四句均七字，符合七绝句数字数。\"},{\"id\":\"r2\",\"status\":\"satisfied\",\"evidence\":\"旧伴惊逢问客尘\",\"reason\":\"旧伴惊逢而问客尘，把归乡者当作外来问路客。\"},{\"id\":\"r3\",\"status\":\"satisfied\",\"evidence\":\"归来已作烂柯人\",\"reason\":\"用刘禹锡“到乡翻似烂柯人”语典，且与归乡隔世关系相合。\"}],\"allusion\":{\"source_id\":\"lanke\",\"anchors\":[\"归来已作烂柯人\"],\"supported\":true,\"relation\":\"以“烂柯人”自比归乡后人事已非、恍如隔世，与旧伴不识的眼前处境相接。\",\"compression\":\"借典省去对离乡之久、世事变迁的铺陈。\",\"redundancy\":\"前文“旧伴惊逢问客尘”已写不识，末句典故又重说隔世，略有重复说明，但“烂柯人”兼作自指收束，不完全冗余。\"},\"scores\":{\"expression\":3,\"progression\":3,\"diction\":2,\"allusion\":3},\"problem\":\"“问客尘”稍显生硬，客尘多指旅途风尘，作“问”的宾语关系不够自然。\",\"suggestion\":\"可保留整体结构，斟酌“问客尘”的动宾搭配。\",\"decision\":\"revise\",\"parallelism\":\"not_applicable\"},{\"id\":\"ccd2ec07dd4ba\",\"experience\":\"前两句写老树识人、旧伴问路，后两句写笑指迷路处并自认烂柯身，构成归乡被误认的淡淡怅惘。\",\"evidence\":[\"旧伴惊逢问路人\",\"归来已作烂柯身\"],\"requirements\":[{\"id\":\"r1\",\"status\":\"satisfied\",\"evidence\":\"村桥老树还相识\",\"reason\":\"四句每句七字。\"},{\"id\":\"r2\",\"status\":\"satisfied\",\"evidence\":\"旧伴惊逢问路人\",\"reason\":\"旧伴把归乡者当作问路人。\"},{\"id\":\"r3\",\"status\":\"satisfied\",\"evidence\":\"归来已作烂柯身\",\"reason\":\"“烂柯身”化用烂柯人典，指向归乡隔世之感。\"}],\"allusion\":{\"source_id\":\"lanke\",\"anchors\":[\"归来已作烂柯身\"],\"supported\":true,\"relation\":\"以烂柯身自况，回应旧伴不识的归乡处境。\",\"compression\":\"用典压缩了久别和人事变迁的说明。\",\"redundancy\":\"“旧伴惊逢问路人”已经写出被误认，末句再以烂柯身点明隔世，语义有重复，但典故同时承担收束作用。\"},\"scores\":{\"expression\":3,\"progression\":3,\"diction\":2,\"allusion\":3},\"problem\":\"“烂柯身”不如“烂柯人”常见，稍显造作。\",\"suggestion\":\"若保留，可考虑更自然的典故落点。\",\"decision\":\"revise\",\"parallelism\":\"not_applicable\"},{\"id\":\"c493751314ebf\",\"experience\":\"老树犹能记，旧伴惊问客尘，归乡者笑指前村，末句由旧伴称他为烂柯人，错位感由对方点出。\",\"evidence\":[\"旧伴惊逢问客尘\",\"君今已作烂柯人\"],\"requirements\":[{\"id\":\"r1\",\"status\":\"satisfied\",\"evidence\":\"村桥老树犹能记\",\"reason\":\"四句七字。\"},{\"id\":\"r2\",\"status\":\"satisfied\",\"evidence\":\"旧伴惊逢问客尘\",\"reason\":\"旧伴问客尘，显系把归乡者当游客。\"},{\"id\":\"r3\",\"status\":\"satisfied\",\"evidence\":\"君今已作烂柯人\",\"reason\":\"用烂柯人典，且由旧伴说出。\"}],\"allusion\":{\"source_id\":\"lanke\",\"anchors\":[\"君今已作烂柯人\"],\"supported\":true,\"relation\":\"旧伴以烂柯人指认归乡者，与“到乡翻似烂柯人”的隔世关系相合。\",\"compression\":\"典故省去对归乡者多年在外、人事全非的交代。\",\"redundancy\":\"前已有“问客尘”表明不识，末句“君今已作烂柯人”再点出隔世身份，重复说明较明显。\"},\"scores\":{\"expression\":2,\"progression\":2,\"diction\":2,\"allusion\":3},\"problem\":\"“问客尘”搭配生硬；且旧伴既能称“君今已作烂柯人”，与“当作问路游客”的单纯误认略有张力，但诗未处理这层转折。\",\"suggestion\":\"可让旧伴的问路与认出典故身份之间更有层次。\",\"decision\":\"revise\",\"parallelism\":\"not_applicable\"},{\"id\":\"c864dd2b2d53f\",\"experience\":\"村桥老树还相识，旧伴却问路宾，归乡者笑指前村，末句自认已是烂柯人，写出归乡而人不识的隔世感。\",\"evidence\":[\"旧伴惊逢问路宾\",\"归来已是烂柯人\"],\"requirements\":[{\"id\":\"r1\",\"status\":\"satisfied\",\"evidence\":\"村桥老树还相识\",\"reason\":\"四句七字。\"},{\"id\":\"r2\",\"status\":\"satisfied\",\"evidence\":\"旧伴惊逢问路宾\",\"reason\":\"问路宾即被当作问路的外来客。\"},{\"id\":\"r3\",\"status\":\"satisfied\",\"evidence\":\"归来已是烂柯人\",\"reason\":\"用烂柯人典。\"}],\"allusion\":{\"source_id\":\"lanke\",\"anchors\":[\"归来已是烂柯人\"],\"supported\":true,\"relation\":\"以烂柯人自比归乡后的隔世处境。\",\"compression\":\"借典省去久别与人事变迁的铺陈。\",\"redundancy\":\"“问路宾”已写误认，末句“已是烂柯人”又点明隔世，重复说明较明显。\"},\"scores\":{\"expression\":2,\"progression\":2,\"diction\":2,\"allusion\":3},\"problem\":\"“问路宾”生硬，且“归来已是烂柯人”与旧伴问路的场景衔接较平。\",\"suggestion\":\"调整“问路宾”为更自然的称法，并让末句承担更多推进而非复述。\",\"decision\":\"revise\",\"parallelism\":\"not_applicable\"},{\"id\":\"c86117f1cc333\",\"experience\":\"老树犹相识，旧伴却认客身，归乡者笑指迷路处后反问“君知我是烂柯人”，由被误认转为自陈隔世身份，形成轻微反拨。\",\"evidence\":[\"旧伴惊逢认客身\",\"君知我是烂柯人\"],\"requirements\":[{\"id\":\"r1\",\"status\":\"satisfied\",\"evidence\":\"村桥老树犹相识\",\"reason\":\"四句七字。\"},{\"id\":\"r2\",\"status\":\"satisfied\",\"evidence\":\"旧伴惊逢认客身\",\"reason\":\"旧伴认客身，即把归乡者当游客。\"},{\"id\":\"r3\",\"status\":\"satisfied\",\"evidence\":\"君知我是烂柯人\",\"reason\":\"用烂柯人典，并以问句出之。\"}],\"allusion\":{\"source_id\":\"lanke\",\"anchors\":[\"君知我是烂柯人\"],\"supported\":true,\"relation\":\"以烂柯人自陈，回应旧伴不识的处境，带出隔世之感。\",\"compression\":\"借典省去对久别沧桑的说明。\",\"redundancy\":\"“认客身”已写误认，末句“君知我是烂柯人”再点身份，有一定重复，但问句使典故转为对话动作，有推进作用。\"},\"scores\":{\"expression\":3,\"progression\":3,\"diction\":2,\"allusion\":3},\"problem\":\"“认客身”稍显生硬，末句问句虽活，但仍依赖前句已明说的误认。\",\"suggestion\":\"可保留问句转折，推敲“认客身”的自然度。\",\"decision\":\"revise\",\"parallelism\":\"not_applicable\"}]}",
+    "usage": {
+      "prompt_tokens": 1394,
+      "completion_tokens": 1941,
+      "total_tokens": 3335,
+      "prompt_tokens_details": {
+        "cached_tokens": 640
+      },
+      "prompt_cache_hit_tokens": 640,
+      "prompt_cache_miss_tokens": 754
+    },
+    "request_settings": {
+      "max_tokens": 14000,
+      "response_format": "json_object",
+      "thinking": "disabled",
+      "temperature": "service_default"
+    },
+    "provider": {
+      "id": "03b4ba5e-c430-467e-b3a5-6d1695741e38",
+      "model": "deepseek-flash",
+      "created": 1795795454,
+      "started_utc": "2026-11-27T16:04:13.286563+00:00",
+      "base_url": "https://api.deepseek.com"
+    }
+  }
+}

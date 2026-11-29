@@ -1,0 +1,144 @@
+{
+  "request_sha256": "90f30c8800f59a2286e07a3495165f7bb4c1eb943aeeb420e36c1429b85192bc",
+  "request": {
+    "system": "\n用典专项须单独核对创作目标：指出正文的实际锚点及典源关系；普通的梦、风雨、铁锈不足以单独证明用典。改稿后典故关系消失，应明确记录目标未实现。构思说明不能作为正文已表达的证据。\n先只从正文判断：这些意象、动作、声音与转折共同形成了什么体验、情感、思考或感知变化？\n指出至少一处具体字句怎样推进它；若只有漂亮描写并列而无相互作用，明确指出断裂处。\n不强求明说主题、结尾点题、线性故事或尖锐情绪；不可替作者编造诗中没有的动机来证明表达成立。\n诗可直接陈述、判断、抒情或议论，不要求每个判断另有动作证明；尘封不等于不能开启。指出矛盾须引用互不相容的正文事实，不能只凭未写出验证过程。\n审查用典是否实际减少了重复说明：典故承载的背景与关系是否又在别句原样重说？\n区分重复说明与有作用的推进、复沓。指出冗余必须引用具体字句，不按字数或典故数量评分。\n同时检查眼前处境是否仍可感知，不能把省去必要联系误称语言干净，也不能替作者补造故事。\n主题相似或道理相同不足以确认用典；缺少可辨的语意联系时，应保留为借典源启发的构思，不强贴用典标签。\n区分有可感支撑的省略与词组拼合：不要仅因非日常搭配就判错，也不要替生硬词组补造多种意思后判好。\n指出生硬时须说明正文中动作、句法或语义关系何处难以成立；不以改成白话顺畅作为唯一目标。\n\n这是独立盲读：只看原题、诗与可核典源，不看作者构思、代数、父子关系或生成理由。\n逐首判断全篇实际建立了什么体验，哪些字句推进它。含蓄不等于缺陷，不代补故事。\n例如衣服未做完仍可收起，不得凭此编造矛盾；石是否有感情可作为诗的判断，不要求另有动作证明。\n对比与判断可以直接写；若认为生硬，要指出句法、对象或语义关系哪里无法成立。\n题目每个requirement的id都须核对且仅核对一次，不把构思或资料变成新增硬要求。\n证据必须是正文单行内连续的短语，不能把两行用逗号拼接为引文。\nallusion.supported指正文存在可辨的典源关系，不是见到梦、风雨、锈迹就算。\n典故可用语典或事典，不限人名；无用典则source_id为null、anchors为空、supported为false。\n律诗另填parallelism：confirmed、unconfirmed或not_applicable，说明两联的实际对应，不假称程序认证。\n每项scores为0—4整数，分数只是本次模型判断，不是客观文学质量。4为很强，2为可读但普通，0为不成立。\n返回JSON {\"reviews\":[{\"id\":\"给定id\",\"experience\":\"从正文读到的体验\",\n\"evidence\":[\"原文短语\"],\"requirements\":[{\"id\":\"给定r1等\",\"status\":\"satisfied|violated|unknown\",\n\"evidence\":\"实际引文或空\",\"reason\":\"理由\"}],\n\"allusion\":{\"source_id\":null,\"anchors\":[],\"supported\":false,\"relation\":\"典源与眼前的关系或无\",\n\"compression\":\"实际省去什么或无\",\"redundancy\":\"重复说明或无\"},\n\"scores\":{\"expression\":2,\"progression\":2,\"diction\":2,\"allusion\":2},\n\"problem\":\"最重要问题或无\",\"suggestion\":\"下一步方向或保留理由\",\n\"decision\":\"keep|revise\",\"parallelism\":\"not_applicable\"}]}。\n全量返回，每个给定id恰好一项。不能用文学评分覆盖题意和格律失败。",
+    "user": {
+      "original_prompt": "为旧饭盒题七绝一首。诗题须标注饭盒，正文不得出现饭、盒二字，只能写它的形、声、用、痕。",
+      "genre": "qijue",
+      "requirements": {
+        "r1": "七绝一首，四句每句七字",
+        "r2": "诗题标注饭盒",
+        "r3": "正文不得出现饭、盒二字",
+        "r4": "正文只写该器物的形、声、用、痕"
+      },
+      "allusion_required": false,
+      "sources": {
+        "chibi": {
+          "title": "杜牧《赤壁》",
+          "url": "https://zh.wikisource.org/zh-hant/赤壁",
+          "text": "折戟沉沙铁未销，自将磨洗认前朝。",
+          "scope": "残存金属与磨洗辨认承载逝去时代；不可把钥匙写成戟，也不可仅有铁锈便声称用典。",
+          "evidence_kind": "primary_text_transcription",
+          "verified_on": "2026-11-27"
+        }
+      },
+      "poems": [
+        {
+          "id": "c2ae57bb69366",
+          "poem": {
+            "title": "旧饭盒",
+            "lines": [
+              "方棱铁骨犹平直",
+              "闷响台边积旧痕",
+              "日日盛来常冷菜",
+              "摩挲四角带微温"
+            ]
+          }
+        },
+        {
+          "id": "ce89f3d4e235f",
+          "poem": {
+            "title": "旧饭盒",
+            "lines": [
+              "胶皮久绕提梁涩",
+              "扣壁微鸣钝作声",
+              "静置空腔犹占格",
+              "新灯独照细痕明"
+            ]
+          }
+        },
+        {
+          "id": "c0370ec30c629",
+          "poem": {
+            "title": "旧饭盒",
+            "lines": [
+              "胶皮绕柄黏还涩",
+              "隔纸微闻钝响生",
+              "弃置空腔犹占格",
+              "新灯独照细痕明"
+            ]
+          }
+        },
+        {
+          "id": "c761eb4f290d5",
+          "poem": {
+            "title": "旧饭盒",
+            "lines": [
+              "方棱旧铁磨还钝",
+              "叩灶沉声总带痕",
+              "每向腔中添冷菜",
+              "摩挲缺口涩生温"
+            ]
+          }
+        },
+        {
+          "id": "c93aa366fd50d",
+          "poem": {
+            "title": "旧饭盒",
+            "lines": [
+              "方身铁骨犹平直",
+              "闷响台边积旧痕",
+              "日日盛来惟冷菜",
+              "君循缺口认微温"
+            ]
+          }
+        },
+        {
+          "id": "c4eecadf88818",
+          "poem": {
+            "title": "旧饭盒",
+            "lines": [
+              "胶皮绕柄黏还涩",
+              "纸裹犹闻钝响生",
+              "弃置空腔犹占格",
+              "新灯独照细痕明"
+            ]
+          }
+        },
+        {
+          "id": "c51bb766440e7",
+          "poem": {
+            "title": "题旧饭盒",
+            "lines": [
+              "方棱冷铁微凹侧",
+              "放在炉边闷响长",
+              "日日盛来残菜冷",
+              "摩挲缺口认微凉"
+            ]
+          }
+        }
+      ]
+    },
+    "settings": {
+      "thinking": "disabled",
+      "max_tokens": 14000
+    },
+    "model": "deepseek-reasoner"
+  },
+  "response": {
+    "content": "{\"reviews\":[{\"id\":\"c2ae57bb69366\",\"experience\":\"一只方正铁饭盒被摩挲后带出微温，冷菜日日盛来，旧痕与温度共同构成对旧物的日常亲近感。\",\"evidence\":[\"方棱铁骨犹平直\",\"日日盛来常冷菜\",\"摩挲四角带微温\"],\"requirements\":[{\"id\":\"r1\",\"status\":\"satisfied\",\"evidence\":\"方棱铁骨犹平直\",\"reason\":\"四句，每句七字，合七绝。\"},{\"id\":\"r2\",\"status\":\"satisfied\",\"evidence\":\"旧饭盒\",\"reason\":\"诗题含饭盒二字。\"},{\"id\":\"r3\",\"status\":\"satisfied\",\"evidence\":\"方棱铁骨犹平直\",\"reason\":\"正文四句均无饭、盒二字。\"},{\"id\":\"r4\",\"status\":\"satisfied\",\"evidence\":\"方棱铁骨犹平直\",\"reason\":\"形体（方棱铁骨）、声音（闷响）、用途（盛冷菜）、痕迹（旧痕、缺口）均有涉及。\"}],\"allusion\":{\"source_id\":null,\"anchors\":[],\"supported\":false,\"relation\":\"无。\",\"compression\":\"无。\",\"redundancy\":\"无。\"},\"scores\":{\"expression\":2,\"progression\":3,\"diction\":2,\"allusion\":0},\"problem\":\"结句“摩挲四角带微温”与第三句“常冷菜”形成冷暖对照，但“微温”来源未显，稍觉跳跃。\",\"suggestion\":\"可在第二句的旧痕与第三句的盛用之间再加一点触感或温度线索，使结句更有落点。\",\"decision\":\"revise\",\"parallelism\":\"not_applicable\"},{\"id\":\"ce89f3d4e235f\",\"experience\":\"胶皮提梁的涩感、扣壁的钝声、空腔仍占格、新灯照痕，这些细节共同营造旧物被悬置却仍占据空间与目光的静物感。\",\"evidence\":[\"胶皮久绕提梁涩\",\"扣壁微鸣钝作声\",\"静置空腔犹占格\",\"新灯独照细痕明\"],\"requirements\":[{\"id\":\"r1\",\"status\":\"satisfied\",\"evidence\":\"胶皮久绕提梁涩\",\"reason\":\"四句，每句七字。\"},{\"id\":\"r2\",\"status\":\"satisfied\",\"evidence\":\"旧饭盒\",\"reason\":\"诗题含饭盒二字。\"},{\"id\":\"r3\",\"status\":\"satisfied\",\"evidence\":\"胶皮久绕提梁涩\",\"reason\":\"正文无饭、盒二字。\"},{\"id\":\"r4\",\"status\":\"satisfied\",\"evidence\":\"胶皮久绕提梁涩\",\"reason\":\"提梁、扣壁写形，钝声写声，空腔写用，细痕写痕。\"}],\"allusion\":{\"source_id\":null,\"anchors\":[],\"supported\":false,\"relation\":\"无。\",\"compression\":\"无。\",\"redundancy\":\"无。\"},\"scores\":{\"expression\":3,\"progression\":3,\"diction\":3,\"allusion\":0},\"problem\":\"“静置空腔犹占格”中的“格”略抽象，与前后物象的联系稍松。\",\"suggestion\":\"“格”可替换为更可感的方位或空间词，使空腔的占位更具体。\",\"decision\":\"revise\",\"parallelism\":\"not_applicable\"},{\"id\":\"c0370ec30c629\",\"experience\":\"提梁黏涩、隔纸钝响、空腔占格、新灯照痕，写出旧物被弃置后仍留有触感与声音记忆的静止状态。\",\"evidence\":[\"胶皮绕柄黏还涩\",\"隔纸微闻钝响生\",\"弃置空腔犹占格\",\"新灯独照细痕明\"],\"requirements\":[{\"id\":\"r1\",\"status\":\"satisfied\",\"evidence\":\"胶皮绕柄黏还涩\",\"reason\":\"四句，每句七字。\"},{\"id\":\"r2\",\"status\":\"satisfied\",\"evidence\":\"旧饭盒\",\"reason\":\"诗题含饭盒二字。\"},{\"id\":\"r3\",\"status\":\"satisfied\",\"evidence\":\"胶皮绕柄黏还涩\",\"reason\":\"正文无饭、盒二字。\"},{\"id\":\"r4\",\"status\":\"satisfied\",\"evidence\":\"胶皮绕柄黏还涩\",\"reason\":\"柄、腔写形，钝响写声，弃置空腔写用，细痕写痕。\"}],\"allusion\":{\"source_id\":null,\"anchors\":[],\"supported\":false,\"relation\":\"无。\",\"compression\":\"无。\",\"redundancy\":\"无。\"},\"scores\":{\"expression\":3,\"progression\":3,\"diction\":2,\"allusion\":0},\"problem\":\"“隔纸微闻钝响生”中的“隔纸”在上下文中缺少可辨对象，读来略费解。\",\"suggestion\":\"可改换为能直接落在器物动作上的词，如叩碰或提放的触感，使声音来源更明确。\",\"decision\":\"revise\",\"parallelism\":\"not_applicable\"},{\"id\":\"c761eb4f290d5\",\"experience\":\"旧铁磨钝、叩灶沉声、腔中添冷菜、摩挲缺口生温，形成从形到声到用再到触觉的递进，带出旧物日常陪伴感。\",\"evidence\":[\"方棱旧铁磨还钝\",\"叩灶沉声总带痕\",\"每向腔中添冷菜\",\"摩挲缺口涩生温\"],\"requirements\":[{\"id\":\"r1\",\"status\":\"satisfied\",\"evidence\":\"方棱旧铁磨还钝\",\"reason\":\"四句，每句七字。\"},{\"id\":\"r2\",\"status\":\"satisfied\",\"evidence\":\"旧饭盒\",\"reason\":\"诗题含饭盒二字。\"},{\"id\":\"r3\",\"status\":\"satisfied\",\"evidence\":\"方棱旧铁磨还钝\",\"reason\":\"正文无饭、盒二字。\"},{\"id\":\"r4\",\"status\":\"satisfied\",\"evidence\":\"方棱旧铁磨还钝\",\"reason\":\"方棱、铁写形，叩灶沉声写声，添冷菜写用，痕、缺口写痕。\"}],\"allusion\":{\"source_id\":null,\"anchors\":[],\"supported\":false,\"relation\":\"无。\",\"compression\":\"无。\",\"redundancy\":\"无。\"},\"scores\":{\"expression\":3,\"progression\":3,\"diction\":2,\"allusion\":0},\"problem\":\"“涩生温”组合稍生硬，涩感与温感并列，但“生”字使触觉关系不够自然。\",\"suggestion\":\"可将“涩生温”调整成更顺的触觉表达，如由涩转温的具体动线。\",\"decision\":\"revise\",\"parallelism\":\"not_applicable\"},{\"id\":\"c93aa366fd50d\",\"experience\":\"方身铁骨、台边闷响、日日冷菜、循缺口认微温，构建出一只旧饭盒被反复使用后仍可被辨认、触摸的亲近感。\",\"evidence\":[\"方身铁骨犹平直\",\"闷响台边积旧痕\",\"日日盛来惟冷菜\",\"君循缺口认微温\"],\"requirements\":[{\"id\":\"r1\",\"status\":\"satisfied\",\"evidence\":\"方身铁骨犹平直\",\"reason\":\"四句，每句七字。\"},{\"id\":\"r2\",\"status\":\"satisfied\",\"evidence\":\"旧饭盒\",\"reason\":\"诗题含饭盒二字。\"},{\"id\":\"r3\",\"status\":\"satisfied\",\"evidence\":\"方身铁骨犹平直\",\"reason\":\"正文无饭、盒二字。\"},{\"id\":\"r4\",\"status\":\"satisfied\",\"evidence\":\"方身铁骨犹平直\",\"reason\":\"方身写形，闷响写声，盛冷菜写用，旧痕、缺口写痕。\"}],\"allusion\":{\"source_id\":null,\"anchors\":[],\"supported\":false,\"relation\":\"无。\",\"compression\":\"无。\",\"redundancy\":\"无。\"},\"scores\":{\"expression\":2,\"progression\":3,\"diction\":2,\"allusion\":0},\"problem\":\"“君循缺口认微温”中“君”突然出现，与前三句的客观描写不太协调。\",\"suggestion\":\"可改为更贴合器物本身的动作，使结句回到对旧饭盒的触感描写。\",\"decision\":\"revise\",\"parallelism\":\"not_applicable\"},{\"id\":\"c4eecadf88818\",\"experience\":\"提梁黏涩、纸裹钝响、空腔占格、新灯照痕，整体是旧物弃置后仍带触感与声音痕迹的静观。\",\"evidence\":[\"胶皮绕柄黏还涩\",\"纸裹犹闻钝响生\",\"弃置空腔犹占格\",\"新灯独照细痕明\"],\"requirements\":[{\"id\":\"r1\",\"status\":\"satisfied\",\"evidence\":\"胶皮绕柄黏还涩\",\"reason\":\"四句，每句七字。\"},{\"id\":\"r2\",\"status\":\"satisfied\",\"evidence\":\"旧饭盒\",\"reason\":\"诗题含饭盒二字。\"},{\"id\":\"r3\",\"status\":\"satisfied\",\"evidence\":\"胶皮绕柄黏还涩\",\"reason\":\"正文无饭、盒二字。\"},{\"id\":\"r4\",\"status\":\"satisfied\",\"evidence\":\"胶皮绕柄黏还涩\",\"reason\":\"柄、腔写形，钝响写声，弃置空腔写用，细痕写痕。\"}],\"allusion\":{\"source_id\":null,\"anchors\":[],\"supported\":false,\"relation\":\"无。\",\"compression\":\"无。\",\"redundancy\":\"无。\"},\"scores\":{\"expression\":2,\"progression\":3,\"diction\":2,\"allusion\":0},\"problem\":\"“纸裹犹闻钝响生”的“纸裹”与能否闻到钝响之间关系不明，语义连接略显生硬。\",\"suggestion\":\"可把“纸裹”换成直接触发声音的动作或材质，使听觉描写更自然。\",\"decision\":\"revise\",\"parallelism\":\"not_applicable\"},{\"id\":\"c51bb766440e7\",\"experience\":\"方棱冷铁微凹、炉边闷响、残菜冷、缺口微凉，触觉与温度变化共同写出旧饭盒被使用后的清冷感。\",\"evidence\":[\"方棱冷铁微凹侧\",\"放在炉边闷响长\",\"日日盛来残菜冷\",\"摩挲缺口认微凉\"],\"requirements\":[{\"id\":\"r1\",\"status\":\"satisfied\",\"evidence\":\"方棱冷铁微凹侧\",\"reason\":\"四句，每句七字。\"},{\"id\":\"r2\",\"status\":\"satisfied\",\"evidence\":\"题旧饭盒\",\"reason\":\"诗题含饭盒二字。\"},{\"id\":\"r3\",\"status\":\"satisfied\",\"evidence\":\"方棱冷铁微凹侧\",\"reason\":\"正文无饭、盒二字。\"},{\"id\":\"r4\",\"status\":\"satisfied\",\"evidence\":\"方棱冷铁微凹侧\",\"reason\":\"方棱、凹侧写形，闷响写声，盛残菜写用，缺口写痕。\"}],\"allusion\":{\"source_id\":null,\"anchors\":[],\"supported\":false,\"relation\":\"无。\",\"compression\":\"无。\",\"redundancy\":\"无。\"},\"scores\":{\"expression\":3,\"progression\":3,\"diction\":3,\"allusion\":0},\"problem\":\"“放在炉边闷响长”中炉边的具体关系稍显含糊，是放置还是靠近后产生声响，未完全落地。\",\"suggestion\":\"可明确动作关系，让闷响的来源更具体。\",\"decision\":\"revise\",\"parallelism\":\"not_applicable\"}]}",
+    "usage": {
+      "prompt_tokens": 1523,
+      "completion_tokens": 2543,
+      "total_tokens": 4066,
+      "prompt_tokens_details": {
+        "cached_tokens": 768
+      },
+      "prompt_cache_hit_tokens": 768,
+      "prompt_cache_miss_tokens": 755
+    },
+    "request_settings": {
+      "max_tokens": 14000,
+      "response_format": "json_object",
+      "thinking": "disabled",
+      "temperature": "service_default"
+    },
+    "provider": {
+      "id": "84f7c47a-d568-4562-9fbe-4d77fa6602fe",
+      "model": "deepseek-flash",
+      "created": 1795793242,
+      "started_utc": "2026-11-27T15:27:21.754941+00:00",
+      "base_url": "https://api.deepseek.com"
+    }
+  }
+}

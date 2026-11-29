@@ -1,0 +1,269 @@
+{
+  "request_sha256": "e975f659bed60e5cabdedb6e62574bbd2afba3333c84402cc82ca002eb373042",
+  "request": {
+    "system": "\n用户明确要求用典专项时，须把它作为本轮创作目标贯穿构思、写作、改稿和选稿；不能在构思里写过典源、正文却退回一般描写，就算完成。先探索典源中的关系如何参与眼前体验，再决定落笔。题目硬约束优先，不贴合时明确记录练习未完成，不以生硬贴典交差。\n用典可用少量文字承载已有的背景、关系与情感。先判断典故已经承担什么，再删去重复交代，\n把篇幅留给眼前独有、典源不能替代的处境。不先铺满意思再安放典故，也不逐句翻译典源故事。\n不为减少字数牺牲必要联系；绝句字数固定，减少的是冗余，不是越短越好。\n语言陌生不等于病句：允许能由动作、感官或语境直接领会的压缩；避免仅为押韵拼合词组。\n允许直抒、议论及有作用的复沓，不把解释性字句一概删去。典故不贴切时宁可不用。\n\n创作或改写一首古典诗词，遵守给定原题、体裁与指定基本谱。\nP为平、Z为仄；仄起不是押仄韵。优先用自然句法组织意义，不能逐字换到谱过为止。\nunknown是资料或义项待核，不是错字；不得自行挑选合谱读音充当已核实。\n构思可在写作中调整，但不能只靠构思说明声称有表达；最终由正文接受盲读。\n不要用空形、失步行、骨先知之类缺少句法或语意联系的词组充数。\n允许直抒和议论、必要复沓、留白；不把每句都改成动作，不强制结尾点题。\n给出的mutation指明本次操作；crossover只融合构思关系并重写完整作品，不拼接父诗句子。\n返回JSON {\"plan\":{与给定构思相同字段},\"poem\":{\"title\":\"\",\"lines\":[\"逐句正文\"]},\n\"change\":{\"problem_addressed\":\"本次处理的问题或初稿\",\"preserved\":\"保留什么\",\n\"changed\":\"如何改变或初始写法\",\"tradeoff\":\"代价与待核项\"}}。",
+    "user": {
+      "original_prompt": "写七绝一首：来访者郑重求教，却只问祈福之事，不问近在眼前的水患。至少一处用典。",
+      "requirements": [
+        "七绝一首，四句每句七字",
+        "郑重求教与忽略眼前水患构成关系",
+        "至少一处用典"
+      ],
+      "task": {
+        "topic": "写七绝一首：来访者郑重求教，却只问祈福之事，不问近在眼前的水患。至少一处用典。",
+        "genre": "qijue",
+        "max_lines": 4,
+        "required_words": [],
+        "forbidden_words": [],
+        "extra_requirements": "",
+        "qijue_pattern": "ping_no_rhyme",
+        "ci_profile": null,
+        "wujue_pattern": null,
+        "lushi_pattern": null
+      },
+      "metrical_target": {
+        "id": "ping_no_rhyme",
+        "tones": [
+          "PPZZPPZ",
+          "ZZPPZZP",
+          "ZZPPPZZ",
+          "PPZZZPP"
+        ],
+        "rhyme_lines_1based": [
+          2,
+          4
+        ],
+        "source": "https://www.gongfa.com/wanglishilv.htm",
+        "scope": "exact_basic_target",
+        "limitations": [
+          "只要求本次生成遵循基本谱，不代表其他合法变格均出律",
+          "首句同韵；不在此目标内开放邻韵或拗救",
+          "P为平、Z为仄，须按所选旧韵辨音"
+        ]
+      },
+      "sources": {
+        "jiasheng": {
+          "title": "《史记》卷八十四贾生传",
+          "url": "https://zh.wikisource.org/wiki/史記/卷084",
+          "text": "文帝思贾生，征之。至，入见，问鬼神之本。至夜半，文帝前席。",
+          "scope": "宣室问鬼神、夜半前席有史传依据；“受到重视却非所期之事”是可迁移的关系解释，不是史传已直接作出的政治评价。不得抄“不问苍生问鬼神”。",
+          "evidence_kind": "previous_local_primary_transcription",
+          "local_evidence": "experiments/classical_expression/ALLUSION_SOURCES.md",
+          "verified_on": "2026-11-27"
+        }
+      },
+      "expression_plan": {
+        "experience": "来客夜半肃然求教，所问只是家人岁宁吉凶；门外堤脚新渗漏水，他仍空出前席等待神灵答复。",
+        "movement": "先写来客夜半求问之郑重，次写所问落在蓍龟岁宁，第三句转出门外堤根渗漏，末句以空席待神收束其忽略眼前。",
+        "perspective": "槛边旁观记录者，近看拱手、席次与门外水光。",
+        "source_id": "jiasheng",
+        "allusion_load": "借文帝夜半前席问鬼神事，只取“夜半”“前席”两个动作，承载“被郑重请教、所问却偏于鬼神”的关系，不点贾生、文帝名姓。",
+        "omit": "省去史传名姓与“受重视却不被用”的评论，也不复述文帝问鬼神全过程。",
+        "present_detail": "夜半求问、蓍龟、槛外堤根渗漏、空出前席等待。",
+        "risk": "“前席”易只被读作空席待客；须靠“夜半”“待神灵”把它拉回问鬼神事，同时让堤漏保持在眼前具体。"
+      },
+      "operator": "diction_revision",
+      "problem_to_address": "无",
+      "parent": {
+        "poem": {
+          "title": "夜问",
+          "lines": [
+            "宾来夜半求何事，",
+            "却向蓍龟问岁宁。",
+            "槛外堤根新渗漏，",
+            "虚前席更待神灵。"
+          ]
+        },
+        "review": {
+          "id": "g00-i0",
+          "experience": "夜半来客郑重求问，却只卜问岁宁吉凶；槛外堤根的新渗漏被搁在一旁，末句更将郑重前席落在等待神灵上。求问的殷勤与所问非急务形成对照，带出对避实就虚的轻微反讽。",
+          "evidence": [
+            "宾来夜半求何事",
+            "却向蓍龟问岁宁",
+            "槛外堤根新渗漏",
+            "虚前席更待神灵"
+          ],
+          "requirements": [
+            {
+              "id": "r1",
+              "status": "satisfied",
+              "evidence": "宾来夜半求何事",
+              "reason": "四句各七字，为七绝体式。"
+            },
+            {
+              "id": "r2",
+              "status": "satisfied",
+              "evidence": "槛外堤根新渗漏",
+              "reason": "来客夜半求问、问蓍龟岁宁，而堤根新渗漏就在槛外却无人过问，郑重求教与忽略眼前水患的关系成立。"
+            },
+            {
+              "id": "r3",
+              "status": "satisfied",
+              "evidence": "虚前席更待神灵",
+              "reason": "“前席”可辨地联系《史记·贾生传》文帝夜半前席问鬼神之本；诗中施于来客夜半求问、前席待神的情节，典源关系可立。"
+            }
+          ],
+          "allusion": {
+            "source_id": "jiasheng",
+            "anchors": [
+              "虚前席更待神灵"
+            ],
+            "supported": true,
+            "relation": "典源为文帝夜半前席问鬼神之本；诗中来客夜半前席等待神灵，同是郑重靠近而所问非眼前急务的对应。",
+            "compression": "以“前席”省去文帝夜半召见、移席向前、问鬼神之本的完整背景，使读者由典源补出郑重求教而所问非苍生之急的关系。",
+            "redundancy": "“宾来夜半求何事”“却向蓍龟问岁宁”已直说求问与占卜，但“虚前席”以典源动作推进一层待神关系，并非原样复述典源故事。"
+          },
+          "scores": {
+            "expression": 3,
+            "progression": 3,
+            "diction": 2,
+            "allusion": 3
+          },
+          "problem": "无",
+          "suggestion": "保留。",
+          "decision": "keep",
+          "parallelism": "not_applicable"
+        },
+        "checks": {
+          "hard_issues": [],
+          "meter_status": "unknown"
+        },
+        "metrical_feedback": {
+          "status": "unknown",
+          "rule_source": "https://www.gongfa.com/wanglishilv.htm",
+          "line_targets": [
+            {
+              "line": 1,
+              "current_text": "宾来夜半求何事",
+              "required_tones": "PPZZPPZ",
+              "required_tones_chinese": "平／平／仄／仄／平／平／仄"
+            },
+            {
+              "line": 2,
+              "current_text": "却向蓍龟问岁宁",
+              "required_tones": "ZZPPZZP",
+              "required_tones_chinese": "仄／仄／平／平／仄／仄／平"
+            },
+            {
+              "line": 3,
+              "current_text": "槛外堤根新渗漏",
+              "required_tones": "ZZPPPZZ",
+              "required_tones_chinese": "仄／仄／平／平／平／仄／仄"
+            },
+            {
+              "line": 4,
+              "current_text": "虚前席更待神灵",
+              "required_tones": "PPZZZPP",
+              "required_tones_chinese": "平／平／仄／仄／仄／平／平"
+            }
+          ],
+          "rhyme_lines_1based": [
+            2,
+            4
+          ],
+          "instruction": "P为平、Z为仄。failed是所选谱与当前资料下明确不符，修改时保护其他已通过位置并兼顾诗意。unknown仅表示缺字或读音、归部未决，不等于错字，不要为消除unknown而机械换字；不得自行选择合谱读音冒充语境核验。每稿仍须重新检查；不构成完整合律认证。",
+          "findings_to_review": [
+            {
+              "kind": "missing_reading",
+              "status": "unknown",
+              "line": 2,
+              "character": 1,
+              "text": "却",
+              "expected_tone": "Z",
+              "sources": []
+            },
+            {
+              "kind": "ambiguous_reading",
+              "status": "unknown",
+              "line": 2,
+              "character": 7,
+              "text": "宁",
+              "expected_tone": "P",
+              "sources": [
+                "https://zh.wikisource.org/wiki/平水韻"
+              ]
+            },
+            {
+              "kind": "incomplete_glyph_candidates",
+              "status": "unknown",
+              "line": 3,
+              "character": 3,
+              "text": "堤",
+              "expected_tone": "P",
+              "sources": [
+                "https://zh.wikisource.org/wiki/平水韻"
+              ]
+            },
+            {
+              "kind": "ambiguous_reading",
+              "status": "unknown",
+              "line": 4,
+              "character": 4,
+              "text": "更",
+              "expected_tone": "Z",
+              "sources": [
+                "https://zh.wikisource.org/wiki/平水韻"
+              ]
+            },
+            {
+              "kind": "rhyme",
+              "status": "unknown",
+              "groups": [
+                null,
+                "下平聲九青"
+              ],
+              "positions": [
+                {
+                  "line": 2,
+                  "character": 7,
+                  "text": "宁",
+                  "resolved_group": null
+                },
+                {
+                  "line": 4,
+                  "character": 7,
+                  "text": "灵",
+                  "resolved_group": "下平聲九青"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "settings": {
+      "thinking": "enabled",
+      "max_tokens": 16384
+    },
+    "model": "deepseek-reasoner"
+  },
+  "response": {
+    "content": "{\"plan\":{\"allusion_load\":\"借文帝夜半前席问鬼神事，只取“夜半”“前席”两个动作，承载“被郑重请教、所问却偏于鬼神”的关系，不点贾生、文帝名姓。\",\"experience\":\"来客夜半肃然求教，所问只是家人岁宁吉凶；门外堤脚新渗漏水，他却移席向前久候神灵答复。\",\"movement\":\"先写来客夜半求问之郑重，次写所问落在蓍龟岁宁，第三句转出门外堤根渗漏，末句以移前席久待神灵收束其忽略眼前。\",\"omit\":\"省去史传名姓与“受重视却不被用”的评论，也不复述文帝问鬼神全过程。\",\"perspective\":\"槛边旁观记录者，近看拱手、席次与门外水光。\",\"present_detail\":\"夜半求问、蓍龟、槛外堤根渗漏、移前席久待神灵。\",\"risk\":\"“前席”易只被读作普通席次；须靠“夜半”“久待神灵”把它拉回问鬼神事，同时让堤漏保持在眼前具体。\",\"source_id\":\"jiasheng\"},\"poem\":{\"title\":\"夜问\",\"lines\":[\"宾来夜半求何事，\",\"只向蓍龟问岁宁。\",\"槛外堤根新渗漏，\",\"移前席久待神灵。\"]},\"change\":{\"problem_addressed\":\"初稿第二句“却”、第四句“更”存在读音未决，末句“更待”也稍弱；本次只作字词修订，不改构思与用典。\",\"preserved\":\"保留夜半求问、蓍龟问岁宁、槛外堤根渗漏、前席待神灵的典源关系，以及由求问到转写水患再到等待神灵的推进。\",\"changed\":\"第二句“却向”改为“只向”，使“只问祈福”更明确；第四句“虚前席更待神灵”改为“移前席久待神灵”，以“移”落实前席动作并避开“更”的平仄歧义。\",\"tradeoff\":\"“宁”的韵部与“只”等字读音仍需按资料复核；“移前席”的施动者略靠上下文补足，可能被读作来客自行移席。\"}}",
+    "usage": {
+      "prompt_tokens": 2576,
+      "completion_tokens": 5949,
+      "total_tokens": 8525,
+      "prompt_tokens_details": {
+        "cached_tokens": 384
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 5432
+      },
+      "prompt_cache_hit_tokens": 384,
+      "prompt_cache_miss_tokens": 2192
+    },
+    "request_settings": {
+      "max_tokens": 16384,
+      "response_format": "json_object",
+      "thinking": "enabled",
+      "temperature": "service_default"
+    },
+    "provider": {
+      "id": "b9df44cf-baa2-4656-a632-4c1b83b8b6ad",
+      "model": "deepseek-flash",
+      "created": 1795796957,
+      "started_utc": "2026-11-27T16:29:16.306270+00:00",
+      "base_url": "https://api.deepseek.com"
+    }
+  }
+}

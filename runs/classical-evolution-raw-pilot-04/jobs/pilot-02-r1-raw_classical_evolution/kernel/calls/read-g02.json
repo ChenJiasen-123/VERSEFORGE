@@ -1,0 +1,139 @@
+{
+  "request_sha256": "21db4dd3890db274abe76f6433ff2c4b0c39d5ea5add7fdb1b23cebcc73f088f",
+  "request": {
+    "system": "\n用典专项须单独核对创作目标：指出正文的实际锚点及典源关系；普通的梦、风雨、铁锈不足以单独证明用典。改稿后典故关系消失，应明确记录目标未实现。构思说明不能作为正文已表达的证据。\n先只从正文判断：这些意象、动作、声音与转折共同形成了什么体验、情感、思考或感知变化？\n指出至少一处具体字句怎样推进它；若只有漂亮描写并列而无相互作用，明确指出断裂处。\n不强求明说主题、结尾点题、线性故事或尖锐情绪；不可替作者编造诗中没有的动机来证明表达成立。\n诗可直接陈述、判断、抒情或议论，不要求每个判断另有动作证明；尘封不等于不能开启。指出矛盾须引用互不相容的正文事实，不能只凭未写出验证过程。\n审查用典是否实际减少了重复说明：典故承载的背景与关系是否又在别句原样重说？\n区分重复说明与有作用的推进、复沓。指出冗余必须引用具体字句，不按字数或典故数量评分。\n同时检查眼前处境是否仍可感知，不能把省去必要联系误称语言干净，也不能替作者补造故事。\n主题相似或道理相同不足以确认用典；缺少可辨的语意联系时，应保留为借典源启发的构思，不强贴用典标签。\n区分有可感支撑的省略与词组拼合：不要仅因非日常搭配就判错，也不要替生硬词组补造多种意思后判好。\n指出生硬时须说明正文中动作、句法或语义关系何处难以成立；不以改成白话顺畅作为唯一目标。\n\n这是独立盲读：只看原题、诗与可核典源，不看作者构思、代数、父子关系或生成理由。\n逐首判断全篇实际建立了什么体验，哪些字句推进它。含蓄不等于缺陷，不代补故事。\n例如衣服未做完仍可收起，不得凭此编造矛盾；石是否有感情可作为诗的判断，不要求另有动作证明。\n对比与判断可以直接写；若认为生硬，要指出句法、对象或语义关系哪里无法成立。\n题目每个requirement的id都须核对且仅核对一次，不把构思或资料变成新增硬要求。\n证据必须是正文单行内连续的短语，不能把两行用逗号拼接为引文。\nallusion.supported指正文存在可辨的典源关系，不是见到梦、风雨、锈迹就算。\n典故可用语典或事典，不限人名；无用典则source_id为null、anchors为空、supported为false。\n律诗另填parallelism：confirmed、unconfirmed或not_applicable，说明两联的实际对应，不假称程序认证。\n每项scores为0—4整数，分数只是本次模型判断，不是客观文学质量。4为很强，2为可读但普通，0为不成立。\n返回JSON {\"reviews\":[{\"id\":\"给定id\",\"experience\":\"从正文读到的体验\",\n\"evidence\":[\"原文短语\"],\"requirements\":[{\"id\":\"给定r1等\",\"status\":\"satisfied|violated|unknown\",\n\"evidence\":\"实际引文或空\",\"reason\":\"理由\"}],\n\"allusion\":{\"source_id\":null,\"anchors\":[],\"supported\":false,\"relation\":\"典源与眼前的关系或无\",\n\"compression\":\"实际省去什么或无\",\"redundancy\":\"重复说明或无\"},\n\"scores\":{\"expression\":2,\"progression\":2,\"diction\":2,\"allusion\":2},\n\"problem\":\"最重要问题或无\",\"suggestion\":\"下一步方向或保留理由\",\n\"decision\":\"keep|revise\",\"parallelism\":\"not_applicable\"}]}。\n全量返回，每个给定id恰好一项。不能用文学评分覆盖题意和格律失败。",
+    "user": {
+      "original_prompt": "写七绝一首：远在战场之外的妻子思念已经战死的丈夫。至少一处有实际作用的用典。",
+      "genre": "qijue",
+      "requirements": {
+        "r1": "写七绝一首",
+        "r2": "题材为远在战场之外的妻子思念已经战死的丈夫",
+        "r3": "至少一处有实际作用的用典"
+      },
+      "allusion_required": true,
+      "sources": {
+        "longxi": {
+          "title": "陈陶《陇西行》",
+          "url": "https://zh.wikisource.org/wiki/隴西行_(陳陶)",
+          "text": "可怜无定河边骨，犹是深闺梦里人。",
+          "scope": "沙场死亡与闺中梦见生者并置；不得改几个字套用原作。",
+          "evidence_kind": "primary_text_transcription",
+          "verified_on": "2026-11-27"
+        },
+        "stone": {
+          "title": "王建《望夫石》",
+          "url": "https://zh.wikisource.org/wiki/望夫石_(王建)",
+          "text": "望夫处，江悠悠。化为石，不回头。山头日日风复雨，行人归来石应语。",
+          "scope": "等待凝固为石与有朝一日重新开口的关系；原作没有明示丈夫战死，不能冒充典源已交代死亡。",
+          "evidence_kind": "primary_text_transcription",
+          "verified_on": "2026-11-27"
+        }
+      },
+      "poems": [
+        {
+          "id": "c6829362f4b21",
+          "poem": {
+            "title": "夜缝旧战袍",
+            "lines": [
+              "灯前补褐一灯昏，",
+              "旧战袍中断线存。",
+              "远信初开成绝笔，",
+              "归魂石语认缠痕。"
+            ]
+          }
+        },
+        {
+          "id": "ccb40a76a05d7",
+          "poem": {
+            "title": "夜抱征甲",
+            "lines": [
+              "孤灯照影夜窗寒，",
+              "远信今传骨已残。",
+              "抱甲灯前疑石语，",
+              "空将泪眼待归鞍。"
+            ]
+          }
+        },
+        {
+          "id": "c293189ac0538",
+          "poem": {
+            "title": "补旧袍",
+            "lines": [
+              "寒灯细补旧袍温，",
+              "断线犹缠指上痕。",
+              "远信初开成绝笔，",
+              "山应语认旧缠存。"
+            ]
+          }
+        },
+        {
+          "id": "c30173de60d38",
+          "poem": {
+            "title": "夜缝旧战袍",
+            "lines": [
+              "残灯映旧战袍凉，",
+              "断线犹存指上霜。",
+              "远信初开成绝笔，",
+              "魂归石语认缝裳。"
+            ]
+          }
+        },
+        {
+          "id": "c3a2cdd73431b",
+          "poem": {
+            "title": "无定梦",
+            "lines": [
+              "孤灯照影夜窗寒，",
+              "远信今传骨已残。",
+              "梦里犹逢无定骨，",
+              "空将泪眼认征鞍。"
+            ]
+          }
+        },
+        {
+          "id": "c7d546b13a342",
+          "poem": {
+            "title": "冬夜补衣",
+            "lines": [
+              "孤灯补破旧戎衣，",
+              "远信今传骨不归。",
+              "抱得残袍听石语，",
+              "归魂认取线痕微。"
+            ]
+          }
+        }
+      ]
+    },
+    "settings": {
+      "thinking": "disabled",
+      "max_tokens": 14000
+    },
+    "model": "deepseek-reasoner"
+  },
+  "response": {
+    "content": "{\"reviews\": [{\"id\": \"c6829362f4b21\", \"experience\": \"妻子在昏灯下缝补旧战袍，断线尚存，远信初开却已是绝笔，末句以石语与缠痕收束，把等待、缝补与死别的经验压到一线之上。\", \"evidence_ids\": [\"p1\", \"p2\", \"p3\", \"p4\"], \"requirements\": [{\"id\": \"r1\", \"status\": \"satisfied\", \"evidence_id\": \"p1\", \"reason\": \"四句七言，符合七绝形制。\", \"evidence\": \"灯前补褐一灯昏，\"}, {\"id\": \"r2\", \"status\": \"satisfied\", \"evidence_id\": \"p2\", \"reason\": \"灯前补旧战袍、远信成绝笔，可读出闺中妻子悼念战死丈夫的处境。\", \"evidence\": \"旧战袍中断线存。\"}, {\"id\": \"r3\", \"status\": \"satisfied\", \"evidence_id\": \"p4\", \"reason\": \"“归魂石语认缠痕”与王建《望夫石》“行人归来石应语”形成可辨对应，石语承载等待与归来之望。\", \"evidence\": \"归魂石语认缠痕。\"}], \"allusion\": {\"source_id\": \"stone\", \"anchor_ids\": [\"p4\"], \"supported\": true, \"relation\": \"化用望夫石“石应语”的期待，把归魂与石语相连，回应远信成绝笔后的死别。\", \"compression\": \"以“石语”压缩望夫石典故中等待凝固、石终开口的漫长过程。\", \"redundancy\": \"“归魂”与“绝笔”已有死亡暗示，但“石语认缠痕”仍推进一层，不属原样重说。\", \"anchors\": [\"归魂石语认缠痕。\"]}, \"scores\": {\"expression\": 3, \"progression\": 3, \"diction\": 2, \"allusion\": 3}, \"problem\": \"“归魂石语认缠痕”中“认缠痕”的主语关系稍紧，归魂与石语之间由谁认取不够稳定。\", \"suggestion\": \"可保留石语与缠痕的核心构思，把“认”的主语或动作关系再落实一点。\", \"decision\": \"keep\", \"parallelism\": \"not_applicable\", \"evidence\": [\"灯前补褐一灯昏，\", \"旧战袍中断线存。\", \"远信初开成绝笔，\", \"归魂石语认缠痕。\"]}, {\"id\": \"ccb40a76a05d7\", \"experience\": \"孤灯寒窗下收到远信，得知丈夫骨已残，抱甲而疑石语，最终空对泪眼待归鞍，形成从惊信到无望等待的推移。\", \"evidence_ids\": [\"p1\", \"p2\", \"p3\", \"p4\"], \"requirements\": [{\"id\": \"r1\", \"status\": \"satisfied\", \"evidence_id\": \"p1\", \"reason\": \"四句七言，符合七绝形制。\", \"evidence\": \"孤灯照影夜窗寒，\"}, {\"id\": \"r2\", \"status\": \"satisfied\", \"evidence_id\": \"p2\", \"reason\": \"“远信今传骨已残”与“空将泪眼待归鞍”可读出妻子在战场之外思念已死的丈夫。\", \"evidence\": \"远信今传骨已残。\"}, {\"id\": \"r3\", \"status\": \"satisfied\", \"evidence_id\": \"p3\", \"reason\": \"“抱甲灯前疑石语”与《望夫石》“石应语”有可辨语意联系。\", \"evidence\": \"抱甲灯前疑石语，\"}], \"allusion\": {\"source_id\": \"stone\", \"anchor_ids\": [\"p3\"], \"supported\": true, \"relation\": \"借望夫石“石应语”的期待，写妻子抱甲时仿佛听见石语，等待归人。\", \"compression\": \"以“疑石语”压缩望夫石典故中化石等待、石终开口的漫长凝结。\", \"redundancy\": \"“骨已残”已交代死亡，“待归鞍”仍写等待，二者作用不同，不算重复说明。\", \"anchors\": [\"抱甲灯前疑石语，\"]}, \"scores\": {\"expression\": 2, \"progression\": 3, \"diction\": 2, \"allusion\": 2}, \"problem\": \"“疑石语”的“疑”字使石语变成疑似听觉，典故中“石应语”的确定期待被弱化，用典作用偏轻。\", \"suggestion\": \"可让石语与眼前抱甲、待归的动作结合得更实，减少“疑”带来的模糊。\", \"decision\": \"revise\", \"parallelism\": \"not_applicable\", \"evidence\": [\"孤灯照影夜窗寒，\", \"远信今传骨已残。\", \"抱甲灯前疑石语，\", \"空将泪眼待归鞍。\"]}, {\"id\": \"c293189ac0538\", \"experience\": \"寒灯下补旧袍，断线缠指，远信初开已成绝笔，末句以山应语认旧缠收束，但“山应语”与“旧缠存”的关系较含混。\", \"evidence_ids\": [\"p1\", \"p2\", \"p3\", \"p4\"], \"requirements\": [{\"id\": \"r1\", \"status\": \"satisfied\", \"evidence_id\": \"p1\", \"reason\": \"四句七言，符合七绝形制。\", \"evidence\": \"寒灯细补旧袍温，\"}, {\"id\": \"r2\", \"status\": \"satisfied\", \"evidence_id\": \"p2\", \"reason\": \"补旧袍、断线缠指、远信成绝笔，可读出妻子思念战死丈夫。\", \"evidence\": \"断线犹缠指上痕。\"}, {\"id\": \"r3\", \"status\": \"satisfied\", \"evidence_id\": \"p4\", \"reason\": \"“山应语”与王建《望夫石》“石应语”有可辨对应，但“认旧缠存”语意不够完整。\", \"evidence\": \"山应语认旧缠存。\"}], \"allusion\": {\"source_id\": \"stone\", \"anchor_ids\": [\"p4\"], \"supported\": true, \"relation\": \"化用望夫石“石应语”，以“山应语”写等待与归来之望。\", \"compression\": \"以“山应语”压缩望夫石典故中化石、风雨、归来开口的完整过程。\", \"redundancy\": \"“旧缠存”与“断线犹缠指上痕”有部分重合，典故所承载的等待被“旧缠”再提一次。\", \"anchors\": [\"山应语认旧缠存。\"]}, \"scores\": {\"expression\": 2, \"progression\": 2, \"diction\": 1, \"allusion\": 2}, \"problem\": \"“山应语认旧缠存”句法不够稳定，“认旧缠存”中“认”的对象和“存”的语义关系难以成立。\", \"suggestion\": \"保留山石应语与断线缠痕的对照，把末句的动作和宾语关系写清楚。\", \"decision\": \"revise\", \"parallelism\": \"not_applicable\", \"evidence\": [\"寒灯细补旧袍温，\", \"断线犹缠指上痕。\", \"远信初开成绝笔，\", \"山应语认旧缠存。\"]}, {\"id\": \"c30173de60d38\", \"experience\": \"残灯映旧战袍，断线存于指上如霜，远信初开已成绝笔，魂归石语认取缝裳之痕，整体是妻子缝补旧衣而悼亡的经验。\", \"evidence_ids\": [\"p1\", \"p2\", \"p3\", \"p4\"], \"requirements\": [{\"id\": \"r1\", \"status\": \"satisfied\", \"evidence_id\": \"p1\", \"reason\": \"四句七言，符合七绝形制。\", \"evidence\": \"残灯映旧战袍凉，\"}, {\"id\": \"r2\", \"status\": \"satisfied\", \"evidence_id\": \"p2\", \"reason\": \"残灯旧战袍、远信绝笔、魂归石语，可读出妻子思念战死丈夫。\", \"evidence\": \"断线犹存指上霜。\"}, {\"id\": \"r3\", \"status\": \"satisfied\", \"evidence_id\": \"p4\", \"reason\": \"“魂归石语认缝裳”与《望夫石》“石应语”有可辨语意联系。\", \"evidence\": \"魂归石语认缝裳。\"}], \"allusion\": {\"source_id\": \"stone\", \"anchor_ids\": [\"p4\"], \"supported\": true, \"relation\": \"借望夫石“石应语”写归魂与石语相认，回应缝裳等待。\", \"compression\": \"以“石语”压缩望夫石典故中化石等待、行人归来开口的过程。\", \"redundancy\": \"“魂归”与“绝笔”都指向死亡，但“认缝裳”仍把典故拉回眼前缝补动作，不算纯重复。\", \"anchors\": [\"魂归石语认缝裳。\"]}, \"scores\": {\"expression\": 2, \"progression\": 2, \"diction\": 2, \"allusion\": 2}, \"problem\": \"“魂归石语认缝裳”中“石语认缝裳”的动作关系偏紧，归魂、石语、缝裳三者之间的句法连接不够自然。\", \"suggestion\": \"可把归魂、石语与缝裳的关系再落实一处，使末句的主语和动作更清楚。\", \"decision\": \"revise\", \"parallelism\": \"not_applicable\", \"evidence\": [\"残灯映旧战袍凉，\", \"断线犹存指上霜。\", \"远信初开成绝笔，\", \"魂归石语认缝裳。\"]}, {\"id\": \"c3a2cdd73431b\", \"experience\": \"孤灯寒窗中收到骨已残的远信，梦里仍逢无定骨，最终泪眼认征鞍，把闺中思念与边地死亡并置。\", \"evidence_ids\": [\"p1\", \"p2\", \"p3\", \"p4\"], \"requirements\": [{\"id\": \"r1\", \"status\": \"satisfied\", \"evidence_id\": \"p1\", \"reason\": \"四句七言，符合七绝形制。\", \"evidence\": \"孤灯照影夜窗寒，\"}, {\"id\": \"r2\", \"status\": \"satisfied\", \"evidence_id\": \"p2\", \"reason\": \"远信传骨已残、梦里逢无定骨，可读出妻子思念战死丈夫。\", \"evidence\": \"远信今传骨已残。\"}, {\"id\": \"r3\", \"status\": \"satisfied\", \"evidence_id\": \"p3\", \"reason\": \"“无定骨”与陈陶《陇西行》“可怜无定河边骨，犹是深闺梦里人”形成可辨对应。\", \"evidence\": \"梦里犹逢无定骨，\"}], \"allusion\": {\"source_id\": \"longxi\", \"anchor_ids\": [\"p3\"], \"supported\": true, \"relation\": \"“梦里犹逢无定骨”直接对应《陇西行》闺中梦里人面对无定河边骨的诗意，把边地死亡与闺中梦并置。\", \"compression\": \"以“无定骨”三字压缩边地战死、闺中梦见生者的双重处境。\", \"redundancy\": \"“远信今传骨已残”已交代死亡，“梦里犹逢无定骨”再以梦推进，不算原样重说。\", \"anchors\": [\"梦里犹逢无定骨，\"]}, \"scores\": {\"expression\": 2, \"progression\": 3, \"diction\": 2, \"allusion\": 3}, \"problem\": \"“无定骨”与“认征鞍”之间，梦醒后的动作转折稍显直接，泪眼认鞍的落点偏熟。\", \"suggestion\": \"可保留无定骨的典源关系，把梦与醒之间的转折再收紧一处。\", \"decision\": \"keep\", \"parallelism\": \"not_applicable\", \"evidence\": [\"孤灯照影夜窗寒，\", \"远信今传骨已残。\", \"梦里犹逢无定骨，\", \"空将泪眼认征鞍。\"]}, {\"id\": \"c7d546b13a342\", \"experience\": \"孤灯下补破旧戎衣，远信传来骨不归，抱残袍听石语，末句归魂认取线痕，形成缝补、死讯与魂归认痕的连续经验。\", \"evidence_ids\": [\"p1\", \"p2\", \"p3\", \"p4\"], \"requirements\": [{\"id\": \"r1\", \"status\": \"satisfied\", \"evidence_id\": \"p1\", \"reason\": \"四句七言，符合七绝形制。\", \"evidence\": \"孤灯补破旧戎衣，\"}, {\"id\": \"r2\", \"status\": \"satisfied\", \"evidence_id\": \"p2\", \"reason\": \"补旧戎衣、远信骨不归、归魂认线痕，可读出妻子思念战死丈夫。\", \"evidence\": \"远信今传骨不归。\"}, {\"id\": \"r3\", \"status\": \"satisfied\", \"evidence_id\": \"p3\", \"reason\": \"“抱得残袍听石语”与《望夫石》“石应语”有可辨对应。\", \"evidence\": \"抱得残袍听石语，\"}], \"allusion\": {\"source_id\": \"stone\", \"anchor_ids\": [\"p3\"], \"supported\": true, \"relation\": \"借望夫石“石应语”写抱残袍而听石语，把等待与归魂相连。\", \"compression\": \"以“听石语”压缩望夫石典故中化石等待、石终开口的漫长过程。\", \"redundancy\": \"“骨不归”已说死亡，“归魂认取线痕微”再写归魂，作用在推进而非原样重复。\", \"anchors\": [\"抱得残袍听石语，\"]}, \"scores\": {\"expression\": 2, \"progression\": 3, \"diction\": 2, \"allusion\": 2}, \"problem\": \"“听石语”与“归魂认取线痕”之间，听与认的动作主体转换稍快，石语如何引到线痕不够清楚。\", \"suggestion\": \"可把听石语到认线痕的过渡再落实一处，使末句的归魂动作更有依托。\", \"decision\": \"revise\", \"parallelism\": \"not_applicable\", \"evidence\": [\"孤灯补破旧戎衣，\", \"远信今传骨不归。\", \"抱得残袍听石语，\", \"归魂认取线痕微。\"]}]}",
+    "usage": {
+      "prompt_tokens": 2523,
+      "completion_tokens": 2534,
+      "total_tokens": 5057,
+      "prompt_tokens_details": {
+        "cached_tokens": 1280
+      },
+      "prompt_cache_hit_tokens": 1280,
+      "prompt_cache_miss_tokens": 1243
+    },
+    "request_settings": {
+      "max_tokens": 14000,
+      "response_format": "json_object",
+      "thinking": "disabled",
+      "temperature": "service_default"
+    },
+    "provider": {
+      "id": "ba4229b9-9bf1-4d74-9996-f2c9287c44a0",
+      "model": "deepseek-flash",
+      "created": 1795830253,
+      "started_utc": "2026-11-28T01:44:12.168386+00:00",
+      "base_url": "https://api.deepseek.com"
+    }
+  }
+}

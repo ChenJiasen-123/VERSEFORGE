@@ -1,0 +1,49 @@
+{
+  "request_sha256": "ef254b92cb066c3ecb216bbf4175f3e595675b645b86319d98935449508bdf6e",
+  "request": {
+    "system": "只读给定的一首古诗，检查语句是否能自行成立；你没有题目、创作构思或作者解释，不替作者推测想完成什么任务。\n逐句填写reading，辨认词语的实际搭配、动作与对象。允许省略、换主语、比喻、典语和非线性，不以日常白话顺畅为唯一标准，也不要求每句复述身份。\n若能从诗中读出合理关系，应如实保留。若一个词或词组必须靠额外编造事实、改变字义才能接通，要指出具体缺口，不能列出多种猜想后就判已通。\n只评句法语义，不查是否合题、是否准确用典，不评创意高低，不强迫加故事或解释留白。\n返回JSON {\"status\":\"clear|uncertain|broken\",\"reading\":[{\"passage_id\":\"p1\",\"meaning\":\"此句可读出的实际关系，或具体缺口\"}],\"issues\":[{\"passage_id\":\"p1\",\"importance\":\"central|local\",\"problem\":\"具体词语关系问题\"}],\"reason\":\"整体判断依据\"}。\nreading逐句覆盖所有给定编号，issues无问题可为空；central只指影响主要语意的缺口。不要把示意枚举原样返回。",
+    "user": {
+      "title": "雨夜守园",
+      "passages": {
+        "p1": "邻翁劝卖园，",
+        "p2": "屋漏接盈盆。",
+        "p3": "不换华堂住，",
+        "p4": "甘同曳尾存。"
+      }
+    },
+    "settings": {
+      "thinking": "enabled",
+      "max_tokens": 8192
+    },
+    "model": "deepseek-reasoner"
+  },
+  "response": {
+    "content": "{\"status\":\"clear\",\"reading\":[{\"passage_id\":\"p1\",\"meaning\":\"邻家老翁劝人卖掉园子；“劝”的受事省略，“卖园”是劝说的内容，句意可成立。\"},{\"passage_id\":\"p2\",\"meaning\":\"屋子漏雨，接住漏下的雨水，盛满盆；“接”的宾语承“屋漏”省略，“盈盆”表结果。\"},{\"passage_id\":\"p3\",\"meaning\":\"（守园者）不愿用此园换取华堂来居住；“换”的受事省略，“住”说明换取华堂的用途或目的。\"},{\"passage_id\":\"p4\",\"meaning\":\"甘愿像曳尾之龟那样存活；“曳尾”用《庄子》曳尾涂中之典，“同”后对象承典语省略，表示同其曳尾而存。\"}],\"issues\":[],\"reason\":\"四句均有可辨认的句法主线和动作关系；省略成分多可承前或由“曳尾”典语补足，未见必须改变字义或编造事实才能接通的缺口。\"}",
+    "usage": {
+      "prompt_tokens": 359,
+      "completion_tokens": 3102,
+      "total_tokens": 3461,
+      "prompt_tokens_details": {
+        "cached_tokens": 128
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 2867
+      },
+      "prompt_cache_hit_tokens": 128,
+      "prompt_cache_miss_tokens": 231
+    },
+    "request_settings": {
+      "max_tokens": 8192,
+      "response_format": "json_object",
+      "thinking": "enabled",
+      "temperature": "service_default"
+    },
+    "provider": {
+      "id": "c7f4985b-ae5a-41bf-bf33-0a2c9d2b152c",
+      "model": "deepseek-flash",
+      "created": 1795855193,
+      "started_utc": "2026-11-28T08:39:52.062078+00:00",
+      "base_url": "https://api.deepseek.com"
+    }
+  }
+}

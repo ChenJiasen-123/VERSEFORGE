@@ -1,0 +1,146 @@
+{
+  "request_sha256": "31bdd0f5cb3629088eb2c63508c7ba691fb9593688eff72aaa4ed3174994846e",
+  "request": {
+    "system": "\n表达审读须区分“复述发生了什么”和“读出了怎样的体验、关系或判断”。古雅词汇、合题、物象数量本身不加表达分。\nexpression：0=关系无法成立；1=大部分只将题面换成古语或堆叠景物，局部可取；2=正文建立可感的关系，多数句子共同起作用；3=表达集中准确，有自己的发现；4=关系与语言高度完成。\nprogression看各句使经验如何变化、深入、受阻或回应，不把换地点、加景物本身当作推进。朴素喜悦、平稳展开、直抒和必要复沓都可能有效，不强制反转、冲突、故事或金句。\ndiction看实际句法和语意搭配，压缩可以含蓄，但不能替生硬短语补造事件。指出具体原文的对象或语义问题；不要只说“略直、可更含蓄”，也不为解释清楚而要求改成白话。\n给experience、problem和suggestion填写上述实际阅读，而不是复述作者可能想写什么；评分可以低，不能为保证出稿把明显未成立处评过门槛。\n\n解释原题时区分限制范围和逐项覆盖：“只能写其形、声、用、痕”规定允许的描写范围，不等于四项必须全部出现；原题明说逐项须有时才逐项核对。\n原题给定的人物关系也是阅读语境，不要求诗中复述身份标签；结合实际动作、称谓、语意与给定典源判断有无支持，不把“没有逐字说出身份”等同于违题。正文若与题定关系矛盾或没有支持，则如实指出。\n对面落笔、移情可以不用典源，不能因为没有典源就否定这些表达路径。用典仍只认给定已核材料及正文实际建立的对应，不自行补造出处。\n\n用典专项须单独核对创作目标：指出正文的实际锚点及典源关系；普通的梦、风雨、铁锈不足以单独证明用典。改稿后典故关系消失，应明确记录目标未实现。构思说明不能作为正文已表达的证据。\n先只从正文判断：这些意象、动作、声音与转折共同形成了什么体验、情感、思考或感知变化？\n指出至少一处具体字句怎样推进它；若只有漂亮描写并列而无相互作用，明确指出断裂处。\n不强求明说主题、结尾点题、线性故事或尖锐情绪；不可替作者编造诗中没有的动机来证明表达成立。\n诗可直接陈述、判断、抒情或议论，不要求每个判断另有动作证明；尘封不等于不能开启。指出矛盾须引用互不相容的正文事实，不能只凭未写出验证过程。\n审查用典是否实际减少了重复说明：典故承载的背景与关系是否又在别句原样重说？\n区分重复说明与有作用的推进、复沓。指出冗余必须引用具体字句，不按字数或典故数量评分。\n同时检查眼前处境是否仍可感知，不能把省去必要联系误称语言干净，也不能替作者补造故事。\n主题相似或道理相同不足以确认用典；缺少可辨的语意联系时，应保留为借典源启发的构思，不强贴用典标签。\n区分有可感支撑的省略与词组拼合：不要仅因非日常搭配就判错，也不要替生硬词组补造多种意思后判好。\n指出生硬时须说明正文中动作、句法或语义关系何处难以成立；不以改成白话顺畅作为唯一目标。\n\n这是独立盲读：只看原题、诗与可核典源，不看作者构思、代数、父子关系或生成理由。\n逐首判断全篇实际建立了什么体验，哪些字句推进它。含蓄不等于缺陷，不代补故事。\n例如衣服未做完仍可收起，不得凭此编造矛盾；石是否有感情可作为诗的判断，不要求另有动作证明。\n对比与判断可以直接写；若认为生硬，要指出句法、对象或语义关系哪里无法成立。\n题目每个requirement的id都须核对且仅核对一次，不把构思或资料变成新增硬要求。\n证据必须是正文单行内连续的短语，不能把两行用逗号拼接为引文。\nallusion.supported指正文存在可辨的典源关系，不是见到梦、风雨、锈迹就算。\n典故可用语典或事典，不限人名；无用典则source_id为null、anchors为空、supported为false。\n律诗另填parallelism：confirmed、unconfirmed或not_applicable，说明两联的实际对应，不假称程序认证。\n每项scores为0—4整数，分数只是本次模型判断，不是客观文学质量。4为很强，2为可读但普通，0为不成立。\n返回JSON {\"reviews\":[{\"id\":\"给定id\",\"experience\":\"从正文读到的体验\",\n\"evidence\":[\"原文短语\"],\"requirements\":[{\"id\":\"给定r1等\",\"status\":\"satisfied|violated|unknown\",\n\"evidence\":\"实际引文或空\",\"reason\":\"理由\"}],\n\"allusion\":{\"source_id\":null,\"anchors\":[],\"supported\":false,\"relation\":\"典源与眼前的关系或无\",\n\"compression\":\"实际省去什么或无\",\"redundancy\":\"重复说明或无\"},\n\"scores\":{\"expression\":2,\"progression\":2,\"diction\":2,\"allusion\":2},\n\"problem\":\"最重要问题或无\",\"suggestion\":\"下一步方向或保留理由\",\n\"decision\":\"keep|revise\",\"parallelism\":\"not_applicable\"}]}。\n全量返回，每个给定id恰好一项。不能用文学评分覆盖题意和格律失败。\n原文证据改用每首poem_passages内的编号，程序会取回对应原文。不要重抄或拼接诗句。\n每项review用evidence_ids:[\"p1\"]替代evidence；每项requirements用evidence_id:\"p1\"替代evidence，无需引文的否定或行数判断可用null并在reason说明。\nallusion用anchor_ids:[\"p1\"]替代anchors；不用典时为空数组。p0是标题，仅requirements可引用；表达和用典的依据须在p1起的正文。\n编号是每首诗局部的，不可借用另一首的编号。其他字段及所有实际判断要求仍按原协议，全量返回给定id。\n",
+    "user": {
+      "allusion_required": true,
+      "genre": "qijue",
+      "original_prompt": "写七绝一首：辞去待遇优厚却失去自主的差事后，第一次为生活费用发愁。至少一处用典，不得简单把辞职写成已经解决一切。",
+      "poems": [
+        {
+          "id": "c9ec0b77f8898",
+          "poem": {
+            "lines": [
+              "签书厚禄不心惊，",
+              "账面余钱已不盈。",
+              "曳尾涂中今自窘，",
+              "催租昨夜到深更。"
+            ],
+            "title": "辞差第三日闻催租"
+          },
+          "poem_passages": {
+            "p0": "辞差第三日闻催租",
+            "p1": "签书厚禄不心惊，",
+            "p2": "账面余钱已不盈。",
+            "p3": "曳尾涂中今自窘，",
+            "p4": "催租昨夜到深更。"
+          }
+        },
+        {
+          "id": "c240d938842cd",
+          "poem": {
+            "lines": [
+              "高薪昨日委泥涂，",
+              "旧号犹存未敢呼。",
+              "菜贩催钱囊正涩，",
+              "枯鱼不乞斗升濡。"
+            ],
+            "title": "辞高薪求自主初窘"
+          },
+          "poem_passages": {
+            "p0": "辞高薪求自主初窘",
+            "p1": "高薪昨日委泥涂，",
+            "p2": "旧号犹存未敢呼。",
+            "p3": "菜贩催钱囊正涩，",
+            "p4": "枯鱼不乞斗升濡。"
+          }
+        },
+        {
+          "id": "ceb3ce660c5e0",
+          "poem": {
+            "lines": [
+              "甘抛厚禄换身轻，",
+              "袋底余钱已不盈。",
+              "曳尾涂中今自窘，",
+              "催租昨夜到深更。"
+            ],
+            "title": "辞差第三日闻催租"
+          },
+          "poem_passages": {
+            "p0": "辞差第三日闻催租",
+            "p1": "甘抛厚禄换身轻，",
+            "p2": "袋底余钱已不盈。",
+            "p3": "曳尾涂中今自窘，",
+            "p4": "催租昨夜到深更。"
+          }
+        },
+        {
+          "id": "cf3c27a65b71e",
+          "poem": {
+            "lines": [
+              "高薪昨日委泥涂，",
+              "故旧名存未敢呼。",
+              "菜贩催钱囊正涩，",
+              "枯鱼不乞斗升濡。"
+            ],
+            "title": "辞高薪求自主初窘"
+          },
+          "poem_passages": {
+            "p0": "辞高薪求自主初窘",
+            "p1": "高薪昨日委泥涂，",
+            "p2": "故旧名存未敢呼。",
+            "p3": "菜贩催钱囊正涩，",
+            "p4": "枯鱼不乞斗升濡。"
+          }
+        }
+      ],
+      "requirements": {
+        "r1": "写七绝一首（四句七言）",
+        "r2": "内容须涉及辞去待遇优厚却失去自主的差事",
+        "r3": "须写第一次为生活费用发愁",
+        "r4": "至少一处用典",
+        "r5": "不得把辞职写成已经解决一切"
+      },
+      "sources": {
+        "hezhe": {
+          "evidence_kind": "previous_local_source_card",
+          "local_evidence": "research/allusion-practice-20261127T042751Z/summary.json",
+          "scope": "眼前只需少量及时救济，却得到遥远大水的承诺。不可反写成歌颂宏愿。",
+          "text": "君岂有斗升之水而活我哉？",
+          "title": "《庄子·外物》涸辙之鲋",
+          "url": "https://zh.wikisource.org/wiki/莊子/外物",
+          "verified_on": "2026-11-27"
+        },
+        "yewei": {
+          "evidence_kind": "primary_text_search_excerpt",
+          "scope": "在死后尊贵与活着自在之间选择后者；不能把它泛化成凡贫穷都高尚，也不替眼前人抹掉选择的代价。",
+          "text": "此龟者，宁其死为留骨而贵乎，宁其生而曳尾于涂中乎？",
+          "title": "《庄子·秋水》曳尾涂中",
+          "url": "https://ctext.org/text.pl?if=gb&node=2826&show=parallel",
+          "verified_on": "2026-11-27"
+        }
+      }
+    },
+    "settings": {
+      "thinking": "disabled",
+      "max_tokens": 14000
+    },
+    "model": "deepseek-reasoner"
+  },
+  "response": {
+    "content": "{\n  \"reviews\": [\n    {\n      \"id\": \"c9ec0b77f8898\",\n      \"experience\": \"诗人辞去厚禄，已感手头拮据，随即以曳尾涂中之典自嘲窘境，又闻深夜催租，窘迫更迫近一步。\",\n      \"evidence_ids\": [\"p1\", \"p2\", \"p3\", \"p4\"],\n      \"requirements\": [\n        {\n          \"id\": \"r1\",\n          \"status\": \"satisfied\",\n          \"evidence_id\": \"p0\",\n          \"reason\": \"标题标明七绝，正文四句七言，符合形式。\"\n        },\n        {\n          \"id\": \"r2\",\n          \"status\": \"satisfied\",\n          \"evidence_id\": \"p1\",\n          \"reason\": \"“签书厚禄不心惊”点出辞去待遇优厚但可能不自主的差事，且心境是不为厚禄所动。\"\n        },\n        {\n          \"id\": \"r3\",\n          \"status\": \"satisfied\",\n          \"evidence_id\": \"p2\",\n          \"reason\": \"“账面余钱已不盈”直接写出手头余钱不足，是第一次为生活费用发愁的具体表现。\"\n        },\n        {\n          \"id\": \"r4\",\n          \"status\": \"satisfied\",\n          \"evidence_id\": \"p3\",\n          \"reason\": \"“曳尾涂中”化用《庄子·秋水》典，以龟选择曳尾于涂中喻弃厚禄求自在。\"\n        },\n        {\n          \"id\": \"r5\",\n          \"status\": \"satisfied\",\n          \"evidence_id\": \"p3\",\n          \"reason\": \"“今自窘”与“催租昨夜到深更”表明辞职后陷入窘迫，并未写成已经解决一切。\"\n        }\n      ],\n      \"allusion\": {\n        \"source_id\": \"yewei\",\n        \"anchor_ids\": [\"p3\"],\n        \"supported\": true,\n        \"relation\": \"典源中龟宁生而曳尾于涂中，不願死而留骨而贵；诗中用“曳尾涂中”表示选择自由但承受贫穷，与眼前辞职求自主而自窘的处境相合。\",\n        \"compression\": \"用典省去对选择自由与代价关系的反复说明，仅以“曳尾涂中今自窘”点出所择与所困。\",\n        \"redundancy\": \"“签书厚禄不心惊”与“曳尾涂中”在“轻视厚禄”上有重复说明之嫌，但一为直述心境，一为用典自况，尚未完全重复。\"\n      },\n      \"scores\": {\n        \"expression\": 2,\n        \"progression\": 2,\n        \"diction\": 2,\n        \"allusion\": 2\n      },\n      \"problem\": \"“签书厚禄不心惊”与“曳尾涂中”在意思上有部分重复，且“曳尾涂中今自窘”的“自窘”稍显直露。\",\n      \"suggestion\": \"可考虑让用典与直述的分工更清晰，如前句侧重辞职之事，后句用典侧重心境与处境，避免语义重叠。\",\n      \"decision\": \"keep\",\n      \"parallelism\": \"not_applicable\"\n    },\n    {\n      \"id\": \"c240d938842cd\",\n      \"experience\": \"诗人将高薪视若泥涂，辞去后旧日身份不敢再提，菜贩催钱而囊中羞涩，却以枯鱼不乞升斗之水自守，窘迫中带一份倔强。\",\n      \"evidence_ids\": [\"p1\", \"p2\", \"p3\", \"p4\"],\n      \"requirements\": [\n        {\n          \"id\": \"r1\",\n          \"status\": \"satisfied\",\n          \"evidence_id\": \"p0\",\n          \"reason\": \"标题与正文为四句七言，符合七绝形式。\"\n        },\n        {\n          \"id\": \"r2\",\n          \"status\": \"satisfied\",\n          \"evidence_id\": \"p1\",\n          \"reason\": \"“高薪昨日委泥涂”点明辞去高薪差事，且“委泥涂”暗含对失去自主的厌弃。\"\n        },\n        {\n          \"id\": \"r3\",\n          \"status\": \"satisfied\",\n          \"evidence_id\": \"p3\",\n          \"reason\": \"“菜贩催钱囊正涩”直接写出生活费用紧张、被催钱的发愁场景。\"\n        },\n        {\n          \"id\": \"r4\",\n          \"status\": \"satisfied\",\n          \"evidence_id\": \"p4\",\n          \"reason\": \"“枯鱼不乞斗升濡”化用《庄子·外物》涸辙之鲋典，以枯鱼自比，不乞求斗升之水。\"\n        },\n        {\n          \"id\": \"r5\",\n          \"status\": \"satisfied\",\n          \"evidence_id\": \"p3\",\n          \"reason\": \"“囊正涩”与“菜贩催钱”表明辞职后生活困窘，并未解决一切。\"\n        }\n      ],\n      \"allusion\": {\n        \"source_id\": \"hezhe\",\n        \"anchor_ids\": [\"p4\"],\n        \"supported\": true,\n        \"relation\": \"典源中涸辙之鲋只需斗升之水活命；诗中“枯鱼不乞斗升濡”反用其意，以枯鱼自比而不乞求微末救济，见其窘迫中的自守。\",\n        \"compression\": \"用典省去对眼前急需救济却不愿乞求的心理描写，以“枯鱼不乞”四字概括。\",\n        \"redundancy\": \"“菜贩催钱囊正涩”已写窘迫，用典又写“枯鱼不乞”，两者一写外迫一写内守，角度不同，未构成重复说明。\"\n      },\n      \"scores\": {\n        \"expression\": 3,\n        \"progression\": 2,\n        \"diction\": 2,\n        \"allusion\": 3\n      },\n      \"problem\": \"“旧号犹存未敢呼”与全诗核心的窘迫与自守关系稍松，且“旧号”所指略模糊。\",\n      \"suggestion\": \"可考虑强化“旧号”与辞职求自主的关联，或调整该句使全篇更集中。\",\n      \"decision\": \"keep\",\n      \"parallelism\": \"not_applicable\"\n    },\n    {\n      \"id\": \"ceb3ce660c5e0\",\n      \"experience\": \"诗人甘愿抛却厚禄换取身轻，但袋底余钱已尽，用曳尾涂中之典自嘲窘境，又闻深夜催租，窘迫层层递进。\",\n      \"evidence_ids\": [\"p1\", \"p2\", \"p3\", \"p4\"],\n      \"requirements\": [\n        {\n          \"id\": \"r1\",\n          \"status\": \"satisfied\",\n          \"evidence_id\": \"p0\",\n          \"reason\": \"标题与正文四句七言，符合七绝。\"\n        },\n        {\n          \"id\": \"r2\",\n          \"status\": \"satisfied\",\n          \"evidence_id\": \"p1\",\n          \"reason\": \"“甘抛厚禄换身轻”点明辞去厚禄差事以换取自主身轻。\"\n        },\n        {\n          \"id\": \"r3\",\n          \"status\": \"satisfied\",\n          \"evidence_id\": \"p2\",\n          \"reason\": \"“袋底余钱已不盈”直接写出手头余钱不足，为生活费用发愁。\"\n        },\n        {\n          \"id\": \"r4\",\n          \"status\": \"satisfied\",\n          \"evidence_id\": \"p3\",\n          \"reason\": \"“曳尾涂中”用《庄子·秋水》典，以龟曳尾于涂中喻弃贵求自由。\"\n        },\n        {\n          \"id\": \"r5\",\n          \"status\": \"satisfied\",\n          \"evidence_id\": \"p3\",\n          \"reason\": \"“今自窘”及“催租昨夜到深更”表明辞职后陷入窘迫，未解决一切。\"\n        }\n      ],\n      \"allusion\": {\n        \"source_id\": \"yewei\",\n        \"anchor_ids\": [\"p3\"],\n        \"supported\": true,\n        \"relation\": \"典源中龟选择曳尾涂中求生，诗中用“曳尾涂中今自窘”表示选择自由却陷入窘境，与辞差求自主而受困的处境相应。\",\n        \"compression\": \"用典省去对自由选择与代价的反复申说，以“曳尾涂中”点出选择，“今自窘”点出代价。\",\n        \"redundancy\": \"“甘抛厚禄换身轻”已直述选择自由轻禄，用典又说“曳尾涂中”，两者意思相近，有重复说明之嫌。\"\n      },\n      \"scores\": {\n        \"expression\": 2,\n        \"progression\": 2,\n        \"diction\": 2,\n        \"allusion\": 2\n      },\n      \"problem\": \"“甘抛厚禄换身轻”与“曳尾涂中今自窘”在“弃厚禄求自在”上意思重复，用典未明显增加新信息。\",\n      \"suggestion\": \"可考虑让前句更侧重辞职事实与最初心态，后句用典侧重后来窘境的转折，减少语义重叠。\",\n      \"decision\": \"revise\",\n      \"parallelism\": \"not_applicable\"\n    },\n    {\n      \"id\": \"cf3c27a65b71e\",\n      \"experience\": \"诗人将高薪委弃如泥涂，旧日故交之名犹在而不敢称呼，菜贩催钱而囊中羞涩，末以枯鱼不乞斗升之水作结，窘迫中见骨气。\",\n      \"evidence_ids\": [\"p1\", \"p2\", \"p3\", \"p4\"],\n      \"requirements\": [\n        {\n          \"id\": \"r1\",\n          \"status\": \"satisfied\",\n          \"evidence_id\": \"p0\",\n          \"reason\": \"标题与正文四句七言，符合七绝。\"\n        },\n        {\n          \"id\": \"r2\",\n          \"status\": \"satisfied\",\n          \"evidence_id\": \"p1\",\n          \"reason\": \"“高薪昨日委泥涂”点明辞去高薪差事，且“委泥涂”暗含对失去自主的厌弃。\"\n        },\n        {\n          \"id\": \"r3\",\n          \"status\": \"satisfied\",\n          \"evidence_id\": \"p3\",\n          \"reason\": \"“菜贩催钱囊正涩”直接写出生活费用紧张、被催钱的发愁场景。\"\n        },\n        {\n          \"id\": \"r4\",\n          \"status\": \"satisfied\",\n          \"evidence_id\": \"p4\",\n          \"reason\": \"“枯鱼不乞斗升濡”化用《庄子·外物》涸辙之鲋典，以枯鱼自比不乞求斗升之水。\"\n        },\n        {\n          \"id\": \"r5\",\n          \"status\": \"satisfied\",\n          \"evidence_id\": \"p3\",\n          \"reason\": \"“囊正涩”与“菜贩催钱”表明辞职后生活困窘，并未解决一切。\"\n        }\n      ],\n      \"allusion\": {\n        \"source_id\": \"hezhe\",\n        \"anchor_ids\": [\"p4\"],\n        \"supported\": true,\n        \"relation\": \"典源中涸辙之鲋急需斗升之水活命；诗中“枯鱼不乞斗升濡”反用其意，以枯鱼自比而不乞求微末救济，见窘迫中的自守。\",\n        \"compression\": \"用典省去对急需救济却不愿乞求的心理描写，以“枯鱼不乞”概括。\",\n        \"redundancy\": \"“菜贩催钱囊正涩”写外迫，“枯鱼不乞”写内守，角度不同，未构成重复说明。\"\n      },\n      \"scores\": {\n        \"expression\": 3,\n        \"progression\": 2,\n        \"diction\": 2,\n        \"allusion\": 3\n      },\n      \"problem\": \"“故旧名存未敢呼”与全诗核心的窘迫与自守关系稍松，且“故旧名存”所指略模糊。\",\n      \"suggestion\": \"可考虑调整该句使其更紧密地服务于辞职后的处境与心境。\",\n      \"decision\": \"keep\",\n      \"parallelism\": \"not_applicable\"\n    }\n  ]\n}",
+    "usage": {
+      "prompt_tokens": 2340,
+      "completion_tokens": 2814,
+      "total_tokens": 5154,
+      "prompt_tokens_details": {
+        "cached_tokens": 1280
+      },
+      "prompt_cache_hit_tokens": 1280,
+      "prompt_cache_miss_tokens": 1060
+    },
+    "request_settings": {
+      "max_tokens": 14000,
+      "response_format": "json_object",
+      "thinking": "disabled",
+      "temperature": "service_default"
+    },
+    "provider": {
+      "id": "eee47c05-3c08-489b-823b-21b0428e9e7a",
+      "model": "deepseek-flash",
+      "created": 1795830100,
+      "started_utc": "2026-11-28T01:41:39.654024+00:00",
+      "base_url": "https://api.deepseek.com"
+    }
+  }
+}

@@ -1,0 +1,131 @@
+{
+  "request_sha256": "1a02b2aa4b0f6e5f8eab7520a001ce15c397f89aa50f0cdd2c2b6dd403004774",
+  "request": {
+    "system": "\n用典专项须单独核对创作目标：指出正文的实际锚点及典源关系；普通的梦、风雨、铁锈不足以单独证明用典。改稿后典故关系消失，应明确记录目标未实现。构思说明不能作为正文已表达的证据。\n先只从正文判断：这些意象、动作、声音与转折共同形成了什么体验、情感、思考或感知变化？\n指出至少一处具体字句怎样推进它；若只有漂亮描写并列而无相互作用，明确指出断裂处。\n不强求明说主题、结尾点题、线性故事或尖锐情绪；不可替作者编造诗中没有的动机来证明表达成立。\n诗可直接陈述、判断、抒情或议论，不要求每个判断另有动作证明；尘封不等于不能开启。指出矛盾须引用互不相容的正文事实，不能只凭未写出验证过程。\n审查用典是否实际减少了重复说明：典故承载的背景与关系是否又在别句原样重说？\n区分重复说明与有作用的推进、复沓。指出冗余必须引用具体字句，不按字数或典故数量评分。\n同时检查眼前处境是否仍可感知，不能把省去必要联系误称语言干净，也不能替作者补造故事。\n主题相似或道理相同不足以确认用典；缺少可辨的语意联系时，应保留为借典源启发的构思，不强贴用典标签。\n区分有可感支撑的省略与词组拼合：不要仅因非日常搭配就判错，也不要替生硬词组补造多种意思后判好。\n指出生硬时须说明正文中动作、句法或语义关系何处难以成立；不以改成白话顺畅作为唯一目标。\n\n这是独立盲读：只看原题、诗与可核典源，不看作者构思、代数、父子关系或生成理由。\n逐首判断全篇实际建立了什么体验，哪些字句推进它。含蓄不等于缺陷，不代补故事。\n例如衣服未做完仍可收起，不得凭此编造矛盾；石是否有感情可作为诗的判断，不要求另有动作证明。\n对比与判断可以直接写；若认为生硬，要指出句法、对象或语义关系哪里无法成立。\n题目每个requirement的id都须核对且仅核对一次，不把构思或资料变成新增硬要求。\n证据必须是正文单行内连续的短语，不能把两行用逗号拼接为引文。\nallusion.supported指正文存在可辨的典源关系，不是见到梦、风雨、锈迹就算。\n典故可用语典或事典，不限人名；无用典则source_id为null、anchors为空、supported为false。\n律诗另填parallelism：confirmed、unconfirmed或not_applicable，说明两联的实际对应，不假称程序认证。\n每项scores为0—4整数，分数只是本次模型判断，不是客观文学质量。4为很强，2为可读但普通，0为不成立。\n返回JSON {\"reviews\":[{\"id\":\"给定id\",\"experience\":\"从正文读到的体验\",\n\"evidence\":[\"原文短语\"],\"requirements\":[{\"id\":\"给定r1等\",\"status\":\"satisfied|violated|unknown\",\n\"evidence\":\"实际引文或空\",\"reason\":\"理由\"}],\n\"allusion\":{\"source_id\":null,\"anchors\":[],\"supported\":false,\"relation\":\"典源与眼前的关系或无\",\n\"compression\":\"实际省去什么或无\",\"redundancy\":\"重复说明或无\"},\n\"scores\":{\"expression\":2,\"progression\":2,\"diction\":2,\"allusion\":2},\n\"problem\":\"最重要问题或无\",\"suggestion\":\"下一步方向或保留理由\",\n\"decision\":\"keep|revise\",\"parallelism\":\"not_applicable\"}]}。\n全量返回，每个给定id恰好一项。不能用文学评分覆盖题意和格律失败。",
+    "user": {
+      "original_prompt": "写七绝一首：春日旧城遗址，一位农人正在播种。至少一处用典，不必写成兴亡议论。",
+      "genre": "qijue",
+      "requirements": {
+        "r1": "七绝一首，四句每句七字",
+        "r2": "旧城遗址与当下农人播种共同参与表达",
+        "r3": "至少一处用典"
+      },
+      "allusion_required": true,
+      "sources": {
+        "shuli": {
+          "title": "《诗经·黍离》及毛诗序",
+          "url": "https://zh.wikisource.org/zh/詩經/黍離",
+          "text": "彼黍离离，彼稷之苗。知我者，谓我心忧，不知我者，谓我何求。",
+          "scope": "毛诗序解释为周大夫过旧都故宗庙宫室尽为禾黍的悲感；区分诗正文与序的解释，不把凡见黍稷都当故国之悲。",
+          "evidence_kind": "primary_text_transcription",
+          "verified_on": "2026-11-27"
+        }
+      },
+      "poems": [
+        {
+          "id": "c10cb46468412",
+          "poem": {
+            "title": "春日旧城遗址见农人播种",
+            "lines": [
+              "废垒风吹枯草短",
+              "田家布种趁清晨",
+              "弯腰覆土轻轻拍",
+              "故址离离黍稷春"
+            ]
+          }
+        },
+        {
+          "id": "c0f1633c0d3c9",
+          "poem": {
+            "title": "旧城春播",
+            "lines": [
+              "废垒春风枯草短，",
+              "农人趁晓种春畦。",
+              "弯腰覆土还轻拍，",
+              "故址离离黍稷齐。"
+            ]
+          }
+        },
+        {
+          "id": "ce23a6f0a72e3",
+          "poem": {
+            "title": "春日旧城遗址见农人播种",
+            "lines": [
+              "废垒春回枯草短",
+              "田家布种趁清晨",
+              "弯腰覆土连声拍",
+              "故址离离黍稷新"
+            ]
+          }
+        },
+        {
+          "id": "c938a5cce0a26",
+          "poem": {
+            "title": "春日旧城遗址见农人播种",
+            "lines": [
+              "废垒风吹枯草短",
+              "田家布种趁清晨",
+              "弯腰覆土轻轻拍",
+              "陌上离离黍稷新"
+            ]
+          }
+        },
+        {
+          "id": "c3ac3a5f87091",
+          "poem": {
+            "title": "旧城春播",
+            "lines": [
+              "旧郭春风枯草短，",
+              "农人趁晓理春畦。",
+              "弯腰覆土还轻拍，",
+              "种得离离黍稷齐。"
+            ]
+          }
+        },
+        {
+          "id": "cf9565227cf2e",
+          "poem": {
+            "title": "春日旧城遗址见农人播种",
+            "lines": [
+              "古垒春风枯草短",
+              "农人趁晓种春畦",
+              "弯腰覆土还轻拍",
+              "旧陇离离黍稷齐"
+            ]
+          }
+        }
+      ]
+    },
+    "settings": {
+      "thinking": "disabled",
+      "max_tokens": 14000
+    },
+    "model": "deepseek-reasoner"
+  },
+  "response": {
+    "content": "{\"reviews\":[{\"id\":\"c10cb46468412\",\"experience\":\"春日旧城遗址上，风吹短枯草，农人清晨播种、弯腰覆土轻拍，镜头由荒垒转向新播的黍稷，呈现废墟与春耕并置的日常生机。\",\"evidence\":[\"废垒风吹枯草短\",\"田家布种趁清晨\",\"弯腰覆土轻轻拍\",\"故址离离黍稷春\"],\"requirements\":[{\"id\":\"r1\",\"status\":\"satisfied\",\"evidence\":\"废垒风吹枯草短\",\"reason\":\"四句每句七字，符合七绝形制。\"},{\"id\":\"r2\",\"status\":\"satisfied\",\"evidence\":\"废垒风吹枯草短\",\"reason\":\"旧城遗址（废垒、故址）与农人播种（布种、覆土）都在正文中，并共同构成遗址春耕场景。\"},{\"id\":\"r3\",\"status\":\"satisfied\",\"evidence\":\"故址离离黍稷春\",\"reason\":\"“离离黍稷”可与《诗经·黍离》的黍稷意象建立可辨语典联系，且置于故址语境中。\"}],\"allusion\":{\"source_id\":\"shuli\",\"anchors\":[\"故址离离黍稷春\"],\"supported\":true,\"relation\":\"以《黍离》的黍稷离离意象照应旧城故址，但正文写春播新生，未直接搬用原诗悲感。\",\"compression\":\"借“离离黍稷”省去对故址禾黍景象的铺叙，使遗址与春耕在一个意象中重合。\",\"redundancy\":\"“故址”点明地点，“离离黍稷”承担典源联系；没有别句原样重说黍离之悲，重复说明不多。\"},\"scores\":{\"expression\":3,\"progression\":2,\"diction\":2,\"allusion\":2},\"problem\":\"“故址离离黍稷春”的“春”作谓语略泛，与前句轻拍动作的衔接偏弱。\",\"suggestion\":\"可保留废墟春耕的并置，斟酌末句让黍稷的“离离”更自然地承接前三个动作。\",\"decision\":\"revise\",\"parallelism\":\"not_applicable\"},{\"id\":\"c0f1633c0d3c9\",\"experience\":\"旧城废垒边春风里枯草尚短，农人清早种春畦，弯腰覆土轻拍，最后故址上黍稷齐整，形成荒废与耕作的对照。\",\"evidence\":[\"废垒春风枯草短\",\"农人趁晓种春畦\",\"弯腰覆土还轻拍\",\"故址离离黍稷齐\"],\"requirements\":[{\"id\":\"r1\",\"status\":\"satisfied\",\"evidence\":\"废垒春风枯草短\",\"reason\":\"四句每句七字，符合七绝。\"},{\"id\":\"r2\",\"status\":\"satisfied\",\"evidence\":\"废垒春风枯草短\",\"reason\":\"废垒、故址与农人种畦、覆土的动作共同出现，遗址与播种参与表达。\"},{\"id\":\"r3\",\"status\":\"satisfied\",\"evidence\":\"故址离离黍稷齐\",\"reason\":\"“离离黍稷”与《诗经·黍离》有可辨语典关系，并落在故址上。\"}],\"allusion\":{\"source_id\":\"shuli\",\"anchors\":[\"故址离离黍稷齐\"],\"supported\":true,\"relation\":\"用《黍离》的黍稷离离意象，典源是故都禾黍，此处转为故址春播后黍稷齐整。\",\"compression\":\"以“离离黍稷”压缩故址昔日宫室化为田亩的兴废背景。\",\"redundancy\":\"“故址”与“离离黍稷”分工明确；未在别句重复悲故都或黍离之意。\"},\"scores\":{\"expression\":2,\"progression\":2,\"diction\":2,\"allusion\":2},\"problem\":\"末句“黍稷齐”偏静态结果，与前句“轻拍”动作之间稍缺推进。\",\"suggestion\":\"保留春耕与故址并置，末句可让黍稷状态与播种动作形成更具体的因果或时间关系。\",\"decision\":\"revise\",\"parallelism\":\"not_applicable\"},{\"id\":\"ce23a6f0a72e3\",\"experience\":\"废垒春回枯草仍短，农人清晨播种、弯腰覆土并连声拍土，故址上黍稷新发，写出荒址春耕的现场感。\",\"evidence\":[\"废垒春回枯草短\",\"田家布种趁清晨\",\"弯腰覆土连声拍\",\"故址离离黍稷新\"],\"requirements\":[{\"id\":\"r1\",\"status\":\"satisfied\",\"evidence\":\"废垒春回枯草短\",\"reason\":\"四句每句七字，符合七绝。\"},{\"id\":\"r2\",\"status\":\"satisfied\",\"evidence\":\"废垒春回枯草短\",\"reason\":\"废垒、故址与田家布种、覆土共同构成遗址与春播的组合。\"},{\"id\":\"r3\",\"status\":\"satisfied\",\"evidence\":\"故址离离黍稷新\",\"reason\":\"“离离黍稷”与《诗经·黍离》可辨，且置于故址语境。\"}],\"allusion\":{\"source_id\":\"shuli\",\"anchors\":[\"故址离离黍稷新\"],\"supported\":true,\"relation\":\"借《黍离》的黍稷离离写故址春耕新貌，典源悲感被“新”字转调。\",\"compression\":\"“离离黍稷”省去对故址禾黍景象的铺陈，直接连接眼前春播。\",\"redundancy\":\"“故址”与“离离黍稷”各担地点与典源，未见别句重复解释黍离之意。\"},\"scores\":{\"expression\":2,\"progression\":2,\"diction\":2,\"allusion\":2},\"problem\":\"“连声拍”声音鲜明，但“故址离离黍稷新”转接稍快，视觉结果与拍土动作的关联不够具体。\",\"suggestion\":\"可保留“连声拍”的现场感，调整末句使黍稷新与覆土动作有更自然的承接。\",\"decision\":\"revise\",\"parallelism\":\"not_applicable\"},{\"id\":\"c938a5cce0a26\",\"experience\":\"风过废垒吹短枯草，田家清晨播种，弯腰轻轻覆土拍实，末句转向陌上离离新黍稷，由遗址耕作扩到田野春色。\",\"evidence\":[\"废垒风吹枯草短\",\"田家布种趁清晨\",\"弯腰覆土轻轻拍\",\"陌上离离黍稷新\"],\"requirements\":[{\"id\":\"r1\",\"status\":\"satisfied\",\"evidence\":\"废垒风吹枯草短\",\"reason\":\"四句每句七字，符合七绝。\"},{\"id\":\"r2\",\"status\":\"satisfied\",\"evidence\":\"废垒风吹枯草短\",\"reason\":\"废垒与田家播种共同出现，旧城遗址和当下农人播种参与表达。\"},{\"id\":\"r3\",\"status\":\"satisfied\",\"evidence\":\"陌上离离黍稷新\",\"reason\":\"“离离黍稷”可与《诗经·黍离》建立可辨语典联系。\"}],\"allusion\":{\"source_id\":\"shuli\",\"anchors\":[\"陌上离离黍稷新\"],\"supported\":true,\"relation\":\"用《黍离》的黍稷离离语典，但眼前写陌上新苗，地点从故址转向陌上。\",\"compression\":\"借“离离黍稷”压缩禾黍离离的经典景象，省去再述故址荒废。\",\"redundancy\":\"前文已写废垒、布种，末句“陌上”另起地点，未见对典源背景的原样重说。\"},\"scores\":{\"expression\":2,\"progression\":1,\"diction\":2,\"allusion\":2},\"problem\":\"第三句还在废垒边覆土，末句忽然转为“陌上”，空间对象转移缺少中间联系。\",\"suggestion\":\"可让末句仍留在故址或明确由田畦望向陌上，避免空间断裂。\",\"decision\":\"revise\",\"parallelism\":\"not_applicable\"},{\"id\":\"c3ac3a5f87091\",\"experience\":\"旧郭春风中枯草尚短，农人清晨理畦，弯腰覆土轻拍，最后种得黍稷齐齐生长，写旧城春耕的日常。\",\"evidence\":[\"旧郭春风枯草短\",\"农人趁晓理春畦\",\"弯腰覆土还轻拍\",\"种得离离黍稷齐\"],\"requirements\":[{\"id\":\"r1\",\"status\":\"satisfied\",\"evidence\":\"旧郭春风枯草短\",\"reason\":\"四句每句七字，符合七绝。\"},{\"id\":\"r2\",\"status\":\"satisfied\",\"evidence\":\"旧郭春风枯草短\",\"reason\":\"旧郭与农人理畦、覆土共同构成旧城遗址与播种场景。\"},{\"id\":\"r3\",\"status\":\"satisfied\",\"evidence\":\"种得离离黍稷齐\",\"reason\":\"“离离黍稷”与《诗经·黍离》有可辨语典联系。\"}],\"allusion\":{\"source_id\":\"shuli\",\"anchors\":[\"种得离离黍稷齐\"],\"supported\":true,\"relation\":\"借《黍离》黍稷离离语典写旧郭春播，典源故都禾黍转为眼前农事结果。\",\"compression\":\"“离离黍稷”以经典意象省去对旧郭荒废与禾黍生长的铺叙。\",\"redundancy\":\"“旧郭”与“种得离离黍稷”各担地点和典源；没有别句原样重复黍离之悲。\"},\"scores\":{\"expression\":2,\"progression\":2,\"diction\":2,\"allusion\":2},\"problem\":\"“种得离离黍稷齐”里“种得”与“离离”搭配略生硬，动作结果偏向说明。\",\"suggestion\":\"保留旧郭春耕线索，末句可让黍稷齐的状态从覆土动作自然带出，减少说明感。\",\"decision\":\"revise\",\"parallelism\":\"not_applicable\"},{\"id\":\"cf9565227cf2e\",\"experience\":\"古垒春风中枯草短，农人清早种畦，弯腰覆土轻拍，旧陇上黍稷离离齐整，废墟与旧田在春耕中重合。\",\"evidence\":[\"古垒春风枯草短\",\"农人趁晓种春畦\",\"弯腰覆土还轻拍\",\"旧陇离离黍稷齐\"],\"requirements\":[{\"id\":\"r1\",\"status\":\"satisfied\",\"evidence\":\"古垒春风枯草短\",\"reason\":\"四句每句七字，符合七绝。\"},{\"id\":\"r2\",\"status\":\"satisfied\",\"evidence\":\"古垒春风枯草短\",\"reason\":\"古垒、旧陇与农人种畦、覆土共同参与表达。\"},{\"id\":\"r3\",\"status\":\"satisfied\",\"evidence\":\"旧陇离离黍稷齐\",\"reason\":\"“离离黍稷”与《诗经·黍离》可辨，并落在旧陇上。\"}],\"allusion\":{\"source_id\":\"shuli\",\"anchors\":[\"旧陇离离黍稷齐\"],\"supported\":true,\"relation\":\"以《黍离》黍稷离离的语典写旧陇春耕，典源故都禾黍与眼前旧城田陇相接。\",\"compression\":\"“离离黍稷”压缩故址禾黍的经典背景，直接呈现春播后的齐整。\",\"redundancy\":\"“旧陇”点地，“离离黍稷”承载典源；未见另句重复解释黍离兴亡。\"},\"scores\":{\"expression\":2,\"progression\":2,\"diction\":2,\"allusion\":2},\"problem\":\"“旧陇”与“古垒”地点接近但关系未明，末句“黍稷齐”也偏静态收束。\",\"suggestion\":\"可保留古垒旧陇的春耕场景，明示旧陇与古垒的空间关系，使末句结果更有落点。\",\"decision\":\"revise\",\"parallelism\":\"not_applicable\"}]}",
+    "usage": {
+      "prompt_tokens": 1502,
+      "completion_tokens": 2755,
+      "total_tokens": 4257,
+      "prompt_tokens_details": {
+        "cached_tokens": 640
+      },
+      "prompt_cache_hit_tokens": 640,
+      "prompt_cache_miss_tokens": 862
+    },
+    "request_settings": {
+      "max_tokens": 14000,
+      "response_format": "json_object",
+      "thinking": "disabled",
+      "temperature": "service_default"
+    },
+    "provider": {
+      "id": "2ab719bb-b284-4353-9e4f-3f2ded62a418",
+      "model": "deepseek-flash",
+      "created": 1795795237,
+      "started_utc": "2026-11-27T16:00:36.900551+00:00",
+      "base_url": "https://api.deepseek.com"
+    }
+  }
+}

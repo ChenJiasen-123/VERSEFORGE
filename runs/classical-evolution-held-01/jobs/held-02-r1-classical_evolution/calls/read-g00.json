@@ -1,0 +1,103 @@
+{
+  "request_sha256": "b7395acdc9104b61397b838299f5e4e383b10cc7b26efba7f608e2f139e86c4a",
+  "request": {
+    "system": "\n用典专项须单独核对创作目标：指出正文的实际锚点及典源关系；普通的梦、风雨、铁锈不足以单独证明用典。改稿后典故关系消失，应明确记录目标未实现。构思说明不能作为正文已表达的证据。\n先只从正文判断：这些意象、动作、声音与转折共同形成了什么体验、情感、思考或感知变化？\n指出至少一处具体字句怎样推进它；若只有漂亮描写并列而无相互作用，明确指出断裂处。\n不强求明说主题、结尾点题、线性故事或尖锐情绪；不可替作者编造诗中没有的动机来证明表达成立。\n诗可直接陈述、判断、抒情或议论，不要求每个判断另有动作证明；尘封不等于不能开启。指出矛盾须引用互不相容的正文事实，不能只凭未写出验证过程。\n审查用典是否实际减少了重复说明：典故承载的背景与关系是否又在别句原样重说？\n区分重复说明与有作用的推进、复沓。指出冗余必须引用具体字句，不按字数或典故数量评分。\n同时检查眼前处境是否仍可感知，不能把省去必要联系误称语言干净，也不能替作者补造故事。\n主题相似或道理相同不足以确认用典；缺少可辨的语意联系时，应保留为借典源启发的构思，不强贴用典标签。\n区分有可感支撑的省略与词组拼合：不要仅因非日常搭配就判错，也不要替生硬词组补造多种意思后判好。\n指出生硬时须说明正文中动作、句法或语义关系何处难以成立；不以改成白话顺畅作为唯一目标。\n\n这是独立盲读：只看原题、诗与可核典源，不看作者构思、代数、父子关系或生成理由。\n逐首判断全篇实际建立了什么体验，哪些字句推进它。含蓄不等于缺陷，不代补故事。\n例如衣服未做完仍可收起，不得凭此编造矛盾；石是否有感情可作为诗的判断，不要求另有动作证明。\n对比与判断可以直接写；若认为生硬，要指出句法、对象或语义关系哪里无法成立。\n题目每个requirement的id都须核对且仅核对一次，不把构思或资料变成新增硬要求。\n证据必须是正文单行内连续的短语，不能把两行用逗号拼接为引文。\nallusion.supported指正文存在可辨的典源关系，不是见到梦、风雨、锈迹就算。\n典故可用语典或事典，不限人名；无用典则source_id为null、anchors为空、supported为false。\n律诗另填parallelism：confirmed、unconfirmed或not_applicable，说明两联的实际对应，不假称程序认证。\n每项scores为0—4整数，分数只是本次模型判断，不是客观文学质量。4为很强，2为可读但普通，0为不成立。\n返回JSON {\"reviews\":[{\"id\":\"给定id\",\"experience\":\"从正文读到的体验\",\n\"evidence\":[\"原文短语\"],\"requirements\":[{\"id\":\"给定r1等\",\"status\":\"satisfied|violated|unknown\",\n\"evidence\":\"实际引文或空\",\"reason\":\"理由\"}],\n\"allusion\":{\"source_id\":null,\"anchors\":[],\"supported\":false,\"relation\":\"典源与眼前的关系或无\",\n\"compression\":\"实际省去什么或无\",\"redundancy\":\"重复说明或无\"},\n\"scores\":{\"expression\":2,\"progression\":2,\"diction\":2,\"allusion\":2},\n\"problem\":\"最重要问题或无\",\"suggestion\":\"下一步方向或保留理由\",\n\"decision\":\"keep|revise\",\"parallelism\":\"not_applicable\"}]}。\n全量返回，每个给定id恰好一项。不能用文学评分覆盖题意和格律失败。",
+    "user": {
+      "original_prompt": "写七绝一首：修表匠拆开已故父亲留下的旧钟，听见熟悉的零件声。至少一处用典。",
+      "genre": "qijue",
+      "requirements": {
+        "r1": "七绝一首，四句每句七字",
+        "r2": "修表匠拆已故父亲留下的旧钟，熟悉的声响参与悼念",
+        "r3": "至少一处用典"
+      },
+      "allusion_required": true,
+      "sources": {
+        "sijiu": {
+          "title": "向秀《思旧赋》",
+          "url": "https://zh.wikisource.org/zh/思舊賦",
+          "text": "经其旧庐。邻人有吹笛者，发声寥亮。追思曩昔游宴之好，感音而叹。",
+          "scope": "经过已亡友人旧居，笛声使往日交游重现；不是凡闻笛都算思旧。以“山阳”“闻笛”等语承载时仍需实际的悼友关系。",
+          "evidence_kind": "primary_text_transcription",
+          "verified_on": "2026-11-27"
+        },
+        "chibi": {
+          "title": "杜牧《赤壁》",
+          "url": "https://zh.wikisource.org/zh-hant/赤壁",
+          "text": "折戟沉沙铁未销，自将磨洗认前朝。",
+          "scope": "残存金属与磨洗辨认承载逝去时代；不可把钥匙写成戟，也不可仅有铁锈便声称用典。",
+          "evidence_kind": "primary_text_transcription",
+          "verified_on": "2026-11-27"
+        }
+      },
+      "poems": [
+        {
+          "id": "c959048059543",
+          "poem": {
+            "title": "拆旧钟",
+            "lines": [
+              "故匣初开尘半掩，",
+              "山阳笛起旧声留。",
+              "空持镊子停还住，",
+              "手按机心泪暗收。"
+            ]
+          }
+        },
+        {
+          "id": "c6e37dcbf7331",
+          "poem": {
+            "title": "修父遗钟",
+            "lines": [
+              "夜静开钟残响起",
+              "摩挲锈蚀认前朝",
+              "灯前倒角磨方见",
+              "父手今同我手描"
+            ]
+          }
+        },
+        {
+          "id": "c8be323da5f38",
+          "poem": {
+            "title": "修旧钟",
+            "lines": [
+              "拆启遗钟尘半掩，",
+              "铜锤一摆旧音初。",
+              "山阳旧笛声如昨，",
+              "侧耳微调辨疾徐。"
+            ]
+          }
+        }
+      ]
+    },
+    "settings": {
+      "thinking": "disabled",
+      "max_tokens": 14000
+    },
+    "model": "deepseek-reasoner"
+  },
+  "response": {
+    "content": "{\"reviews\":[{\"id\":\"c959048059543\",\"experience\":\"开匣见尘、闻旧声而停手落泪的悼念时刻；动作停在手中活计上，情绪收在‘泪暗收’里。\",\"evidence\":[\"故匣初开尘半掩\",\"山阳笛起旧声留\",\"空持镊子停还住\",\"手按机心泪暗收\"],\"requirements\":[{\"id\":\"r1\",\"status\":\"satisfied\",\"evidence\":\"故匣初开尘半掩\",\"reason\":\"四句均为七字，符合七绝句数与字数。\"},{\"id\":\"r2\",\"status\":\"satisfied\",\"evidence\":\"空持镊子停还住\",\"reason\":\"拆匣、持镊子指向修表匠开旧钟；旧声与泪暗收构成悼念反应。\"},{\"id\":\"r3\",\"status\":\"satisfied\",\"evidence\":\"山阳笛起旧声留\",\"reason\":\"‘山阳笛’可辨指向向秀《思旧赋》闻笛思旧事典，且与悼亡父亲、旧声相接。\"}],\"allusion\":{\"source_id\":\"sijiu\",\"anchors\":[\"山阳笛起旧声留\"],\"supported\":true,\"relation\":\"以山阳笛的思旧事典指涉对已故父亲的追念，笛声在此转为钟的旧声。\",\"compression\":\"以‘山阳笛’省去闻笛思旧的背景说明，让旧声直接承载悼念。\",\"redundancy\":\"‘旧声留’与‘山阳笛起’有部分同指，但‘旧声’落到钟声，尚非原样复述典源。\"},\"scores\":{\"expression\":3,\"progression\":3,\"diction\":3,\"allusion\":3},\"problem\":\"无\",\"suggestion\":\"保留；用典与眼前拆钟动作衔接较自然。\",\"decision\":\"keep\",\"parallelism\":\"not_applicable\"},{\"id\":\"c6e37dcbf7331\",\"experience\":\"夜静开钟、摩挲锈蚀，在灯前磨出倒角并感到父亲的手艺沿到自己手上的体验。\",\"evidence\":[\"夜静开钟残响起\",\"摩挲锈蚀认前朝\",\"灯前倒角磨方见\",\"父手今同我手描\"],\"requirements\":[{\"id\":\"r1\",\"status\":\"satisfied\",\"evidence\":\"夜静开钟残响起\",\"reason\":\"四句均为七字。\"},{\"id\":\"r2\",\"status\":\"satisfied\",\"evidence\":\"父手今同我手描\",\"reason\":\"开旧钟、修锈蚀倒角，并落到父亲手艺与自己的手相接，悼念由修钟动作带出。\"},{\"id\":\"r3\",\"status\":\"satisfied\",\"evidence\":\"摩挲锈蚀认前朝\",\"reason\":\"此句化用杜牧《赤壁》‘自将磨洗认前朝’，以磨洗辨认承载旧时记忆。\"}],\"allusion\":{\"source_id\":\"chibi\",\"anchors\":[\"摩挲锈蚀认前朝\"],\"supported\":true,\"relation\":\"借‘磨洗认前朝’的语典，把摩挲锈蚀的修钟动作转为辨认父亲旧物所承载的过去。\",\"compression\":\"用‘认前朝’压缩由锈蚀旧物辨认往昔的说明。\",\"redundancy\":\"后两句另写倒角与父手，未重复‘认前朝’的表述，属推进。\"},\"scores\":{\"expression\":2,\"progression\":3,\"diction\":2,\"allusion\":3},\"problem\":\"‘残响起’搭配略生硬，‘认前朝’用于父亲遗钟时语意偏大，眼前朝代关系并不落实。\",\"suggestion\":\"保留磨洗辨认的构思，可让‘前朝’更贴近旧物或父亲年代，或保留为有距离的借语。\",\"decision\":\"revise\",\"parallelism\":\"not_applicable\"},{\"id\":\"c8be323da5f38\",\"experience\":\"拆开尘封遗钟、旧音初起，山阳笛声如昨，于是侧耳微调辨别快慢的修钟场景。\",\"evidence\":[\"拆启遗钟尘半掩\",\"铜锤一摆旧音初\",\"山阳旧笛声如昨\",\"侧耳微调辨疾徐\"],\"requirements\":[{\"id\":\"r1\",\"status\":\"satisfied\",\"evidence\":\"拆启遗钟尘半掩\",\"reason\":\"四句均为七字。\"},{\"id\":\"r2\",\"status\":\"satisfied\",\"evidence\":\"侧耳微调辨疾徐\",\"reason\":\"拆遗钟、听旧音、调校疾徐，修钟动作与对旧声的专注形成悼念氛围。\"},{\"id\":\"r3\",\"status\":\"satisfied\",\"evidence\":\"山阳旧笛声如昨\",\"reason\":\"‘山阳旧笛’明确指向向秀《思旧赋》闻笛思旧事典。\"}],\"allusion\":{\"source_id\":\"sijiu\",\"anchors\":[\"山阳旧笛声如昨\"],\"supported\":true,\"relation\":\"以山阳闻笛思旧指涉对亡父的追念，旧笛声与旧钟声相映。\",\"compression\":\"省去向秀闻笛思旧的背景，以‘声如昨’直接带出旧音仍在的感觉。\",\"redundancy\":\"‘旧音初’与‘山阳旧笛声如昨’都落在旧声，有重复说明之嫌；‘声如昨’又几乎复述思旧之意。\"},\"scores\":{\"expression\":2,\"progression\":2,\"diction\":2,\"allusion\":2},\"problem\":\"‘旧音初’与‘山阳旧笛声如昨’在旧声上重复，用典没有明显压缩背景，反而与前后句同义叠加。\",\"suggestion\":\"保留修钟听声的线索，减少‘旧音’与‘声如昨’的同指，让用典承担更具体的追念关系。\",\"decision\":\"revise\",\"parallelism\":\"not_applicable\"}]}",
+    "usage": {
+      "prompt_tokens": 1398,
+      "completion_tokens": 1307,
+      "total_tokens": 2705,
+      "prompt_tokens_details": {
+        "cached_tokens": 640
+      },
+      "prompt_cache_hit_tokens": 640,
+      "prompt_cache_miss_tokens": 758
+    },
+    "request_settings": {
+      "max_tokens": 14000,
+      "response_format": "json_object",
+      "thinking": "disabled",
+      "temperature": "service_default"
+    },
+    "provider": {
+      "id": "6866e943-5768-48c7-a86f-10ae25b9977b",
+      "model": "deepseek-flash",
+      "created": 1795794813,
+      "started_utc": "2026-11-27T15:53:32.993379+00:00",
+      "base_url": "https://api.deepseek.com"
+    }
+  }
+}

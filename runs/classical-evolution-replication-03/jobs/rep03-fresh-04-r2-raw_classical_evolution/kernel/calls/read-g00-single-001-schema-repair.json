@@ -1,0 +1,77 @@
+{
+  "request_sha256": "00598684985338a1ac1d5c7946d5dff736fa6aeab0d241b7f6df791e5a5d35a9",
+  "request": {
+    "system": "\n用典专项须单独核对创作目标：指出正文的实际锚点及典源关系；普通的梦、风雨、铁锈不足以单独证明用典。改稿后典故关系消失，应明确记录目标未实现。构思说明不能作为正文已表达的证据。\n先只从正文判断：这些意象、动作、声音与转折共同形成了什么体验、情感、思考或感知变化？\n指出至少一处具体字句怎样推进它；若只有漂亮描写并列而无相互作用，明确指出断裂处。\n不强求明说主题、结尾点题、线性故事或尖锐情绪；不可替作者编造诗中没有的动机来证明表达成立。\n诗可直接陈述、判断、抒情或议论，不要求每个判断另有动作证明；尘封不等于不能开启。指出矛盾须引用互不相容的正文事实，不能只凭未写出验证过程。\n审查用典是否实际减少了重复说明：典故承载的背景与关系是否又在别句原样重说？\n区分重复说明与有作用的推进、复沓。指出冗余必须引用具体字句，不按字数或典故数量评分。\n同时检查眼前处境是否仍可感知，不能把省去必要联系误称语言干净，也不能替作者补造故事。\n主题相似或道理相同不足以确认用典；缺少可辨的语意联系时，应保留为借典源启发的构思，不强贴用典标签。\n区分有可感支撑的省略与词组拼合：不要仅因非日常搭配就判错，也不要替生硬词组补造多种意思后判好。\n指出生硬时须说明正文中动作、句法或语义关系何处难以成立；不以改成白话顺畅作为唯一目标。\n\n这是独立盲读：只看原题、诗与可核典源，不看作者构思、代数、父子关系或生成理由。\n逐首判断全篇实际建立了什么体验，哪些字句推进它。含蓄不等于缺陷，不代补故事。\n例如衣服未做完仍可收起，不得凭此编造矛盾；石是否有感情可作为诗的判断，不要求另有动作证明。\n对比与判断可以直接写；若认为生硬，要指出句法、对象或语义关系哪里无法成立。\n题目每个requirement的id都须核对且仅核对一次，不把构思或资料变成新增硬要求。\n证据必须是正文单行内连续的短语，不能把两行用逗号拼接为引文。\nallusion.supported指正文存在可辨的典源关系，不是见到梦、风雨、锈迹就算。\n典故可用语典或事典，不限人名；无用典则source_id为null、anchors为空、supported为false。\n律诗另填parallelism：confirmed、unconfirmed或not_applicable，说明两联的实际对应，不假称程序认证。\n每项scores为0—4整数，分数只是本次模型判断，不是客观文学质量。4为很强，2为可读但普通，0为不成立。\n返回JSON {\"reviews\":[{\"id\":\"给定id\",\"experience\":\"从正文读到的体验\",\n\"evidence\":[\"原文短语\"],\"requirements\":[{\"id\":\"给定r1等\",\"status\":\"satisfied|violated|unknown\",\n\"evidence\":\"实际引文或空\",\"reason\":\"理由\"}],\n\"allusion\":{\"source_id\":null,\"anchors\":[],\"supported\":false,\"relation\":\"典源与眼前的关系或无\",\n\"compression\":\"实际省去什么或无\",\"redundancy\":\"重复说明或无\"},\n\"scores\":{\"expression\":2,\"progression\":2,\"diction\":2,\"allusion\":2},\n\"problem\":\"最重要问题或无\",\"suggestion\":\"下一步方向或保留理由\",\n\"decision\":\"keep|revise\",\"parallelism\":\"not_applicable\"}]}。\n全量返回，每个给定id恰好一项。不能用文学评分覆盖题意和格律失败。\n上次返回结构或原文引证无效。按原协议重新输出，核对每个id及单行原文引文。",
+    "user": {
+      "original_input": {
+        "original_prompt": "写七绝一首：旧宫城已辟成菜畦，农人把一块残瓦垫在播种用的桶下。至少一处用典，不必写成兴亡议论。",
+        "genre": "qijue",
+        "requirements": {
+          "r1": "写七绝一首",
+          "r2": "内容涉及旧宫城已辟成菜畦",
+          "r3": "内容涉及农人把一块残瓦垫在播种用的桶下",
+          "r4": "至少一处用典",
+          "r5": "不必写成兴亡议论"
+        },
+        "allusion_required": true,
+        "sources": {
+          "chibi": {
+            "title": "杜牧《赤壁》",
+            "url": "https://zh.wikisource.org/zh-hant/赤壁",
+            "text": "折戟沉沙铁未销，自将磨洗认前朝。",
+            "scope": "残存金属与磨洗辨认承载逝去时代；不可把钥匙写成戟，也不可仅有铁锈便声称用典。",
+            "evidence_kind": "primary_text_transcription",
+            "verified_on": "2026-11-27"
+          }
+        },
+        "poems": [
+          {
+            "id": "cfb68b90a19ba",
+            "poem": {
+              "title": "宫城菜畦",
+              "lines": [
+                "宫城旧址作蔬畦，",
+                "布谷催耕雨一犁。",
+                "断瓦沉沙权垫桶，",
+                "弯腰认字又抛泥。"
+              ]
+            }
+          }
+        ]
+      },
+      "invalid_output": "{\"reviews\": [{\"id\": \"cfb68b90a19ba\", \"experience\": \"宫城旧址变成菜畦，春雨催耕；农人把沉沙断瓦拿来垫桶，弯腰似乎认字，随即又抛回泥中。诗把历史遗迹化为日常农具的片刻关注，认出后又放下，不写兴亡感叹。\", \"evidence_ids\": [\"p1\", \"p3\", \"p4\"], \"central_relation\": {\"status\": \"clear\", \"reading\": \"宫城旧址已成菜畦，农人雨中耕作，把断瓦垫在桶下；弯腰看瓦上字后又抛泥继续劳作。\", \"evidence_ids\": [\"p1\", \"p3\", \"p4\"], \"reason\": \"旧宫城、蔬畦、断瓦垫桶、弯腰认字又抛泥的动作关系连贯，主体是农人。\", \"r1\": \"satisfied\", \"r2\": \"satisfied\", \"r3\": \"satisfied\", \"r4\": \"satisfied\", \"r5\": \"satisfied\", \"evidence\": [\"宫城旧址作蔬畦，\", \"断瓦沉沙权垫桶，\", \"弯腰认字又抛泥。\"]}, \"allusion\": {\"source_id\": \"chibi\", \"anchor_ids\": [\"p3\", \"p4\"], \"supported\": true, \"integration\": \"natural\", \"source_quote\": \"折戟沉沙铁未销，自将磨洗认前朝。\", \"relation\": \"杜牧诗由折戟沉沙、磨洗辨认前朝；本诗断瓦沉沙、弯腰认字，把“辨认前朝”落到残瓦上的字，随即抛泥，关系可辨。\", \"compression\": \"省去磨洗和辨认的完整过程，只留“弯腰认字又抛泥”的瞬间动作。\", \"redundancy\": \"无重复说明；前两句写菜畦春耕，后两句才落到瓦与认字，未把典源背景原样重述。\", \"anchors\": [\"断瓦沉沙权垫桶，\", \"弯腰认字又抛泥。\"]}, \"scores\": {\"expression\": 2, \"progression\": 2, \"diction\": 2, \"allusion\": 2}, \"problem\": \"“弯腰认字”的主语是农人，动作可感，但“认字”与“抛泥”之间的转折略快，认字后的判断没有展开，表达停在一个动作瞬间。\", \"suggestion\": \"可保留“认出又放下”的克制，若再改，可让“认字”与“垫桶”的实用关系更紧，不必加兴亡议论。\", \"decision\": \"keep\", \"parallelism\": \"not_applicable\", \"evidence\": [\"宫城旧址作蔬畦，\", \"断瓦沉沙权垫桶，\", \"弯腰认字又抛泥。\"]}]}",
+      "validation_error": "missing requirement check"
+    },
+    "settings": {
+      "thinking": "disabled",
+      "max_tokens": 14000
+    },
+    "model": "deepseek-reasoner"
+  },
+  "response": {
+    "content": "{\"reviews\": [{\"id\": \"cfb68b90a19ba\", \"experience\": \"宫城旧址成了菜畦，布谷催耕、春雨一犁；农人拿沉沙断瓦垫桶，弯腰认出瓦上字，又随手抛回泥里。诗把历史残片压进春耕的实用瞬间，认出即放下，不展开兴亡感叹。\", \"evidence_ids\": [\"p1\", \"p2\", \"p3\", \"p4\"], \"central_relation\": {\"status\": \"clear\", \"reading\": \"旧宫城已成蔬畦，农人雨中耕作；断瓦沉沙被拿来垫播种桶，农人弯腰看字后又抛泥继续劳作。\", \"evidence_ids\": [\"p1\", \"p3\", \"p4\"], \"reason\": \"“旧址作蔬畦”交代地点变化，“断瓦沉沙权垫桶”交代残瓦用途，“弯腰认字又抛泥”交代农人动作，人物、对象和先后关系连贯。\", \"evidence\": [\"宫城旧址作蔬畦，\", \"断瓦沉沙权垫桶，\", \"弯腰认字又抛泥。\"]}, \"requirements\": [{\"id\": \"r1\", \"status\": \"satisfied\", \"evidence_id\": null, \"reason\": \"四句七言，符合七绝形制。\", \"evidence\": \"\"}, {\"id\": \"r2\", \"status\": \"satisfied\", \"evidence_id\": \"p1\", \"reason\": \"“宫城旧址作蔬畦”直接写出旧宫城已辟成菜畦。\", \"evidence\": \"宫城旧址作蔬畦，\"}, {\"id\": \"r3\", \"status\": \"satisfied\", \"evidence_id\": \"p3\", \"reason\": \"“断瓦沉沙权垫桶”写出残瓦被拿来垫桶；上句雨耕与下句弯腰劳作也支持播种场景。\", \"evidence\": \"断瓦沉沙权垫桶，\"}, {\"id\": \"r4\", \"status\": \"satisfied\", \"evidence_id\": \"p3\", \"reason\": \"“断瓦沉沙”与杜牧《赤壁》“折戟沉沙”及辨认前朝残物的关系可辨，后句“认字”进一步落到辨认旧物上。\", \"evidence\": \"断瓦沉沙权垫桶，\"}, {\"id\": \"r5\", \"status\": \"satisfied\", \"evidence_id\": \"p4\", \"reason\": \"末句认出字后“又抛泥”，不作兴亡议论，停在耕作动作上。\", \"evidence\": \"弯腰认字又抛泥。\"}], \"allusion\": {\"source_id\": \"chibi\", \"anchor_ids\": [\"p3\", \"p4\"], \"supported\": true, \"integration\": \"natural\", \"source_quote\": \"折戟沉沙铁未销，自将磨洗认前朝。\", \"relation\": \"杜牧诗由沉沙折戟、磨洗辨认前朝；本诗以断瓦沉沙垫桶、弯腰认字又抛泥，把“辨认前朝遗物”落到残瓦字迹的瞬间，随即回到农用。\", \"compression\": \"省去磨洗、辨认和判断的完整过程，只留“弯腰认字又抛泥”的动作，未复述前朝故事。\", \"redundancy\": \"前两句写菜畦春耕，后两句才落到瓦与认字，未把典源背景原样重说。\", \"anchors\": [\"断瓦沉沙权垫桶，\", \"弯腰认字又抛泥。\"]}, \"scores\": {\"expression\": 2, \"progression\": 2, \"diction\": 2, \"allusion\": 2}, \"problem\": \"“弯腰认字又抛泥”动作可感，但“认字”与“抛泥”之间转折略快，认出后的判断没有展开，表达停在瞬间动作。\", \"suggestion\": \"可保留“认出又放下”的克制；若再改，可让“认字”与“垫桶”的实用关系更紧，不必加兴亡议论。\", \"decision\": \"keep\", \"parallelism\": \"not_applicable\", \"evidence\": [\"宫城旧址作蔬畦，\", \"布谷催耕雨一犁。\", \"断瓦沉沙权垫桶，\", \"弯腰认字又抛泥。\"]}]}",
+    "usage": {
+      "prompt_tokens": 3113,
+      "completion_tokens": 727,
+      "total_tokens": 3840,
+      "prompt_tokens_details": {
+        "cached_tokens": 1792
+      },
+      "prompt_cache_hit_tokens": 1792,
+      "prompt_cache_miss_tokens": 1321
+    },
+    "request_settings": {
+      "max_tokens": 14000,
+      "response_format": "json_object",
+      "thinking": "disabled",
+      "temperature": "service_default"
+    },
+    "provider": {
+      "id": "2ddd4628-22bd-4178-b92b-ac56e86275f4",
+      "model": "deepseek-flash",
+      "created": 1795853798,
+      "started_utc": "2026-11-28T08:16:37.526756+00:00",
+      "base_url": "https://api.deepseek.com"
+    }
+  }
+}

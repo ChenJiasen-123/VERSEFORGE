@@ -1,0 +1,291 @@
+{
+  "request_sha256": "a1e22e80fc94dc9e4377a106079c3b967e979dfcf86ddd1ad7d6de1edb9289fa",
+  "request": {
+    "system": "\n用户明确要求用典专项时，须把它作为本轮创作目标贯穿构思、写作、改稿和选稿；不能在构思里写过典源、正文却退回一般描写，就算完成。先探索典源中的关系如何参与眼前体验，再决定落笔。题目硬约束优先，不贴合时明确记录练习未完成，不以生硬贴典交差。\n用典可用少量文字承载已有的背景、关系与情感。先判断典故已经承担什么，再删去重复交代，\n把篇幅留给眼前独有、典源不能替代的处境。不先铺满意思再安放典故，也不逐句翻译典源故事。\n不为减少字数牺牲必要联系；绝句字数固定，减少的是冗余，不是越短越好。\n语言陌生不等于病句：允许能由动作、感官或语境直接领会的压缩；避免仅为押韵拼合词组。\n允许直抒、议论及有作用的复沓，不把解释性字句一概删去。典故不贴切时宁可不用。\n\n创作或改写一首古典诗词，遵守给定原题、体裁与指定基本谱。\nP为平、Z为仄；仄起不是押仄韵。优先用自然句法组织意义，不能逐字换到谱过为止。\nunknown是资料或义项待核，不是错字；不得自行挑选合谱读音充当已核实。\n构思可在写作中调整，但不能只靠构思说明声称有表达；最终由正文接受盲读。\n不要用空形、失步行、骨先知之类缺少句法或语意联系的词组充数。\n允许直抒和议论、必要复沓、留白；不把每句都改成动作，不强制结尾点题。\n给出的mutation指明本次操作；crossover只融合构思关系并重写完整作品，不拼接父诗句子。\n返回JSON {\"plan\":{与给定构思相同字段},\"poem\":{\"title\":\"\",\"lines\":[\"逐句正文\"]},\n\"change\":{\"problem_addressed\":\"本次处理的问题或初稿\",\"preserved\":\"保留什么\",\n\"changed\":\"如何改变或初始写法\",\"tradeoff\":\"代价与待核项\"}}。",
+    "user": {
+      "original_prompt": "写七绝一首：来访者郑重求教，却只问祈福之事，不问近在眼前的水患。至少一处用典。",
+      "requirements": [
+        "七绝一首，四句每句七字",
+        "郑重求教与忽略眼前水患构成关系",
+        "至少一处用典"
+      ],
+      "task": {
+        "topic": "写七绝一首：来访者郑重求教，却只问祈福之事，不问近在眼前的水患。至少一处用典。",
+        "genre": "qijue",
+        "max_lines": 4,
+        "required_words": [],
+        "forbidden_words": [],
+        "extra_requirements": "",
+        "qijue_pattern": "ping_no_rhyme",
+        "ci_profile": null,
+        "wujue_pattern": null,
+        "lushi_pattern": null
+      },
+      "metrical_target": {
+        "id": "ping_no_rhyme",
+        "tones": [
+          "PPZZPPZ",
+          "ZZPPZZP",
+          "ZZPPPZZ",
+          "PPZZZPP"
+        ],
+        "rhyme_lines_1based": [
+          2,
+          4
+        ],
+        "source": "https://www.gongfa.com/wanglishilv.htm",
+        "scope": "exact_basic_target",
+        "limitations": [
+          "只要求本次生成遵循基本谱，不代表其他合法变格均出律",
+          "首句同韵；不在此目标内开放邻韵或拗救",
+          "P为平、Z为仄，须按所选旧韵辨音"
+        ]
+      },
+      "sources": {
+        "jiasheng": {
+          "title": "《史记》卷八十四贾生传",
+          "url": "https://zh.wikisource.org/wiki/史記/卷084",
+          "text": "文帝思贾生，征之。至，入见，问鬼神之本。至夜半，文帝前席。",
+          "scope": "宣室问鬼神、夜半前席有史传依据；“受到重视却非所期之事”是可迁移的关系解释，不是史传已直接作出的政治评价。不得抄“不问苍生问鬼神”。",
+          "evidence_kind": "previous_local_primary_transcription",
+          "local_evidence": "experiments/classical_expression/ALLUSION_SOURCES.md",
+          "verified_on": "2026-11-27"
+        }
+      },
+      "expression_plan": {
+        "experience": "求教者反复确认仪式细节，屋外水声渐涨，我几次欲提都被他虔诚打断。",
+        "movement": "以问答对白起笔，写来客执着问吉凶仪节，第三句以“前席”点出他郑重得近乎受重问偏，末句水声已到檐下而话头仍未转。",
+        "perspective": "被求教的人，耐着性子听。",
+        "source_id": "jiasheng",
+        "allusion_load": "典只取“前席”那种受重视而所问非急的错位，不作评议；典源未交代求教者身份与仪式细节，故正文不补这些背景。",
+        "omit": "不写贾生是谁、不写文帝、不解释前席场景，只留错位感。",
+        "present_detail": "来客三次追问同一仪节、檐下铜铃被水气打湿。",
+        "risk": "对白过多易散，末句必须把水患推回眼前，且“前席”须自然嵌入而非生硬点典。"
+      },
+      "operator": "allusion_rebuild",
+      "problem_to_address": "用典句与前两句的“问福不问堤”语义重复，典源关系较浅。",
+      "parent": {
+        "poem": {
+          "title": "问禳",
+          "lines": [
+            "来人郑重求祥礼，",
+            "却问丰年不问堤。",
+            "水到檐前声渐急，",
+            "犹前席问福高低。"
+          ]
+        },
+        "review": {
+          "id": "g00-i1",
+          "experience": "来人郑重求祥，却只问丰年不问堤防；檐前水声渐急，他仍在前席问福之高低，形成礼数周全与所忧错位的现场感。",
+          "evidence": [
+            "来人郑重求祥礼",
+            "却问丰年不问堤",
+            "水到檐前声渐急",
+            "犹前席问福高低"
+          ],
+          "requirements": [
+            {
+              "id": "r1",
+              "status": "satisfied",
+              "evidence": "来人郑重求祥礼",
+              "reason": "全篇四句，每句七字，为七言绝句。"
+            },
+            {
+              "id": "r2",
+              "status": "satisfied",
+              "evidence": "却问丰年不问堤",
+              "reason": "郑重求祥与不问堤防直接并置，水声渐急又推近眼前水患，关系清楚。"
+            },
+            {
+              "id": "r3",
+              "status": "satisfied",
+              "evidence": "犹前席问福高低",
+              "reason": "“前席”可辨指向文帝前席问贾谊的典源，用于写来客仍近前问福。"
+            }
+          ],
+          "allusion": {
+            "source_id": "jiasheng",
+            "anchors": [
+              "犹前席问福高低"
+            ],
+            "supported": true,
+            "relation": "借文帝前席问鬼神之事，转写来客近前问福高低而不问堤。",
+            "compression": "以“前席”省去受郑重礼遇而所问非急务的背景。",
+            "redundancy": "首两句已说“却问丰年不问堤”，末句“犹前席问福高低”又把问福重说一次；水声渐急属于推进，但用典句本身新增关系有限。"
+          },
+          "scores": {
+            "expression": 3,
+            "progression": 3,
+            "diction": 3,
+            "allusion": 2
+          },
+          "problem": "用典句与前两句的“问福不问堤”语义重复，典源关系较浅。",
+          "suggestion": "保留水声渐急的推进，可让前席典承担更具体的对照，而不只是把问福再说一遍。",
+          "decision": "keep",
+          "parallelism": "not_applicable"
+        },
+        "checks": {
+          "hard_issues": [],
+          "meter_status": "unknown"
+        },
+        "metrical_feedback": {
+          "status": "unknown",
+          "rule_source": "https://www.gongfa.com/wanglishilv.htm",
+          "line_targets": [
+            {
+              "line": 1,
+              "current_text": "来人郑重求祥礼",
+              "required_tones": "PPZZPPZ",
+              "required_tones_chinese": "平／平／仄／仄／平／平／仄"
+            },
+            {
+              "line": 2,
+              "current_text": "却问丰年不问堤",
+              "required_tones": "ZZPPZZP",
+              "required_tones_chinese": "仄／仄／平／平／仄／仄／平"
+            },
+            {
+              "line": 3,
+              "current_text": "水到檐前声渐急",
+              "required_tones": "ZZPPPZZ",
+              "required_tones_chinese": "仄／仄／平／平／平／仄／仄"
+            },
+            {
+              "line": 4,
+              "current_text": "犹前席问福高低",
+              "required_tones": "PPZZZPP",
+              "required_tones_chinese": "平／平／仄／仄／仄／平／平"
+            }
+          ],
+          "rhyme_lines_1based": [
+            2,
+            4
+          ],
+          "instruction": "P为平、Z为仄。failed是所选谱与当前资料下明确不符，修改时保护其他已通过位置并兼顾诗意。unknown仅表示缺字或读音、归部未决，不等于错字，不要为消除unknown而机械换字；不得自行选择合谱读音冒充语境核验。每稿仍须重新检查；不构成完整合律认证。",
+          "findings_to_review": [
+            {
+              "kind": "ambiguous_reading",
+              "status": "unknown",
+              "line": 1,
+              "character": 4,
+              "text": "重",
+              "expected_tone": "Z",
+              "sources": [
+                "https://zh.wikisource.org/wiki/平水韻"
+              ]
+            },
+            {
+              "kind": "missing_reading",
+              "status": "unknown",
+              "line": 2,
+              "character": 1,
+              "text": "却",
+              "expected_tone": "Z",
+              "sources": []
+            },
+            {
+              "kind": "ambiguous_reading",
+              "status": "unknown",
+              "line": 2,
+              "character": 5,
+              "text": "不",
+              "expected_tone": "Z",
+              "sources": [
+                "https://zh.wikisource.org/wiki/平水韻"
+              ]
+            },
+            {
+              "kind": "incomplete_glyph_candidates",
+              "status": "unknown",
+              "line": 2,
+              "character": 7,
+              "text": "堤",
+              "expected_tone": "P",
+              "sources": [
+                "https://zh.wikisource.org/wiki/平水韻"
+              ]
+            },
+            {
+              "kind": "ambiguous_reading",
+              "status": "unknown",
+              "line": 3,
+              "character": 6,
+              "text": "渐",
+              "expected_tone": "Z",
+              "sources": [
+                "https://zh.wikisource.org/wiki/平水韻"
+              ]
+            },
+            {
+              "kind": "ambiguous_reading",
+              "status": "unknown",
+              "line": 4,
+              "character": 1,
+              "text": "犹",
+              "expected_tone": "P",
+              "sources": [
+                "https://zh.wikisource.org/wiki/平水韻"
+              ]
+            },
+            {
+              "kind": "rhyme",
+              "status": "unknown",
+              "groups": [
+                null,
+                "上平聲八齊"
+              ],
+              "positions": [
+                {
+                  "line": 2,
+                  "character": 7,
+                  "text": "堤",
+                  "resolved_group": null
+                },
+                {
+                  "line": 4,
+                  "character": 7,
+                  "text": "低",
+                  "resolved_group": "上平聲八齊"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "settings": {
+      "thinking": "enabled",
+      "max_tokens": 16384
+    },
+    "model": "deepseek-reasoner"
+  },
+  "response": {
+    "content": "{\"plan\":{\"allusion_load\":\"典只取“前席”那种受重视而所问非急的错位，不作评议；典源未交代求教者身份与仪式细节，故正文不补这些背景。\",\"experience\":\"求教者反复确认祈祥仪节，屋外水声渐涨，我几次欲提都被他虔诚打断。\",\"movement\":\"以再次求问起笔，第二句写明只问丰年不问水澜，第三句水声逼到檐前，末句以“前席”写他倾身问岁安而话头未转。\",\"omit\":\"不写贾生是谁、不写文帝、不解释前席场景，只留错位感。\",\"perspective\":\"被求教的人，耐着性子听。\",\"present_detail\":\"来客再三追问祈祥仪节、檐下水声渐急。\",\"risk\":\"“不问澜”较雅而稍隔；末句须让前席典承担倾身求问的姿态而非复述丰年。\",\"source_id\":\"jiasheng\"},\"poem\":{\"title\":\"问禳\",\"lines\":[\"虔心再问祈祥礼，\",\"只问丰年不问澜。\",\"水到檐前声渐急，\",\"犹前席问岁平安。\"]},\"change\":{\"problem_addressed\":\"用典句与前两句的“问福不问堤”语义重复，典源关系较浅；并避开“堤”的韵部待核。\",\"preserved\":\"七绝四句、来客郑重求问祈福而忽略水患、第三句水声渐急、“前席”典。\",\"changed\":\"首句改为“虔心再问祈祥礼”，次句以“丰年/澜”作取舍并换押“寒”韵；末句改为“犹前席问岁平安”，让典承担倾身求问的姿态与“岁安”所问，不再复述“福高低”。\",\"tradeoff\":\"“不问澜”比“不问堤”稍雅而略隔；“澜、安”同押上平十四寒；“只”依语境作仄声，若需严格韵书核验仍待查；“岁平安”语近常见。\"}}",
+    "usage": {
+      "prompt_tokens": 2617,
+      "completion_tokens": 5248,
+      "total_tokens": 7865,
+      "prompt_tokens_details": {
+        "cached_tokens": 640
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 4777
+      },
+      "prompt_cache_hit_tokens": 640,
+      "prompt_cache_miss_tokens": 1977
+    },
+    "request_settings": {
+      "max_tokens": 16384,
+      "response_format": "json_object",
+      "thinking": "enabled",
+      "temperature": "service_default"
+    },
+    "provider": {
+      "id": "852baa23-ad03-43ab-96cf-27efd2ba82c4",
+      "model": "deepseek-flash",
+      "created": 1795795450,
+      "started_utc": "2026-11-27T16:04:09.915793+00:00",
+      "base_url": "https://api.deepseek.com"
+    }
+  }
+}

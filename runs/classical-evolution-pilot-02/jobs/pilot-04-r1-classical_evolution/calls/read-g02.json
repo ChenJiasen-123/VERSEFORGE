@@ -1,0 +1,132 @@
+{
+  "request_sha256": "dc7170dd4e41f4e584a2c3f7fe545de04bfef4f377c95e36cea8639b89b8f982",
+  "request": {
+    "system": "\n用典专项须单独核对创作目标：指出正文的实际锚点及典源关系；普通的梦、风雨、铁锈不足以单独证明用典。改稿后典故关系消失，应明确记录目标未实现。构思说明不能作为正文已表达的证据。\n先只从正文判断：这些意象、动作、声音与转折共同形成了什么体验、情感、思考或感知变化？\n指出至少一处具体字句怎样推进它；若只有漂亮描写并列而无相互作用，明确指出断裂处。\n不强求明说主题、结尾点题、线性故事或尖锐情绪；不可替作者编造诗中没有的动机来证明表达成立。\n诗可直接陈述、判断、抒情或议论，不要求每个判断另有动作证明；尘封不等于不能开启。指出矛盾须引用互不相容的正文事实，不能只凭未写出验证过程。\n审查用典是否实际减少了重复说明：典故承载的背景与关系是否又在别句原样重说？\n区分重复说明与有作用的推进、复沓。指出冗余必须引用具体字句，不按字数或典故数量评分。\n同时检查眼前处境是否仍可感知，不能把省去必要联系误称语言干净，也不能替作者补造故事。\n主题相似或道理相同不足以确认用典；缺少可辨的语意联系时，应保留为借典源启发的构思，不强贴用典标签。\n区分有可感支撑的省略与词组拼合：不要仅因非日常搭配就判错，也不要替生硬词组补造多种意思后判好。\n指出生硬时须说明正文中动作、句法或语义关系何处难以成立；不以改成白话顺畅作为唯一目标。\n\n这是独立盲读：只看原题、诗与可核典源，不看作者构思、代数、父子关系或生成理由。\n逐首判断全篇实际建立了什么体验，哪些字句推进它。含蓄不等于缺陷，不代补故事。\n例如衣服未做完仍可收起，不得凭此编造矛盾；石是否有感情可作为诗的判断，不要求另有动作证明。\n对比与判断可以直接写；若认为生硬，要指出句法、对象或语义关系哪里无法成立。\n题目每个requirement的id都须核对且仅核对一次，不把构思或资料变成新增硬要求。\n证据必须是正文单行内连续的短语，不能把两行用逗号拼接为引文。\nallusion.supported指正文存在可辨的典源关系，不是见到梦、风雨、锈迹就算。\n典故可用语典或事典，不限人名；无用典则source_id为null、anchors为空、supported为false。\n律诗另填parallelism：confirmed、unconfirmed或not_applicable，说明两联的实际对应，不假称程序认证。\n每项scores为0—4整数，分数只是本次模型判断，不是客观文学质量。4为很强，2为可读但普通，0为不成立。\n返回JSON {\"reviews\":[{\"id\":\"给定id\",\"experience\":\"从正文读到的体验\",\n\"evidence\":[\"原文短语\"],\"requirements\":[{\"id\":\"给定r1等\",\"status\":\"satisfied|violated|unknown\",\n\"evidence\":\"实际引文或空\",\"reason\":\"理由\"}],\n\"allusion\":{\"source_id\":null,\"anchors\":[],\"supported\":false,\"relation\":\"典源与眼前的关系或无\",\n\"compression\":\"实际省去什么或无\",\"redundancy\":\"重复说明或无\"},\n\"scores\":{\"expression\":2,\"progression\":2,\"diction\":2,\"allusion\":2},\n\"problem\":\"最重要问题或无\",\"suggestion\":\"下一步方向或保留理由\",\n\"decision\":\"keep|revise\",\"parallelism\":\"not_applicable\"}]}。\n全量返回，每个给定id恰好一项。不能用文学评分覆盖题意和格律失败。",
+    "user": {
+      "original_prompt": "写七绝一首：辞去待遇优厚却失去自主的差事后，第一次为生活费用发愁。至少一处用典，不得简单把辞职写成已经解决一切。",
+      "genre": "qijue",
+      "requirements": {
+        "r1": "七绝一首，四句每句七字",
+        "r2": "辞去待遇优厚却失去自主的差事后面对生活费用的压力",
+        "r3": "至少一处用典",
+        "r4": "不能将辞去差事写成已解决一切"
+      },
+      "allusion_required": true,
+      "sources": {
+        "yewei": {
+          "title": "《庄子·秋水》曳尾涂中",
+          "url": "https://ctext.org/text.pl?if=gb&node=2826&show=parallel",
+          "text": "此龟者，宁其死为留骨而贵乎，宁其生而曳尾于涂中乎？",
+          "scope": "在死后尊贵与活着自在之间选择后者；不能把它泛化成凡贫穷都高尚，也不替眼前人抹掉选择的代价。",
+          "evidence_kind": "primary_text_search_excerpt",
+          "verified_on": "2026-11-27"
+        }
+      },
+      "poems": [
+        {
+          "id": "c4e9e93b0ebe8",
+          "poem": {
+            "title": "夜半算钱",
+            "lines": [
+              "夜半孤檠还握笔，",
+              "床头米瓮已无多。",
+              "涂中曳尾宁堪抵，",
+              "未必从今免网罗。"
+            ]
+          }
+        },
+        {
+          "id": "cdd225c538c58",
+          "poem": {
+            "title": "辞差后对账",
+            "lines": [
+              "拂袖辞官风乍紧，",
+              "归来一纸账单寒。",
+              "泥涂曳尾还堪笑，",
+              "自在犹愁一饭难。"
+            ]
+          }
+        },
+        {
+          "id": "cdb99f67a4e4a",
+          "poem": {
+            "title": "辞差后市集",
+            "lines": [
+              "厚禄辞来初觉冷",
+              "微身自许尚难营",
+              "泥涂曳尾怜生意",
+              "点罢零钱欠账明"
+            ]
+          }
+        },
+        {
+          "id": "c68116227a56b",
+          "poem": {
+            "title": "隔牖见夜算",
+            "lines": [
+              "隔牖孤灯犹握笔，",
+              "床头米尽欲如何。",
+              "曾闻曳尾涂中语，",
+              "可抵今宵一饭多？"
+            ]
+          }
+        },
+        {
+          "id": "ce97e6b4a4457",
+          "poem": {
+            "title": "见人辞差后对账",
+            "lines": [
+              "拂袖辞官秋气紧，",
+              "归来一纸账单寒。",
+              "君今曳尾泥涂处，",
+              "自在还愁一饭难。"
+            ]
+          }
+        },
+        {
+          "id": "caa84626871d5",
+          "poem": {
+            "title": "夜算",
+            "lines": [
+              "夜半孤灯停笔算",
+              "方知米贵暗生寒",
+              "涂中曳尾宁无悔",
+              "自在犹存一饭难"
+            ]
+          }
+        }
+      ]
+    },
+    "settings": {
+      "thinking": "disabled",
+      "max_tokens": 14000
+    },
+    "model": "deepseek-reasoner"
+  },
+  "response": {
+    "content": "{\"reviews\":[{\"id\":\"c4e9e93b0ebe8\",\"experience\":\"夜半握笔算钱，米瓮将空，想借“曳尾涂中”自宽又不敢确信能免于新的网罗；辞职后的窘迫与选择代价同时留在眼前。\",\"evidence\":[\"夜半孤檠还握笔\",\"床头米瓮已无多\",\"涂中曳尾宁堪抵\",\"未必从今免网罗\"],\"requirements\":[{\"id\":\"r1\",\"status\":\"satisfied\",\"evidence\":\"夜半孤檠还握笔\",\"reason\":\"四句七字，合七绝。\"},{\"id\":\"r2\",\"status\":\"satisfied\",\"evidence\":\"床头米瓮已无多\",\"reason\":\"辞职后为生活费用发愁的具体压力。\"},{\"id\":\"r3\",\"status\":\"satisfied\",\"evidence\":\"涂中曳尾宁堪抵\",\"reason\":\"可辨的《庄子·秋水》曳尾涂中事典。\"},{\"id\":\"r4\",\"status\":\"satisfied\",\"evidence\":\"未必从今免网罗\",\"reason\":\"明说仍可能有网罗，未写成已解决一切。\"}],\"allusion\":{\"source_id\":\"yewei\",\"anchors\":[\"涂中曳尾宁堪抵\",\"未必从今免网罗\"],\"supported\":true,\"relation\":\"以曳尾涂中自比辞差求自在，又反问这能否抵一饭之需、能否免新网罗。\",\"compression\":\"以龟的选择省去对辞职动机与自由代价的铺陈。\",\"redundancy\":\"无；未另句重复尊贵与自在的取舍。\"},\"scores\":{\"expression\":3,\"progression\":3,\"diction\":3,\"allusion\":3},\"problem\":\"无\",\"suggestion\":\"保留。\",\"decision\":\"keep\",\"parallelism\":\"not_applicable\"},{\"id\":\"cdd225c538c58\",\"experience\":\"说起辞差如风紧、账单生寒，随后用“泥涂曳尾”自我解嘲，但自在仍愁一饭；眼前算账处境可感。\",\"evidence\":[\"拂袖辞官风乍紧\",\"归来一纸账单寒\",\"泥涂曳尾还堪笑\",\"自在犹愁一饭难\"],\"requirements\":[{\"id\":\"r1\",\"status\":\"satisfied\",\"evidence\":\"拂袖辞官风乍紧\",\"reason\":\"四句七字，合七绝。\"},{\"id\":\"r2\",\"status\":\"satisfied\",\"evidence\":\"归来一纸账单寒\",\"reason\":\"辞差后账单压力具体。\"},{\"id\":\"r3\",\"status\":\"satisfied\",\"evidence\":\"泥涂曳尾还堪笑\",\"reason\":\"可辨的曳尾涂中典。\"},{\"id\":\"r4\",\"status\":\"satisfied\",\"evidence\":\"自在犹愁一饭难\",\"reason\":\"自在与一饭难并置，未写成问题全解决。\"}],\"allusion\":{\"source_id\":\"yewei\",\"anchors\":[\"泥涂曳尾还堪笑\"],\"supported\":true,\"relation\":\"以曳尾涂中自嘲，但下句写仍愁一饭，形成自由与生计的张力。\",\"compression\":\"借典省去对选择自在与放弃厚禄的展开。\",\"redundancy\":\"无显著重复。\"},\"scores\":{\"expression\":2,\"progression\":2,\"diction\":2,\"allusion\":2},\"problem\":\"“还堪笑”略泛，但尚能承接账单压力。\",\"suggestion\":\"可保留，“还堪笑”与“犹愁”的转折已够。\",\"decision\":\"keep\",\"parallelism\":\"not_applicable\"},{\"id\":\"cdb99f67a4e4a\",\"experience\":\"辞厚禄后初觉冷，自许尚难营生，怜曳尾之生，点零钱仍欠账；生计窘迫是清楚的。\",\"evidence\":[\"厚禄辞来初觉冷\",\"微身自许尚难营\",\"泥涂曳尾怜生意\",\"点罢零钱欠账明\"],\"requirements\":[{\"id\":\"r1\",\"status\":\"satisfied\",\"evidence\":\"厚禄辞来初觉冷\",\"reason\":\"四句七字，合七绝。\"},{\"id\":\"r2\",\"status\":\"satisfied\",\"evidence\":\"点罢零钱欠账明\",\"reason\":\"点零钱仍欠账，生活费用压力具体。\"},{\"id\":\"r3\",\"status\":\"satisfied\",\"evidence\":\"泥涂曳尾怜生意\",\"reason\":\"可辨的曳尾涂中典。\"},{\"id\":\"r4\",\"status\":\"satisfied\",\"evidence\":\"微身自许尚难营\",\"reason\":\"自许尚难营生，未写成辞职解决一切。\"}],\"allusion\":{\"source_id\":\"yewei\",\"anchors\":[\"泥涂曳尾怜生意\"],\"supported\":true,\"relation\":\"怜曳尾之生，与辞厚禄、难营生相扣。\",\"compression\":\"借龟典省去对自由选择的说明。\",\"redundancy\":\"“厚禄辞来”与“曳尾”各自承担背景和选择，未原样重说。\"},\"scores\":{\"expression\":2,\"progression\":2,\"diction\":2,\"allusion\":2},\"problem\":\"“初觉冷”的冷由身体气候还是处境造成略含混，但下句接住。\",\"suggestion\":\"保留，或让“冷”与点钱动作关系更紧。\",\"decision\":\"keep\",\"parallelism\":\"not_applicable\"},{\"id\":\"c68116227a56b\",\"experience\":\"隔窗孤灯下握笔，米尽而不知所措，想起曳尾涂中之语，反问诗典能否抵一饭；眼前窘迫与用典自问相连。\",\"evidence\":[\"隔牖孤灯犹握笔\",\"床头米尽欲如何\",\"曾闻曳尾涂中语\",\"可抵今宵一饭多？\"],\"requirements\":[{\"id\":\"r1\",\"status\":\"satisfied\",\"evidence\":\"隔牖孤灯犹握笔\",\"reason\":\"四句七字，合七绝。\"},{\"id\":\"r2\",\"status\":\"satisfied\",\"evidence\":\"床头米尽欲如何\",\"reason\":\"辞职后生活费用压力具体。\"},{\"id\":\"r3\",\"status\":\"satisfied\",\"evidence\":\"曾闻曳尾涂中语\",\"reason\":\"直接点出《庄子》曳尾涂中语。\"},{\"id\":\"r4\",\"status\":\"satisfied\",\"evidence\":\"可抵今宵一饭多？\",\"reason\":\"反问典语不能抵饭，未写成辞职已解决一切。\"}],\"allusion\":{\"source_id\":\"yewei\",\"anchors\":[\"曾闻曳尾涂中语\",\"可抵今宵一饭多？\"],\"supported\":true,\"relation\":\"以曳尾涂中语与今宵一饭对举，问精神自由能否抵现实生计。\",\"compression\":\"用典省去辞职求自在的完整背景。\",\"redundancy\":\"无；反问推进而非复述典源。\"},\"scores\":{\"expression\":3,\"progression\":3,\"diction\":3,\"allusion\":3},\"problem\":\"无\",\"suggestion\":\"保留。\",\"decision\":\"keep\",\"parallelism\":\"not_applicable\"},{\"id\":\"ce97e6b4a4457\",\"experience\":\"旁观者说人拂袖辞官、面对寒账单，又点出曳尾泥涂处的自在仍愁一饭；视角是“见人”，现实压力与他者判断都在。\",\"evidence\":[\"拂袖辞官秋气紧\",\"归来一纸账单寒\",\"君今曳尾泥涂处\",\"自在还愁一饭难\"],\"requirements\":[{\"id\":\"r1\",\"status\":\"satisfied\",\"evidence\":\"拂袖辞官秋气紧\",\"reason\":\"四句七字，合七绝。\"},{\"id\":\"r2\",\"status\":\"satisfied\",\"evidence\":\"归来一纸账单寒\",\"reason\":\"辞差后账单压力具体。\"},{\"id\":\"r3\",\"status\":\"satisfied\",\"evidence\":\"君今曳尾泥涂处\",\"reason\":\"可辨的曳尾涂中典。\"},{\"id\":\"r4\",\"status\":\"satisfied\",\"evidence\":\"自在还愁一饭难\",\"reason\":\"自在仍愁饭，未写成已解决一切。\"}],\"allusion\":{\"source_id\":\"yewei\",\"anchors\":[\"君今曳尾泥涂处\"],\"supported\":true,\"relation\":\"以曳尾泥涂称对方辞差后的自在，又以一饭难点出代价。\",\"compression\":\"借典省去对对方选择动机的叙述。\",\"redundancy\":\"无显著重复。\"},\"scores\":{\"expression\":2,\"progression\":2,\"diction\":2,\"allusion\":2},\"problem\":\"“见人”标题与“君今”相应，但正文未显旁观者自身处境；不过这不违反题目。\",\"suggestion\":\"可保留；旁观者口吻已由标题和“君”建立。\",\"decision\":\"keep\",\"parallelism\":\"not_applicable\"},{\"id\":\"caa84626871d5\",\"experience\":\"夜半停笔算钱，方知米贵生寒，用曳尾涂中自问无悔，但自在仍存一饭难；窘迫与自我宽解并置。\",\"evidence\":[\"夜半孤灯停笔算\",\"方知米贵暗生寒\",\"涂中曳尾宁无悔\",\"自在犹存一饭难\"],\"requirements\":[{\"id\":\"r1\",\"status\":\"satisfied\",\"evidence\":\"夜半孤灯停笔算\",\"reason\":\"四句七字，合七绝。\"},{\"id\":\"r2\",\"status\":\"satisfied\",\"evidence\":\"方知米贵暗生寒\",\"reason\":\"米贵生寒，生活费用压力具体。\"},{\"id\":\"r3\",\"status\":\"satisfied\",\"evidence\":\"涂中曳尾宁无悔\",\"reason\":\"可辨的曳尾涂中典。\"},{\"id\":\"r4\",\"status\":\"satisfied\",\"evidence\":\"自在犹存一饭难\",\"reason\":\"自在仍有一饭难，未写成已解决一切。\"}],\"allusion\":{\"source_id\":\"yewei\",\"anchors\":[\"涂中曳尾宁无悔\"],\"supported\":true,\"relation\":\"以曳尾涂中表示对辞差选择无悔，同时承认一饭难。\",\"compression\":\"借典省去选择自在与厚禄对举的背景。\",\"redundancy\":\"“自在”与“曳尾”所指相近，但一为典语一为直说，有推进作用。\"},\"scores\":{\"expression\":2,\"progression\":2,\"diction\":2,\"allusion\":2},\"problem\":\"“宁无悔”与“一饭难”并置略直，但语义关系可成立。\",\"suggestion\":\"保留。\",\"decision\":\"keep\",\"parallelism\":\"not_applicable\"}]}",
+    "usage": {
+      "prompt_tokens": 1508,
+      "completion_tokens": 2308,
+      "total_tokens": 3816,
+      "prompt_tokens_details": {
+        "cached_tokens": 768
+      },
+      "prompt_cache_hit_tokens": 768,
+      "prompt_cache_miss_tokens": 740
+    },
+    "request_settings": {
+      "max_tokens": 14000,
+      "response_format": "json_object",
+      "thinking": "disabled",
+      "temperature": "service_default"
+    },
+    "provider": {
+      "id": "a94ce5fc-6fc7-4e5d-9736-e2e8957e401c",
+      "model": "deepseek-flash",
+      "created": 1795794492,
+      "started_utc": "2026-11-27T15:48:12.008730+00:00",
+      "base_url": "https://api.deepseek.com"
+    }
+  }
+}

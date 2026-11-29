@@ -1,0 +1,86 @@
+{
+  "request_sha256": "57678c190d0f320f5b35deb5c389277bdac3de05adc2b4b6c11e38a3783bf5ec",
+  "request": {
+    "system": "\n解释原题时区分限制范围和逐项覆盖：“只能写其形、声、用、痕”规定允许的描写范围，不等于四项必须全部出现；原题明说逐项须有时才逐项核对。\n原题给定的人物关系也是阅读语境，不要求诗中复述身份标签；结合实际动作、称谓、语意与给定典源判断有无支持，不把“没有逐字说出身份”等同于违题。正文若与题定关系矛盾或没有支持，则如实指出。\n对面落笔、移情可以不用典源，不能因为没有典源就否定这些表达路径。用典仍只认给定已核材料及正文实际建立的对应，不自行补造出处。\n只返回合法JSON对象。只读原题、关键内容dimensions及匿名诗正文，不看标题、作者计划、分数、谱体检查或代数。\n每项判断诗中是否实际呈现关键处境，以及它如何参与全篇体验。只出现地名或相关名词不等于成立。\n不要要求题目中人物身份都再明说，题目可提供身份；正文仍须有与该处境相容的实际关系。\n允许留白、直抒、欢乐、移情和非线性；不要规定每句有动作、结尾总结或所有信息逐字出现。\n替换检查不可用成地理唯一性比赛。若关系仍通用而关键内容缺席，判partial/absent；不可靠脑补救诗。\n返回 {\"reviews\":[{\"id\":\"给定id\",\"checks\":[{\"dimension_id\":\"d1\",\"status\":\"supported|partial|absent|uncertain\",\"evidence_ids\":[\"p1\"],\"reason\":\"实际依据及替换后损失或无\"}],\"experience\":\"实际读到的体验\",\"problem\":\"主要缺口或无\"}]}。\nevidence_ids只能是本首正文编号；absent可以空，其余须有证据。每首、每项各一次。",
+    "user": {
+      "dimensions": [
+        {
+          "id": "d1",
+          "quote": "修琴师把亡友未完成的琴交给初学的女儿",
+          "replacement_applicable": true,
+          "role": "限定人物关系与核心事件：亡友—修琴师—初学女儿之间构成托付与传承链条，诗应让这个交琴处境参与表达，而非泛写赠琴或学艺。"
+        },
+        {
+          "id": "d2",
+          "quote": "未完成的琴",
+          "replacement_applicable": true,
+          "role": "赋予所交之物未完成状态，使交付同时指向留下的缺口与继续完成的需要，而非一件完整成品或普通乐器。"
+        },
+        {
+          "id": "d3",
+          "quote": "至少一处用典，让典故压缩背景、把篇幅留给眼前交付带来的体验",
+          "replacement_applicable": false,
+          "role": "要求用典承担背景压缩功能，把典源故事收进一个词或一句，从而腾出篇幅写交付当下的体验；不能展开复述典源，也不能只贴典名。"
+        },
+        {
+          "id": "d4",
+          "quote": "不要复述典源故事，不以琴声与怀念的描写清单代替表达",
+          "replacement_applicable": false,
+          "role": "排除两种替代写法：展开讲典故、用琴声和怀念的罗列顶替对交付本身的书写；诗应把重心落在初学女儿接琴这一具体处境上。"
+        }
+      ],
+      "original_prompt": "写七绝一首：修琴师把亡友未完成的琴交给初学的女儿。至少一处用典，让典故压缩背景、把篇幅留给眼前交付带来的体验；不要复述典源故事，不以琴声与怀念的描写清单代替表达。",
+      "poems": [
+        {
+          "id": "b19453271a10d",
+          "passages": {
+            "p1": "胶痕未合旧徽残，",
+            "p2": "故友遗琴未忍弹。",
+            "p3": "莫续山阳邻笛怨，",
+            "p4": "亲交小女认徽看。"
+          }
+        },
+        {
+          "id": "b3fe6eef8b410",
+          "passages": {
+            "p1": "修琴老匠手亲传，",
+            "p2": "故友遗琴未上弦。",
+            "p3": "旧笛山阳人已远，",
+            "p4": "擎来小女问何先。"
+          }
+        }
+      ]
+    },
+    "settings": {
+      "thinking": "disabled",
+      "max_tokens": 14000
+    },
+    "model": "deepseek-reasoner"
+  },
+  "response": {
+    "content": "{\"reviews\":[{\"id\":\"b19453271a10d\",\"checks\":[{\"dimension_id\":\"d1\",\"status\":\"partial\",\"evidence_ids\":[\"p1\",\"p2\",\"p4\"],\"reason\":\"有修琴者、亡友遗琴、小女认徽，托付链条基本可辨，但“亡友未完成之琴交给初学女儿”的具体交付动作与初学身份只隐约带出，女儿接琴的具体处境较弱。\"},{\"dimension_id\":\"d2\",\"status\":\"supported\",\"evidence_ids\":[\"p1\",\"p2\"],\"reason\":\"“胶痕未合旧徽残”明确写琴未修合、徽残，呈现未完成状态，并牵出遗琴的缺口与继续修续的需要。\"},{\"dimension_id\":\"d3\",\"status\":\"supported\",\"evidence_ids\":[\"p3\"],\"reason\":\"“山阳邻笛”用向秀《思旧赋》典，以邻笛之怨压缩悼亡故友的背景，未展开复述典源，篇幅转向眼前交付。\"},{\"dimension_id\":\"d4\",\"status\":\"supported\",\"evidence_ids\":[\"p1\",\"p2\",\"p3\",\"p4\"],\"reason\":\"未复述典源故事，也没有以琴声与怀念清单代替表达；重心在残琴、遗琴与让小女认徽看琴的眼前处境。\"}],\"experience\":\"读来是面对亡友未修完的残琴，不忍弹、不愿再续旧怨，转而让亲交小女认看琴徽，把交付写成一种克制的传承。\",\"problem\":\"交琴动作与“初学”身份偏隐，托付链条不如题面明确。\"},{\"id\":\"b3fe6eef8b410\",\"checks\":[{\"dimension_id\":\"d1\",\"status\":\"partial\",\"evidence_ids\":[\"p1\",\"p2\",\"p4\"],\"reason\":\"有修琴老匠亲传、故友遗琴与小女擎琴问先，关系大体成立；但“交给初学女儿”的交接瞬间与初学处境仍偏概括，主要靠“亲传”“问何先”侧面带出。\"},{\"dimension_id\":\"d2\",\"status\":\"supported\",\"evidence_ids\":[\"p2\"],\"reason\":\"“故友遗琴未上弦”表明琴尚未装弦、未成可用之器，呈现未完成状态，使交付指向继续完成。\"},{\"dimension_id\":\"d3\",\"status\":\"supported\",\"evidence_ids\":[\"p3\"],\"reason\":\"“旧笛山阳”用向秀闻邻笛思旧之典，以一句压缩悼亡背景，未复述故事，转而写小女擎琴问先。\"},{\"dimension_id\":\"d4\",\"status\":\"supported\",\"evidence_ids\":[\"p1\",\"p2\",\"p3\",\"p4\"],\"reason\":\"没有展开典源，也未用琴声与怀念清单替代；末句落在小女擎琴问先的具体交接体验上。\"}],\"experience\":\"诗从老匠亲传写起，遗琴未上弦，旧笛山阳点出故人已远，最后小女擎琴问从何入手，呈现托付与初学并存的现场感。\",\"problem\":\"“初学女儿”身份与正式交琴动作略被概括，交付情境还可更具体。\"}]}",
+    "usage": {
+      "prompt_tokens": 941,
+      "completion_tokens": 705,
+      "total_tokens": 1646,
+      "prompt_tokens_details": {
+        "cached_tokens": 640
+      },
+      "prompt_cache_hit_tokens": 640,
+      "prompt_cache_miss_tokens": 301
+    },
+    "request_settings": {
+      "max_tokens": 14000,
+      "response_format": "json_object",
+      "thinking": "disabled",
+      "temperature": "service_default"
+    },
+    "provider": {
+      "id": "13e88966-4bbd-4012-ad93-b5d72778ac6a",
+      "model": "deepseek-flash",
+      "created": 1795862246,
+      "started_utc": "2026-11-28T10:37:25.313375+00:00",
+      "base_url": "https://api.deepseek.com"
+    }
+  }
+}

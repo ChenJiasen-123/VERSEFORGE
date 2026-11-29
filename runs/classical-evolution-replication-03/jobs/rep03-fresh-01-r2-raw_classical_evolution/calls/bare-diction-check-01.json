@@ -1,0 +1,49 @@
+{
+  "request_sha256": "0abed86b340c6ebeeeeb9a0b90b14ce7d504b0ebdbdb540f5692d928296ae5a4",
+  "request": {
+    "system": "只读给定的一首古诗，检查语句是否能自行成立；你没有题目、创作构思或作者解释，不替作者推测想完成什么任务。\n逐句填写reading，辨认词语的实际搭配、动作与对象。允许省略、换主语、比喻、典语和非线性，不以日常白话顺畅为唯一标准，也不要求每句复述身份。\n若能从诗中读出合理关系，应如实保留。若一个词或词组必须靠额外编造事实、改变字义才能接通，要指出具体缺口，不能列出多种猜想后就判已通。\n只评句法语义，不查是否合题、是否准确用典，不评创意高低，不强迫加故事或解释留白。\n返回JSON {\"status\":\"clear|uncertain|broken\",\"reading\":[{\"passage_id\":\"p1\",\"meaning\":\"此句可读出的实际关系，或具体缺口\"}],\"issues\":[{\"passage_id\":\"p1\",\"importance\":\"central|local\",\"problem\":\"具体词语关系问题\"}],\"reason\":\"整体判断依据\"}。\nreading逐句覆盖所有给定编号，issues无问题可为空；central只指影响主要语意的缺口。不要把示意枚举原样返回。",
+    "user": {
+      "title": "旧木梳",
+      "passages": {
+        "p1": "微弯缺齿横",
+        "p2": "入匣一声清",
+        "p3": "病鬓曾轻理",
+        "p4": "磨圆背尚明"
+      }
+    },
+    "settings": {
+      "thinking": "enabled",
+      "max_tokens": 8192
+    },
+    "model": "deepseek-reasoner"
+  },
+  "response": {
+    "content": "{\"status\":\"clear\",\"reading\":[{\"passage_id\":\"p1\",\"meaning\":\"某物（梳状物）微微弯曲，齿有缺失，横放着；主语省略，几个状态/动作并列。\"},{\"passage_id\":\"p2\",\"meaning\":\"（某物）放入匣中时，发出一声清响；“一声清”可理解为省略“响”或以“清”说明声音。\"},{\"passage_id\":\"p3\",\"meaning\":\"病中的鬓发曾被人轻轻梳理；“病鬓”可作前置宾语，主语省略。\"},{\"passage_id\":\"p4\",\"meaning\":\"（木梳）被磨得圆润，背部仍然光亮；“磨圆”表磨损结果，“背”指梳背，“明”表光亮。\"}],\"issues\":[],\"reason\":\"四句都能在省略主语、宾语前置和形容谓语等诗句常见句法内读出关系，未出现必须改变字义或增补关键事实才能接通的词句。\"}",
+    "usage": {
+      "prompt_tokens": 353,
+      "completion_tokens": 3340,
+      "total_tokens": 3693,
+      "prompt_tokens_details": {
+        "cached_tokens": 128
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 3137
+      },
+      "prompt_cache_hit_tokens": 128,
+      "prompt_cache_miss_tokens": 225
+    },
+    "request_settings": {
+      "max_tokens": 8192,
+      "response_format": "json_object",
+      "thinking": "enabled",
+      "temperature": "service_default"
+    },
+    "provider": {
+      "id": "bf0637dd-73a7-4c61-8ed3-5bc447d34b20",
+      "model": "deepseek-flash",
+      "created": 1795853744,
+      "started_utc": "2026-11-28T08:15:43.557499+00:00",
+      "base_url": "https://api.deepseek.com"
+    }
+  }
+}

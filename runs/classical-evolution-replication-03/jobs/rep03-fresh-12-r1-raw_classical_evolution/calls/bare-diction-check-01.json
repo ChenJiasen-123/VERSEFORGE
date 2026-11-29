@@ -1,0 +1,49 @@
+{
+  "request_sha256": "6ef1bedce426fcf755cd38c69ff16493ef9696180ad91d338bfa6460e3ff9219",
+  "request": {
+    "system": "只读给定的一首古诗，检查语句是否能自行成立；你没有题目、创作构思或作者解释，不替作者推测想完成什么任务。\n逐句填写reading，辨认词语的实际搭配、动作与对象。允许省略、换主语、比喻、典语和非线性，不以日常白话顺畅为唯一标准，也不要求每句复述身份。\n若能从诗中读出合理关系，应如实保留。若一个词或词组必须靠额外编造事实、改变字义才能接通，要指出具体缺口，不能列出多种猜想后就判已通。\n只评句法语义，不查是否合题、是否准确用典，不评创意高低，不强迫加故事或解释留白。\n返回JSON {\"status\":\"clear|uncertain|broken\",\"reading\":[{\"passage_id\":\"p1\",\"meaning\":\"此句可读出的实际关系，或具体缺口\"}],\"issues\":[{\"passage_id\":\"p1\",\"importance\":\"central|local\",\"problem\":\"具体词语关系问题\"}],\"reason\":\"整体判断依据\"}。\nreading逐句覆盖所有给定编号，issues无问题可为空；central只指影响主要语意的缺口。不要把示意枚举原样返回。",
+    "user": {
+      "title": "除夕值班接家视频",
+      "passages": {
+        "p1": "钟声隔巷未还家，",
+        "p2": "指下屏开接烛花。",
+        "p3": "旧座杯盘空碗待，",
+        "p4": "临屏也举手中茶。"
+      }
+    },
+    "settings": {
+      "thinking": "enabled",
+      "max_tokens": 8192
+    },
+    "model": "deepseek-reasoner"
+  },
+  "response": {
+    "content": "{\"status\":\"uncertain\",\"reading\":[{\"passage_id\":\"p1\",\"meaning\":\"可读为：钟声隔着巷子传来，而（某人）尚未回家。‘未还家’的主语省略，但可从句意补作人；前后为环境与人事的并置关系。\"},{\"passage_id\":\"p2\",\"meaning\":\"‘指下屏开’可读作手指点触下屏幕打开；但‘屏开接烛花’中‘接’带‘烛花’的搭配不自然，不能直接确定是承接烛焰、接通视频还是看见烛光，动作与对象存在缺口。\"},{\"passage_id\":\"p3\",\"meaning\":\"可读为：旧座位处的杯盘、空碗摆着，呈等待（人）的状态；‘旧座’作处所，杯盘空碗为‘待’的主语，宾语省略。\"},{\"passage_id\":\"p4\",\"meaning\":\"可读为：面对屏幕，（某人）也举起手中的茶。‘临屏’表处所/状态，‘举’的对象是‘手中茶’，‘也’表示附加关系。\"}],\"issues\":[{\"passage_id\":\"p2\",\"importance\":\"local\",\"problem\":\"‘接烛花’动宾搭配不自然；‘烛花’如何被接、与‘屏开’是并列还是承接都不明，须补出‘视频/烛光/看见’等成分才可确定。\"}],\"reason\":\"p1、p3、p4基本能从句内词语关系成立；p2前半‘指下屏开’可通，后半‘接烛花’存在具体动宾关系缺口，故整体判为uncertain。\"}",
+    "usage": {
+      "prompt_tokens": 367,
+      "completion_tokens": 7042,
+      "total_tokens": 7409,
+      "prompt_tokens_details": {
+        "cached_tokens": 128
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 6687
+      },
+      "prompt_cache_hit_tokens": 128,
+      "prompt_cache_miss_tokens": 239
+    },
+    "request_settings": {
+      "max_tokens": 8192,
+      "response_format": "json_object",
+      "thinking": "enabled",
+      "temperature": "service_default"
+    },
+    "provider": {
+      "id": "6837ef9f-5874-483c-a42e-cecd4619059c",
+      "model": "deepseek-flash",
+      "created": 1795853583,
+      "started_utc": "2026-11-28T08:13:02.205637+00:00",
+      "base_url": "https://api.deepseek.com"
+    }
+  }
+}

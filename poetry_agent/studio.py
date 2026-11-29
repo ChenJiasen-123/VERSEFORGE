@@ -334,7 +334,9 @@ def interpret_modular(prompt, hint, preference, previous, client, *, expansion_m
     return brief, task
 
 
-def run_studio(prompt, hint='auto', preference='', previous=None, progress=lambda _: None, client=None, independent_editor=False,candidate_count=1,total_budget_seconds=360,total_max_calls=36,style_mode='standard',expansion_mode='native_studio',expansion_model='default'):
+def run_studio(prompt, hint='auto', preference='', previous=None, progress=lambda _: None, client=None, independent_editor=False,candidate_count=1,total_budget_seconds=360,total_max_calls=36,style_mode='standard',expansion_mode='native_studio',expansion_model='default',classical_mode='legacy'):
+    if classical_mode not in ('legacy','methods_evolution'):
+        raise ValueError('classical_mode无效')
     if style_mode not in ('standard', 'rpe_v4', 'rpe_v6'):
         raise ValueError('style_mode须为standard、rpe_v4或rpe_v6')
     is_rpe_mode = style_mode in ('rpe_v4', 'rpe_v6')
@@ -359,6 +361,10 @@ def run_studio(prompt, hint='auto', preference='', previous=None, progress=lambd
         )
     if task is None:
         return {'status': 'unsupported', 'protocol': STUDIO_PROTOCOL, 'message': brief.get('unsupported_reason') or '当前尚未实现题目要求的诗体。', 'brief': brief}
+    if task.genre != 'modern' and classical_mode == 'methods_evolution':
+        from .classical_workflow import run_classical_workflow
+        return run_classical_workflow(prompt,task,brief,client,progress=progress,
+            preference=preference,previous=previous)
     use_rpe_v4 = bool(is_rpe_mode and task.genre == 'modern')
     active_style_prompt = load_optimal_style_prompt() if use_rpe_v4 else None
     style_scorer = _style_v4_diagnostics if use_rpe_v4 else None

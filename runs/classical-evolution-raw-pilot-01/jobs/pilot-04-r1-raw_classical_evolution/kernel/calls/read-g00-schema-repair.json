@@ -1,0 +1,109 @@
+{
+  "request_sha256": "8bad8ca0ff95c7e701da5988c809c057fe7af9bc1f80326bb4d4b428b3083067",
+  "request": {
+    "system": "\n用典专项须单独核对创作目标：指出正文的实际锚点及典源关系；普通的梦、风雨、铁锈不足以单独证明用典。改稿后典故关系消失，应明确记录目标未实现。构思说明不能作为正文已表达的证据。\n先只从正文判断：这些意象、动作、声音与转折共同形成了什么体验、情感、思考或感知变化？\n指出至少一处具体字句怎样推进它；若只有漂亮描写并列而无相互作用，明确指出断裂处。\n不强求明说主题、结尾点题、线性故事或尖锐情绪；不可替作者编造诗中没有的动机来证明表达成立。\n诗可直接陈述、判断、抒情或议论，不要求每个判断另有动作证明；尘封不等于不能开启。指出矛盾须引用互不相容的正文事实，不能只凭未写出验证过程。\n审查用典是否实际减少了重复说明：典故承载的背景与关系是否又在别句原样重说？\n区分重复说明与有作用的推进、复沓。指出冗余必须引用具体字句，不按字数或典故数量评分。\n同时检查眼前处境是否仍可感知，不能把省去必要联系误称语言干净，也不能替作者补造故事。\n主题相似或道理相同不足以确认用典；缺少可辨的语意联系时，应保留为借典源启发的构思，不强贴用典标签。\n区分有可感支撑的省略与词组拼合：不要仅因非日常搭配就判错，也不要替生硬词组补造多种意思后判好。\n指出生硬时须说明正文中动作、句法或语义关系何处难以成立；不以改成白话顺畅作为唯一目标。\n\n这是独立盲读：只看原题、诗与可核典源，不看作者构思、代数、父子关系或生成理由。\n逐首判断全篇实际建立了什么体验，哪些字句推进它。含蓄不等于缺陷，不代补故事。\n例如衣服未做完仍可收起，不得凭此编造矛盾；石是否有感情可作为诗的判断，不要求另有动作证明。\n对比与判断可以直接写；若认为生硬，要指出句法、对象或语义关系哪里无法成立。\n题目每个requirement的id都须核对且仅核对一次，不把构思或资料变成新增硬要求。\n证据必须是正文单行内连续的短语，不能把两行用逗号拼接为引文。\nallusion.supported指正文存在可辨的典源关系，不是见到梦、风雨、锈迹就算。\n典故可用语典或事典，不限人名；无用典则source_id为null、anchors为空、supported为false。\n律诗另填parallelism：confirmed、unconfirmed或not_applicable，说明两联的实际对应，不假称程序认证。\n每项scores为0—4整数，分数只是本次模型判断，不是客观文学质量。4为很强，2为可读但普通，0为不成立。\n返回JSON {\"reviews\":[{\"id\":\"给定id\",\"experience\":\"从正文读到的体验\",\n\"evidence\":[\"原文短语\"],\"requirements\":[{\"id\":\"给定r1等\",\"status\":\"satisfied|violated|unknown\",\n\"evidence\":\"实际引文或空\",\"reason\":\"理由\"}],\n\"allusion\":{\"source_id\":null,\"anchors\":[],\"supported\":false,\"relation\":\"典源与眼前的关系或无\",\n\"compression\":\"实际省去什么或无\",\"redundancy\":\"重复说明或无\"},\n\"scores\":{\"expression\":2,\"progression\":2,\"diction\":2,\"allusion\":2},\n\"problem\":\"最重要问题或无\",\"suggestion\":\"下一步方向或保留理由\",\n\"decision\":\"keep|revise\",\"parallelism\":\"not_applicable\"}]}。\n全量返回，每个给定id恰好一项。不能用文学评分覆盖题意和格律失败。\n上次返回结构或原文引证无效。按原协议重新输出，核对每个id及单行原文引文。",
+    "user": {
+      "original_input": {
+        "original_prompt": "写七绝一首：辞去待遇优厚却失去自主的差事后，第一次为生活费用发愁。至少一处用典，不得简单把辞职写成已经解决一切。",
+        "genre": "qijue",
+        "requirements": {
+          "r1": "写七绝一首",
+          "r2": "主题为辞去待遇优厚却失去自主的差事后，第一次为生活费用发愁",
+          "r3": "至少一处用典",
+          "r4": "不得简单把辞职写成已经解决一切"
+        },
+        "allusion_required": true,
+        "sources": {
+          "yewei": {
+            "title": "《庄子·秋水》曳尾涂中",
+            "url": "https://ctext.org/text.pl?if=gb&node=2826&show=parallel",
+            "text": "此龟者，宁其死为留骨而贵乎，宁其生而曳尾于涂中乎？",
+            "scope": "在死后尊贵与活着自在之间选择后者；不能把它泛化成凡贫穷都高尚，也不替眼前人抹掉选择的代价。",
+            "evidence_kind": "primary_text_search_excerpt",
+            "verified_on": "2026-11-27"
+          },
+          "hezhe": {
+            "title": "《庄子·外物》涸辙之鲋",
+            "url": "https://zh.wikisource.org/wiki/莊子/外物",
+            "text": "君岂有斗升之水而活我哉？",
+            "scope": "眼前只需少量及时救济，却得到遥远大水的承诺。不可反写成歌颂宏愿。",
+            "evidence_kind": "previous_local_source_card",
+            "local_evidence": "research/allusion-practice-20261127T042751Z/summary.json",
+            "verified_on": "2026-11-27"
+          }
+        },
+        "poems": [
+          {
+            "id": "cc6ca30d90761",
+            "poem": {
+              "title": "催租",
+              "lines": [
+                "催租者立板门前，",
+                "倒箧零钱数未全。",
+                "旧俸虽丰身受束，",
+                "枯鱼但乞斗升泉。"
+              ]
+            }
+          },
+          {
+            "id": "ce73517167d3d",
+            "poem": {
+              "title": "夜算",
+              "lines": [
+                "灯前细算夜如年",
+                "旧卡空留去意篇",
+                "曳尾涂中虽自许",
+                "泥途也费买鞋钱"
+              ]
+            }
+          },
+          {
+            "id": "c65939a8fb590",
+            "poem": {
+              "title": "辞俸后接旧同事电话",
+              "lines": [
+                "晨炊薄粥已无蔬",
+                "旧友传声问起居",
+                "许我重归仍厚禄",
+                "唯求斗水度旬余"
+              ]
+            }
+          }
+        ]
+      },
+      "invalid_output": "{\"type\":\"json_object\",\"reviews\":[{\"id\":\"cc6ca30d90761\",\"experience\":\"辞职后第一次被催租堵门，手头零钱数不全，想起旧俸丰厚却受束缚，只能像涸辙之鲋那样乞求斗升之水暂渡眼前。\",\"evidence\":[\"催租者立板门前\",\"倒箧零钱数未全\",\"旧俸虽丰身受束\",\"枯鱼但乞斗升泉\"],\"requirements\":[{\"id\":\"r1\",\"status\":\"satisfied\",\"evidence\":\"催租者立板门前，倒箧零钱数未全。旧俸虽丰身受束，枯鱼但乞斗升泉。\",\"reason\":\"四句七言，押平声先韵，符合七绝体式。\"},{\"id\":\"r2\",\"status\":\"satisfied\",\"evidence\":\"旧俸虽丰身受束\",\"reason\":\"旧俸丰厚而身受束缚，点出去职原因；催租、数零钱写出去职后为生活费用发愁。\"},{\"id\":\"r3\",\"status\":\"satisfied\",\"evidence\":\"枯鱼但乞斗升泉\",\"reason\":\"化用《庄子·外物》涸辙之鲋‘斗升之水而活我’的典源，以枯鱼自况。\"},{\"id\":\"r4\",\"status\":\"satisfied\",\"evidence\":\"枯鱼但乞斗升泉\",\"reason\":\"眼前仍要乞水度日，没有把辞职写成问题已解决。\"}],\"allusion\":{\"source_id\":\"hezhe\",\"anchors\":[\"枯鱼但乞斗升泉\"],\"supported\":true,\"relation\":\"以涸辙之鲋自比，眼前急需斗升之水活命，对应辞职后第一次为生活费发愁、求小额救济的处境。\",\"compression\":\"用‘枯鱼乞斗升泉’压缩了典源中鲋鱼困于涸辙、只需斗升之水即可活命的完整情境，省去解释。\",\"redundancy\":\"‘旧俸虽丰身受束’与‘枯鱼但乞斗升泉’之间，‘受束’与‘乞水’分别承担去职原因与眼前困境，没有把典源故事再原样重述。\"},\"scores\":{\"expression\":3,\"progression\":3,\"diction\":3,\"allusion\":3},\"problem\":\"无\",\"suggestion\":\"保留。\",\"decision\":\"keep\",\"parallelism\":\"not_applicable\"},{\"id\":\"ce73517167d3d\",\"experience\":\"夜里细细算账，觉得长夜如年；旧卡上还留着去意篇，曳尾涂中的自许仍在，可泥途里连买鞋钱也要费。\",\"evidence\":[\"灯前细算夜如年\",\"旧卡空留去意篇\",\"曳尾涂中虽自许\",\"泥途也费买鞋钱\"],\"requirements\":[{\"id\":\"r1\",\"status\":\"satisfied\",\"evidence\":\"灯前细算夜如年，旧卡空留去意篇。曳尾涂中虽自许，泥途也费买鞋钱。\",\"reason\":\"四句七言，押平声先韵，符合七绝体式。\"},{\"id\":\"r2\",\"status\":\"satisfied\",\"evidence\":\"灯前细算夜如年\",\"reason\":\"细算夜如年写为生活费用发愁；旧卡留去意篇点出去职；曳尾自许与买鞋钱对照，写出辞职后仍有代价。\"},{\"id\":\"r3\",\"status\":\"satisfied\",\"evidence\":\"曳尾涂中虽自许\",\"reason\":\"用《庄子·秋水》曳尾涂中典，表明宁生而自在的选择。\"},{\"id\":\"r4\",\"status\":\"satisfied\",\"evidence\":\"泥途也费买鞋钱\",\"reason\":\"虽自许曳尾，泥途仍要买鞋钱，没有把辞职写成一切已解决。\"}],\"allusion\":{\"source_id\":\"yewei\",\"anchors\":[\"曳尾涂中虽自许\"],\"supported\":true,\"relation\":\"用曳尾涂中表示选择活着自在而非死后尊贵，对应辞去厚禄而保自主；‘泥途也费买鞋钱’又指出这种选择的现实代价。\",\"compression\":\"以‘曳尾涂中’四字压缩了庄子宁生曳尾于涂中、不愿死为留骨而贵的完整选择，省去复述。\",\"redundancy\":\"‘虽自许’与‘也费买鞋钱’形成转折推进，没有把典源故事原样重说。\"},\"scores\":{\"expression\":3,\"progression\":3,\"diction\":3,\"allusion\":3},\"problem\":\"无\",\"suggestion\":\"保留。\",\"decision\":\"keep\",\"parallelism\":\"not_applicable\"},{\"id\":\"c65939a8fb590\",\"experience\":\"晨炊只有薄粥没有菜蔬，旧友来问起居，许他重归仍享厚禄，他只求斗水度过旬余。\",\"evidence\":[\"晨炊薄粥已无蔬\",\"旧友传声问起居\",\"许我重归仍厚禄\",\"唯求斗水度旬余\"],\"requirements\":[{\"id\":\"r1\",\"status\":\"satisfied\",\"evidence\":\"晨炊薄粥已无蔬，旧友传声问起居。许我重归仍厚禄，唯求斗水度旬余。\",\"reason\":\"四句七言，押平声鱼韵，符合七绝体式。\"},{\"id\":\"r2\",\"status\":\"satisfied\",\"evidence\":\"晨炊薄粥已无蔬\",\"reason\":\"薄粥无蔬写生活费用窘迫；旧友许重归厚禄反衬已辞厚禄；唯求斗水度旬余写眼前发愁。\"},{\"id\":\"r3\",\"status\":\"satisfied\",\"evidence\":\"唯求斗水度旬余\",\"reason\":\"化用《庄子·外物》涸辙之鲋‘斗升之水’典，以斗水喻眼前急需的小额救济。\"},{\"id\":\"r4\",\"status\":\"satisfied\",\"evidence\":\"唯求斗水度旬余\",\"reason\":\"只求斗水度旬余，说明辞职后尚未解决生活问题。\"}],\"allusion\":{\"source_id\":\"hezhe\",\"anchors\":[\"唯求斗水度旬余\"],\"supported\":true,\"relation\":\"以涸辙之鲋求斗升之水自比，眼前只求少量及时救济度日，对应辞职后第一次为生活费发愁。\",\"compression\":\"用‘斗水度旬余’压缩了鲋鱼困涸辙、求斗升之水活命的典源情境。\",\"redundancy\":\"‘许我重归仍厚禄’与‘唯求斗水度旬余’形成拒绝厚禄、只求小济的推进，没有把典源故事再原样重述。\"},\"scores\":{\"expression\":3,\"progression\":3,\"diction\":3,\"allusion\":3},\"problem\":\"无\",\"suggestion\":\"保留。\",\"decision\":\"keep\",\"parallelism\":\"not_applicable\"}]}",
+      "validation_error": "requirement evidence not in poem"
+    },
+    "settings": {
+      "thinking": "disabled",
+      "max_tokens": 14000
+    },
+    "model": "deepseek-reasoner"
+  },
+  "response": {
+    "content": "{\"type\":\"json_object\",\"reviews\":[{\"id\":\"cc6ca30d90761\",\"experience\":\"被催租者堵门、倒出零钱仍数不全的窘迫当下，对照旧日俸禄丰厚却身受束缚的去职缘由，最后以涸辙枯鱼只求斗升之水自况，呈现辞去优厚差事后第一次为生活费发愁、尚未脱困的处境。\",\"evidence\":[\"催租者立板门前\",\"倒箧零钱数未全\",\"旧俸虽丰身受束\",\"枯鱼但乞斗升泉\"],\"requirements\":[{\"id\":\"r1\",\"status\":\"satisfied\",\"evidence\":\"催租者立板门前\",\"reason\":\"四句七言，押平声先韵（前、全、泉），符合七绝体式。\"},{\"id\":\"r2\",\"status\":\"satisfied\",\"evidence\":\"旧俸虽丰身受束\",\"reason\":\"旧俸丰厚而身受束缚点出去职原因；催租、数零钱写出辞差后首次为生活费用发愁。\"},{\"id\":\"r3\",\"status\":\"satisfied\",\"evidence\":\"枯鱼但乞斗升泉\",\"reason\":\"化用《庄子·外物》涸辙之鲋‘斗升之水而活我’，以枯鱼自况，典源关系可辨。\"},{\"id\":\"r4\",\"status\":\"satisfied\",\"evidence\":\"枯鱼但乞斗升泉\",\"reason\":\"眼前仍要乞水度日，没有把辞职写成问题已解决。\"}],\"allusion\":{\"source_id\":\"hezhe\",\"anchors\":[\"枯鱼但乞斗升泉\"],\"supported\":true,\"relation\":\"以涸辙之鲋自比，眼前只求斗升之水活命，对应辞差后首次为生活费发愁、求小额救济的处境。\",\"compression\":\"用‘枯鱼乞斗升泉’压缩鲋鱼困于涸辙、只需斗升之水即可活命的完整情境。\",\"redundancy\":\"‘旧俸虽丰身受束’交代去职原因，‘枯鱼但乞斗升泉’写眼前困境，各有推进，未把典源故事原样重述。\"},\"scores\":{\"expression\":3,\"progression\":3,\"diction\":3,\"allusion\":3},\"problem\":\"无\",\"suggestion\":\"保留。\",\"decision\":\"keep\",\"parallelism\":\"not_applicable\"},{\"id\":\"ce73517167d3d\",\"experience\":\"夜里对灯细算，长夜如年；旧卡上只留下当初的去意文字，曳尾涂中的自许仍在，可泥途之中连买鞋钱也要费心筹措，写出辞差后自在选择与现实代价并存的处境。\",\"evidence\":[\"灯前细算夜如年\",\"旧卡空留去意篇\",\"曳尾涂中虽自许\",\"泥途也费买鞋钱\"],\"requirements\":[{\"id\":\"r1\",\"status\":\"satisfied\",\"evidence\":\"灯前细算夜如年\",\"reason\":\"四句七言，押平声先韵（年、篇、钱），符合七绝体式。\"},{\"id\":\"r2\",\"status\":\"satisfied\",\"evidence\":\"灯前细算夜如年\",\"reason\":\"细算夜如年写为生活费发愁；旧卡留去意篇点出去职；曳尾自许与买鞋钱对照，写出辞职后仍有代价。\"},{\"id\":\"r3\",\"status\":\"satisfied\",\"evidence\":\"曳尾涂中虽自许\",\"reason\":\"用《庄子·秋水》曳尾涂中典，表明宁生而自在的选择，典源关系可辨。\"},{\"id\":\"r4\",\"status\":\"satisfied\",\"evidence\":\"泥途也费买鞋钱\",\"reason\":\"虽自许曳尾，泥途仍要买鞋钱，没有把辞职写成一切已解决。\"}],\"allusion\":{\"source_id\":\"yewei\",\"anchors\":[\"曳尾涂中虽自许\"],\"supported\":true,\"relation\":\"用曳尾涂中表示选择活着自在而非死后尊贵，对应辞去厚禄而保自主；‘泥途也费买鞋钱’又指出这种选择的现实代价。\",\"compression\":\"以‘曳尾涂中’四字压缩庄子宁生曳尾于涂中、不愿死为留骨而贵的完整选择。\",\"redundancy\":\"‘虽自许’与‘也费买鞋钱’形成转折推进，没有把典源故事原样重说。\"},\"scores\":{\"expression\":3,\"progression\":3,\"diction\":3,\"allusion\":3},\"problem\":\"无\",\"suggestion\":\"保留。\",\"decision\":\"keep\",\"parallelism\":\"not_applicable\"},{\"id\":\"c65939a8fb590\",\"experience\":\"晨炊只有薄粥没有菜蔬，旧友来问起居并许他重归仍享厚禄，他只求斗水度过旬余，写出辞俸后眼前尚未解决、只求小额及时救济的处境。\",\"evidence\":[\"晨炊薄粥已无蔬\",\"旧友传声问起居\",\"许我重归仍厚禄\",\"唯求斗水度旬余\"],\"requirements\":[{\"id\":\"r1\",\"status\":\"satisfied\",\"evidence\":\"晨炊薄粥已无蔬\",\"reason\":\"四句七言，押平声鱼韵（蔬、居、余），符合七绝体式。\"},{\"id\":\"r2\",\"status\":\"satisfied\",\"evidence\":\"晨炊薄粥已无蔬\",\"reason\":\"薄粥无蔬写生活费用窘迫；旧友许重归厚禄反衬已辞厚禄；唯求斗水度旬余写眼前发愁。\"},{\"id\":\"r3\",\"status\":\"satisfied\",\"evidence\":\"唯求斗水度旬余\",\"reason\":\"化用《庄子·外物》涸辙之鲋‘斗升之水’典，以斗水喻眼前急需的小额救济，典源关系可辨。\"},{\"id\":\"r4\",\"status\":\"satisfied\",\"evidence\":\"唯求斗水度旬余\",\"reason\":\"只求斗水度旬余，说明辞职后尚未解决生活问题。\"}],\"allusion\":{\"source_id\":\"hezhe\",\"anchors\":[\"唯求斗水度旬余\"],\"supported\":true,\"relation\":\"以涸辙之鲋求斗升之水自比，眼前只求少量及时救济度日，对应辞差后首次为生活费发愁。\",\"compression\":\"用‘斗水度旬余’压缩鲋鱼困涸辙、求斗升之水活命的典源情境。\",\"redundancy\":\"‘许我重归仍厚禄’与‘唯求斗水度旬余’形成拒绝厚禄、只求小济的推进，没有把典源故事再原样重述。\"},\"scores\":{\"expression\":3,\"progression\":3,\"diction\":3,\"allusion\":3},\"problem\":\"无\",\"suggestion\":\"保留。\",\"decision\":\"keep\",\"parallelism\":\"not_applicable\"}]}",
+    "usage": {
+      "prompt_tokens": 3214,
+      "completion_tokens": 1500,
+      "total_tokens": 4714,
+      "prompt_tokens_details": {
+        "cached_tokens": 640
+      },
+      "prompt_cache_hit_tokens": 640,
+      "prompt_cache_miss_tokens": 2574
+    },
+    "request_settings": {
+      "max_tokens": 14000,
+      "response_format": "json_object",
+      "thinking": "disabled",
+      "temperature": "service_default"
+    },
+    "provider": {
+      "id": "a58b097c-e98a-4522-80ff-a7aa4de0787d",
+      "model": "deepseek-flash",
+      "created": 1795798052,
+      "started_utc": "2026-11-27T16:47:31.506570+00:00",
+      "base_url": "https://api.deepseek.com"
+    }
+  }
+}

@@ -1,0 +1,49 @@
+{
+  "request_sha256": "f9ee4eb7ea361fe40ac50ca018c54980740a8138c41fc4c73eafa661b1a8f65d",
+  "request": {
+    "system": "只读给定的一首古诗，检查语句是否能自行成立；你没有题目、创作构思或作者解释，不替作者推测想完成什么任务。\n逐句填写reading，辨认词语的实际搭配、动作与对象。允许省略、换主语、比喻、典语和非线性，不以日常白话顺畅为唯一标准，也不要求每句复述身份。\n若能从诗中读出合理关系，应如实保留。若一个词或词组必须靠额外编造事实、改变字义才能接通，要指出具体缺口，不能列出多种猜想后就判已通。\n只评句法语义，不查是否合题、是否准确用典，不评创意高低，不强迫加故事或解释留白。\n返回JSON {\"status\":\"clear|uncertain|broken\",\"reading\":[{\"passage_id\":\"p1\",\"meaning\":\"此句可读出的实际关系，或具体缺口\"}],\"issues\":[{\"passage_id\":\"p1\",\"importance\":\"central|local\",\"problem\":\"具体词语关系问题\"}],\"reason\":\"整体判断依据\"}。\nreading逐句覆盖所有给定编号，issues无问题可为空；central只指影响主要语意的缺口。不要把示意枚举原样返回。",
+    "user": {
+      "title": "雨中新履",
+      "passages": {
+        "p1": "初薪履尚清，",
+        "p2": "雨近欲相惊。",
+        "p3": "抱入胸怀里，",
+        "p4": "将身代尔行。"
+      }
+    },
+    "settings": {
+      "thinking": "enabled",
+      "max_tokens": 8192
+    },
+    "model": "deepseek-reasoner"
+  },
+  "response": {
+    "content": "{\"status\":\"uncertain\",\"reading\":[{\"passage_id\":\"p1\",\"meaning\":\"按现有字面，“初薪”指初采的柴薪或初得薪俸，“履”可指鞋或踩踏；但“薪”无法自然修饰“履”并构成“新鞋尚清洁”的句意，主语和修饰关系不明。若需读成“初新履尚清”，则必须改字，不能直接由原文成立。\"},{\"passage_id\":\"p2\",\"meaning\":\"可读出“雨已逼近，[某物/某人]将要惊动”的意思，但“相惊”的施受关系与指代不清：是雨使履惊、双方互惊，还是说话人自惊，句中未明示，只能依靠承前补足。\"},{\"passage_id\":\"p3\",\"meaning\":\"（说话人）把对象抱入怀里；“抱入”与“胸怀里”搭配可通，宾语承前省略。\"},{\"passage_id\":\"p4\",\"meaning\":\"（说话人）要用自身代替“尔”行走；“将身”作“以自身/亲自”理解，句法可通，“尔”承前可指新履或对方，但指代依赖上文。\"}],\"issues\":[{\"passage_id\":\"p1\",\"importance\":\"central\",\"problem\":\"“初薪履”中“薪”与“履”不能自然搭配；要得到“新鞋”之意需改“薪”为“新”，原文的主要对象和修饰关系因此不成立。\"},{\"passage_id\":\"p2\",\"importance\":\"local\",\"problem\":\"“相惊”的施受关系和指代不明，缺少明确的主语或对象，需靠前文补足才能确定是谁受惊或互相惊动。\"}],\"reason\":\"后两句的抱持与代行关系基本可读，但首句“初薪履”存在关键的字词搭配缺口，第二句“相惊”的指代也不明，整体只能判为不能完全自足。\"}",
+    "usage": {
+      "prompt_tokens": 357,
+      "completion_tokens": 3363,
+      "total_tokens": 3720,
+      "prompt_tokens_details": {
+        "cached_tokens": 128
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 2937
+      },
+      "prompt_cache_hit_tokens": 128,
+      "prompt_cache_miss_tokens": 229
+    },
+    "request_settings": {
+      "max_tokens": 8192,
+      "response_format": "json_object",
+      "thinking": "enabled",
+      "temperature": "service_default"
+    },
+    "provider": {
+      "id": "06e6da76-919e-4d82-953a-1c543c420010",
+      "model": "deepseek-flash",
+      "created": 1795854651,
+      "started_utc": "2026-11-28T08:30:50.102219+00:00",
+      "base_url": "https://api.deepseek.com"
+    }
+  }
+}

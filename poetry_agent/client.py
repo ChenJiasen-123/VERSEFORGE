@@ -39,7 +39,7 @@ class DeepSeekClient:
         if not self.key:
             raise ValueError("未配置DEEPSEEK_API_KEY，请在项目.env中填写，或先用--mock体验")
 
-    def complete(self, system, user, timeout, max_tokens=4096, thinking=None, temperature=None):
+    def complete(self, system, user, timeout, max_tokens=4096, thinking=None, temperature=None, reasoning_effort=None):
         payload = {"model": self.model, "messages": [
             {"role": "system", "content": system}, {"role": "user", "content": user}],
             "stream": False, "max_tokens": max_tokens}
@@ -48,6 +48,10 @@ class DeepSeekClient:
             if thinking not in ('enabled', 'disabled'):
                 raise ValueError('thinking须为enabled或disabled')
             payload['thinking'] = {'type': thinking}
+        if reasoning_effort is not None:
+            if reasoning_effort not in ('low','high','max') or thinking=='disabled':
+                raise ValueError('reasoning_effort须为low/high/max，且不能同时关闭思考')
+            payload['reasoning_effort']=reasoning_effort
         if temperature is not None:
             if isinstance(temperature, bool) or not isinstance(temperature, (int, float)) or not 0 <= temperature <= 2:
                 raise ValueError('temperature须为0—2之间的数值')
@@ -74,6 +78,7 @@ class DeepSeekClient:
                         "base_url": self.base, "key_fingerprint_sha256": hashlib.sha256(self.key.encode()).hexdigest()[:16]},
                     'request_settings': {'max_tokens': max_tokens, 'response_format': 'json_object',
                                          'thinking': thinking or 'service_default',
+                                         **({'reasoning_effort':reasoning_effort} if reasoning_effort is not None else {}),
                                          'temperature': temperature if temperature is not None else 'service_default'}}
         except urllib.error.HTTPError as exc:
             hints = {401: "密钥无效", 402: "余额不足", 429: "请求限流", 400: "检查模型名称或请求参数"}

@@ -1,0 +1,155 @@
+{
+  "request_sha256": "4a29b7de1050f18617c924879d9fa81253e6f22fff3a10b96d19996af1ad767a",
+  "request": {
+    "system": "\n用典专项须单独核对创作目标：指出正文的实际锚点及典源关系；普通的梦、风雨、铁锈不足以单独证明用典。改稿后典故关系消失，应明确记录目标未实现。构思说明不能作为正文已表达的证据。\n先只从正文判断：这些意象、动作、声音与转折共同形成了什么体验、情感、思考或感知变化？\n指出至少一处具体字句怎样推进它；若只有漂亮描写并列而无相互作用，明确指出断裂处。\n不强求明说主题、结尾点题、线性故事或尖锐情绪；不可替作者编造诗中没有的动机来证明表达成立。\n诗可直接陈述、判断、抒情或议论，不要求每个判断另有动作证明；尘封不等于不能开启。指出矛盾须引用互不相容的正文事实，不能只凭未写出验证过程。\n审查用典是否实际减少了重复说明：典故承载的背景与关系是否又在别句原样重说？\n区分重复说明与有作用的推进、复沓。指出冗余必须引用具体字句，不按字数或典故数量评分。\n同时检查眼前处境是否仍可感知，不能把省去必要联系误称语言干净，也不能替作者补造故事。\n主题相似或道理相同不足以确认用典；缺少可辨的语意联系时，应保留为借典源启发的构思，不强贴用典标签。\n区分有可感支撑的省略与词组拼合：不要仅因非日常搭配就判错，也不要替生硬词组补造多种意思后判好。\n指出生硬时须说明正文中动作、句法或语义关系何处难以成立；不以改成白话顺畅作为唯一目标。\n\n这是独立盲读：只看原题、诗与可核典源，不看作者构思、代数、父子关系或生成理由。\n逐首判断全篇实际建立了什么体验，哪些字句推进它。含蓄不等于缺陷，不代补故事。\n例如衣服未做完仍可收起，不得凭此编造矛盾；石是否有感情可作为诗的判断，不要求另有动作证明。\n对比与判断可以直接写；若认为生硬，要指出句法、对象或语义关系哪里无法成立。\n题目每个requirement的id都须核对且仅核对一次，不把构思或资料变成新增硬要求。\n证据必须是正文单行内连续的短语，不能把两行用逗号拼接为引文。\nallusion.supported指正文存在可辨的典源关系，不是见到梦、风雨、锈迹就算。\n典故可用语典或事典，不限人名；无用典则source_id为null、anchors为空、supported为false。\n律诗另填parallelism：confirmed、unconfirmed或not_applicable，说明两联的实际对应，不假称程序认证。\n每项scores为0—4整数，分数只是本次模型判断，不是客观文学质量。4为很强，2为可读但普通，0为不成立。\n返回JSON {\"reviews\":[{\"id\":\"给定id\",\"experience\":\"从正文读到的体验\",\n\"evidence\":[\"原文短语\"],\"requirements\":[{\"id\":\"给定r1等\",\"status\":\"satisfied|violated|unknown\",\n\"evidence\":\"实际引文或空\",\"reason\":\"理由\"}],\n\"allusion\":{\"source_id\":null,\"anchors\":[],\"supported\":false,\"relation\":\"典源与眼前的关系或无\",\n\"compression\":\"实际省去什么或无\",\"redundancy\":\"重复说明或无\"},\n\"scores\":{\"expression\":2,\"progression\":2,\"diction\":2,\"allusion\":2},\n\"problem\":\"最重要问题或无\",\"suggestion\":\"下一步方向或保留理由\",\n\"decision\":\"keep|revise\",\"parallelism\":\"not_applicable\"}]}。\n全量返回，每个给定id恰好一项。不能用文学评分覆盖题意和格律失败。",
+    "user": {
+      "original_prompt": "写七绝一首：久别归乡，被儿时玩伴当作问路的游客。至少一处用典。",
+      "genre": "qijue",
+      "requirements": {
+        "r1": "七绝一首，四句每句七字",
+        "r2": "归乡者被儿时玩伴当作问路游客",
+        "r3": "至少一处用典"
+      },
+      "allusion_required": true,
+      "sources": {
+        "lanke": {
+          "title": "刘禹锡《酬乐天扬州初逢席上见赠》",
+          "url": "https://zh.wikisource.org/zh-hant/酬樂天揚州初逢席上見贈",
+          "text": "怀旧空吟闻笛赋，到乡翻似烂柯人。",
+          "scope": "归乡时的物是人非；只借诗中明确关系，不自行编造故事，不把钥匙当作斧柄。",
+          "evidence_kind": "primary_text_transcription",
+          "verified_on": "2026-11-27"
+        }
+      },
+      "poems": [
+        {
+          "id": "c01ce980d8846",
+          "poem": {
+            "title": "归乡",
+            "lines": [
+              "村头乍认旧颜容",
+              "客问前程路几重",
+              "到乡翻似烂柯人",
+              "欲答还休手攥紧"
+            ]
+          }
+        },
+        {
+          "id": "c93898ba52d17",
+          "poem": {
+            "title": "归乡",
+            "lines": [
+              "将呼小字翻成客",
+              "笑答游人旧巷东",
+              "始信棋终柯烂尽",
+              "门环久抚立秋风"
+            ]
+          }
+        },
+        {
+          "id": "c8255d700f3bd",
+          "poem": {
+            "title": "归乡",
+            "lines": [
+              "将呼小字翻成客",
+              "笑答游人旧巷东",
+              "莫讶归迟柯烂尽",
+              "门环久抚立秋风"
+            ]
+          }
+        },
+        {
+          "id": "c27d1eae29676",
+          "poem": {
+            "title": "归乡",
+            "lines": [
+              "村前忽认儿时伴",
+              "笑问前村路几重",
+              "故里归来柯已烂",
+              "提囊欲答怯相逢"
+            ]
+          }
+        },
+        {
+          "id": "c93f1a8f67474",
+          "poem": {
+            "title": "归乡",
+            "lines": [
+              "村头欲唤还吞字",
+              "借问前村路可通",
+              "一局棋终柯已烂",
+              "门环久抚立秋风"
+            ]
+          }
+        },
+        {
+          "id": "c93e810f8567a",
+          "poem": {
+            "title": "归乡",
+            "lines": [
+              "逢君错认寻途客",
+              "笑指前村旧巷东",
+              "未信棋终柯烂尽",
+              "门环久抚立秋风"
+            ]
+          }
+        },
+        {
+          "id": "c2c435728f489",
+          "poem": {
+            "title": "归乡",
+            "lines": [
+              "提囊问路逢童伴",
+              "笑指前村路几重",
+              "对面翻惊柯已烂",
+              "通名欲语怯相逢"
+            ]
+          }
+        },
+        {
+          "id": "cc11fccfc51d9",
+          "poem": {
+            "title": "归乡",
+            "lines": [
+              "将呼小字空成咽",
+              "错认游人问路归",
+              "一局棋终柯已烂",
+              "临风久抚旧门扉"
+            ]
+          }
+        }
+      ]
+    },
+    "settings": {
+      "thinking": "disabled",
+      "max_tokens": 14000
+    },
+    "model": "deepseek-reasoner"
+  },
+  "response": {
+    "content": "{\"type\":\"json_object\",\"reviews\":[{\"id\":\"c01ce980d8846\",\"experience\":\"归乡者认出村头旧容，却被当作问路客；第三句直接借“烂柯人”自况，末句想答又咽、手攥紧，把误认与时间错位收在动作里。\",\"evidence\":[\"客问前程路几重\",\"到乡翻似烂柯人\",\"欲答还休手攥紧\"],\"requirements\":[{\"id\":\"r1\",\"status\":\"satisfied\",\"evidence\":\"村头乍认旧颜容/客问前程路几重/到乡翻似烂柯人/欲答还休手攥紧\",\"reason\":\"四句每句七字。\"},{\"id\":\"r2\",\"status\":\"unknown\",\"evidence\":\"村头乍认旧颜容\",\"reason\":\"被问路的是叙述者，但“旧颜容”指谁不够确定，儿时玩伴的身份未在正文坐实。\"},{\"id\":\"r3\",\"status\":\"satisfied\",\"evidence\":\"到乡翻似烂柯人\",\"reason\":\"直接化用刘禹锡“到乡翻似烂柯人”，典源关系可辨。\"}],\"allusion\":{\"source_id\":\"lanke\",\"anchors\":[\"到乡翻似烂柯人\"],\"supported\":true,\"relation\":\"借刘禹锡“到乡翻似烂柯人”自比久别归乡、人事已非。\",\"compression\":\"用“烂柯人”省去对久别与物是人非的正面铺陈。\",\"redundancy\":\"“旧颜容”“客问”“欲答还休”仍从眼前复说归乡被误认，但未原样重说典源；重复说明不严重。\"},\"scores\":{\"expression\":2,\"progression\":2,\"diction\":2,\"allusion\":3},\"problem\":\"第二句“客问前程路几重”中“客”可指问路者，也可指归乡者，与首句“乍认旧颜容”的关系未完全锁死，读者难以确认谁把谁当游客。\",\"suggestion\":\"保留“烂柯人”的直用，把“旧颜容”与“客问”的主客关系写得更可辨。\",\"decision\":\"revise\",\"parallelism\":\"not_applicable\"},{\"id\":\"c93898ba52d17\",\"experience\":\"想喊小名却改口成客套，笑答游人旧巷方位；随后以“棋终柯烂尽”自证久别，末句抚门环立秋风，误认与物是人非合成一个停顿。\",\"evidence\":[\"将呼小字翻成客\",\"笑答游人旧巷东\",\"始信棋终柯烂尽\",\"门环久抚立秋风\"],\"requirements\":[{\"id\":\"r1\",\"status\":\"satisfied\",\"evidence\":\"将呼小字翻成客/笑答游人旧巷东/始信棋终柯烂尽/门环久抚立秋风\",\"reason\":\"四句每句七字。\"},{\"id\":\"r2\",\"status\":\"satisfied\",\"evidence\":\"将呼小字翻成客/笑答游人旧巷东\",\"reason\":\"归乡者想呼小名却被当作游客，并笑答旧巷方位，误认关系落在动作里。\"},{\"id\":\"r3\",\"status\":\"satisfied\",\"evidence\":\"始信棋终柯烂尽\",\"reason\":\"化用烂柯棋终典，语意联系可辨。\"}],\"allusion\":{\"source_id\":\"lanke\",\"anchors\":[\"始信棋终柯烂尽\"],\"supported\":true,\"relation\":\"借王质烂柯事，以棋终柯烂写久别归乡、时间错位。\",\"compression\":\"以“棋终柯烂”省去对岁月流逝的正面叙述。\",\"redundancy\":\"“将呼小字翻成客”“笑答游人”已在眼前演出误认，典故又作“始信”判断，略同义复说，但“棋终柯烂尽”仍有推进。\"},\"scores\":{\"expression\":3,\"progression\":3,\"diction\":2,\"allusion\":3},\"problem\":\"“始信棋终柯烂尽”中“始信”与“尽”使典面偏重判断，和前三句的动作相比稍显说明化。\",\"suggestion\":\"可保留误认与抚门环的实感，把“始信”换成更贴合眼前停顿的说法。\",\"decision\":\"revise\",\"parallelism\":\"not_applicable\"},{\"id\":\"c8255d700f3bd\",\"experience\":\"同样想呼小名却成客，笑答旧巷；第三句“莫讶归迟柯烂尽”转为对旧友的宽解，末句抚门环立秋风，情绪从应对落到独处。\",\"evidence\":[\"将呼小字翻成客\",\"笑答游人旧巷东\",\"莫讶归迟柯烂尽\",\"门环久抚立秋风\"],\"requirements\":[{\"id\":\"r1\",\"status\":\"satisfied\",\"evidence\":\"将呼小字翻成客/笑答游人旧巷东/莫讶归迟柯烂尽/门环久抚立秋风\",\"reason\":\"四句每句七字。\"},{\"id\":\"r2\",\"status\":\"satisfied\",\"evidence\":\"将呼小字翻成客/笑答游人旧巷东\",\"reason\":\"被当作游人问路、笑答旧巷，误认关系可见。\"},{\"id\":\"r3\",\"status\":\"satisfied\",\"evidence\":\"莫讶归迟柯烂尽\",\"reason\":\"用烂柯典，以柯烂说归迟。\"}],\"allusion\":{\"source_id\":\"lanke\",\"anchors\":[\"莫讶归迟柯烂尽\"],\"supported\":true,\"relation\":\"借烂柯典写归乡已迟、人事已非。\",\"compression\":\"用“柯烂尽”省去归迟的正面铺叙。\",\"redundancy\":\"“归迟”与“柯烂尽”是同一层意思的复说；但与“莫讶”结合有劝解作用，不算纯冗余。\"},\"scores\":{\"expression\":3,\"progression\":3,\"diction\":2,\"allusion\":2},\"problem\":\"“莫讶归迟柯烂尽”把典义与“归迟”并置说明，压缩感不如直接以典面呈现。\",\"suggestion\":\"可让“莫讶”保留对话感，删去与“柯烂”重复的“归迟”说明。\",\"decision\":\"revise\",\"parallelism\":\"not_applicable\"},{\"id\":\"c27d1eae29676\",\"experience\":\"村前认出儿时伴，笑问前村路；第三句自道故里归来柯已烂，末句提囊欲答又怯相逢，误认与迟疑并置。\",\"evidence\":[\"村前忽认儿时伴\",\"笑问前村路几重\",\"故里归来柯已烂\",\"提囊欲答怯相逢\"],\"requirements\":[{\"id\":\"r1\",\"status\":\"satisfied\",\"evidence\":\"村前忽认儿时伴/笑问前村路几重/故里归来柯已烂/提囊欲答怯相逢\",\"reason\":\"四句每句七字。\"},{\"id\":\"r2\",\"status\":\"satisfied\",\"evidence\":\"村前忽认儿时伴\",\"reason\":\"正文明确“儿时伴”，但“笑问前村路”的主语可读作归乡者问路，也可读作玩伴问，主客关系有歧义。\"},{\"id\":\"r3\",\"status\":\"satisfied\",\"evidence\":\"故里归来柯已烂\",\"reason\":\"用烂柯典写归来已久。\"}],\"allusion\":{\"source_id\":\"lanke\",\"anchors\":[\"故里归来柯已烂\"],\"supported\":true,\"relation\":\"借柯烂典写久别归乡。\",\"compression\":\"以“柯已烂”省去岁月变迁的铺陈。\",\"redundancy\":\"“故里归来”与“柯已烂”并置，等于把归乡与久别都说尽，典面推进有限。\"},\"scores\":{\"expression\":2,\"progression\":2,\"diction\":2,\"allusion\":2},\"problem\":\"“笑问前村路几重”的主语不明确，无法确定是儿时伴把归乡者当游客，还是归乡者在问路。\",\"suggestion\":\"把“笑问”的主语和对象写清，让误认发生在玩伴与归乡者之间。\",\"decision\":\"revise\",\"parallelism\":\"not_applicable\"},{\"id\":\"c93f1a8f67474\",\"experience\":\"村头想唤又吞字，借问前村路可通；一局棋终柯已烂，末句抚门环立秋风，把误认后的迟疑与独对旧门收束。\",\"evidence\":[\"村头欲唤还吞字\",\"借问前村路可通\",\"一局棋终柯已烂\",\"门环久抚立秋风\"],\"requirements\":[{\"id\":\"r1\",\"status\":\"satisfied\",\"evidence\":\"村头欲唤还吞字/借问前村路可通/一局棋终柯已烂/门环久抚立秋风\",\"reason\":\"四句每句七字。\"},{\"id\":\"r2\",\"status\":\"unknown\",\"evidence\":\"借问前村路可通\",\"reason\":\"“借问”是归乡者在问路，不是被儿时玩伴当作问路游客；正文未出现儿时玩伴。\"},{\"id\":\"r3\",\"status\":\"satisfied\",\"evidence\":\"一局棋终柯已烂\",\"reason\":\"用烂柯棋终典。\"}],\"allusion\":{\"source_id\":\"lanke\",\"anchors\":[\"一局棋终柯已烂\"],\"supported\":true,\"relation\":\"借烂柯事写归乡时时间错位。\",\"compression\":\"以棋终柯烂省去久别叙述。\",\"redundancy\":\"“一局棋终”与“柯已烂”是同一典面的展开，不算重复说明别句，但推进有限。\"},\"scores\":{\"expression\":2,\"progression\":2,\"diction\":2,\"allusion\":2},\"problem\":\"正文的“借问”使归乡者成了问路者，与“被儿时玩伴当作问路游客”的方向相反，且没有儿时玩伴出场。\",\"suggestion\":\"把问路动作交给儿时玩伴，或明确归乡者被误认，而非主动借问。\",\"decision\":\"revise\",\"parallelism\":\"not_applicable\"},{\"id\":\"c93e810f8567a\",\"experience\":\"逢君错认寻途客，笑指前村旧巷东；未信棋终柯烂尽，末句抚门环立秋风，误认与不信时间已过并置。\",\"evidence\":[\"逢君错认寻途客\",\"笑指前村旧巷东\",\"未信棋终柯烂尽\",\"门环久抚立秋风\"],\"requirements\":[{\"id\":\"r1\",\"status\":\"satisfied\",\"evidence\":\"逢君错认寻途客/笑指前村旧巷东/未信棋终柯烂尽/门环久抚立秋风\",\"reason\":\"四句每句七字。\"},{\"id\":\"r2\",\"status\":\"satisfied\",\"evidence\":\"逢君错认寻途客\",\"reason\":\"归乡者被错认作寻途客，关系直接。\"},{\"id\":\"r3\",\"status\":\"satisfied\",\"evidence\":\"未信棋终柯烂尽\",\"reason\":\"用烂柯棋终典。\"}],\"allusion\":{\"source_id\":\"lanke\",\"anchors\":[\"未信棋终柯烂尽\"],\"supported\":true,\"relation\":\"借烂柯典写对方未信归乡者已历久别。\",\"compression\":\"以“棋终柯烂尽”省去时间变迁的说明。\",\"redundancy\":\"前句“错认寻途客”已演误认，后句“未信”再作判断，意思有重叠但仍有推进。\"},\"scores\":{\"expression\":3,\"progression\":3,\"diction\":2,\"allusion\":3},\"problem\":\"“未信”的主语若指玩伴，则对方不信棋烂，与“错认寻途客”的现实判断之间关系偏跳；若指归乡者，又与“错认”衔接不顺。\",\"suggestion\":\"明确“未信”的主语，使典面判断与错认动作连成一线。\",\"decision\":\"revise\",\"parallelism\":\"not_applicable\"},{\"id\":\"c2c435728f489\",\"experience\":\"提囊问路逢童伴，笑指前村路几重；对面翻惊柯已烂，通名欲语怯相逢，归乡者与玩伴互认中的惊怯。\",\"evidence\":[\"提囊问路逢童伴\",\"笑指前村路几重\",\"对面翻惊柯已烂\",\"通名欲语怯相逢\"],\"requirements\":[{\"id\":\"r1\",\"status\":\"satisfied\",\"evidence\":\"提囊问路逢童伴/笑指前村路几重/对面翻惊柯已烂/通名欲语怯相逢\",\"reason\":\"四句每句七字。\"},{\"id\":\"r2\",\"status\":\"satisfied\",\"evidence\":\"提囊问路逢童伴\",\"reason\":\"归乡者提囊问路遇到童伴，被当作问路游客的关系可读。\"},{\"id\":\"r3\",\"status\":\"satisfied\",\"evidence\":\"对面翻惊柯已烂\",\"reason\":\"用烂柯典写对面惊觉久别。\"}],\"allusion\":{\"source_id\":\"lanke\",\"anchors\":[\"对面翻惊柯已烂\"],\"supported\":true,\"relation\":\"借柯烂典写重逢时惊觉时间已过。\",\"compression\":\"以“柯已烂”省去久别变化的铺陈。\",\"redundancy\":\"“对面翻惊”与“怯相逢”分写惊与怯，不算重复说明典源。\"},\"scores\":{\"expression\":2,\"progression\":2,\"diction\":2,\"allusion\":2},\"problem\":\"第二句“笑指前村路几重”中“笑指”的主语不明确，但整体误认关系仍可读；主要问题是“问路”与“被当作问路游客”方向略混。\",\"suggestion\":\"可把“提囊问路”改为归乡者被问路，让“被当作游客”更直接。\",\"decision\":\"revise\",\"parallelism\":\"not_applicable\"},{\"id\":\"cc11fccfc51d8\",\"experience\":\"想呼小名空成咽，被错认作游人问路归；一局棋终柯已烂，临风久抚旧门扉，误认与久别合成门前的停顿。\",\"evidence\":[\"将呼小字空成咽\",\"错认游人问路归\",\"一局棋终柯已烂\",\"临风久抚旧门扉\"],\"requirements\":[{\"id\":\"r1\",\"status\":\"satisfied\",\"evidence\":\"将呼小字空成咽/错认游人问路归/一局棋终柯已烂/临风久抚旧门扉\",\"reason\":\"四句每句七字。\"},{\"id\":\"r2\",\"status\":\"satisfied\",\"evidence\":\"错认游人问路归\",\"reason\":\"归乡者被错认作问路归的游人，关系可读。\"},{\"id\":\"r3\",\"status\":\"satisfied\",\"evidence\":\"一局棋终柯已烂\",\"reason\":\"用烂柯棋终典。\"}],\"allusion\":{\"source_id\":\"lanke\",\"anchors\":[\"一局棋终柯已烂\"],\"supported\":true,\"relation\":\"借烂柯事写归乡时已历久别。\",\"compression\":\"以棋终柯烂省去岁月变迁的正面说明。\",\"redundancy\":\"前两句已演误认，第三句又直说柯烂，典面主要作时间标注，推进有限。\"},\"scores\":{\"expression\":2,\"progression\":2,\"diction\":2,\"allusion\":2},\"problem\":\"“错认游人问路归”中“问路归”语意稍黏，是“问路”还是“问路归”不够干净。\",\"suggestion\":\"将“问路归”改为更清楚的动作，保留末句抚门扉的收束。\",\"decision\":\"revise\",\"parallelism\":\"not_applicable\"}]}",
+    "usage": {
+      "prompt_tokens": 1563,
+      "completion_tokens": 3549,
+      "total_tokens": 5112,
+      "prompt_tokens_details": {
+        "cached_tokens": 640
+      },
+      "prompt_cache_hit_tokens": 640,
+      "prompt_cache_miss_tokens": 923
+    },
+    "request_settings": {
+      "max_tokens": 14000,
+      "response_format": "json_object",
+      "thinking": "disabled",
+      "temperature": "service_default"
+    },
+    "provider": {
+      "id": "343730c1-92c8-4cd8-bb76-8c2f565bec73",
+      "model": "deepseek-flash",
+      "created": 1795797153,
+      "started_utc": "2026-11-27T16:32:32.447300+00:00",
+      "base_url": "https://api.deepseek.com"
+    }
+  }
+}

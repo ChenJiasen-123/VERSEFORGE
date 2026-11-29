@@ -1,0 +1,49 @@
+{
+  "request_sha256": "cffa2505355583dea145ac22f33df4d9d82c74a8f76c388ed8247ec514b20892",
+  "request": {
+    "system": "只读给定的一首古诗，检查语句是否能自行成立；你没有题目、创作构思或作者解释，不替作者推测想完成什么任务。\n逐句填写reading，辨认词语的实际搭配、动作与对象。允许省略、换主语、比喻、典语和非线性，不以日常白话顺畅为唯一标准，也不要求每句复述身份。\n若能从诗中读出合理关系，应如实保留。若一个词或词组必须靠额外编造事实、改变字义才能接通，要指出具体缺口，不能列出多种猜想后就判已通。\n只评句法语义，不查是否合题、是否准确用典，不评创意高低，不强迫加故事或解释留白。\n返回JSON {\"status\":\"clear|uncertain|broken\",\"reading\":[{\"passage_id\":\"p1\",\"meaning\":\"此句可读出的实际关系，或具体缺口\"}],\"issues\":[{\"passage_id\":\"p1\",\"importance\":\"central|local\",\"problem\":\"具体词语关系问题\"}],\"reason\":\"整体判断依据\"}。\nreading逐句覆盖所有给定编号，issues无问题可为空；central只指影响主要语意的缺口。不要把示意枚举原样返回。",
+    "user": {
+      "title": "雨夜理亡友遗棋闻曲",
+      "passages": {
+        "p1": "灯前夜雨理遗棋",
+        "p2": "指触磨痕忽住时",
+        "p3": "牖外谁哼前度曲",
+        "p4": "山阳笛里手还迟"
+      }
+    },
+    "settings": {
+      "thinking": "enabled",
+      "max_tokens": 8192
+    },
+    "model": "deepseek-reasoner"
+  },
+  "response": {
+    "content": "{\"status\":\"clear\",\"reading\":[{\"passage_id\":\"p1\",\"meaning\":\"“灯前夜雨”交代环境与时间；省略的主语在夜雨灯前整理亡友遗留下来的棋子/棋具。\"},{\"passage_id\":\"p2\",\"meaning\":\"手指触到棋子上的磨痕，就在此时，原本整理棋子的手或动作忽然停住；“时”使此句成为时间性表述。\"},{\"passage_id\":\"p3\",\"meaning\":\"窗外是谁在哼从前听过的那支曲子；此句可作疑问读，句法完整。\"},{\"passage_id\":\"p4\",\"meaning\":\"“山阳笛”用向秀闻笛思旧的典语，指令人怀想亡友的笛声；“笛里”即笛声中，在笛声里那只手仍然迟疑、迟缓。\"}],\"issues\":[],\"reason\":\"四句都有可辨认的状语、动作与对象关系；省略主语、时间从句“时”及“山阳笛”典语均不造成句法断裂，整体可读通。\"}",
+    "usage": {
+      "prompt_tokens": 369,
+      "completion_tokens": 3596,
+      "total_tokens": 3965,
+      "prompt_tokens_details": {
+        "cached_tokens": 128
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 3373
+      },
+      "prompt_cache_hit_tokens": 128,
+      "prompt_cache_miss_tokens": 241
+    },
+    "request_settings": {
+      "max_tokens": 8192,
+      "response_format": "json_object",
+      "thinking": "enabled",
+      "temperature": "service_default"
+    },
+    "provider": {
+      "id": "65d79db9-a2f9-43c0-8846-67ce5d24a7b4",
+      "model": "deepseek-flash",
+      "created": 1795850482,
+      "started_utc": "2026-11-28T07:21:21.761613+00:00",
+      "base_url": "https://api.deepseek.com"
+    }
+  }
+}

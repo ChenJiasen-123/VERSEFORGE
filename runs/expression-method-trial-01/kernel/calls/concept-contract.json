@@ -1,0 +1,40 @@
+{
+  "request_sha256": "b34ecd07c18846378b0a8895260ef73c6bb8bacdfa694cfe14562a4e430fb39e",
+  "request": {
+    "system": "只返回合法JSON对象。从原题提取1—4个最不能被通用场景替代的内容关系，非体裁或字数。\n区分“题中出现了这个词”和“这个处境参与了表达”。不要额外创造必写地名、象征、剧情或主题。\nreplacement_applicable仅在替换人物关系、处境或地点会损失原题关键内容时为true；不是每题都要地方独占，不做百科猜城市。\nquote必须是原题连续原文。返回 {\"dimensions\":[{\"id\":\"d1\",\"quote\":\"原文\",\"role\":\"此项在表达中应起何作用而非规定表达答案\",\"replacement_applicable\":true}]}。",
+    "user": {
+      "original_prompt": "写七绝一首：修琴师把亡友未完成的琴交给初学的女儿。至少一处用典，让典故压缩背景、把篇幅留给眼前交付带来的体验；不要复述典源故事，不以琴声与怀念的描写清单代替表达。"
+    },
+    "settings": {
+      "thinking": "disabled",
+      "max_tokens": 6000
+    },
+    "model": "deepseek-reasoner"
+  },
+  "response": {
+    "content": "{\"dimensions\":[{\"id\":\"d1\",\"quote\":\"修琴师把亡友未完成的琴交给初学的女儿\",\"role\":\"限定人物关系与核心事件：亡友—修琴师—初学女儿之间构成托付与传承链条，诗应让这个交琴处境参与表达，而非泛写赠琴或学艺。\",\"replacement_applicable\":true},{\"id\":\"d2\",\"quote\":\"未完成的琴\",\"role\":\"赋予所交之物未完成状态，使交付同时指向留下的缺口与继续完成的需要，而非一件完整成品或普通乐器。\",\"replacement_applicable\":true},{\"id\":\"d3\",\"quote\":\"至少一处用典，让典故压缩背景、把篇幅留给眼前交付带来的体验\",\"role\":\"要求用典承担背景压缩功能，把典源故事收进一个词或一句，从而腾出篇幅写交付当下的体验；不能展开复述典源，也不能只贴典名。\",\"replacement_applicable\":false},{\"id\":\"d4\",\"quote\":\"不要复述典源故事，不以琴声与怀念的描写清单代替表达\",\"role\":\"排除两种替代写法：展开讲典故、用琴声和怀念的罗列顶替对交付本身的书写；诗应把重心落在初学女儿接琴这一具体处境上。\",\"replacement_applicable\":false}]}",
+    "usage": {
+      "prompt_tokens": 373,
+      "completion_tokens": 283,
+      "total_tokens": 656,
+      "prompt_tokens_details": {
+        "cached_tokens": 128
+      },
+      "prompt_cache_hit_tokens": 128,
+      "prompt_cache_miss_tokens": 245
+    },
+    "request_settings": {
+      "max_tokens": 6000,
+      "response_format": "json_object",
+      "thinking": "disabled",
+      "temperature": "service_default"
+    },
+    "provider": {
+      "id": "a599507a-d035-4c50-b239-5cc8455c7b84",
+      "model": "deepseek-flash",
+      "created": 1795861691,
+      "started_utc": "2026-11-28T10:28:09.897394+00:00",
+      "base_url": "https://api.deepseek.com"
+    }
+  }
+}

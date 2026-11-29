@@ -1,0 +1,58 @@
+{
+  "request_sha256": "97379c6f57f8d9e2065bfd48a50b6708913e50f541b0ed71b6b435f6b7fd3927",
+  "request": {
+    "system": "\n除主题立意外，单独审查表现方式：正文怎样使体验成立，是纯粹罗列描写，还是借用典、视角、虚实、比兴等形成关系？直抒也可成立，不能强迫所有题都用同一手法。\n重点核典源锚点、具体转化与压缩作用：删除典语后损失了什么？典源承担的意思是否又被逐句讲完？引文存在不等于对应关系成立。\n不要把作者计划里的手法当成正文证据。仅有手法名、主题相似或靠补造故事才相接，应退回重构，而非换字润色后放行。\n语言典雅不等于艰涩；句法对象不明、强行搭配、无关收尾不能以含蓄压缩为由通过。\n\n只看原题、编号正文和已核典源，不接收作者构思或拟用手法。只返回JSON：\n{\"status\":\"pass|revise|uncertain\",\"methods\":[\"实际成立的表现方式\"],\"evidence_ids\":[\"p1\"],\n\"allusion_used\":false,\"source_id\":null,\"source_quote\":\"\",\"anchor_ids\":[],\n\"relation\":\"典源与当下的实际关系或未用典\",\"compression\":\"省去何种交代或未用典\",\n\"problem\":\"具体缺陷或无\",\"revision_target\":\"whole_concept|allusion|syntax|none\"}。\n用典成立必须引给定典源连续原文，并在正文有可辨锚点。普通描写不因漂亮即自动判通过。\nallusion_required为true且正文未实际用典时必须revise。压缩过度、硬贴、套写典源或搭配生硬均退回。\nsources是可选资料库，不是必用清单；除非原题明示，不可指定某个典为核心典，也不可要求一首用遍多个典源。\n不得仅因琴与笛等器物不同就判典故迁移失败；须判断人物关系、语境和转化是否有实际锚点。\n视角可在诗中转换，省略主语也可成立；指出不清须说明有哪两种实质不同且无法辨别的读法，不强迫每句重复人称。\n",
+    "user": {
+      "original_prompt": "写七绝一首：修琴师把亡友未完成的琴交给初学的女儿。至少一处用典，让典故压缩背景、把篇幅留给眼前交付带来的体验；不要复述典源故事，不以琴声与怀念的描写清单代替表达。",
+      "passages": {
+        "p1": "遗琴待补几回临",
+        "p2": "久绝弦声不忍寻",
+        "p3": "小手调弦声未稳",
+        "p4": "徐将木轸授初音"
+      },
+      "sources": {
+        "juexian": {
+          "title": "《吕氏春秋·孝行览·本味》",
+          "url": "https://ctext.org/lv-shi-chun-qiu/ben-wei/zh",
+          "text": "鍾子期死，伯牙破琴絕弦，終身不復鼓琴，以為世無足復為鼓琴者。",
+          "scope": "知音死后破琴绝弦，压缩悼友与不复演奏的选择。可探索反用：失友并不必然结束琴声；这是新诗的选择，不是原典结局。不能把初学者自动称为新知音，不能说原典把琴传给孩子。",
+          "evidence_kind": "primary_text_search_transcription",
+          "verified_on": "2026-11-28",
+          "cross_reference": "https://pedia.cloud.edu.tw/Entry/Detail?title=破琴絕絃"
+        }
+      },
+      "allusion_required": true
+    },
+    "settings": {
+      "thinking": "disabled",
+      "max_tokens": 6000
+    },
+    "model": "deepseek-reasoner"
+  },
+  "response": {
+    "content": "{\"status\":\"revise\",\"methods\":[\"用典反用\",\"对面落笔\"],\"evidence_ids\":[\"p2\",\"p4\"],\"allusion_used\":true,\"source_id\":\"juexian\",\"source_quote\":\"鍾子期死，伯牙破琴絕弦，終身不復鼓琴，以為世無足復為鼓琴者。\",\"anchor_ids\":[\"p2\"],\"relation\":\"p2“久绝弦声”对应伯牙绝弦不复鼓琴；但原典是破琴绝弦、终身不复，正文随后却调弦授音，构成反用而未点透“不再鼓琴”与“重新授音”之间的转折依据。\",\"compression\":\"以“绝弦”压缩悼亡与不复演奏的选择，省去伯牙子期故事复述，把篇幅留给交付场景。\",\"problem\":\"反用关系成立但过渡不足：p2的“不忍寻”与p3、p4的实际调弦授音之间缺少可辨的转折或视角交代，读者不易判断是谁不忍、为何又授音；“初音”稍显生造，与“初学女儿”的衔接不够自然。\",\"revision_target\":\"whole_concept\"}",
+    "usage": {
+      "prompt_tokens": 929,
+      "completion_tokens": 258,
+      "total_tokens": 1187,
+      "prompt_tokens_details": {
+        "cached_tokens": 512
+      },
+      "prompt_cache_hit_tokens": 512,
+      "prompt_cache_miss_tokens": 417
+    },
+    "request_settings": {
+      "max_tokens": 6000,
+      "response_format": "json_object",
+      "thinking": "disabled",
+      "temperature": "service_default"
+    },
+    "provider": {
+      "id": "d4a433fc-ad5e-496a-8e5f-937e65b13d15",
+      "model": "deepseek-flash",
+      "created": 1795863402,
+      "started_utc": "2026-11-28T10:56:41.474032+00:00",
+      "base_url": "https://api.deepseek.com"
+    }
+  }
+}

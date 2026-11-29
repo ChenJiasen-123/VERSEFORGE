@@ -1,0 +1,49 @@
+{
+  "request_sha256": "782376f3b3a4aabf2aed036568a29769e3f59dfc37f7d270f3dc1185ce330bb2",
+  "request": {
+    "system": "只读给定的一首古诗，检查语句是否能自行成立；你没有题目、创作构思或作者解释，不替作者推测想完成什么任务。\n逐句填写reading，辨认词语的实际搭配、动作与对象。允许省略、换主语、比喻、典语和非线性，不以日常白话顺畅为唯一标准，也不要求每句复述身份。\n若能从诗中读出合理关系，应如实保留。若一个词或词组必须靠额外编造事实、改变字义才能接通，要指出具体缺口，不能列出多种猜想后就判已通。\n只评句法语义，不查是否合题、是否准确用典，不评创意高低，不强迫加故事或解释留白。\n返回JSON {\"status\":\"clear|uncertain|broken\",\"reading\":[{\"passage_id\":\"p1\",\"meaning\":\"此句可读出的实际关系，或具体缺口\"}],\"issues\":[{\"passage_id\":\"p1\",\"importance\":\"central|local\",\"problem\":\"具体词语关系问题\"}],\"reason\":\"整体判断依据\"}。\nreading逐句覆盖所有给定编号，issues无问题可为空；central只指影响主要语意的缺口。不要把示意枚举原样返回。",
+    "user": {
+      "title": "雪夜访友未遇",
+      "passages": {
+        "p1": "访戴空回夜未阑",
+        "p2": "邻儿唤我雪中欢",
+        "p3": "阶前砌雪齐肩白",
+        "p4": "一笑同呵十指寒寒"
+      }
+    },
+    "settings": {
+      "thinking": "enabled",
+      "max_tokens": 8192
+    },
+    "model": "deepseek-reasoner"
+  },
+  "response": {
+    "content": "{\"status\":\"uncertain\",\"reading\":[{\"passage_id\":\"p1\",\"meaning\":\"“访戴”用作雪夜访友的典语，可读为（我）去访友却空回，夜还未尽；“访戴”与“空回”、“夜”与“未阑”关系可通。\"},{\"passage_id\":\"p2\",\"meaning\":\"邻家孩子唤我，让我到雪中去欢闹/同乐；“唤”的动作发出者是邻儿，对象是“我”，“雪中欢”可视为省略了“去、作”等动词的情境补足。\"},{\"passage_id\":\"p3\",\"meaning\":\"台阶前堆积的雪与肩齐高，呈白色；可将“砌雪”读作堆积的雪或堆雪的动作，省略施事不影响此句主要关系。\"},{\"passage_id\":\"p4\",\"meaning\":\"大致可读为（我们）相视一笑，一同向十指呵气，十指寒冷；但“十指寒寒”的叠用使“十指”与“寒寒”的搭配不自然，末词关系有缺口，不能完全顺畅自行成立。\"}],\"issues\":[{\"passage_id\":\"p4\",\"importance\":\"local\",\"problem\":\"“十指寒寒”中“寒寒”叠用生硬；若按“十指寒冷”理解，第二个“寒”缺少自然句法位置，需视为强调或多余成分才可勉强接通。\"}],\"reason\":\"前三句的主要动作、对象和修饰关系均可读通；第四句整体大意可辨，但末尾“寒寒”与“十指”的搭配有局部句法语义缺口，故判为不完全稳定。\"}",
+    "usage": {
+      "prompt_tokens": 365,
+      "completion_tokens": 4792,
+      "total_tokens": 5157,
+      "prompt_tokens_details": {
+        "cached_tokens": 128
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 4434
+      },
+      "prompt_cache_hit_tokens": 128,
+      "prompt_cache_miss_tokens": 237
+    },
+    "request_settings": {
+      "max_tokens": 8192,
+      "response_format": "json_object",
+      "thinking": "enabled",
+      "temperature": "service_default"
+    },
+    "provider": {
+      "id": "79f14c82-f380-4818-8b6b-c86f3b06b2b7",
+      "model": "deepseek-flash",
+      "created": 1795864458,
+      "started_utc": "2026-11-28T11:14:17.308482+00:00",
+      "base_url": "https://api.deepseek.com"
+    }
+  }
+}

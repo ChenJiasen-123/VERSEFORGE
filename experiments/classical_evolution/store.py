@@ -81,8 +81,12 @@ class RecordedClient:
                 'usage_unknown_calls':sum(not bool(r.get('usage')) for r in actual),
                 'exhausted':len(actual)>=self.max_calls or self.previous_elapsed+time.monotonic()-self.started>=self.seconds}
 
-    def call(self, action, system, payload, *, thinking='disabled', max_tokens=6000):
+    def call(self, action, system, payload, *, thinking='disabled', max_tokens=6000, reasoning_effort=None):
         settings = {'thinking':thinking, 'max_tokens':max_tokens}
+        if reasoning_effort is not None:
+            if reasoning_effort not in ('low','high','max') or thinking=='disabled':
+                raise ValueError('invalid explicit reasoning effort')
+            settings['reasoning_effort']=reasoning_effort
         request = {'system':system, 'user':payload, 'settings':settings, 'model':self.model}
         key = digest(request)
         cache_name = 'calls/'+action+'.json'
@@ -122,9 +126,10 @@ class RecordedClient:
             self.store.save('call-ledger.json', self.ledger)
             self.store.event('call_finished', action=action, failed=record.get('failed', False))
 
-    def json(self, action, system, payload, validator, *, thinking='disabled', max_tokens=6000):
+    def json(self, action, system, payload, validator, *, thinking='disabled', max_tokens=6000, reasoning_effort=None):
         """One explicit structure repair; both original and repair remain recorded."""
-        raw = self.call(action, system, payload, thinking=thinking, max_tokens=max_tokens)
+        effort={'reasoning_effort':reasoning_effort} if reasoning_effort is not None else {}
+        raw = self.call(action, system, payload, thinking=thinking, max_tokens=max_tokens,**effort)
         try:
             return validator(json.loads(raw['content']))
         except (ValueError, TypeError, KeyError) as exc:
@@ -141,4 +146,5 @@ class RecordedClient:
         self._adapter_counter = counter
         return self.call(f'adapter-{counter:03d}', system, json.loads(user),
                          thinking=kwargs.get('thinking') or 'disabled',
+                         **({'reasoning_effort':kwargs['reasoning_effort']} if kwargs.get('reasoning_effort') is not None else {}),
                          max_tokens=min(kwargs.get('max_tokens', self.generation_tokens), self.generation_tokens))

@@ -1,0 +1,53 @@
+{
+  "request_sha256": "f4a82cf2e7538c371211486c45ac815be065efcaeea1fe166e65a91645bb3ba0",
+  "request": {
+    "system": "只读给定的一首古诗，检查语句是否能自行成立；你没有题目、创作构思或作者解释，不替作者推测想完成什么任务。\n逐句填写reading，辨认词语的实际搭配、动作与对象。允许省略、换主语、比喻、典语和非线性，不以日常白话顺畅为唯一标准，也不要求每句复述身份。\n若能从诗中读出合理关系，应如实保留。若一个词或词组必须靠额外编造事实、改变字义才能接通，要指出具体缺口，不能列出多种猜想后就判已通。\n只评句法语义，不查是否合题、是否准确用典，不评创意高低，不强迫加故事或解释留白。\n返回JSON {\"status\":\"clear|uncertain|broken\",\"reading\":[{\"passage_id\":\"p1\",\"meaning\":\"此句可读出的实际关系，或具体缺口\"}],\"issues\":[{\"passage_id\":\"p1\",\"importance\":\"central|local\",\"problem\":\"具体词语关系问题\"}],\"reason\":\"整体判断依据\"}。\nreading逐句覆盖所有给定编号，issues无问题可为空；central只指影响主要语意的缺口。不要把示意枚举原样返回。",
+    "user": {
+      "title": "马鞍山迎五湖四海友人",
+      "passages": {
+        "p1": "斜阳照席未收光，",
+        "p2": "远客新来已满堂。",
+        "p3": "未整杯盘先举盏，",
+        "p4": "初开语笑已生香。",
+        "p5": "窗收远水船灯动，",
+        "p6": "座近江风酒力长。",
+        "p7": "劝客宽心留一宿，",
+        "p8": "灯前客解旧行囊。"
+      }
+    },
+    "settings": {
+      "thinking": "enabled",
+      "max_tokens": 8192
+    },
+    "model": "deepseek-reasoner"
+  },
+  "response": {
+    "content": "{\"status\":\"clear\",\"reading\":[{\"passage_id\":\"p1\",\"meaning\":\"斜阳照着坐席，日光尚未收尽。\"},{\"passage_id\":\"p2\",\"meaning\":\"远来的客人刚到此，已经坐满厅堂。\"},{\"passage_id\":\"p3\",\"meaning\":\"杯盘尚未摆齐，人们已先举杯。\"},{\"passage_id\":\"p4\",\"meaning\":\"谈笑刚展开，就已透出如香气般的愉悦气氛。\"},{\"passage_id\":\"p5\",\"meaning\":\"窗外收入远处水面，船上的灯火在水面晃动。\"},{\"passage_id\":\"p6\",\"meaning\":\"座位靠近江风，酒意显得绵长。\"},{\"passage_id\":\"p7\",\"meaning\":\"劝客人放宽心，留下来住一夜。\"},{\"passage_id\":\"p8\",\"meaning\":\"灯前客人解开旧行囊，准备留宿。\"}],\"issues\":[],\"reason\":\"八句的主语省略、动作对象和前后承接都能由诗句自身读出；其中“语笑生香”“窗收远水”等属于诗性压缩或比喻，不构成语义缺口。\"}",
+    "usage": {
+      "prompt_tokens": 427,
+      "completion_tokens": 3028,
+      "total_tokens": 3455,
+      "prompt_tokens_details": {
+        "cached_tokens": 256
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 2796
+      },
+      "prompt_cache_hit_tokens": 256,
+      "prompt_cache_miss_tokens": 171
+    },
+    "request_settings": {
+      "max_tokens": 8192,
+      "response_format": "json_object",
+      "thinking": "enabled",
+      "temperature": "service_default"
+    },
+    "provider": {
+      "id": "c69ebc11-bf3a-4b64-8909-10bb5b049170",
+      "model": "deepseek-flash",
+      "created": 1795858110,
+      "started_utc": "2026-11-28T09:28:29.462383+00:00",
+      "base_url": "https://api.deepseek.com"
+    }
+  }
+}

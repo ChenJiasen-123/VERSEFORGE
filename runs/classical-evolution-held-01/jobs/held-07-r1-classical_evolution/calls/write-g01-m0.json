@@ -1,0 +1,302 @@
+{
+  "request_sha256": "327f12c6a8f7631f336752f74e4596a3773ab32813ce1adc3d19972bcff7a8a6",
+  "request": {
+    "system": "\n用户明确要求用典专项时，须把它作为本轮创作目标贯穿构思、写作、改稿和选稿；不能在构思里写过典源、正文却退回一般描写，就算完成。先探索典源中的关系如何参与眼前体验，再决定落笔。题目硬约束优先，不贴合时明确记录练习未完成，不以生硬贴典交差。\n用典可用少量文字承载已有的背景、关系与情感。先判断典故已经承担什么，再删去重复交代，\n把篇幅留给眼前独有、典源不能替代的处境。不先铺满意思再安放典故，也不逐句翻译典源故事。\n不为减少字数牺牲必要联系；绝句字数固定，减少的是冗余，不是越短越好。\n语言陌生不等于病句：允许能由动作、感官或语境直接领会的压缩；避免仅为押韵拼合词组。\n允许直抒、议论及有作用的复沓，不把解释性字句一概删去。典故不贴切时宁可不用。\n\n创作或改写一首古典诗词，遵守给定原题、体裁与指定基本谱。\nP为平、Z为仄；仄起不是押仄韵。优先用自然句法组织意义，不能逐字换到谱过为止。\nunknown是资料或义项待核，不是错字；不得自行挑选合谱读音充当已核实。\n构思可在写作中调整，但不能只靠构思说明声称有表达；最终由正文接受盲读。\n不要用空形、失步行、骨先知之类缺少句法或语意联系的词组充数。\n允许直抒和议论、必要复沓、留白；不把每句都改成动作，不强制结尾点题。\n给出的mutation指明本次操作；crossover只融合构思关系并重写完整作品，不拼接父诗句子。\n返回JSON {\"plan\":{与给定构思相同字段},\"poem\":{\"title\":\"\",\"lines\":[\"逐句正文\"]},\n\"change\":{\"problem_addressed\":\"本次处理的问题或初稿\",\"preserved\":\"保留什么\",\n\"changed\":\"如何改变或初始写法\",\"tradeoff\":\"代价与待核项\"}}。",
+    "user": {
+      "original_prompt": "写七绝一首：来访者郑重求教，却只问祈福之事，不问近在眼前的水患。至少一处用典。",
+      "requirements": [
+        "七绝一首，四句每句七字",
+        "郑重求教与忽略眼前水患构成关系",
+        "至少一处用典"
+      ],
+      "task": {
+        "topic": "写七绝一首：来访者郑重求教，却只问祈福之事，不问近在眼前的水患。至少一处用典。",
+        "genre": "qijue",
+        "max_lines": 4,
+        "required_words": [],
+        "forbidden_words": [],
+        "extra_requirements": "",
+        "qijue_pattern": "ping_no_rhyme",
+        "ci_profile": null,
+        "wujue_pattern": null,
+        "lushi_pattern": null
+      },
+      "metrical_target": {
+        "id": "ping_no_rhyme",
+        "tones": [
+          "PPZZPPZ",
+          "ZZPPZZP",
+          "ZZPPPZZ",
+          "PPZZZPP"
+        ],
+        "rhyme_lines_1based": [
+          2,
+          4
+        ],
+        "source": "https://www.gongfa.com/wanglishilv.htm",
+        "scope": "exact_basic_target",
+        "limitations": [
+          "只要求本次生成遵循基本谱，不代表其他合法变格均出律",
+          "首句同韵；不在此目标内开放邻韵或拗救",
+          "P为平、Z为仄，须按所选旧韵辨音"
+        ]
+      },
+      "sources": {
+        "jiasheng": {
+          "title": "《史记》卷八十四贾生传",
+          "url": "https://zh.wikisource.org/wiki/史記/卷084",
+          "text": "文帝思贾生，征之。至，入见，问鬼神之本。至夜半，文帝前席。",
+          "scope": "宣室问鬼神、夜半前席有史传依据；“受到重视却非所期之事”是可迁移的关系解释，不是史传已直接作出的政治评价。不得抄“不问苍生问鬼神”。",
+          "evidence_kind": "previous_local_primary_transcription",
+          "local_evidence": "experiments/classical_expression/ALLUSION_SOURCES.md",
+          "verified_on": "2026-11-27"
+        }
+      },
+      "expression_plan": {
+        "experience": "来客一路踏泥而来，进门拱手行礼极郑重，开口却只问自家吉凶祸福；而此时阶下的水正无声漫上来，快要漫平河川。",
+        "movement": "首句以“冲泥”“执礼”写来客的郑重与狼狈并存；次句一落，只落在他所问的是灾祥福缘；第三句用贾谊前席事点出“受礼而问非所急”的错位；末句视线转到空阶漫水，让眼前急事自己说话。",
+        "perspective": "门内主人的旁观视角，半无奈半讽，不点破。",
+        "source_id": "jiasheng",
+        "allusion_load": "借“贾谊受文帝前席之礼、所对却是鬼神之事”这一层关系：受敬重是真的，所问非急也是真的。典源已把“郑重”与“错位”一并交代，正文便不再复述贾谊生平、不再解释前席，只让这句典承担“受礼而问非所急”的结构。",
+        "omit": "不交代贾谊生平，不解释文帝前席，不抄“不问苍生问鬼神”，不直接议论来客糊涂。",
+        "present_detail": "冲泥而来沾湿的衣裳、空阶上正在漫涨的水、快要漫平河川的水势。",
+        "risk": "典与“问福”贴得过近，容易滑成“问鬼神”三字的照搬；因此第三句只取“受礼”这一面，把“所问非急”交给末句的漫水来承担，避免重复典源已说过的判断。"
+      },
+      "operator": "expression_rebuild",
+      "problem_to_address": "第三句用典与前两句的错位说明有部分重复，典源未带来更多新关系。",
+      "parent": {
+        "poem": {
+          "title": "客问",
+          "lines": [
+            "冲泥执礼心何切",
+            "却问灾祥与福缘",
+            "贾傅虚蒙前席礼",
+            "空阶水漫欲平川"
+          ]
+        },
+        "review": {
+          "id": "g00-i0",
+          "experience": "来客踏泥执礼而来，心意看似恳切，开口所问却只是灾祥福缘；诗人以贾谊受前席之礼的旧事相照，末句转写空阶下水已漫上、将平川岸，使郑重求问与水患逼近形成冷对照。",
+          "evidence": [
+            "冲泥执礼心何切",
+            "却问灾祥与福缘",
+            "贾傅虚蒙前席礼",
+            "空阶水漫欲平川"
+          ],
+          "requirements": [
+            {
+              "id": "r1",
+              "status": "satisfied",
+              "evidence": "冲泥执礼心何切",
+              "reason": "全篇四句，每句七字，为七言绝句。"
+            },
+            {
+              "id": "r2",
+              "status": "satisfied",
+              "evidence": "却问灾祥与福缘",
+              "reason": "来客冲泥执礼而来，所问只在灾祥福缘；末句水已漫阶欲平川，郑重求问与眼前水患的轻重错位在正文中可感。"
+            },
+            {
+              "id": "r3",
+              "status": "satisfied",
+              "evidence": "贾傅虚蒙前席礼",
+              "reason": "“贾傅”“前席礼”可辨指向文帝前席问贾谊的典源，且以“虚蒙”点出受礼重而所问非急务。"
+            }
+          ],
+          "allusion": {
+            "source_id": "jiasheng",
+            "anchors": [
+              "贾傅虚蒙前席礼"
+            ],
+            "supported": true,
+            "relation": "以贾谊受文帝前席垂询的旧事，映照眼前来客虽郑重却只问福缘、不问水患的错位。",
+            "compression": "借“前席礼”省去受礼重而所问非急务的背景铺叙。",
+            "redundancy": "前两句已写客只问灾祥福缘，第三句借典再点“虚蒙前席礼”，把同一错位重说一遍；末句水势推进了对照，未完全停在重复。"
+          },
+          "scores": {
+            "expression": 3,
+            "progression": 3,
+            "diction": 3,
+            "allusion": 3
+          },
+          "problem": "第三句用典与前两句的错位说明有部分重复，典源未带来更多新关系。",
+          "suggestion": "可保留末句水势推进；若再改，可让前席礼与眼前水患发生更具体的对照，而非只重述客问偏了。",
+          "decision": "keep",
+          "parallelism": "not_applicable"
+        },
+        "checks": {
+          "hard_issues": [],
+          "meter_status": "unknown"
+        },
+        "metrical_feedback": {
+          "status": "unknown",
+          "rule_source": "https://www.gongfa.com/wanglishilv.htm",
+          "line_targets": [
+            {
+              "line": 1,
+              "current_text": "冲泥执礼心何切",
+              "required_tones": "PPZZPPZ",
+              "required_tones_chinese": "平／平／仄／仄／平／平／仄"
+            },
+            {
+              "line": 2,
+              "current_text": "却问灾祥与福缘",
+              "required_tones": "ZZPPZZP",
+              "required_tones_chinese": "仄／仄／平／平／仄／仄／平"
+            },
+            {
+              "line": 3,
+              "current_text": "贾傅虚蒙前席礼",
+              "required_tones": "ZZPPPZZ",
+              "required_tones_chinese": "仄／仄／平／平／平／仄／仄"
+            },
+            {
+              "line": 4,
+              "current_text": "空阶水漫欲平川",
+              "required_tones": "PPZZZPP",
+              "required_tones_chinese": "平／平／仄／仄／仄／平／平"
+            }
+          ],
+          "rhyme_lines_1based": [
+            2,
+            4
+          ],
+          "instruction": "P为平、Z为仄。failed是所选谱与当前资料下明确不符，修改时保护其他已通过位置并兼顾诗意。unknown仅表示缺字或读音、归部未决，不等于错字，不要为消除unknown而机械换字；不得自行选择合谱读音冒充语境核验。每稿仍须重新检查；不构成完整合律认证。",
+          "findings_to_review": [
+            {
+              "kind": "ambiguous_reading",
+              "status": "unknown",
+              "line": 1,
+              "character": 2,
+              "text": "泥",
+              "expected_tone": "P",
+              "sources": [
+                "https://zh.wikisource.org/wiki/平水韻"
+              ]
+            },
+            {
+              "kind": "missing_reading",
+              "status": "unknown",
+              "line": 2,
+              "character": 1,
+              "text": "却",
+              "expected_tone": "Z",
+              "sources": []
+            },
+            {
+              "kind": "ambiguous_reading",
+              "status": "unknown",
+              "line": 2,
+              "character": 5,
+              "text": "与",
+              "expected_tone": "Z",
+              "sources": [
+                "https://zh.wikisource.org/wiki/平水韻"
+              ]
+            },
+            {
+              "kind": "ambiguous_reading",
+              "status": "unknown",
+              "line": 2,
+              "character": 7,
+              "text": "缘",
+              "expected_tone": "P",
+              "sources": [
+                "https://zh.wikisource.org/wiki/平水韻"
+              ]
+            },
+            {
+              "kind": "incomplete_glyph_candidates",
+              "status": "unknown",
+              "line": 3,
+              "character": 4,
+              "text": "蒙",
+              "expected_tone": "P",
+              "sources": [
+                "https://zh.wikisource.org/wiki/平水韻"
+              ]
+            },
+            {
+              "kind": "ambiguous_reading",
+              "status": "unknown",
+              "line": 4,
+              "character": 1,
+              "text": "空",
+              "expected_tone": "P",
+              "sources": [
+                "https://zh.wikisource.org/wiki/平水韻"
+              ]
+            },
+            {
+              "kind": "ambiguous_reading",
+              "status": "unknown",
+              "line": 4,
+              "character": 4,
+              "text": "漫",
+              "expected_tone": "Z",
+              "sources": [
+                "https://zh.wikisource.org/wiki/平水韻"
+              ]
+            },
+            {
+              "kind": "rhyme",
+              "status": "unknown",
+              "groups": [
+                null,
+                "下平聲一先"
+              ],
+              "positions": [
+                {
+                  "line": 2,
+                  "character": 7,
+                  "text": "缘",
+                  "resolved_group": null
+                },
+                {
+                  "line": 4,
+                  "character": 7,
+                  "text": "川",
+                  "resolved_group": "下平聲一先"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "settings": {
+      "thinking": "enabled",
+      "max_tokens": 16384
+    },
+    "model": "deepseek-reasoner"
+  },
+  "response": {
+    "content": "{\"plan\":{\"allusion_load\":\"借“贾谊受文帝前席之礼、所对却是鬼神之事”这一层关系：受敬重是真的，所问非急也是真的。典源已把“郑重”与“错位”一并交代，正文便不再复述贾谊生平、不再解释前席，只让这句典承担“受礼”的结构，把“所问非急”留给末句漫水。\",\"experience\":\"来客一路踏泥而来，进门拱手行礼极郑重，开口却只问自家吉凶祸福；而此时阶下的水正无声漫上来，快要漫平河川。\",\"movement\":\"首句以“冲泥”“执礼”写来客的郑重与狼狈并存；次句一落，只落在他所问的是灾祥福缘；第三句用“夜半犹蒙前席礼”只取贾谊受文帝前席之礼的受礼一面，不判断所问偏；末句视线转到空阶漫水，让眼前急事自己说话。\",\"omit\":\"不交代贾谊生平，不解释文帝前席，不抄“不问苍生问鬼神”，不直接议论来客糊涂。\",\"perspective\":\"门内主人的旁观视角，半无奈半讽，不点破。\",\"present_detail\":\"冲泥而来沾湿的衣裳、空阶上正在漫涨的水、快要漫平河川的水势。\",\"risk\":\"典与“问福”贴得过近，容易滑成“问鬼神”三字的照搬；因此第三句只取“受礼”这一面，删去“虚”的判断，把“所问非急”交给末句的漫水来承担，避免重复典源已说过的判断。\",\"source_id\":\"jiasheng\"},\"poem\":{\"title\":\"客问\",\"lines\":[\"冲泥执礼心何切\",\"却问灾祥与福缘\",\"夜半犹蒙前席礼\",\"空阶水漫欲平川\"]},\"change\":{\"problem_addressed\":\"初稿第三句“贾傅虚蒙前席礼”与前两句“却问灾祥与福缘”重复说明错位，且“虚”把判断说尽。\",\"preserved\":\"保留首句冲泥执礼、次句只问福缘、末句空阶漫水；保留“前席”典源和七绝基本谱。\",\"changed\":\"第三句改为“夜半犹蒙前席礼”，以“夜半”引入典源时间与持续受礼的场景，删去“虚”的判断，把“所问非急”交给末句水势。\",\"tradeoff\":\"“夜半”与冲泥来访之间的时间衔接需读者自行补足；以“前席礼”映射来客郑重、主人受礼，主客关系稍需品味。平仄依所选谱相合，但个别字音归部仍属待核。\"}}",
+    "usage": {
+      "prompt_tokens": 2888,
+      "completion_tokens": 10478,
+      "total_tokens": 13366,
+      "prompt_tokens_details": {
+        "cached_tokens": 384
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 9858
+      },
+      "prompt_cache_hit_tokens": 384,
+      "prompt_cache_miss_tokens": 2504
+    },
+    "request_settings": {
+      "max_tokens": 16384,
+      "response_format": "json_object",
+      "thinking": "enabled",
+      "temperature": "service_default"
+    },
+    "provider": {
+      "id": "1b8be1df-c2d0-4b2d-9019-d3259b5a63ec",
+      "model": "deepseek-flash",
+      "created": 1795795391,
+      "started_utc": "2026-11-27T16:03:10.449791+00:00",
+      "base_url": "https://api.deepseek.com"
+    }
+  }
+}

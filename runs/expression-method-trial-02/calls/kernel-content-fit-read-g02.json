@@ -1,0 +1,95 @@
+{
+  "request_sha256": "5f34c1b2f00b94ea7f179bc4fde1457a16a6f8611043a1d33deb33e1b9c083ca",
+  "request": {
+    "system": "\n解释原题时区分限制范围和逐项覆盖：“只能写其形、声、用、痕”规定允许的描写范围，不等于四项必须全部出现；原题明说逐项须有时才逐项核对。\n原题给定的人物关系也是阅读语境，不要求诗中复述身份标签；结合实际动作、称谓、语意与给定典源判断有无支持，不把“没有逐字说出身份”等同于违题。正文若与题定关系矛盾或没有支持，则如实指出。\n对面落笔、移情可以不用典源，不能因为没有典源就否定这些表达路径。用典仍只认给定已核材料及正文实际建立的对应，不自行补造出处。\n只返回合法JSON对象。只读原题、关键内容dimensions及匿名诗正文，不看标题、作者计划、分数、谱体检查或代数。\n每项判断诗中是否实际呈现关键处境，以及它如何参与全篇体验。只出现地名或相关名词不等于成立。\n不要要求题目中人物身份都再明说，题目可提供身份；正文仍须有与该处境相容的实际关系。\n允许留白、直抒、欢乐、移情和非线性；不要规定每句有动作、结尾总结或所有信息逐字出现。\n替换检查不可用成地理唯一性比赛。若关系仍通用而关键内容缺席，判partial/absent；不可靠脑补救诗。\n返回 {\"reviews\":[{\"id\":\"给定id\",\"checks\":[{\"dimension_id\":\"d1\",\"status\":\"supported|partial|absent|uncertain\",\"evidence_ids\":[\"p1\"],\"reason\":\"实际依据及替换后损失或无\"}],\"experience\":\"实际读到的体验\",\"problem\":\"主要缺口或无\"}]}。\nevidence_ids只能是本首正文编号；absent可以空，其余须有证据。每首、每项各一次。",
+    "user": {
+      "dimensions": [
+        {
+          "id": "d1",
+          "quote": "修琴师把亡友未完成的琴交给初学的女儿",
+          "replacement_applicable": true,
+          "role": "核心人物关系与交付情境：修琴师、亡友、初学女儿三者构成的责任与情感张力，交付未完成之琴是全部表达的触发点，不能替换为一般赠物或泛泛传承"
+        },
+        {
+          "id": "d2",
+          "quote": "亡友未完成的琴",
+          "replacement_applicable": true,
+          "role": "物件承载的未竟与遗愿：琴的“未完成”状态关联亡友之死与修琴师接手的责任，使眼前交付同时是完成与转交，构成体验的双重性"
+        },
+        {
+          "id": "d3",
+          "quote": "至少一处用典，让典故压缩背景、把篇幅留给眼前交付带来的体验",
+          "replacement_applicable": false,
+          "role": "用典的压缩功能：典故须承担背景交代（如知音、托孤、未竟之业等），使诗笔能集中于交付瞬间的体验，而非复述典源或铺陈琴声怀念"
+        },
+        {
+          "id": "d4",
+          "quote": "不要复述典源故事，不以琴声与怀念的描写清单代替表达",
+          "replacement_applicable": false,
+          "role": "表达节制与焦点约束：禁止以典源叙事或琴声、怀念的清单式罗列替代对交付体验的具体书写，确保篇幅落在眼前动作与感受上"
+        }
+      ],
+      "original_prompt": "写七绝一首：修琴师把亡友未完成的琴交给初学的女儿。至少一处用典，让典故压缩背景、把篇幅留给眼前交付带来的体验；不要复述典源故事，不以琴声与怀念的描写清单代替表达。",
+      "poems": [
+        {
+          "id": "b6ebac71fe075",
+          "passages": {
+            "p1": "遗琴未就故人缘",
+            "p2": "未肯从今便绝弦",
+            "p3": "小女初来音未稳",
+            "p4": "亲传木轸到儿前"
+          }
+        },
+        {
+          "id": "bdf13691452e5",
+          "passages": {
+            "p1": "修琴未竟绝弦年，",
+            "p2": "稚女今来旧案前。",
+            "p3": "指下初弹声未稳，",
+            "p4": "微收手把旧琴传。"
+          }
+        },
+        {
+          "id": "b8fb53cfe0200",
+          "passages": {
+            "p1": "遗琴未了故人缘",
+            "p2": "此日犹须理绝弦",
+            "p3": "小女初调音未稳",
+            "p4": "亲交木轸到儿前"
+          }
+        }
+      ]
+    },
+    "settings": {
+      "thinking": "disabled",
+      "max_tokens": 14000
+    },
+    "model": "deepseek-reasoner"
+  },
+  "response": {
+    "content": "{\"reviews\":[{\"id\":\"b6ebac71fe075\",\"checks\":[{\"dimension_id\":\"d1\",\"status\":\"partial\",\"evidence_ids\":[\"p1\",\"p3\",\"p4\"],\"reason\":\"有亡友遗琴、初学小女与亲传木轸的交付动作，但“修琴师”身份未明确落到诗中；替换为一般长辈赠琴，责任与情感张力大体仍在，故为部分呈现。\"},{\"dimension_id\":\"d2\",\"status\":\"supported\",\"evidence_ids\":[\"p1\",\"p2\"],\"reason\":\"“遗琴未就”“未肯绝弦”直接点出琴的未完成与接续遗愿，眼前交付同时具有完成与转交的双重性。\"},{\"dimension_id\":\"d3\",\"status\":\"absent\",\"evidence_ids\":[],\"reason\":\"全诗未见可辨识的用典，未以典故压缩背景，篇幅主要落在叙事与动作上。\"},{\"dimension_id\":\"d4\",\"status\":\"partial\",\"evidence_ids\":[\"p1\",\"p2\",\"p3\",\"p4\"],\"reason\":\"没有复述典源，也未铺陈琴声怀念清单；但表达较直白，焦点在交付动作与初学状态，节制尚可但深度有限。\"}],\"experience\":\"读到遗琴未终、故缘未断，小女初学而音未稳，长辈亲传木轸，交接中带着延续与不安。\",\"problem\":\"修琴师身份不显，且全诗无用典，未能以典故压缩背景。\"},{\"id\":\"bdf13691452e5\",\"checks\":[{\"dimension_id\":\"d1\",\"status\":\"partial\",\"evidence_ids\":[\"p1\",\"p2\",\"p4\"],\"reason\":\"有修琴未竟、稚女来案前、旧琴传授的关系与动作，但“亡友”未明出，交付对象是稚女而非明确“初学的女儿”；替换后责任与情感张力仍在，故为部分。\"},{\"dimension_id\":\"d2\",\"status\":\"partial\",\"evidence_ids\":[\"p1\",\"p4\"],\"reason\":\"“修琴未竟”“旧琴传”暗示未完成与转交，但未明确琴属亡友遗物，未竟与遗愿的关联较弱。\"},{\"dimension_id\":\"d3\",\"status\":\"absent\",\"evidence_ids\":[],\"reason\":\"未见可辨识的用典，没有承担背景压缩的典故。\"},{\"dimension_id\":\"d4\",\"status\":\"partial\",\"evidence_ids\":[\"p1\",\"p2\",\"p3\",\"p4\"],\"reason\":\"未复述典源，也无琴声怀念清单；但以平直叙述推进，焦点尚在交付，表达节制但略少含蓄。\"}],\"experience\":\"修琴未竟而弦断，稚女来到旧案前初弹未稳，长者微收手把旧琴传下，有续断之意与初学之怯。\",\"problem\":\"亡友身份与遗琴未完成状态不够明确，且无用典压缩背景。\"},{\"id\":\"b8fb53cfe0200\",\"checks\":[{\"dimension_id\":\"d1\",\"status\":\"partial\",\"evidence_ids\":[\"p1\",\"p3\",\"p4\"],\"reason\":\"遗琴、故人缘、小女初调与亲交木轸构成交付情境，但修琴师身份未明说；替换为一般传承仍可成立，故为部分。\"},{\"dimension_id\":\"d2\",\"status\":\"supported\",\"evidence_ids\":[\"p1\",\"p2\"],\"reason\":\"“遗琴未了故人缘”“犹须理绝弦”明确未完成之琴与亡友遗愿的接续，交付兼有完成与转交意味。\"},{\"dimension_id\":\"d3\",\"status\":\"absent\",\"evidence_ids\":[],\"reason\":\"全诗未见可辨识的用典，未实现典故压缩背景的功能。\"},{\"dimension_id\":\"d4\",\"status\":\"partial\",\"evidence_ids\":[\"p1\",\"p2\",\"p3\",\"p4\"],\"reason\":\"没有复述典源或罗列琴声怀念，焦点在交付与初学；但表达偏直白，体验深度有限。\"}],\"experience\":\"故人遗琴未了缘，绝弦犹须重理，小女初调音未稳，长者亲交木轸到儿前，传递中带着郑重与未竟之憾。\",\"problem\":\"修琴师身份不显，全诗无用典，未能以典故压缩背景。\"}]}",
+    "usage": {
+      "prompt_tokens": 1030,
+      "completion_tokens": 951,
+      "total_tokens": 1981,
+      "prompt_tokens_details": {
+        "cached_tokens": 640
+      },
+      "prompt_cache_hit_tokens": 640,
+      "prompt_cache_miss_tokens": 390
+    },
+    "request_settings": {
+      "max_tokens": 14000,
+      "response_format": "json_object",
+      "thinking": "disabled",
+      "temperature": "service_default"
+    },
+    "provider": {
+      "id": "abf23e67-51ba-4bc0-a35a-54d8ea347ea8",
+      "model": "deepseek-flash",
+      "created": 1795863575,
+      "started_utc": "2026-11-28T10:59:33.886043+00:00",
+      "base_url": "https://api.deepseek.com"
+    }
+  }
+}

@@ -1,0 +1,95 @@
+{
+  "request_sha256": "466a9c53789b22115e412129854a5a2d2dfaddef41e17ed783c6781c1d5ab85d",
+  "request": {
+    "system": "只返回合法JSON对象。独立评阅给定构思，不写诗，不修改作者方案。不因措辞漂亮给高分。\n核对original_prompt和dimensions：具体体验是否可写，关键内容是否推动关系而非背景标签。\n替换检查是质疑泛化的工具，不要求地方特征全国唯一，也不因用典或有冲突自动优秀。\nstatus: supported/partial/absent/uncertain；score为0—4整数，2是值得试写，1需重构。\n返回 {\"reviews\":[{\"id\":\"给定id\",\"score\":2,\"checks\":[{\"dimension_id\":\"d1\",\"status\":\"supported\",\"reason\":\"依据方案实际内容\"}],\"problem\":\"主要缺口或无\",\"suggestion\":\"下一代应质疑的路径或保留理由\"}]}。\n必须覆盖所有候选和所有dimension，不能补造方案中没有的关系。",
+    "user": {
+      "original_prompt": "用《忆江南》词牌写一首词：登山者先到山顶，却在合照前折返去扶仍在坡上的陌生人。不在结尾写道德评语。",
+      "dimensions": [
+        {
+          "id": "d1",
+          "quote": "登山者先到山顶，却在合照前折返去扶仍在坡上的陌生人",
+          "role": "构成全词核心事件与转折的处境：先行抵达者放弃合照、返回坡上扶助未至者，为全词提供叙事骨架和情感张力来源，而非规定具体词句。",
+          "replacement_applicable": true
+        },
+        {
+          "id": "d2",
+          "quote": "不在结尾写道德评语",
+          "role": "限定结尾表达方式：收束于事件或景象本身，不直接下褒贬判断，约束全词结句的写法取向。",
+          "replacement_applicable": false
+        }
+      ],
+      "candidates": [
+        {
+          "id": "a511346d1250d",
+          "plan": {
+            "experience": "已站到山顶、被招呼入列合照的一刻，眼角扫见坡腰有人停住，脚已经离开队列往下走",
+            "movement": "上片从山顶合照的阵形与呼喊写起，视线落到坡腰停住的身影；下片写离开队列、下坡靠近、伸手扶行，收在两人同走石阶的动作上",
+            "perspective": "先登顶者第一人称，视线由山顶合照转向坡腰",
+            "source_id": null,
+            "allusion_load": "不用典：事件靠身体动作与视线转移即时呈现，典源会分散对眼前坡道的注意",
+            "omit": "省去登顶艰辛与道德解释，不写结尾评语",
+            "present_detail": "合影队列中空出的位置、坡腰被风掀动的衣角、伸出的手与对方抬头的一瞬",
+            "risk": "“离开队列”若写得过于概念化，会削弱折返动作的具体感"
+          }
+        },
+        {
+          "id": "affe30eb772c9",
+          "plan": {
+            "experience": "站在山顶被招呼合照时，看见坡上陌生人的影子晃动，转身下坡去扶，两人一前一后走完剩余石阶",
+            "movement": "起笔写合照将成与呼喊，随即写自己离队、下坡、伸手搀扶，主体放在折返后同行的坡道，收在坡脚各自歇脚",
+            "perspective": "先登顶者第一人称，由高向低移动后聚焦并肩路段",
+            "source_id": null,
+            "allusion_load": "不用典：以视线下移和身体先动承载关系，无需背景故事",
+            "omit": "省略登山过程与对方道谢，不写自我评价",
+            "present_detail": "合影队伍中空出的位置、两人步幅不一致时的调整、石阶上的松针、坡脚水壶与喘息",
+            "risk": "折返后的同行篇幅若过长，可能冲淡“合照前折返”这一转折的即时性"
+          }
+        },
+        {
+          "id": "ae36414e534b6",
+          "plan": {
+            "experience": "先登顶者在合照将成时转身下坡，扶住仍在坡上的陌生人，两人沉默走完剩余石阶，山顶合照已散",
+            "movement": "上片写山顶合照的呼喊与自己离队下坡，下片写搀扶中的沉默、脚步配合与山风，收在坡脚喝水歇息",
+            "perspective": "先登顶者第一人称，兼有山顶回望与坡道同行的双重视线",
+            "source_id": null,
+            "allusion_load": "不用典：折返动作与同行沉默本身已承载关系，典源不能替代这段坡道",
+            "omit": "省去登顶艰辛、对方道谢与结尾道德评语",
+            "present_detail": "合照队列空出的位置、坡腰被风掀动的衣角、两人步幅调整、坡脚水壶与喘息",
+            "risk": "两段场景衔接若处理不当，会显得上片与下片割裂"
+          }
+        }
+      ]
+    },
+    "settings": {
+      "thinking": "disabled",
+      "max_tokens": 10000
+    },
+    "model": "deepseek-reasoner"
+  },
+  "response": {
+    "content": "{\"reviews\":[{\"id\":\"a511346d1250d\",\"score\":3,\"checks\":[{\"dimension_id\":\"d1\",\"status\":\"supported\",\"reason\":\"方案明确写“已站到山顶、被招呼入列合照的一刻”，随后“脚已经离开队列往下走”，并以下坡靠近、伸手扶行为动作，完整呈现先到山顶、合照前折返扶坡上陌生人的核心处境。\"},{\"dimension_id\":\"d2\",\"status\":\"supported\",\"reason\":\"方案明确“不写结尾评语”，收在两人同走石阶的动作上，结尾止于事件动作而非道德判断，符合限定。\"}],\"problem\":\"无明显缺口；折返动作的具体感已通过“离开队列、下坡靠近、伸手扶行”落实，仅“离开队列”本身略偏概括，但后续动作可补足。\",\"suggestion\":\"保留该方案。试写时重点把“离开队列”落实为身体动作与视线转移，避免概念化；收束停在同走石阶，不追加评语。\"},{\"id\":\"affe30eb772c9\",\"score\":3,\"checks\":[{\"dimension_id\":\"d1\",\"status\":\"supported\",\"reason\":\"方案写“站在山顶被招呼合照时”看见坡上陌生人影子晃动，随即“转身下坡去扶”，并写同行走完剩余石阶，核心事件与转折明确。\"},{\"dimension_id\":\"d2\",\"status\":\"supported\",\"reason\":\"方案明确“不写自我评价”且省略对方道谢，收在坡脚各自歇脚的具体场景，未在结尾作道德评语。\"}],\"problem\":\"折返后同行篇幅若过长可能冲淡“合照前折返”的即时转折，但方案已自觉此风险，核心事件仍成立。\",\"suggestion\":\"保留该方案。试写时控制同行段篇幅，让“合照将成—离队折返”的转折保持即时性；结尾止于歇脚细节，不说道理。\"},{\"id\":\"ae36414e534b6\",\"score\":3,\"checks\":[{\"dimension_id\":\"d1\",\"status\":\"supported\",\"reason\":\"方案写“合照将成时转身下坡，扶住仍在坡上的陌生人”，并写搀扶同行、山顶合照已散，先登顶、合照前折返扶人的核心处境完整。\"},{\"dimension_id\":\"d2\",\"status\":\"supported\",\"reason\":\"方案明确省去对方道谢与结尾道德评语，收在坡脚喝水歇息，结尾为场景动作而非褒贬判断。\"}],\"problem\":\"上下片衔接若处理不当可能割裂，但方案已提示此风险；核心事件与结尾限定均满足。\",\"suggestion\":\"保留该方案。试写时用视线或动作（如回望山顶、扶住手臂）勾连山顶与坡道两段场景，结尾停在喝水歇息，不追加评语。\"}]}",
+    "usage": {
+      "prompt_tokens": 1226,
+      "completion_tokens": 612,
+      "total_tokens": 1838,
+      "prompt_tokens_details": {
+        "cached_tokens": 128
+      },
+      "prompt_cache_hit_tokens": 128,
+      "prompt_cache_miss_tokens": 1098
+    },
+    "request_settings": {
+      "max_tokens": 10000,
+      "response_format": "json_object",
+      "thinking": "disabled",
+      "temperature": "service_default"
+    },
+    "provider": {
+      "id": "1395baef-3ed9-4f8c-87c5-da634e0ba8aa",
+      "model": "deepseek-flash",
+      "created": 1795859452,
+      "started_utc": "2026-11-28T09:50:50.605749+00:00",
+      "base_url": "https://api.deepseek.com"
+    }
+  }
+}

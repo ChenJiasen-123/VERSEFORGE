@@ -1,0 +1,22 @@
+{
+  "role": "development bare-poem diction probe; no new held-out data",
+  "driver_sha256": "ac4daa7a28a37800c88cefb4ad6d0947065309f3e3ca80afd1b76480bd6f3655",
+  "system": "只读给定的一首古诗，检查语句是否能自行成立；你没有题目、创作构思或作者解释，不替作者推测想完成什么任务。\n逐句填写reading，辨认词语的实际搭配、动作与对象。允许省略、换主语、比喻、典语和非线性，不以日常白话顺畅为唯一标准，也不要求每句复述身份。\n若能从诗中读出合理关系，应如实保留。若一个词或词组必须靠额外编造事实、改变字义才能接通，要指出具体缺口，不能列出多种猜想后就判已通。\n只评句法语义，不查是否合题、是否准确用典，不评创意高低，不强迫加故事或解释留白。\n返回JSON {\"status\":\"clear|uncertain|broken\",\"reading\":[{\"passage_id\":\"p1\",\"meaning\":\"此句可读出的实际关系，或具体缺口\"}],\"issues\":[{\"passage_id\":\"p1\",\"importance\":\"central|local\",\"problem\":\"具体词语关系问题\"}],\"reason\":\"整体判断依据\"}。\nreading逐句覆盖所有给定编号，issues无问题可为空；central只指影响主要语意的缺口。不要把示意枚举原样返回。",
+  "cases": [
+    {
+      "origin": "classical-evolution-raw-pilot-08/pilot-02-r1",
+      "poem": {
+        "title": "夜灯",
+        "lines": [
+          "关河信断久无通，",
+          "戍卒传言陇骨空。",
+          "夜漏重添灯一盏，",
+          "油残梦已到军中。"
+        ]
+      }
+    }
+  ],
+  "model": "deepseek-reasoner",
+  "thinking": "enabled",
+  "max_tokens": 8192
+}

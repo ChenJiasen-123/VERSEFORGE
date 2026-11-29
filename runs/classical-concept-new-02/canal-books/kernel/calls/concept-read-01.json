@@ -1,0 +1,107 @@
+{
+  "request_sha256": "632dfa49000f9c858995ab0025894a4c8c253859285fa2c4f17b42a7e795ce47",
+  "request": {
+    "system": "只返回合法JSON对象。独立评阅给定构思，不写诗，不修改作者方案。不因措辞漂亮给高分。\n核对original_prompt和dimensions：具体体验是否可写，关键内容是否推动关系而非背景标签。\n替换检查是质疑泛化的工具，不要求地方特征全国唯一，也不因用典或有冲突自动优秀。\nstatus: supported/partial/absent/uncertain；score为0—4整数，2是值得试写，1需重构。\n返回 {\"reviews\":[{\"id\":\"给定id\",\"score\":2,\"checks\":[{\"dimension_id\":\"d1\",\"status\":\"supported\",\"reason\":\"依据方案实际内容\"}],\"problem\":\"主要缺口或无\",\"suggestion\":\"下一代应质疑的路径或保留理由\"}]}。\n必须覆盖所有候选和所有dimension，不能补造方案中没有的关系。",
+    "user": {
+      "original_prompt": "写七律一首：端午过后，苏州运河边的一家旧书铺搬迁，街坊帮忙把书一箱箱递上小船。写出这次搬迁中的人情，不得写成送别挽歌。",
+      "dimensions": [
+        {
+          "id": "d1",
+          "quote": "端午过后",
+          "role": "点明时令背景，为搬迁场景提供时间坐标，可借节令余韵反衬日常人情，而非规定必须写端午习俗",
+          "replacement_applicable": true
+        },
+        {
+          "id": "d2",
+          "quote": "苏州运河边的一家旧书铺搬迁",
+          "role": "构成核心事件与空间关系：旧书铺、运河、搬迁三者的结合是独特场景，替换城市或地点会失去运河与书铺的特定联结",
+          "replacement_applicable": true
+        },
+        {
+          "id": "d3",
+          "quote": "街坊帮忙把书一箱箱递上小船",
+          "role": "提供搬迁的具体动作与互助关系，是呈现人情的核心画面，需以递书、装船等实际动作承载邻里协作",
+          "replacement_applicable": true
+        },
+        {
+          "id": "d4",
+          "quote": "写出这次搬迁中的人情，不得写成送别挽歌",
+          "role": "限定情感基调：应写互助温情而非伤别哀挽，决定全诗情绪走向，避免落入离别悲调",
+          "replacement_applicable": false
+        }
+      ],
+      "candidates": [
+        {
+          "id": "a511346d1250d",
+          "plan": {
+            "experience": "街坊递书间隙抽书翻看、被夹页字条逗笑，人情在短暂分神与重新接力的动作里",
+            "movement": "从铺内书架见空、门槛堆箱写起，中段船上船下交接时有人抽出一本翻看而队伍稍停，随后笑骂一声重新传箱，末以船身吃水加深、众人拍手说好收住",
+            "perspective": "在船上接书的街坊一员，仰头看岸上递箱人",
+            "source_id": null,
+            "allusion_load": "不用典，以书作为邻里话题与手边交接物，翻看与议论承担人情",
+            "omit": "不写书铺历史、不铺苏州风物清单、不写惜别话",
+            "present_detail": "船身吃水线随箱增加上升、有人用围裙擦手才接书、夹页字条被念出声",
+            "risk": "翻看旧书若占比重会削弱递箱主线；须用称谓或招呼语明确船上接书者是街坊而非雇工"
+          }
+        },
+        {
+          "id": "affe30eb772c9",
+          "plan": {
+            "experience": "旧书铺主人岸上递书、袖口蹭灰，与街坊聊端午剩粽的家常，力气活与琐话合一",
+            "movement": "从门槛边缠着粽叶的船桩写起，进入主人在铺与船之间转身递箱、边递边答家常，末以船离岸时街坊隔水喊下次来喝茶作结",
+            "perspective": "旧书铺主人站在岸边，身子在铺与船之间转",
+            "source_id": null,
+            "allusion_load": "不用典，以节令残余物象勾连日常寒暄，人情在琐话与力气活里合一",
+            "omit": "不写端午典故、不叹光阴流逝、不写送别套语",
+            "present_detail": "粽叶缠在船桩上、递书时袖口蹭到门框的灰、隔水喊话的短句",
+            "risk": "苇叶意象过多会淹没递书主线，须让递箱动作贯穿各联"
+          }
+        },
+        {
+          "id": "ae36414e534b6",
+          "plan": {
+            "experience": "街坊在船上接书时被夹页字条逗笑，主人岸上边递边答家常，两种切口合成同一场有说有笑的接力",
+            "movement": "从船桩粽叶与见空书架并起点明时令与搬迁，中段船上翻看、岸上擦灰递箱交替推进，末以船吃水加深、隔水约茶、众人拍手收束",
+            "perspective": "主客交替：船上接书街坊的仰视与主人岸上转身递箱并置，以交接动作串联",
+            "source_id": null,
+            "allusion_load": "不用典，书本翻看与节令残余物象共同承担邻里话题",
+            "omit": "不铺风物清单、不写书铺掌故、不叹光阴、不写惜别话",
+            "present_detail": "船桩缠粽叶、吃水线上升、围裙擦手、袖口蹭灰、夹页字条被念出",
+            "risk": "两条切口并置易散，须以递箱动作一线贯穿；翻看与苇叶都只作间隙点染，不可各自膨胀"
+          }
+        }
+      ]
+    },
+    "settings": {
+      "thinking": "disabled",
+      "max_tokens": 10000
+    },
+    "model": "deepseek-reasoner"
+  },
+  "response": {
+    "content": "{\"reviews\":[{\"id\":\"a511346d1250d\",\"score\":3,\"checks\":[{\"dimension_id\":\"d1\",\"status\":\"supported\",\"reason\":\"方案未写端午习俗，但以搬迁日常承接时令后段落，不违背景定位。\"},{\"dimension_id\":\"d2\",\"status\":\"supported\",\"reason\":\"明确写铺内书架、门槛、船上船下递书箱，地点与事件结合具体。\"},{\"dimension_id\":\"d3\",\"status\":\"supported\",\"reason\":\"以街坊一员视角写接书、传箱、抽书翻看、笑骂后重新传箱，互助动作可感。\"},{\"dimension_id\":\"d4\",\"status\":\"supported\",\"reason\":\"末以吃水加深、拍手说好收束，情绪落在协作完成而非伤别。\"}],\"problem\":\"中段抽书翻看与夹页字条虽能点染人情，但若篇幅稍多会中断递箱节奏；船上接书者身份需靠称谓明确。\",\"suggestion\":\"保留船上街坊视角与围裙擦手、吃水线等动作细节；用一句称谓或招呼锁定接书者身份，控制翻看仅作短暂停顿。\"},{\"id\":\"affe30eb772c9\",\"score\":2,\"checks\":[{\"dimension_id\":\"d1\",\"status\":\"supported\",\"reason\":\"以粽叶缠船桩点出端午过后残余，不铺典故，时令余韵与搬迁日常相扣。\"},{\"dimension_id\":\"d2\",\"status\":\"supported\",\"reason\":\"旧书铺主人岸上铺与船之间转身递箱，运河边搬迁的空间关系清楚。\"},{\"dimension_id\":\"d3\",\"status\":\"supported\",\"reason\":\"主人递箱、街坊隔水喊话、边递边答家常，互助与寒暄结合，但接书方动作略少。\"},{\"dimension_id\":\"d4\",\"status\":\"partial\",\"reason\":\"有递箱与隔水约茶，但力气活与琐话并重，协作场面的现场感不如末句约茶突出，整体温情可成立，需防琐话偏多削弱搬迁主线。\"}],\"problem\":\"视角固定在岸上主人，船上街坊接书动作较少，递箱主线的协作感可能被家常对话分散。\",\"suggestion\":\"保留粽叶、袖口蹭灰与隔水喊话；补一二处船上接箱、堆箱的具体反应，使递书动作真正贯穿，不必扩写端午典故。\"},{\"id\":\"ae36414e534b6\",\"score\":3,\"checks\":[{\"dimension_id\":\"d1\",\"status\":\"supported\",\"reason\":\"船桩粽叶与书架见空并起，点明端午后时令而不堆习俗。\"},{\"dimension_id\":\"d2\",\"status\":\"supported\",\"reason\":\"旧书铺、运河船、搬迁装船三要素并置，空间与事件联结明确。\"},{\"dimension_id\":\"d3\",\"status\":\"supported\",\"reason\":\"主客交替写船上接书翻看、岸上擦灰递箱，交接动作串联互助关系。\"},{\"dimension_id\":\"d4\",\"status\":\"supported\",\"reason\":\"以吃水加深、隔水约茶、众人拍手收束，人情落在协作完成与日常往来，不落送别挽歌。\"}],\"problem\":\"两条切口并置有散点风险，主客交替若调度不当会削弱递箱一线贯穿。\",\"suggestion\":\"保留主客交替与吃水线、擦手、蹭灰等具体动作；以递箱动作作为每联推进的锚点，翻看与粽叶只作间隙点染，不各自膨胀。\"}]}",
+    "usage": {
+      "prompt_tokens": 1426,
+      "completion_tokens": 766,
+      "total_tokens": 2192,
+      "prompt_tokens_details": {
+        "cached_tokens": 128
+      },
+      "prompt_cache_hit_tokens": 128,
+      "prompt_cache_miss_tokens": 1298
+    },
+    "request_settings": {
+      "max_tokens": 10000,
+      "response_format": "json_object",
+      "thinking": "disabled",
+      "temperature": "service_default"
+    },
+    "provider": {
+      "id": "914ff1c8-92d4-4011-94bd-51386577a0c2",
+      "model": "deepseek-flash",
+      "created": 1795859455,
+      "started_utc": "2026-11-28T09:50:54.699007+00:00",
+      "base_url": "https://api.deepseek.com"
+    }
+  }
+}

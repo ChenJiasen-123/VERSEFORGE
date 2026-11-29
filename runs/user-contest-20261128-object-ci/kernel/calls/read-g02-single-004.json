@@ -1,0 +1,64 @@
+{
+  "request_sha256": "83927be8716759686c0c5cc4c5fb2e8b2ed51fb3bb13a7b306087909f8600ca8",
+  "request": {
+    "system": "\n用典专项须单独核对创作目标：指出正文的实际锚点及典源关系；普通的梦、风雨、铁锈不足以单独证明用典。改稿后典故关系消失，应明确记录目标未实现。构思说明不能作为正文已表达的证据。\n先只从正文判断：这些意象、动作、声音与转折共同形成了什么体验、情感、思考或感知变化？\n指出至少一处具体字句怎样推进它；若只有漂亮描写并列而无相互作用，明确指出断裂处。\n不强求明说主题、结尾点题、线性故事或尖锐情绪；不可替作者编造诗中没有的动机来证明表达成立。\n诗可直接陈述、判断、抒情或议论，不要求每个判断另有动作证明；尘封不等于不能开启。指出矛盾须引用互不相容的正文事实，不能只凭未写出验证过程。\n审查用典是否实际减少了重复说明：典故承载的背景与关系是否又在别句原样重说？\n区分重复说明与有作用的推进、复沓。指出冗余必须引用具体字句，不按字数或典故数量评分。\n同时检查眼前处境是否仍可感知，不能把省去必要联系误称语言干净，也不能替作者补造故事。\n主题相似或道理相同不足以确认用典；缺少可辨的语意联系时，应保留为借典源启发的构思，不强贴用典标签。\n区分有可感支撑的省略与词组拼合：不要仅因非日常搭配就判错，也不要替生硬词组补造多种意思后判好。\n指出生硬时须说明正文中动作、句法或语义关系何处难以成立；不以改成白话顺畅作为唯一目标。\n\n这是独立盲读：只看原题、诗与可核典源，不看作者构思、代数、父子关系或生成理由。\n逐首判断全篇实际建立了什么体验，哪些字句推进它。含蓄不等于缺陷，不代补故事。\n例如衣服未做完仍可收起，不得凭此编造矛盾；石是否有感情可作为诗的判断，不要求另有动作证明。\n对比与判断可以直接写；若认为生硬，要指出句法、对象或语义关系哪里无法成立。\n题目每个requirement的id都须核对且仅核对一次，不把构思或资料变成新增硬要求。\n证据必须是正文单行内连续的短语，不能把两行用逗号拼接为引文。\nallusion.supported指正文存在可辨的典源关系，不是见到梦、风雨、锈迹就算。\n典故可用语典或事典，不限人名；无用典则source_id为null、anchors为空、supported为false。\n律诗另填parallelism：confirmed、unconfirmed或not_applicable，说明两联的实际对应，不假称程序认证。\n每项scores为0—4整数，分数只是本次模型判断，不是客观文学质量。4为很强，2为可读但普通，0为不成立。\n返回JSON {\"reviews\":[{\"id\":\"给定id\",\"experience\":\"从正文读到的体验\",\n\"evidence\":[\"原文短语\"],\"requirements\":[{\"id\":\"给定r1等\",\"status\":\"satisfied|violated|unknown\",\n\"evidence\":\"实际引文或空\",\"reason\":\"理由\"}],\n\"allusion\":{\"source_id\":null,\"anchors\":[],\"supported\":false,\"relation\":\"典源与眼前的关系或无\",\n\"compression\":\"实际省去什么或无\",\"redundancy\":\"重复说明或无\"},\n\"scores\":{\"expression\":2,\"progression\":2,\"diction\":2,\"allusion\":2},\n\"problem\":\"最重要问题或无\",\"suggestion\":\"下一步方向或保留理由\",\n\"decision\":\"keep|revise\",\"parallelism\":\"not_applicable\"}]}。\n全量返回，每个给定id恰好一项。不能用文学评分覆盖题意和格律失败。",
+    "user": {
+      "original_prompt": "词牌创作：为一件日常器物题词，采用《忆江南》词牌一首。须在词题中标注所题器物；正文不得出现该器物的名称，只能写其形、声、用、痕。",
+      "genre": "ci",
+      "requirements": {
+        "r1": "采用《忆江南》词牌一首",
+        "r2": "词题中标注所题器物",
+        "r3": "正文不得出现该器物的名称",
+        "r4": "正文只能写器物的形、声、用、痕"
+      },
+      "allusion_required": false,
+      "sources": {},
+      "poems": [
+        {
+          "id": "c4895ea4185df",
+          "poem": {
+            "title": "忆江南·暖水袋",
+            "lines": [
+              "圆囊鼓，",
+              "旋塞一声清。",
+              "一夜衾寒消欲尽，",
+              "晓来推去有痕生。",
+              "凹处复盈盈。"
+            ]
+          }
+        }
+      ]
+    },
+    "settings": {
+      "thinking": "disabled",
+      "max_tokens": 14000
+    },
+    "model": "deepseek-reasoner"
+  },
+  "response": {
+    "content": "{\"reviews\": [{\"id\": \"c4895ea4185df\", \"experience\": \"读到的是一只暖水袋从灌水、旋塞、暖被到留下凹痕的完整过程，末句凹处复盈盈暗示再次灌水，形成日用循环。体验集中、可感，有生活温度。\", \"evidence_ids\": [\"p1\", \"p2\", \"p3\", \"p4\", \"p5\"], \"central_relation\": {\"status\": \"clear\", \"reading\": \"暖水袋（圆囊）灌水后旋紧塞子，夜间放在被中驱寒，早晨被推挤后留下凹痕，凹处又恢复饱满（可能再次灌水）。\", \"evidence_ids\": [\"p1\", \"p2\", \"p3\", \"p4\", \"p5\"], \"reason\": \"各句围绕同一器物从形、声、用、痕依次展开，动作连贯，关系明确。\", \"evidence\": [\"圆囊鼓，\", \"旋塞一声清。\", \"一夜衾寒消欲尽，\", \"晓来推去有痕生。\", \"凹处复盈盈。\"]}, \"requirements\": [{\"id\": \"r1\", \"status\": \"satisfied\", \"evidence_id\": \"p0\", \"reason\": \"词题标明《忆江南》，正文为单调二十七字，五句三平韵（清、生、盈），符合《忆江南》词牌。\", \"evidence\": \"忆江南·暖水袋\"}, {\"id\": \"r2\", \"status\": \"satisfied\", \"evidence_id\": \"p0\", \"reason\": \"词题中明确标注所题器物为“暖水袋”。\", \"evidence\": \"忆江南·暖水袋\"}, {\"id\": \"r3\", \"status\": \"satisfied\", \"evidence_id\": null, \"reason\": \"正文五句均未出现“暖水袋”或“热水袋”等器物名称。\", \"evidence\": \"\"}, {\"id\": \"r4\", \"status\": \"satisfied\", \"evidence_id\": \"p1\", \"reason\": \"正文只写形（圆囊鼓、凹处复盈盈）、声（旋塞一声清）、用（一夜衾寒消欲尽）、痕（推去有痕生），未超出范围。\", \"evidence\": \"圆囊鼓，\"}], \"allusion\": {\"source_id\": null, \"anchor_ids\": [], \"supported\": false, \"integration\": \"not_used\", \"source_quote\": \"\", \"relation\": \"无典源关系。\", \"compression\": \"无。\", \"redundancy\": \"无。\", \"anchors\": []}, \"scores\": {\"expression\": 3, \"progression\": 3, \"diction\": 3, \"allusion\": 0}, \"problem\": \"无重大缺陷；个别字句如“消欲尽”略直，但整体成立。\", \"suggestion\": \"可保留。若再求精炼，可考虑“消欲尽”的替代表达，但不影响现有完成度。\", \"decision\": \"keep\", \"parallelism\": \"not_applicable\", \"evidence\": [\"圆囊鼓，\", \"旋塞一声清。\", \"一夜衾寒消欲尽，\", \"晓来推去有痕生。\", \"凹处复盈盈。\"]}]}",
+    "usage": {
+      "prompt_tokens": 2300,
+      "completion_tokens": 672,
+      "total_tokens": 2972,
+      "prompt_tokens_details": {
+        "cached_tokens": 1920
+      },
+      "prompt_cache_hit_tokens": 1920,
+      "prompt_cache_miss_tokens": 380
+    },
+    "request_settings": {
+      "max_tokens": 14000,
+      "response_format": "json_object",
+      "thinking": "disabled",
+      "temperature": "service_default"
+    },
+    "provider": {
+      "id": "9f5e2242-24b1-4d58-a640-b888ba1624a2",
+      "model": "deepseek-flash",
+      "created": 1795857944,
+      "started_utc": "2026-11-28T09:25:43.764117+00:00",
+      "base_url": "https://api.deepseek.com"
+    }
+  }
+}

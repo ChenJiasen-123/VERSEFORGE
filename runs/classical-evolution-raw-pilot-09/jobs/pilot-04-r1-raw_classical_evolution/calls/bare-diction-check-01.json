@@ -1,0 +1,49 @@
+{
+  "request_sha256": "a07977102b871e8ff3630c416f66beebb680fe1b270fefff66341717094241f9",
+  "request": {
+    "system": "只读给定的一首古诗，检查语句是否能自行成立；你没有题目、创作构思或作者解释，不替作者推测想完成什么任务。\n逐句填写reading，辨认词语的实际搭配、动作与对象。允许省略、换主语、比喻、典语和非线性，不以日常白话顺畅为唯一标准，也不要求每句复述身份。\n若能从诗中读出合理关系，应如实保留。若一个词或词组必须靠额外编造事实、改变字义才能接通，要指出具体缺口，不能列出多种猜想后就判已通。\n只评句法语义，不查是否合题、是否准确用典，不评创意高低，不强迫加故事或解释留白。\n返回JSON {\"status\":\"clear|uncertain|broken\",\"reading\":[{\"passage_id\":\"p1\",\"meaning\":\"此句可读出的实际关系，或具体缺口\"}],\"issues\":[{\"passage_id\":\"p1\",\"importance\":\"central|local\",\"problem\":\"具体词语关系问题\"}],\"reason\":\"整体判断依据\"}。\nreading逐句覆盖所有给定编号，issues无问题可为空；central只指影响主要语意的缺口。不要把示意枚举原样返回。",
+    "user": {
+      "title": "初愁生计答旧僚",
+      "passages": {
+        "p1": "铃声乍歇客心悬，",
+        "p2": "厚禄犹堪买夜眠。",
+        "p3": "曳尾涂中虽自许，",
+        "p4": "催单一纸压灯前。"
+      }
+    },
+    "settings": {
+      "thinking": "enabled",
+      "max_tokens": 8192
+    },
+    "model": "deepseek-reasoner"
+  },
+  "response": {
+    "content": "{\"status\":\"clear\",\"reading\":[{\"passage_id\":\"p1\",\"meaning\":\"铃声忽然停歇，客居/旅人的心却悬着不能安定；“客心悬”直陈心神悬悬之状。\"},{\"passage_id\":\"p2\",\"meaning\":\"丰厚的俸禄尚可用来换取夜间安眠；“厚禄”是手段，“买夜眠”为可理解的比喻性动宾关系。\"},{\"passage_id\":\"p3\",\"meaning\":\"虽然自许如乌龟在泥中曳尾那样安于卑贱自由；“曳尾涂中”作“自许”的内容，属倒装和典语。\"},{\"passage_id\":\"p4\",\"meaning\":\"一张催单压在灯前；可读作“（把）催单一纸压在灯前”，省略主语或介词，纸张与“压”“灯前”的关系可通。\"}],\"issues\":[],\"reason\":\"四句均有可辨认的主谓、动宾或省略倒装关系；p2的“买夜眠”虽为比喻但不需改变字义，p4的省略也未造成关键语义缺口，整体可自行成立。\"}",
+    "usage": {
+      "prompt_tokens": 367,
+      "completion_tokens": 8154,
+      "total_tokens": 8521,
+      "prompt_tokens_details": {
+        "cached_tokens": 128
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 7915
+      },
+      "prompt_cache_hit_tokens": 128,
+      "prompt_cache_miss_tokens": 239
+    },
+    "request_settings": {
+      "max_tokens": 8192,
+      "response_format": "json_object",
+      "thinking": "enabled",
+      "temperature": "service_default"
+    },
+    "provider": {
+      "id": "be5e3607-a475-4da3-96a9-346a7e6023aa",
+      "model": "deepseek-flash",
+      "created": 1795840853,
+      "started_utc": "2026-11-28T04:40:52.660663+00:00",
+      "base_url": "https://api.deepseek.com"
+    }
+  }
+}

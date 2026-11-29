@@ -1,0 +1,91 @@
+{
+  "request_sha256": "55ba865548ac2088971502c85e9b3aebfbbf6fb8ea7715cbe357596bcf5df364",
+  "request": {
+    "system": "\n用典专项须单独核对创作目标：指出正文的实际锚点及典源关系；普通的梦、风雨、铁锈不足以单独证明用典。改稿后典故关系消失，应明确记录目标未实现。构思说明不能作为正文已表达的证据。\n先只从正文判断：这些意象、动作、声音与转折共同形成了什么体验、情感、思考或感知变化？\n指出至少一处具体字句怎样推进它；若只有漂亮描写并列而无相互作用，明确指出断裂处。\n不强求明说主题、结尾点题、线性故事或尖锐情绪；不可替作者编造诗中没有的动机来证明表达成立。\n诗可直接陈述、判断、抒情或议论，不要求每个判断另有动作证明；尘封不等于不能开启。指出矛盾须引用互不相容的正文事实，不能只凭未写出验证过程。\n审查用典是否实际减少了重复说明：典故承载的背景与关系是否又在别句原样重说？\n区分重复说明与有作用的推进、复沓。指出冗余必须引用具体字句，不按字数或典故数量评分。\n同时检查眼前处境是否仍可感知，不能把省去必要联系误称语言干净，也不能替作者补造故事。\n主题相似或道理相同不足以确认用典；缺少可辨的语意联系时，应保留为借典源启发的构思，不强贴用典标签。\n区分有可感支撑的省略与词组拼合：不要仅因非日常搭配就判错，也不要替生硬词组补造多种意思后判好。\n指出生硬时须说明正文中动作、句法或语义关系何处难以成立；不以改成白话顺畅作为唯一目标。\n\n这是独立盲读：只看原题、诗与可核典源，不看作者构思、代数、父子关系或生成理由。\n逐首判断全篇实际建立了什么体验，哪些字句推进它。含蓄不等于缺陷，不代补故事。\n例如衣服未做完仍可收起，不得凭此编造矛盾；石是否有感情可作为诗的判断，不要求另有动作证明。\n对比与判断可以直接写；若认为生硬，要指出句法、对象或语义关系哪里无法成立。\n题目每个requirement的id都须核对且仅核对一次，不把构思或资料变成新增硬要求。\n证据必须是正文单行内连续的短语，不能把两行用逗号拼接为引文。\nallusion.supported指正文存在可辨的典源关系，不是见到梦、风雨、锈迹就算。\n典故可用语典或事典，不限人名；无用典则source_id为null、anchors为空、supported为false。\n律诗另填parallelism：confirmed、unconfirmed或not_applicable，说明两联的实际对应，不假称程序认证。\n每项scores为0—4整数，分数只是本次模型判断，不是客观文学质量。4为很强，2为可读但普通，0为不成立。\n返回JSON {\"reviews\":[{\"id\":\"给定id\",\"experience\":\"从正文读到的体验\",\n\"evidence\":[\"原文短语\"],\"requirements\":[{\"id\":\"给定r1等\",\"status\":\"satisfied|violated|unknown\",\n\"evidence\":\"实际引文或空\",\"reason\":\"理由\"}],\n\"allusion\":{\"source_id\":null,\"anchors\":[],\"supported\":false,\"relation\":\"典源与眼前的关系或无\",\n\"compression\":\"实际省去什么或无\",\"redundancy\":\"重复说明或无\"},\n\"scores\":{\"expression\":2,\"progression\":2,\"diction\":2,\"allusion\":2},\n\"problem\":\"最重要问题或无\",\"suggestion\":\"下一步方向或保留理由\",\n\"decision\":\"keep|revise\",\"parallelism\":\"not_applicable\"}]}。\n全量返回，每个给定id恰好一项。不能用文学评分覆盖题意和格律失败。\n上次返回结构或原文引证无效。按原协议重新输出，核对每个id及单行原文引文。",
+    "user": {
+      "original_input": {
+        "original_prompt": "写七绝一首：修表匠拆开已故父亲留下的旧钟，听见熟悉的零件声。至少一处用典。",
+        "genre": "qijue",
+        "requirements": {
+          "r1": "七言绝句一首",
+          "r2": "题旨为修表匠拆开已故父亲留下的旧钟并听见熟悉的零件声",
+          "r3": "至少一处用典"
+        },
+        "allusion_required": true,
+        "sources": {
+          "lanke": {
+            "title": "刘禹锡《酬乐天扬州初逢席上见赠》",
+            "url": "https://zh.wikisource.org/zh-hant/酬樂天揚州初逢席上見贈",
+            "text": "怀旧空吟闻笛赋，到乡翻似烂柯人。",
+            "scope": "归乡时的物是人非；只借诗中明确关系，不自行编造故事，不把钥匙当作斧柄。",
+            "evidence_kind": "primary_text_transcription",
+            "verified_on": "2026-11-27"
+          },
+          "sijiu": {
+            "title": "向秀《思旧赋》",
+            "url": "https://zh.wikisource.org/zh/思舊賦",
+            "text": "经其旧庐。邻人有吹笛者，发声寥亮。追思曩昔游宴之好，感音而叹。",
+            "scope": "经过已亡友人旧居，笛声使往日交游重现；不是凡闻笛都算思旧。以“山阳”“闻笛”等语承载时仍需实际的悼友关系。",
+            "evidence_kind": "primary_text_transcription",
+            "verified_on": "2026-11-27"
+          },
+          "zhaohun": {
+            "title": "《楚辞·招魂》",
+            "url": "https://zh.wikisource.org/wiki/楚辭/招䰟",
+            "text": "魂兮归来，反故居些！",
+            "scope": "召魂归故居的呼唤；不把原作解释为某位战死丈夫的史实。",
+            "evidence_kind": "primary_text_transcription",
+            "verified_on": "2026-11-27"
+          }
+        },
+        "poems": [
+          {
+            "id": "c1a56bf5c8fc8",
+            "poem": {
+              "title": "拆先父旧钟",
+              "lines": [
+                "灯前拆壳见机明",
+                "父手曾调旧律清",
+                "夜半俄闻残件响",
+                "魂兮欲应旧钟声"
+              ]
+            }
+          }
+        ]
+      },
+      "invalid_output": "{\"reviews\": [{\"id\": \"c1a56bf5c8fc8\", \"experience\": \"在灯下拆开父亲留下的旧钟，看见机芯清亮，想起父亲曾亲手调校；夜半忽闻残件作响，仿佛父亲的魂灵要应和这钟声，悼念与期待交织。\", \"evidence_ids\": [\"p1\", \"p2\", \"p3\", \"p4\"], \"requirements\": [{\"id\": \"r1\", \"status\": \"satisfied\", \"evidence_id\": \"p1\", \"reason\": \"四句七言，押清、声韵，符合七绝体式。\", \"evidence\": \"灯前拆壳见机明\"}, {\"id\": \"r2\", \"status\": \"satisfied\", \"evidence_id\": \"p2\", \"reason\": \"题与正文有拆壳、父手曾调、残件响、旧钟声，涵盖拆旧钟、亡父与零件声。\", \"evidence\": \"父手曾调旧律清\"}, {\"id\": \"r3\", \"status\": \"satisfied\", \"evidence_id\": \"p4\", \"reason\": \"“魂兮”化用《楚辞·招魂》“魂兮归来”，与呼唤亡父魂灵回应钟声构成可辨语典关系。\", \"evidence\": \"魂兮欲应旧钟声\"}], \"allusion\": {\"source_id\": \"zhaohun\", \"anchor_ids\": [\"p4\"], \"supported\": true, \"relation\": \"以“魂兮”呼唤亡父魂灵归来，回应旧钟声，对应招魂的招唤语。\", \"anchors\": [\"魂兮欲应旧钟声\"]}, \"scores\": {\"expression\": 2, \"progression\": 2, \"diction\": 2, \"allusion\": 2}, \"problem\": \"用典停留在“魂兮”二字，与招魂原典的故居、归来等意涵联系较弱，且与“欲应旧钟声”的搭配略生硬。\", \"suggestion\": \"可加强魂归与旧钟、故居之间的语意联系，使用典真正承载情感推进。\", \"decision\": \"revise\", \"parallelism\": \"not_applicable\", \"evidence\": [\"灯前拆壳见机明\", \"父手曾调旧律清\", \"夜半俄闻残件响\", \"魂兮欲应旧钟声\"]}]}",
+      "validation_error": "missing allusion relationship"
+    },
+    "settings": {
+      "thinking": "disabled",
+      "max_tokens": 14000
+    },
+    "model": "deepseek-reasoner"
+  },
+  "response": {
+    "content": "{\"reviews\": [{\"id\": \"c1a56bf5c8fc8\", \"experience\": \"灯下拆开父亲留下的旧钟，见机芯清亮，想到旧日经父亲调校；夜半残件忽响，遂生出招父魂来应钟声的悬想。悼念由观物、忆人推进到唤魂。\", \"evidence_ids\": [\"p1\", \"p2\", \"p3\", \"p4\"], \"requirements\": [{\"id\": \"r1\", \"status\": \"satisfied\", \"evidence_id\": \"p1\", \"reason\": \"四句七言，二、四句押清、声韵，符合七绝体式。\", \"evidence\": \"灯前拆壳见机明\"}, {\"id\": \"r2\", \"status\": \"satisfied\", \"evidence_id\": \"p1\", \"reason\": \"拆壳、父手曾调、残件响、旧钟声共同写出修表匠拆亡父旧钟并闻零件声的题旨；末句“魂兮”亦表明父亲已故。\", \"evidence\": \"灯前拆壳见机明\"}, {\"id\": \"r3\", \"status\": \"satisfied\", \"evidence_id\": \"p4\", \"reason\": \"“魂兮”与《楚辞·招魂》“魂兮归来”有可辨的语典联系，构成一处用典。\", \"evidence\": \"魂兮欲应旧钟声\"}], \"allusion\": {\"source_id\": \"zhaohun\", \"anchor_ids\": [\"p4\"], \"supported\": true, \"relation\": \"借《招魂》“魂兮归来”的招唤语，把残件声设想为父亲魂灵将应钟声而来；典源为招魂归故居，此处化用为唤亡父之魂。\", \"compression\": \"以“魂兮”二字承载招魂归来的呼唤，省去“归来”与“故居”的展开，让唤魂之意落在钟声上。\", \"redundancy\": \"前两句已叙拆钟与父亲调校，末句用典未把招魂背景原样重说，无显著重复。\", \"anchors\": [\"魂兮欲应旧钟声\"]}, \"scores\": {\"expression\": 2, \"progression\": 2, \"diction\": 2, \"allusion\": 2}, \"problem\": \"“欲应”把魂灵写成将要回应钟声，与“魂兮”招唤的语气衔接略松，读者需自行补出呼唤与回应之间的因果。\", \"suggestion\": \"可保留现结构，微调末句使招唤语气与残件声的触发更紧，或维持含蓄，不必添加故事。\", \"decision\": \"revise\", \"parallelism\": \"not_applicable\", \"evidence\": [\"灯前拆壳见机明\", \"父手曾调旧律清\", \"夜半俄闻残件响\", \"魂兮欲应旧钟声\"]}]}",
+    "usage": {
+      "prompt_tokens": 2565,
+      "completion_tokens": 511,
+      "total_tokens": 3076,
+      "prompt_tokens_details": {
+        "cached_tokens": 1152
+      },
+      "prompt_cache_hit_tokens": 1152,
+      "prompt_cache_miss_tokens": 1413
+    },
+    "request_settings": {
+      "max_tokens": 14000,
+      "response_format": "json_object",
+      "thinking": "disabled",
+      "temperature": "service_default"
+    },
+    "provider": {
+      "id": "bda09f86-c65c-46d4-a9cc-d38a2fae5d47",
+      "model": "deepseek-flash",
+      "created": 1795835051,
+      "started_utc": "2026-11-28T03:04:10.710408+00:00",
+      "base_url": "https://api.deepseek.com"
+    }
+  }
+}

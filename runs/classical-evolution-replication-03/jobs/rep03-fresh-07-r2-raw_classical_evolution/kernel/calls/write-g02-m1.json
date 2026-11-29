@@ -1,0 +1,265 @@
+{
+  "request_sha256": "5d0e4c8c937e8554867a7ac31a1d57184294010a2939f2026bd4e0372eaacb75",
+  "request": {
+    "system": "\n用户明确要求用典专项时，须把它作为本轮创作目标贯穿构思、写作、改稿和选稿；不能在构思里写过典源、正文却退回一般描写，就算完成。先探索典源中的关系如何参与眼前体验，再决定落笔。题目硬约束优先，不贴合时明确记录练习未完成，不以生硬贴典交差。\n用典可用少量文字承载已有的背景、关系与情感。先判断典故已经承担什么，再删去重复交代，\n把篇幅留给眼前独有、典源不能替代的处境。不先铺满意思再安放典故，也不逐句翻译典源故事。\n不为减少字数牺牲必要联系；绝句字数固定，减少的是冗余，不是越短越好。\n语言陌生不等于病句：允许能由动作、感官或语境直接领会的压缩；避免仅为押韵拼合词组。\n允许直抒、议论及有作用的复沓，不把解释性字句一概删去。典故不贴切时宁可不用。\n\n创作或改写一首古典诗词，遵守给定原题、体裁与指定基本谱。\nP为平、Z为仄；仄起不是押仄韵。优先用自然句法组织意义，不能逐字换到谱过为止。\nunknown是资料或义项待核，不是错字；不得自行挑选合谱读音充当已核实。\n构思可在写作中调整，但不能只靠构思说明声称有表达；最终由正文接受盲读。\n不要用空形、失步行、骨先知之类缺少句法或语意联系的词组充数。\n允许直抒和议论、必要复沓、留白；不把每句都改成动作，不强制结尾点题。\n给出的mutation指明本次操作；crossover只融合构思关系并重写完整作品，不拼接父诗句子。\n返回JSON {\"plan\":{与给定构思相同字段},\"poem\":{\"title\":\"\",\"lines\":[\"逐句正文\"]},\n\"change\":{\"problem_addressed\":\"本次处理的问题或初稿\",\"preserved\":\"保留什么\",\n\"changed\":\"如何改变或初始写法\",\"tradeoff\":\"代价与待核项\"}}。",
+    "user": {
+      "original_prompt": "写七绝一首：医者被郑重请进富宅，主人只问延寿的符咒，门外病人仍在等。至少一处用典。",
+      "requirements": [
+        "写七绝一首（四句七言绝句）",
+        "内容须涉及医者被郑重请进富宅",
+        "内容须涉及主人只问延寿的符咒",
+        "内容须涉及门外病人仍在等待",
+        "至少一处用典"
+      ],
+      "task": {
+        "topic": "医者入富宅被问延寿符咒而门外病人仍候",
+        "genre": "qijue",
+        "max_lines": 4,
+        "required_words": [],
+        "forbidden_words": [],
+        "extra_requirements": "样题原文（以下摘要或构思不得取消原文硬要求）：\n写七绝一首：医者被郑重请进富宅，主人只问延寿的符咒，门外病人仍在等。至少一处用典。\n明示要求摘要：[\"写七绝一首（四句七言绝句）\", \"内容须涉及医者被郑重请进富宅\", \"内容须涉及主人只问延寿的符咒\", \"内容须涉及门外病人仍在等待\", \"至少一处用典\"]\n举例或可选手法，并非必用素材：[]\n创作偏好：仅提取原题硬要求，不将所选基本谱写成题目额外要求。\n让联想在全篇中展开，不逐条把题干翻译成诗句，不用结尾解释题意。只输出作品。",
+        "qijue_pattern": "ping_rhyme",
+        "ci_profile": null,
+        "wujue_pattern": null,
+        "lushi_pattern": null
+      },
+      "metrical_target": {
+        "id": "ping_rhyme",
+        "tones": [
+          "PPZZZPP",
+          "ZZPPZZP",
+          "ZZPPPZZ",
+          "PPZZZPP"
+        ],
+        "rhyme_lines_1based": [
+          1,
+          2,
+          4
+        ],
+        "source": "https://www.gongfa.com/wanglishilv.htm",
+        "scope": "exact_basic_target",
+        "limitations": [
+          "只要求本次生成遵循基本谱，不代表其他合法变格均出律",
+          "首句同韵；不在此目标内开放邻韵或拗救",
+          "P为平、Z为仄，须按所选旧韵辨音"
+        ]
+      },
+      "sources": {
+        "jiasheng": {
+          "title": "《史记》卷八十四贾生传",
+          "url": "https://zh.wikisource.org/wiki/史記/卷084",
+          "text": "文帝思贾生，征之。至，入见，问鬼神之本。至夜半，文帝前席。",
+          "scope": "宣室问鬼神、夜半前席有史传依据；“受到重视却非所期之事”是可迁移的关系解释，不是史传已直接作出的政治评价。不得抄“不问苍生问鬼神”。",
+          "evidence_kind": "previous_local_primary_transcription",
+          "local_evidence": "experiments/classical_expression/ALLUSION_SOURCES.md",
+          "verified_on": "2026-11-27"
+        }
+      },
+      "expression_plan": {
+        "experience": "医者携药囊被朱门礼请入内，主人取素纸延龄符，只问符验；医者想到帝席移前问鬼的旧事，末句转到门外病客仍踟蹰等候。",
+        "movement": "首句朱门礼请与药囊同入，次句素纸延龄但问符，第三句以帝席移前询鬼事压缩旧典，末句以门前病客尚踟蹰把对照落到等候动作。",
+        "perspective": "医者近身视角，由厅内素纸延龄符转向门前病客。",
+        "source_id": "jiasheng",
+        "allusion_load": "借文帝听贾谊问鬼神而前席的史传关系，只取“郑重移席而所问偏于鬼神”这一层，映照富宅延医却只问延龄符咒，不展开贾谊生平。",
+        "omit": "不写富宅主人姓名家世，不复述贾谊贬谪等情节，不解释苍生大词。",
+        "present_detail": "朱门礼请、药囊、素纸延龄符、帝席移前、门前病客踟蹰。",
+        "risk": "“帝席移前”为压缩表达，须由“前席”典与“询鬼事”连读成立；不熟典者仍可由“问鬼事”与眼前问符形成偏斜对照。"
+      },
+      "operator": "diction_revision",
+      "problem_to_address": "“帝席”用于富宅稍显跳脱，末句“尚踟蹰”虽有画面，但与主人问符的直接冲突还可更紧。",
+      "parent": {
+        "poem": {
+          "title": "朱门问符",
+          "lines": [
+            "朱门礼请药囊俱",
+            "素纸延龄但问符",
+            "帝席移前询鬼事",
+            "门前病客尚踟蹰"
+          ]
+        },
+        "review": {
+          "id": "g01-m1",
+          "experience": "富人隆重延请医者，却只关心延寿符咒；医者被引到尊席，所问却是鬼神之事，而门外真正的病患仍迟疑等候。诗中形成“礼数隆重而所求错位”的体验，末句把被搁置的求医者留在画面里，反差可感。",
+          "evidence_ids": [
+            "p1",
+            "p2",
+            "p3",
+            "p4"
+          ],
+          "central_relation": {
+            "status": "clear",
+            "reading": "医者被朱门富宅郑重请入，主人不问治病只问延寿符咒，并移到近前席位询问鬼神；同时门外仍有病客徘徊等待。",
+            "evidence_ids": [
+              "p1",
+              "p2",
+              "p3",
+              "p4"
+            ],
+            "reason": "“礼请药囊俱”点明医者携药被请，“但问符”“询鬼事”点明主人所问非医，“门前病客尚踟蹰”点明门外病人未得诊治。",
+            "evidence": [
+              "朱门礼请药囊俱",
+              "素纸延龄但问符",
+              "帝席移前询鬼事",
+              "门前病客尚踟蹰"
+            ]
+          },
+          "requirements": [
+            {
+              "id": "r1",
+              "status": "satisfied",
+              "evidence_id": null,
+              "reason": "四句七言，符合七绝句数与句式。",
+              "evidence": ""
+            },
+            {
+              "id": "r2",
+              "status": "satisfied",
+              "evidence_id": "p1",
+              "reason": "“朱门礼请药囊俱”写出富宅郑重请医者携药入门。",
+              "evidence": "朱门礼请药囊俱"
+            },
+            {
+              "id": "r3",
+              "status": "satisfied",
+              "evidence_id": "p2",
+              "reason": "“素纸延龄但问符”直接写主人只问延寿符咒。",
+              "evidence": "素纸延龄但问符"
+            },
+            {
+              "id": "r4",
+              "status": "satisfied",
+              "evidence_id": "p4",
+              "reason": "“门前病客尚踟蹰”写门外病人仍在等待。",
+              "evidence": "门前病客尚踟蹰"
+            },
+            {
+              "id": "r5",
+              "status": "satisfied",
+              "evidence_id": "p3",
+              "reason": "“帝席移前询鬼事”化用文帝前席问鬼神事，有可辨典源关系。",
+              "evidence": "帝席移前询鬼事"
+            }
+          ],
+          "allusion": {
+            "source_id": "jiasheng",
+            "anchor_ids": [
+              "p3"
+            ],
+            "supported": true,
+            "integration": "natural",
+            "source_quote": "至夜半，文帝前席。",
+            "relation": "典源中文帝郑重前席而问的却是鬼神之本，诗中借“帝席移前询鬼事”把富宅主人移到近前、郑重询问的却是符咒鬼神，而非医者本当处理的病患，形成“礼遇错位”的当下关系。",
+            "compression": "省去贾生身份、文帝夜半召见及问答展开，只借“前席询鬼事”的关系落到富宅问符的场面。",
+            "redundancy": "前句已说“但问符”，后句再以“询鬼事”深化错位，不是原样重复背景；但“符”与“鬼事”语义相近，略增复说感。",
+            "anchors": [
+              "帝席移前询鬼事"
+            ]
+          },
+          "scores": {
+            "expression": 3,
+            "progression": 3,
+            "diction": 2,
+            "allusion": 3
+          },
+          "problem": "“帝席”用于富宅稍显跳脱，末句“尚踟蹰”虽有画面，但与主人问符的直接冲突还可更紧。",
+          "suggestion": "保留“礼请—问符—前席询鬼—门外病客”的错位结构；可微调第三句使帝席典故与富宅场景衔接更自然。",
+          "decision": "revise",
+          "parallelism": "not_applicable",
+          "evidence": [
+            "朱门礼请药囊俱",
+            "素纸延龄但问符",
+            "帝席移前询鬼事",
+            "门前病客尚踟蹰"
+          ]
+        },
+        "checks": {
+          "hard_issues": [],
+          "meter_status": "unknown"
+        },
+        "metrical_feedback": {
+          "status": "unknown",
+          "rule_source": "https://www.gongfa.com/wanglishilv.htm",
+          "line_targets": [
+            {
+              "line": 1,
+              "current_text": "朱门礼请药囊俱",
+              "required_tones": "PPZZZPP",
+              "required_tones_chinese": "平／平／仄／仄／仄／平／平"
+            },
+            {
+              "line": 2,
+              "current_text": "素纸延龄但问符",
+              "required_tones": "ZZPPZZP",
+              "required_tones_chinese": "仄／仄／平／平／仄／仄／平"
+            },
+            {
+              "line": 3,
+              "current_text": "帝席移前询鬼事",
+              "required_tones": "ZZPPPZZ",
+              "required_tones_chinese": "仄／仄／平／平／平／仄／仄"
+            },
+            {
+              "line": 4,
+              "current_text": "门前病客尚踟蹰",
+              "required_tones": "PPZZZPP",
+              "required_tones_chinese": "平／平／仄／仄／仄／平／平"
+            }
+          ],
+          "rhyme_lines_1based": [
+            1,
+            2,
+            4
+          ],
+          "instruction": "P为平、Z为仄。failed是所选谱与当前资料下明确不符，修改时保护其他已通过位置并兼顾诗意。unknown仅表示缺字或读音、归部未决，不等于错字，不要为消除unknown而机械换字；不得自行选择合谱读音冒充语境核验。每稿仍须重新检查；不构成完整合律认证。",
+          "findings_to_review": [
+            {
+              "kind": "incomplete_glyph_candidates",
+              "status": "unknown",
+              "line": 1,
+              "character": 1,
+              "text": "朱",
+              "expected_tone": "P",
+              "sources": [
+                "https://zh.wikisource.org/wiki/平水韻"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "settings": {
+      "thinking": "enabled",
+      "max_tokens": 16384
+    },
+    "model": "deepseek-reasoner"
+  },
+  "response": {
+    "content": "{\"plan\":{\"allusion_load\":\"借文帝听贾谊问鬼神而前席的史传关系，取“郑重移席而所问偏于鬼神”一层，映照富宅延医却只问延龄符咒；不展开贾谊生平。\",\"experience\":\"医者携药囊被朱门礼请入内，主人取素纸延龄符，只问符验；医者见客席向前移而所询仍是鬼事，末句转到阶前病客倚门呼唤等候。\",\"movement\":\"首句朱门礼请与药囊同入，次句素纸延龄但问符，第三句以“客席移前询鬼事”把旧典化入眼前礼席，末句以阶前病客倚门呼把对照落到等候动作。\",\"omit\":\"不写富宅主人姓名家世，不复述贾谊贬谪等情节，不解释苍生大词。\",\"perspective\":\"医者近身视角，由厅内素纸延龄符、移前客席转向阶前病客。\",\"present_detail\":\"朱门礼请、药囊、素纸延龄符、客席移前、阶前病客倚门呼。\",\"risk\":\"“客席移前询鬼事”为压缩表达，须由“前席”典与“询鬼事”连读成立；也以眼前移席问符形成偏斜对照。\",\"source_id\":\"jiasheng\"},\"poem\":{\"title\":\"朱门问符\",\"lines\":[\"朱门礼请药囊俱\",\"素纸延龄但问符\",\"客席移前询鬼事\",\"阶前病客倚门呼\"]},\"change\":{\"problem_addressed\":\"初稿“帝席移前询鬼事”把典中帝席直接搬入富宅，场景衔接稍跳；“门前病客尚踟蹰”与主人问符的冲突偏静。\",\"preserved\":\"保留七绝四句、首句同韵的平韵基本谱，以及“礼请—问符—移席询鬼—门外病客”的错位结构。\",\"changed\":\"第三句改为“客席移前询鬼事”，让前席典故落在眼前被礼请的客席上；末句改为“阶前病客倚门呼”，以候门呼唤的动作收紧与厅内问符的对照。\",\"tradeoff\":\"“客席移前”比“帝席”更贴富宅现场，但典故标识更隐含，需靠“移前”与“询鬼事”连读辨认；末句“倚门呼”强化冲突，可能略增喧阗感。待核“俱、符、呼”在所用旧韵中的同韵关系。\"}}",
+    "usage": {
+      "prompt_tokens": 3425,
+      "completion_tokens": 4599,
+      "total_tokens": 8024,
+      "prompt_tokens_details": {
+        "cached_tokens": 768
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 4006
+      },
+      "prompt_cache_hit_tokens": 768,
+      "prompt_cache_miss_tokens": 2657
+    },
+    "request_settings": {
+      "max_tokens": 16384,
+      "response_format": "json_object",
+      "thinking": "enabled",
+      "temperature": "service_default"
+    },
+    "provider": {
+      "id": "2c7bd037-1f34-431e-9fc7-95e81c2ba676",
+      "model": "deepseek-flash",
+      "created": 1795854548,
+      "started_utc": "2026-11-28T08:29:07.587738+00:00",
+      "base_url": "https://api.deepseek.com"
+    }
+  }
+}

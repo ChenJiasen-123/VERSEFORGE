@@ -1,0 +1,49 @@
+{
+  "request_sha256": "6e1783b7b01c203d06cc6ae537cd2a3ec73cea009662749acfc58e8b3b6b836a",
+  "request": {
+    "system": "只读给定的一首古诗，检查语句是否能自行成立；你没有题目、创作构思或作者解释，不替作者推测想完成什么任务。\n逐句填写reading，辨认词语的实际搭配、动作与对象。允许省略、换主语、比喻、典语和非线性，不以日常白话顺畅为唯一标准，也不要求每句复述身份。\n若能从诗中读出合理关系，应如实保留。若一个词或词组必须靠额外编造事实、改变字义才能接通，要指出具体缺口，不能列出多种猜想后就判已通。\n只评句法语义，不查是否合题、是否准确用典，不评创意高低，不强迫加故事或解释留白。\n返回JSON {\"status\":\"clear|uncertain|broken\",\"reading\":[{\"passage_id\":\"p1\",\"meaning\":\"此句可读出的实际关系，或具体缺口\"}],\"issues\":[{\"passage_id\":\"p1\",\"importance\":\"central|local\",\"problem\":\"具体词语关系问题\"}],\"reason\":\"整体判断依据\"}。\nreading逐句覆盖所有给定编号，issues无问题可为空；central只指影响主要语意的缺口。不要把示意枚举原样返回。",
+    "user": {
+      "title": "旧宫城菜畦",
+      "passages": {
+        "p1": "宫城废苑作春畦，",
+        "p2": "断瓦磨泥认旧题。",
+        "p3": "细拭苔痕文渐出，",
+        "p4": "移来垫桶种行齐。"
+      }
+    },
+    "settings": {
+      "thinking": "enabled",
+      "max_tokens": 8192
+    },
+    "model": "deepseek-reasoner"
+  },
+  "response": {
+    "content": "{\"status\":\"uncertain\",\"reading\":[{\"passage_id\":\"p1\",\"meaning\":\"宫城中的废苑被用作春天的菜畦；宫城废苑作整体场景，作春畦表用途。\"},{\"passage_id\":\"p2\",\"meaning\":\"断瓦上的泥被磨去，借以辨认旧有的题识；磨、认的动作者省略。\"},{\"passage_id\":\"p3\",\"meaning\":\"细细擦拭苔痕，文字逐渐显露出来；动作者承前省略。\"},{\"passage_id\":\"p4\",\"meaning\":\"可读作把断瓦移来垫桶，种下的行列齐整；但“移来”的宾语只能承上补作断瓦，“垫桶”与“种行齐”之间也缺少明确连接。\"}],\"issues\":[{\"passage_id\":\"p4\",\"importance\":\"local\",\"problem\":\"“移来”缺宾语，“垫桶”与“种行齐”关系不明，需靠承前补出断瓦并补足连接才能成句。\"}],\"reason\":\"前三句句法语义基本可通，末句虽可勉强按承前宾语理解，但“垫桶”与“种行齐”的关系存在具体缺口，故整体判为存疑。\"}",
+    "usage": {
+      "prompt_tokens": 370,
+      "completion_tokens": 5392,
+      "total_tokens": 5762,
+      "prompt_tokens_details": {
+        "cached_tokens": 128
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 5128
+      },
+      "prompt_cache_hit_tokens": 128,
+      "prompt_cache_miss_tokens": 242
+    },
+    "request_settings": {
+      "max_tokens": 8192,
+      "response_format": "json_object",
+      "thinking": "enabled",
+      "temperature": "service_default"
+    },
+    "provider": {
+      "id": "5f246186-804f-42ad-9b60-8e791c1c801d",
+      "model": "deepseek-flash",
+      "created": 1795852463,
+      "started_utc": "2026-11-28T07:54:21.946226+00:00",
+      "base_url": "https://api.deepseek.com"
+    }
+  }
+}

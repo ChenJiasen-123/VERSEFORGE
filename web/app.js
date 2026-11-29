@@ -24,7 +24,7 @@ function list(id, rows) {
 }
 function render(job) {
  const result=job.result;
- if (!result || result.status==='unsupported') {state.poem=null;$('poem').hidden=true;$('expansion-card').hidden=true;$('empty').hidden=false;$('understanding').hidden=true;$('style-review').hidden=true;$('meter-review').hidden=true;$('copy').disabled=$('download').disabled=$('again').disabled=true;error(result?.message || job.error || '没有得到作品。');return;}
+ if (!result || !result.poem || result.status==='unsupported') {state.poem=null;$('poem').hidden=true;$('expansion-card').hidden=true;$('empty').hidden=false;$('understanding').hidden=true;$('style-review').hidden=true;$('meter-review').hidden=true;$('requirement-review').hidden=true;$('copy').disabled=$('download').disabled=$('again').disabled=true;error(result?.message || job.error || '没有得到作品。');return;}
  state.poem=result.poem; state.job=job.id;
  $('empty').hidden=true; $('poem').hidden=false;
  const expOut=result.expansion_output;

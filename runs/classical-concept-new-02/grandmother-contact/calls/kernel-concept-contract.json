@@ -1,0 +1,40 @@
+{
+  "request_sha256": "8533000fadd5243b25e8d9f55dbd800b9c4d8b508c9ff28fac4260bc1fc12bdf",
+  "request": {
+    "system": "\n解释原题时区分限制范围和逐项覆盖：“只能写其形、声、用、痕”规定允许的描写范围，不等于四项必须全部出现；原题明说逐项须有时才逐项核对。\n原题给定的人物关系也是阅读语境，不要求诗中复述身份标签；结合实际动作、称谓、语意与给定典源判断有无支持，不把“没有逐字说出身份”等同于违题。正文若与题定关系矛盾或没有支持，则如实指出。\n对面落笔、移情可以不用典源，不能因为没有典源就否定这些表达路径。用典仍只认给定已核材料及正文实际建立的对应，不自行补造出处。\n只返回合法JSON对象。从原题提取1—4个最不能被通用场景替代的内容关系，非体裁或字数。\n区分“题中出现了这个词”和“这个处境参与了表达”。不要额外创造必写地名、象征、剧情或主题。\nreplacement_applicable仅在替换人物关系、处境或地点会损失原题关键内容时为true；不是每题都要地方独占，不做百科猜城市。\nquote必须是原题连续原文。返回 {\"dimensions\":[{\"id\":\"d1\",\"quote\":\"原文\",\"role\":\"此项在表达中应起何作用而非规定表达答案\",\"replacement_applicable\":true}]}。",
+    "user": {
+      "original_prompt": "写七绝一首：孩子把祖母的姓名存进手机通讯录，祖母不识字，却先认出了自己的头像。不要把祖母写成等待技术拯救的人。"
+    },
+    "settings": {
+      "thinking": "disabled",
+      "max_tokens": 6000
+    },
+    "model": "deepseek-reasoner"
+  },
+  "response": {
+    "content": "{\"dimensions\":[{\"id\":\"d1\",\"quote\":\"孩子把祖母的姓名存进手机通讯录\",\"role\":\"建立代际数字操作关系：孩子保存姓名这一动作形成反差与被认出的前提，而非单纯出现手机\",\"replacement_applicable\":true},{\"id\":\"d2\",\"quote\":\"祖母不识字，却先认出了自己的头像\",\"role\":\"构成核心对照：识字能力的缺失不阻碍以头像为入口的识别，推动“认出”发生在文字之前\",\"replacement_applicable\":true},{\"id\":\"d3\",\"quote\":\"不要把祖母写成等待技术拯救的人\",\"role\":\"限定人物处境：祖母应是主动认出者、有自身感知能力的人，而非被动受助、被技术启蒙的对象\",\"replacement_applicable\":true}]}",
+    "usage": {
+      "prompt_tokens": 353,
+      "completion_tokens": 161,
+      "total_tokens": 514,
+      "prompt_tokens_details": {
+        "cached_tokens": 128
+      },
+      "prompt_cache_hit_tokens": 128,
+      "prompt_cache_miss_tokens": 225
+    },
+    "request_settings": {
+      "max_tokens": 6000,
+      "response_format": "json_object",
+      "thinking": "disabled",
+      "temperature": "service_default"
+    },
+    "provider": {
+      "id": "62451edd-b8f2-4d80-af1c-63f65e7921ac",
+      "model": "deepseek-flash",
+      "created": 1795859439,
+      "started_utc": "2026-11-28T09:50:38.003121+00:00",
+      "base_url": "https://api.deepseek.com"
+    }
+  }
+}

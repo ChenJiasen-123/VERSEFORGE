@@ -1,0 +1,131 @@
+{
+  "request_sha256": "4c8b575307400a675ecad1c53ad358060426464600b1aed121c09b1381c8ad4e",
+  "request": {
+    "system": "\n用典专项须单独核对创作目标：指出正文的实际锚点及典源关系；普通的梦、风雨、铁锈不足以单独证明用典。改稿后典故关系消失，应明确记录目标未实现。构思说明不能作为正文已表达的证据。\n先只从正文判断：这些意象、动作、声音与转折共同形成了什么体验、情感、思考或感知变化？\n指出至少一处具体字句怎样推进它；若只有漂亮描写并列而无相互作用，明确指出断裂处。\n不强求明说主题、结尾点题、线性故事或尖锐情绪；不可替作者编造诗中没有的动机来证明表达成立。\n诗可直接陈述、判断、抒情或议论，不要求每个判断另有动作证明；尘封不等于不能开启。指出矛盾须引用互不相容的正文事实，不能只凭未写出验证过程。\n审查用典是否实际减少了重复说明：典故承载的背景与关系是否又在别句原样重说？\n区分重复说明与有作用的推进、复沓。指出冗余必须引用具体字句，不按字数或典故数量评分。\n同时检查眼前处境是否仍可感知，不能把省去必要联系误称语言干净，也不能替作者补造故事。\n主题相似或道理相同不足以确认用典；缺少可辨的语意联系时，应保留为借典源启发的构思，不强贴用典标签。\n区分有可感支撑的省略与词组拼合：不要仅因非日常搭配就判错，也不要替生硬词组补造多种意思后判好。\n指出生硬时须说明正文中动作、句法或语义关系何处难以成立；不以改成白话顺畅作为唯一目标。\n\n这是独立盲读：只看原题、诗与可核典源，不看作者构思、代数、父子关系或生成理由。\n逐首判断全篇实际建立了什么体验，哪些字句推进它。含蓄不等于缺陷，不代补故事。\n例如衣服未做完仍可收起，不得凭此编造矛盾；石是否有感情可作为诗的判断，不要求另有动作证明。\n对比与判断可以直接写；若认为生硬，要指出句法、对象或语义关系哪里无法成立。\n题目每个requirement的id都须核对且仅核对一次，不把构思或资料变成新增硬要求。\n证据必须是正文单行内连续的短语，不能把两行用逗号拼接为引文。\nallusion.supported指正文存在可辨的典源关系，不是见到梦、风雨、锈迹就算。\n典故可用语典或事典，不限人名；无用典则source_id为null、anchors为空、supported为false。\n律诗另填parallelism：confirmed、unconfirmed或not_applicable，说明两联的实际对应，不假称程序认证。\n每项scores为0—4整数，分数只是本次模型判断，不是客观文学质量。4为很强，2为可读但普通，0为不成立。\n返回JSON {\"reviews\":[{\"id\":\"给定id\",\"experience\":\"从正文读到的体验\",\n\"evidence\":[\"原文短语\"],\"requirements\":[{\"id\":\"给定r1等\",\"status\":\"satisfied|violated|unknown\",\n\"evidence\":\"实际引文或空\",\"reason\":\"理由\"}],\n\"allusion\":{\"source_id\":null,\"anchors\":[],\"supported\":false,\"relation\":\"典源与眼前的关系或无\",\n\"compression\":\"实际省去什么或无\",\"redundancy\":\"重复说明或无\"},\n\"scores\":{\"expression\":2,\"progression\":2,\"diction\":2,\"allusion\":2},\n\"problem\":\"最重要问题或无\",\"suggestion\":\"下一步方向或保留理由\",\n\"decision\":\"keep|revise\",\"parallelism\":\"not_applicable\"}]}。\n全量返回，每个给定id恰好一项。不能用文学评分覆盖题意和格律失败。",
+    "user": {
+      "original_prompt": "写五绝一首：窗外孩子练笛，想起已故的、曾与自己一同学笛的朋友。至少一处用典。",
+      "genre": "wujue",
+      "requirements": {
+        "r1": "五绝一首，四句每句五字",
+        "r2": "孩子练笛触发对曾一同学笛亡友的思念",
+        "r3": "至少一处用典"
+      },
+      "allusion_required": true,
+      "sources": {
+        "sijiu": {
+          "title": "向秀《思旧赋》",
+          "url": "https://zh.wikisource.org/zh/思舊賦",
+          "text": "经其旧庐。邻人有吹笛者，发声寥亮。追思曩昔游宴之好，感音而叹。",
+          "scope": "经过已亡友人旧居，笛声使往日交游重现；不是凡闻笛都算思旧。以“山阳”“闻笛”等语承载时仍需实际的悼友关系。",
+          "evidence_kind": "primary_text_transcription",
+          "verified_on": "2026-11-27"
+        }
+      },
+      "poems": [
+        {
+          "id": "cf966c0e6f5e3",
+          "poem": {
+            "title": "闻笛忆亡友",
+            "lines": [
+              "窗前童学笛，",
+              "断续不成声。",
+              "共学人先逝，",
+              "山阳笛里情。"
+            ]
+          }
+        },
+        {
+          "id": "c19f014c233ec",
+          "poem": {
+            "title": "闻笛忆亡友",
+            "lines": [
+              "窗边童弄笛，",
+              "旧曲记当初。",
+              "忆友山阳笛，",
+              "无人共此嘘。"
+            ]
+          }
+        },
+        {
+          "id": "c206b6923ffe2",
+          "poem": {
+            "title": "闻邻童弄笛",
+            "lines": [
+              "邻童新弄笛，",
+              "我独不能吹。",
+              "旧友曾同习，",
+              "山阳笛里悲。"
+            ]
+          }
+        },
+        {
+          "id": "c6fa269edd498",
+          "poem": {
+            "title": "闻笛忆亡友",
+            "lines": [
+              "窗前童学笛",
+              "调涩宛如君",
+              "共学人先逝",
+              "山阳笛又闻"
+            ]
+          }
+        },
+        {
+          "id": "c6e8079523605",
+          "poem": {
+            "title": "闻笛忆亡友",
+            "lines": [
+              "窗边童弄笛，",
+              "旧曲记当初。",
+              "忽作山阳笛，",
+              "空庭月影疏。"
+            ]
+          }
+        },
+        {
+          "id": "c5703739b4ac6",
+          "poem": {
+            "title": "窗外闻笛",
+            "lines": [
+              "窗前童学笛",
+              "此曲忆同吹",
+              "共学人何在",
+              "山阳笛独知"
+            ]
+          }
+        }
+      ]
+    },
+    "settings": {
+      "thinking": "disabled",
+      "max_tokens": 14000
+    },
+    "model": "deepseek-reasoner"
+  },
+  "response": {
+    "content": "{\"reviews\":[{\"id\":\"cf966c0e6f5e3\",\"experience\":\"由窗外断续的童笛声起兴，声音不成调却勾连起当年与友人共学的记忆，继而是人已先逝的冷落事实，末句以山阳笛的典事收束，把个人的追忆并入向秀思旧的旧典之中，形成听声—忆人—悼亡的推进。\",\"evidence\":[\"窗前童学笛\",\"断续不成声\",\"共学人先逝\",\"山阳笛里情\"],\"requirements\":[{\"id\":\"r1\",\"status\":\"satisfied\",\"evidence\":\"窗前童学笛\",\"reason\":\"四句，每句五字，符合五绝。\"},{\"id\":\"r2\",\"status\":\"satisfied\",\"evidence\":\"共学人先逝\",\"reason\":\"童笛起兴，回想共学，点出人已先逝，触发对亡友的思念。\"},{\"id\":\"r3\",\"status\":\"satisfied\",\"evidence\":\"山阳笛里情\",\"reason\":\"用向秀《思旧赋》山阳邻笛思旧的典事，与悼亡友人之情相合。\"}],\"allusion\":{\"source_id\":\"sijiu\",\"anchors\":[\"山阳笛里情\"],\"supported\":true,\"relation\":\"正文以山阳笛直接指向向秀经旧庐闻邻笛而思亡友的典事，悼友关系与典源相合。\",\"compression\":\"以山阳笛一语带出闻笛思旧、物是人非的整套背景，省去重述向秀故事。\",\"redundancy\":\"前两句与第三句已把童笛、共学、人逝说清，末句山阳笛再点悼友，典故与前文有重复：共学人先逝已说明亡友，山阳笛里情又把同一层意思再概括一遍，但'情'字承担收束情绪的功能，不算完全冗余。\"},\"scores\":{\"expression\":3,\"progression\":3,\"diction\":2,\"allusion\":3},\"problem\":\"末句'笛里情'略泛，典故与情感之间少了具体的场景落点。\",\"suggestion\":\"保留整体结构，可把末句的情境再具体化一点，使山阳笛不只是标签。\",\"decision\":\"keep\",\"parallelism\":\"not_applicable\"},{\"id\":\"c19f014c233ec\",\"experience\":\"窗边童笛引出旧曲，旧曲又牵出当初，随即想到亡友与山阳笛的旧典，末句落在无人共此唏嘘的孤独上。体验是闻声—忆旧—悼友—独悲的链条。\",\"evidence\":[\"窗边童弄笛\",\"旧曲记当初\",\"忆友山阳笛\",\"无人共此嘘\"],\"requirements\":[{\"id\":\"r1\",\"status\":\"satisfied\",\"evidence\":\"窗边童弄笛\",\"reason\":\"四句，每句五字，符合五绝。\"},{\"id\":\"r2\",\"status\":\"satisfied\",\"evidence\":\"旧曲记当初\",\"reason\":\"童笛触发旧曲记忆，但'共学'的具体关系未直接写出，只以'忆友'点到，稍弱。\"},{\"id\":\"r3\",\"status\":\"satisfied\",\"evidence\":\"忆友山阳笛\",\"reason\":\"用山阳笛典，且直接标明忆友，与典源悼友关系相合。\"}],\"allusion\":{\"source_id\":\"sijiu\",\"anchors\":[\"忆友山阳笛\"],\"supported\":true,\"relation\":\"山阳笛与忆友相连，指向向秀思旧典事，悼友关系可辨。\",\"compression\":\"用山阳笛省去向秀闻笛思旧的背景叙述。\",\"redundancy\":\"'忆友'与'山阳笛'并置，典故本身已含忆亡友之意，'忆友'二字把典事意思又说了一遍，属于较明显的重复说明；且'共学'关系未获具体表达，反被'忆友'笼统带过。\"},\"scores\":{\"expression\":2,\"progression\":2,\"diction\":2,\"allusion\":2},\"problem\":\"'忆友山阳笛'把典故与悼友关系直接并说，既重复又使典故沦为标签；共学的具体关系也缺落点。\",\"suggestion\":\"把'忆友'改成能承载共学经验的具体动作或场景，让山阳笛自然承接而不是并列解释。\",\"decision\":\"revise\",\"parallelism\":\"not_applicable\"},{\"id\":\"c206b6923ffe2\",\"experience\":\"邻童新吹笛，而自己已不能吹，由此想起曾一同习笛的旧友，末句以山阳笛里悲收束。诗有一条自我—旧友—典故的对照线，'我独不能吹'稍显突兀但与'曾同习'形成今昔反差。\",\"evidence\":[\"邻童新弄笛\",\"我独不能吹\",\"旧友曾同习\",\"山阳笛里悲\"],\"requirements\":[{\"id\":\"r1\",\"status\":\"satisfied\",\"evidence\":\"邻童新弄笛\",\"reason\":\"四句，每句五字，符合五绝。\"},{\"id\":\"r2\",\"status\":\"satisfied\",\"evidence\":\"旧友曾同习\",\"reason\":\"孩子弄笛触发回想，点出旧友曾同习，关系与思念成立。\"},{\"id\":\"r3\",\"status\":\"satisfied\",\"evidence\":\"山阳笛里悲\",\"reason\":\"用山阳笛典，且题旨为悼亡友，关系相合。\"}],\"allusion\":{\"source_id\":\"sijiu\",\"anchors\":[\"山阳笛里悲\"],\"supported\":true,\"relation\":\"山阳笛指向向秀思旧典事，与旧友已亡的悼念相合。\",\"compression\":\"以山阳笛一语省去向秀故事的复述。\",\"redundancy\":\"前两句'我独不能吹'已暗示自己不再吹笛，'旧友曾同习'与'山阳笛里悲'再点悼友，末句仍以'悲'字笼统概括，典故与悲情之间有重复说明之嫌。\"},\"scores\":{\"expression\":2,\"progression\":2,\"diction\":2,\"allusion\":2},\"problem\":\"'我独不能吹'与前后关系稍隔，末句'笛里悲'又较笼统，典故与个人情境的接榫不够具体。\",\"suggestion\":\"可把'不能吹'的因由或旧日同习的具体细节补出，使山阳笛成为情境的自然收束。\",\"decision\":\"revise\",\"parallelism\":\"not_applicable\"},{\"id\":\"c6fa269edd498\",\"experience\":\"窗前童学笛的调涩被比作亡友，随即点出共学人先逝，末句山阳笛又闻收束。体验是由声音的直接相似触发亡友记忆，再落入典故的悼亡框架。\",\"evidence\":[\"窗前童学笛\",\"调涩宛如君\",\"共学人先逝\",\"山阳笛又闻\"],\"requirements\":[{\"id\":\"r1\",\"status\":\"satisfied\",\"evidence\":\"窗前童学笛\",\"reason\":\"四句，每句五字；原句间有空格但字数与结构可判为五绝。\"},{\"id\":\"r2\",\"status\":\"satisfied\",\"evidence\":\"调涩宛如君\",\"reason\":\"童笛调涩直接联想到亡友，触发关系明确。\"},{\"id\":\"r3\",\"status\":\"satisfied\",\"evidence\":\"山阳笛又闻\",\"reason\":\"用山阳笛典，悼友关系与典源相合。\"}],\"allusion\":{\"source_id\":\"sijiu\",\"anchors\":[\"山阳笛又闻\"],\"supported\":true,\"relation\":\"山阳笛又闻指向向秀思旧典事，与共学人先逝的悼念相合。\",\"compression\":\"以'山阳笛'承载闻笛思亡友的整套背景。\",\"redundancy\":\"'共学人先逝'已把悼亡说尽，末句'山阳笛又闻'再提闻笛悼友，典故与第三句意思重复；'又闻'虽有一层今昔对照，但仍偏于概括而非推进。\"},\"scores\":{\"expression\":2,\"progression\":2,\"diction\":2,\"allusion\":2},\"problem\":\"第三句与末句在悼友、闻笛两层上互相重复，末句推进不足。\",\"suggestion\":\"让末句承担第三句未说的东西，例如落在今昔之间具体的声音或空位，而不是再概括一遍山阳笛。\",\"decision\":\"revise\",\"parallelism\":\"not_applicable\"},{\"id\":\"c6e8079523605\",\"experience\":\"窗边童笛引发旧曲与当初的记忆，忽而转作山阳笛，末句收在空庭月影稀疏的画面上。体验是听笛—忆旧—典事—空景的推移，由声音转入静景。\",\"evidence\":[\"窗边童弄笛\",\"旧曲记当初\",\"忽作山阳笛\",\"空庭月影疏\"],\"requirements\":[{\"id\":\"r1\",\"status\":\"satisfied\",\"evidence\":\"窗边童弄笛\",\"reason\":\"四句，每句五字，符合五绝。\"},{\"id\":\"r2\",\"status\":\"violated\",\"evidence\":\"旧曲记当初\",\"reason\":\"全篇未出现亡友的明确信息，'当初'的旧曲与何人共学、何人已逝均未点出，只有'山阳笛'暗示悼友；典故不能替代正文对亡友的明确交代以满足触发思念亡友的要求。\"},{\"id\":\"r3\",\"status\":\"satisfied\",\"evidence\":\"忽作山阳笛\",\"reason\":\"用山阳笛典，典源关系可辨。\"}],\"allusion\":{\"source_id\":\"sijiu\",\"anchors\":[\"忽作山阳笛\"],\"supported\":true,\"relation\":\"山阳笛指向向秀思旧典事，但正文中没有明确亡友，典事与眼前关系仅靠题旨牵合。\",\"compression\":\"用山阳笛省去向秀故事的复述。\",\"redundancy\":\"'旧曲记当初'与'忽作山阳笛'都落在追忆旧声上，'山阳笛'又未与具体亡友相连，典故承担的背景在正文中悬空。\"},\"scores\":{\"expression\":2,\"progression\":2,\"diction\":2,\"allusion\":2},\"problem\":\"正文没有写出亡友，'山阳笛'成了唯一暗示，'共学'的线索缺失，触发关系不完整。\",\"suggestion\":\"补出与亡友共学的直接线索，使山阳笛有落点，同时避免'旧曲记当初'与典故重复。\",\"decision\":\"revise\",\"parallelism\":\"not_applicable\"},{\"id\":\"c5703739b4ac6\",\"experience\":\"窗前童学笛，此曲引出忆同吹，接着问共学人何在，末句山阳笛独知收住。体验由当下笛声跳到同吹旧事，再落到人何在的追问与只有笛典相知的孤独。\",\"evidence\":[\"窗前童学笛\",\"此曲忆同吹\",\"共学人何在\",\"山阳笛独知\"],\"requirements\":[{\"id\":\"r1\",\"status\":\"satisfied\",\"evidence\":\"窗前童学笛\",\"reason\":\"四句，每句五字；原句间有空格但可判为五绝。\"},{\"id\":\"r2\",\"status\":\"satisfied\",\"evidence\":\"此曲忆同吹\",\"reason\":\"童笛触发同吹记忆，'共学人何在'点出亡友缺失，关系成立。\"},{\"id\":\"r3\",\"status\":\"satisfied\",\"evidence\":\"山阳笛独知\",\"reason\":\"用山阳笛典，与悼友关系相合。\"}],\"allusion\":{\"source_id\":\"sijiu\",\"anchors\":[\"山阳笛独知\"],\"supported\":true,\"relation\":\"山阳笛独知指向向秀思旧典事，与共学人已不在的悼念相合。\",\"compression\":\"以山阳笛省去向秀故事的复述，'独知'还兼带无人共语的孤独。\",\"redundancy\":\"'共学人何在'已把亡友缺失说出，末句'山阳笛独知'把同一层落到典上，'独知'有新意，但与'何在'仍较接近。\"},\"scores\":{\"expression\":2,\"progression\":3,\"diction\":2,\"allusion\":2},\"problem\":\"第三句'共学人何在'与末句'山阳笛独知'在'人不在'这一层上靠得较近，末句主要靠'独'字撑开。\",\"suggestion\":\"可让'独知'之前的具体情境再具体一些，使'独'不只是对'何在'的重复。\",\"decision\":\"keep\",\"parallelism\":\"not_applicable\"}]}",
+    "usage": {
+      "prompt_tokens": 1435,
+      "completion_tokens": 2794,
+      "total_tokens": 4229,
+      "prompt_tokens_details": {
+        "cached_tokens": 640
+      },
+      "prompt_cache_hit_tokens": 640,
+      "prompt_cache_miss_tokens": 795
+    },
+    "request_settings": {
+      "max_tokens": 14000,
+      "response_format": "json_object",
+      "thinking": "disabled",
+      "temperature": "service_default"
+    },
+    "provider": {
+      "id": "e7a45099-9b48-4dbe-bba3-9dcf1e7d552a",
+      "model": "deepseek-flash",
+      "created": 1795796126,
+      "started_utc": "2026-11-27T16:15:25.751974+00:00",
+      "base_url": "https://api.deepseek.com"
+    }
+  }
+}

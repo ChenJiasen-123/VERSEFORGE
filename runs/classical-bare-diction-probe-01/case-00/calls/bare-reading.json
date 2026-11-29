@@ -1,0 +1,46 @@
+{
+  "request_sha256": "af9f0c8a98e5bb64baa2524159e54581a1faaee8a6d992f3f7db2e5af009fad0",
+  "request": {
+    "system": "只读给定的一首古诗，检查语句是否能自行成立；你没有题目、创作构思或作者解释，不替作者推测想完成什么任务。\n逐句填写reading，辨认词语的实际搭配、动作与对象。允许省略、换主语、比喻、典语和非线性，不以日常白话顺畅为唯一标准，也不要求每句复述身份。\n若能从诗中读出合理关系，应如实保留。若一个词或词组必须靠额外编造事实、改变字义才能接通，要指出具体缺口，不能列出多种猜想后就判已通。\n只评句法语义，不查是否合题、是否准确用典，不评创意高低，不强迫加故事或解释留白。\n返回JSON {\"status\":\"clear|uncertain|broken\",\"reading\":[{\"passage_id\":\"p1\",\"meaning\":\"此句可读出的实际关系，或具体缺口\"}],\"issues\":[{\"passage_id\":\"p1\",\"importance\":\"central|local\",\"problem\":\"具体词语关系问题\"}],\"reason\":\"整体判断依据\"}。\nreading逐句覆盖所有给定编号，issues无问题可为空；central只指影响主要语意的缺口。不要把示意枚举原样返回。",
+    "user": {
+      "title": "夜灯",
+      "passages": {
+        "p1": "关河信断久无通，",
+        "p2": "戍卒传言陇骨空。",
+        "p3": "夜漏重添灯一盏，",
+        "p4": "油残梦已到军中。"
+      }
+    },
+    "settings": {
+      "thinking": "disabled",
+      "max_tokens": 4000
+    },
+    "model": "deepseek-reasoner"
+  },
+  "response": {
+    "content": "{\"status\":\"uncertain\",\"reading\":[{\"passage_id\":\"p1\",\"meaning\":\"关塞河防的音信断绝已久，没有通联；'关河'为遥远边塞处的空间意象，'信断'与'无通'并列说明音讯阻隔。\"},{\"passage_id\":\"p2\",\"meaning\":\"戍边士卒间传说陇地（边地）的尸骨已空；'传言'引出传闻内容，'陇骨空'可读为陇地白骨露尽、人已无存。\"},{\"passage_id\":\"p3\",\"meaning\":\"夜间漏刻又添了一盏灯；'夜漏'点明时间，'重添灯一盏'是添灯的动作与数量，句意可自行成立。\"},{\"passage_id\":\"p4\",\"meaning\":\"灯油将残，梦已经到达军中；'油残'与'梦已到军中'并置，可读为油尽梦入军中的连续情境，但'油残梦已到'之间缺少明确连接词，主谓关系略显跳脱。\"}],\"issues\":[{\"passage_id\":\"p4\",\"importance\":\"local\",\"problem\":\"'油残梦已到军中'中'油残'与'梦已到'两个小句直接并置，缺少表示因果、时间或转折的词语，梦的主体也未明说；虽可理解为灯油将残而梦入军中，但句法衔接不够显豁。\"}],\"reason\":\"前三句词语搭配和句法关系可自行成立；末句'油残'与'梦已到军中'并置造成主语和连接关系不够明确，属于局部句法缺口，整体仍可读出边地音断、戍卒传闻、夜灯残油入梦的关联，故判 uncertain。\"}",
+    "usage": {
+      "prompt_tokens": 337,
+      "completion_tokens": 377,
+      "total_tokens": 714,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "prompt_cache_hit_tokens": 0,
+      "prompt_cache_miss_tokens": 337
+    },
+    "request_settings": {
+      "max_tokens": 4000,
+      "response_format": "json_object",
+      "thinking": "disabled",
+      "temperature": "service_default"
+    },
+    "provider": {
+      "id": "29ffe38d-1187-4ab7-9f5a-f7f687aa80c1",
+      "model": "deepseek-flash",
+      "created": 1795839938,
+      "started_utc": "2026-11-28T04:25:37.685928+00:00",
+      "base_url": "https://api.deepseek.com"
+    }
+  }
+}

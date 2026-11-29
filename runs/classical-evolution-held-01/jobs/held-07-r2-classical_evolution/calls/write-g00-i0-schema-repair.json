@@ -1,0 +1,104 @@
+{
+  "request_sha256": "9c04d06f4ce14b83bb9106d2322b8936f2e32dffb02892c2a5d89420b1163c5d",
+  "request": {
+    "system": "\n用户明确要求用典专项时，须把它作为本轮创作目标贯穿构思、写作、改稿和选稿；不能在构思里写过典源、正文却退回一般描写，就算完成。先探索典源中的关系如何参与眼前体验，再决定落笔。题目硬约束优先，不贴合时明确记录练习未完成，不以生硬贴典交差。\n用典可用少量文字承载已有的背景、关系与情感。先判断典故已经承担什么，再删去重复交代，\n把篇幅留给眼前独有、典源不能替代的处境。不先铺满意思再安放典故，也不逐句翻译典源故事。\n不为减少字数牺牲必要联系；绝句字数固定，减少的是冗余，不是越短越好。\n语言陌生不等于病句：允许能由动作、感官或语境直接领会的压缩；避免仅为押韵拼合词组。\n允许直抒、议论及有作用的复沓，不把解释性字句一概删去。典故不贴切时宁可不用。\n\n创作或改写一首古典诗词，遵守给定原题、体裁与指定基本谱。\nP为平、Z为仄；仄起不是押仄韵。优先用自然句法组织意义，不能逐字换到谱过为止。\nunknown是资料或义项待核，不是错字；不得自行挑选合谱读音充当已核实。\n构思可在写作中调整，但不能只靠构思说明声称有表达；最终由正文接受盲读。\n不要用空形、失步行、骨先知之类缺少句法或语意联系的词组充数。\n允许直抒和议论、必要复沓、留白；不把每句都改成动作，不强制结尾点题。\n给出的mutation指明本次操作；crossover只融合构思关系并重写完整作品，不拼接父诗句子。\n返回JSON {\"plan\":{与给定构思相同字段},\"poem\":{\"title\":\"\",\"lines\":[\"逐句正文\"]},\n\"change\":{\"problem_addressed\":\"本次处理的问题或初稿\",\"preserved\":\"保留什么\",\n\"changed\":\"如何改变或初始写法\",\"tradeoff\":\"代价与待核项\"}}。\n上次返回结构或原文引证无效。按原协议重新输出，核对每个id及单行原文引文。",
+    "user": {
+      "original_input": {
+        "original_prompt": "写七绝一首：来访者郑重求教，却只问祈福之事，不问近在眼前的水患。至少一处用典。",
+        "requirements": [
+          "七绝一首，四句每句七字",
+          "郑重求教与忽略眼前水患构成关系",
+          "至少一处用典"
+        ],
+        "task": {
+          "topic": "写七绝一首：来访者郑重求教，却只问祈福之事，不问近在眼前的水患。至少一处用典。",
+          "genre": "qijue",
+          "max_lines": 4,
+          "required_words": [],
+          "forbidden_words": [],
+          "extra_requirements": "",
+          "qijue_pattern": "ping_no_rhyme",
+          "ci_profile": null,
+          "wujue_pattern": null,
+          "lushi_pattern": null
+        },
+        "metrical_target": {
+          "id": "ping_no_rhyme",
+          "tones": [
+            "PPZZPPZ",
+            "ZZPPZZP",
+            "ZZPPPZZ",
+            "PPZZZPP"
+          ],
+          "rhyme_lines_1based": [
+            2,
+            4
+          ],
+          "source": "https://www.gongfa.com/wanglishilv.htm",
+          "scope": "exact_basic_target",
+          "limitations": [
+            "只要求本次生成遵循基本谱，不代表其他合法变格均出律",
+            "首句同韵；不在此目标内开放邻韵或拗救",
+            "P为平、Z为仄，须按所选旧韵辨音"
+          ]
+        },
+        "sources": {
+          "jiasheng": {
+            "title": "《史记》卷八十四贾生传",
+            "url": "https://zh.wikisource.org/wiki/史記/卷084",
+            "text": "文帝思贾生，征之。至，入见，问鬼神之本。至夜半，文帝前席。",
+            "scope": "宣室问鬼神、夜半前席有史传依据；“受到重视却非所期之事”是可迁移的关系解释，不是史传已直接作出的政治评价。不得抄“不问苍生问鬼神”。",
+            "evidence_kind": "previous_local_primary_transcription",
+            "local_evidence": "experiments/classical_expression/ALLUSION_SOURCES.md",
+            "verified_on": "2026-11-27"
+          }
+        },
+        "expression_plan": {
+          "experience": "来访者肃然作礼，问的却是为家人祈福避祸的吉凶，对门外堤脚渗水浑然不觉。",
+          "movement": "先记其求教之郑重，次写所问偏于鬼神，第三句以堤水渗入转出眼前真事，末句写他仍俯身等一个吉凶答复。",
+          "perspective": "旁观在场的记录者，近于槛边。",
+          "source_id": "jiasheng",
+          "allusion_load": "借文帝夜半前席问鬼神之事，承载“被郑重请教、所问却非所急”的关系，不必复述史传。",
+          "omit": "省去“贾生”“文帝”名姓交代与“受重视却不被用”的评论。",
+          "present_detail": "檐下拱手、门外堤脚渗水、水面反光晃动。",
+          "risk": "易滑向议论朝政；须让堤水在句中可见，保持眼前具体。"
+        },
+        "operator": "initial",
+        "problem_to_address": "初稿"
+      },
+      "invalid_output": "{\"plan\":{\"allusion_load\":\"化用文帝夜半前席问贾生鬼神事，只取“夜半”“前席”两个细节，承载“被郑重请教、所问却偏于鬼神”的关系，不点贾生、文帝名姓。\",\"experience\":\"来客夜半肃然求教，所问只是家人岁宁吉凶；门外堤脚新渗漏水，他仍空出前席等待神灵答复。\",\"movement\":\"先写来客夜半求问之郑重，次写所问落在蓍龟岁宁，第三句转出门外堤根渗漏，末句以空席待神收束其忽略眼前。\",\"omit\":\"省去史传名姓与“受重视却不被用”的评论，也不复述文帝问鬼神全过程。\",\"perspective\":\"槛边旁观记录者，近看拱手、席次与门外水光。\",\"present_detail\":\"夜半求问、蓍龟、槛外堤根渗漏、空出前席等待。\",\"risk\":\"“前席”易只被读作空席待客；须靠“夜半”“待神灵”把它拉回问鬼神事，同时让堤漏保持在眼前具体。\"},\"poem\":{\"title\":\"夜问\",\"lines\":[\"宾来夜半求何事，\",\"却向蓍龟问岁宁。\",\"槛外堤根新渗漏，\",\"虚前席更待神灵。\"]},\"change\":{\"problem_addressed\":\"初稿需把郑重求教、只问祈福、忽略水患三层关系落实为七绝，并至少用一典。\",\"preserved\":\"保留来访者夜半求问、蓍龟问岁宁、槛外堤根渗漏、空席待神灵的动作与场景。\",\"changed\":\"以“夜半”“前席”化用文帝问鬼神事，不点姓名；第二句用“蓍龟”代替泛称神祇，避免与末句“神灵”重字。\",\"tradeoff\":\"“虚前席”主体略可作空出席位理解，需由“待神灵”限定；用典较隐，未直说文帝贾生故事。\"}}",
+      "validation_error": "missing expression-plan fields"
+    },
+    "settings": {
+      "thinking": "disabled",
+      "max_tokens": 16384
+    },
+    "model": "deepseek-reasoner"
+  },
+  "response": {
+    "content": "{\"plan\":{\"allusion_load\":\"借文帝夜半前席问鬼神事，只取“夜半”“前席”两个动作，承载“被郑重请教、所问却偏于鬼神”的关系，不点贾生、文帝名姓。\",\"experience\":\"来客夜半肃然求教，所问只是家人岁宁吉凶；门外堤脚新渗漏水，他仍空出前席等待神灵答复。\",\"movement\":\"先写来客夜半求问之郑重，次写所问落在蓍龟岁宁，第三句转出门外堤根渗漏，末句以空席待神收束其忽略眼前。\",\"omit\":\"省去史传名姓与“受重视却不被用”的评论，也不复述文帝问鬼神全过程。\",\"perspective\":\"槛边旁观记录者，近看拱手、席次与门外水光。\",\"present_detail\":\"夜半求问、蓍龟、槛外堤根渗漏、空出前席等待。\",\"risk\":\"“前席”易只被读作空席待客；须靠“夜半”“待神灵”把它拉回问鬼神事，同时让堤漏保持在眼前具体。\",\"source_id\":\"jiasheng\"},\"poem\":{\"title\":\"夜问\",\"lines\":[\"宾来夜半求何事，\",\"却向蓍龟问岁宁。\",\"槛外堤根新渗漏，\",\"虚前席更待神灵。\"]},\"change\":{\"problem_addressed\":\"初稿需把郑重求教、只问祈福、忽略水患三层关系落实为七绝，并至少用一典。\",\"preserved\":\"保留来访者夜半求问、蓍龟问岁宁、槛外堤根渗漏、空席待神灵的动作与场景。\",\"changed\":\"以“夜半”“前席”化用文帝问鬼神事，不点姓名；第二句用“蓍龟”代替泛称神祇，避免与末句“神灵”重字。\",\"tradeoff\":\"“虚前席”主体略可作空出席位理解，需由“待神灵”限定；用典较隐，未直说文帝贾生故事。\"}}",
+    "usage": {
+      "prompt_tokens": 1741,
+      "completion_tokens": 468,
+      "total_tokens": 2209,
+      "prompt_tokens_details": {
+        "cached_tokens": 384
+      },
+      "prompt_cache_hit_tokens": 384,
+      "prompt_cache_miss_tokens": 1357
+    },
+    "request_settings": {
+      "max_tokens": 16384,
+      "response_format": "json_object",
+      "thinking": "disabled",
+      "temperature": "service_default"
+    },
+    "provider": {
+      "id": "7d75613a-f413-430f-93ea-f916b61f9c7f",
+      "model": "deepseek-flash",
+      "created": 1795796820,
+      "started_utc": "2026-11-27T16:26:59.200214+00:00",
+      "base_url": "https://api.deepseek.com"
+    }
+  }
+}

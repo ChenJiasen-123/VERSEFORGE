@@ -1,0 +1,125 @@
+{
+  "request_sha256": "92aa58636bd27ed4490d9a786cdf7d3adf2ad3e2a62144dcb0af7b0b8835be12",
+  "request": {
+    "system": "\n用典专项须单独核对创作目标：指出正文的实际锚点及典源关系；普通的梦、风雨、铁锈不足以单独证明用典。改稿后典故关系消失，应明确记录目标未实现。构思说明不能作为正文已表达的证据。\n先只从正文判断：这些意象、动作、声音与转折共同形成了什么体验、情感、思考或感知变化？\n指出至少一处具体字句怎样推进它；若只有漂亮描写并列而无相互作用，明确指出断裂处。\n不强求明说主题、结尾点题、线性故事或尖锐情绪；不可替作者编造诗中没有的动机来证明表达成立。\n诗可直接陈述、判断、抒情或议论，不要求每个判断另有动作证明；尘封不等于不能开启。指出矛盾须引用互不相容的正文事实，不能只凭未写出验证过程。\n审查用典是否实际减少了重复说明：典故承载的背景与关系是否又在别句原样重说？\n区分重复说明与有作用的推进、复沓。指出冗余必须引用具体字句，不按字数或典故数量评分。\n同时检查眼前处境是否仍可感知，不能把省去必要联系误称语言干净，也不能替作者补造故事。\n主题相似或道理相同不足以确认用典；缺少可辨的语意联系时，应保留为借典源启发的构思，不强贴用典标签。\n区分有可感支撑的省略与词组拼合：不要仅因非日常搭配就判错，也不要替生硬词组补造多种意思后判好。\n指出生硬时须说明正文中动作、句法或语义关系何处难以成立；不以改成白话顺畅作为唯一目标。\n\n这是独立盲读：只看原题、诗与可核典源，不看作者构思、代数、父子关系或生成理由。\n逐首判断全篇实际建立了什么体验，哪些字句推进它。含蓄不等于缺陷，不代补故事。\n例如衣服未做完仍可收起，不得凭此编造矛盾；石是否有感情可作为诗的判断，不要求另有动作证明。\n对比与判断可以直接写；若认为生硬，要指出句法、对象或语义关系哪里无法成立。\n题目每个requirement的id都须核对且仅核对一次，不把构思或资料变成新增硬要求。\n证据必须是正文单行内连续的短语，不能把两行用逗号拼接为引文。\nallusion.supported指正文存在可辨的典源关系，不是见到梦、风雨、锈迹就算。\n典故可用语典或事典，不限人名；无用典则source_id为null、anchors为空、supported为false。\n律诗另填parallelism：confirmed、unconfirmed或not_applicable，说明两联的实际对应，不假称程序认证。\n每项scores为0—4整数，分数只是本次模型判断，不是客观文学质量。4为很强，2为可读但普通，0为不成立。\n返回JSON {\"reviews\":[{\"id\":\"给定id\",\"experience\":\"从正文读到的体验\",\n\"evidence\":[\"原文短语\"],\"requirements\":[{\"id\":\"给定r1等\",\"status\":\"satisfied|violated|unknown\",\n\"evidence\":\"实际引文或空\",\"reason\":\"理由\"}],\n\"allusion\":{\"source_id\":null,\"anchors\":[],\"supported\":false,\"relation\":\"典源与眼前的关系或无\",\n\"compression\":\"实际省去什么或无\",\"redundancy\":\"重复说明或无\"},\n\"scores\":{\"expression\":2,\"progression\":2,\"diction\":2,\"allusion\":2},\n\"problem\":\"最重要问题或无\",\"suggestion\":\"下一步方向或保留理由\",\n\"decision\":\"keep|revise\",\"parallelism\":\"not_applicable\"}]}。\n全量返回，每个给定id恰好一项。不能用文学评分覆盖题意和格律失败。\n上次返回结构或原文引证无效。按原协议重新输出，核对每个id及单行原文引文。",
+    "user": {
+      "original_input": {
+        "original_prompt": "写五绝一首：祖母逐渐记不住许多事，却仍记得孙儿吃饭怕烫。",
+        "genre": "wujue",
+        "requirements": {
+          "r1": "五绝一首，四句每句五字",
+          "r2": "记忆衰退与仍记得孙儿怕烫同时成立"
+        },
+        "allusion_required": false,
+        "sources": {},
+        "poems": [
+          {
+            "id": "c6d73f39eec34",
+            "poem": {
+              "title": "试温",
+              "lines": [
+                "孙儿吹热饭",
+                "错唤小香尝",
+                "欲试汤中热",
+                "收回正好凉"
+              ]
+            }
+          },
+          {
+            "id": "cc56b04d66dc4",
+            "poem": {
+              "title": "端汤",
+              "lines": [
+                "端汤来唤我",
+                "误唤作儿名",
+                "按碗低声道",
+                "先吹一口羹"
+              ]
+            }
+          },
+          {
+            "id": "cec3e22616b80",
+            "poem": {
+              "title": "祖母",
+              "lines": [
+                "推盘还自语，",
+                "不记客为谁。",
+                "手抖羹犹烫，",
+                "频呼慢慢吹。"
+              ]
+            }
+          },
+          {
+            "id": "c75ce5d346131",
+            "poem": {
+              "title": "试温",
+              "lines": [
+                "孙儿吹热饭",
+                "错唤小香尝",
+                "手试汤中热",
+                "低声道已凉"
+              ]
+            }
+          },
+          {
+            "id": "c65e963b49da8",
+            "poem": {
+              "title": "端汤",
+              "lines": [
+                "端汤来唤我",
+                "错唤旧时名",
+                "按碗低声道",
+                "先吹一口羹"
+              ]
+            }
+          },
+          {
+            "id": "c0a4ec21e7a65",
+            "poem": {
+              "title": "吹羹",
+              "lines": [
+                "吹羹孙自俯",
+                "误唤乳名香",
+                "手试汤温浅",
+                "收回道正凉"
+              ]
+            }
+          }
+        ]
+      },
+      "invalid_output": "{\"type\":\"json_object\",\"reviews\":[{\"id\":\"c6d73f39eec34\",\"experience\":\"一位记不清眼前人的老人，在饭桌边仍惦记着替孙儿试汤温：记错名字与照护本能并置，动作从“吹热饭”到“试热”再到“收回正好凉”形成一次细小的照看流程。\",\"evidence\":[\"孙儿吹热饭\",\"错唤小香尝\",\"欲试汤中热\",\"收回正好凉\"],\"requirements\":[{\"id\":\"r1\",\"status\":\"satisfied\",\"evidence\":\"孙儿吹热饭\",\"reason\":\"全篇四句，每句五字，符合五绝五言句式。\"},{\"id\":\"r2\",\"status\":\"satisfied\",\"evidence\":\"错唤小香尝\",\"reason\":\"“错唤”显示记忆衰退、认名有误；随后“欲试汤中热”与“收回正好凉”仍落在替孙儿试烫的照护动作上，二者在同一篇中并置成立。\"}],\"allusion\":{\"source_id\":null,\"anchors\":[],\"supported\":false,\"relation\":\"无典源关系。\",\"compression\":\"无。\",\"redundancy\":\"无。\"},\"scores\":{\"expression\":3,\"progression\":3,\"diction\":2,\"allusion\":0},\"problem\":\"“错唤小香尝”中的“小香”来源不明，读者不易判断是误认孙儿还是叫别人尝；但整首的试温动作仍可读。\",\"suggestion\":\"可保留“错唤”与试温动作的核心并置，考虑让误称对象在句内更可辨。\",\"decision\":\"revise\",\"parallelism\":\"not_applicable\"},{\"id\":\"cc56b04d66dc\",\"experience\":\"老人端汤来叫“我”，却叫成儿子的名字；被按碗低声嘱咐时，她仍把“先吹一口”的照护习惯说出口。记忆错位与关爱动作同时成立。\",\"evidence\":[\"端汤来唤我\",\"误唤作儿名\",\"按碗低声道\",\"先吹一口羹\"],\"requirements\":[{\"id\":\"r1\",\"status\":\"satisfied\",\"evidence\":\"端汤来唤我\",\"reason\":\"四句，每句五字，符合五绝格式。\"},{\"id\":\"r2\",\"status\":\"satisfied\",\"evidence\":\"误唤作儿名\",\"reason\":\"“误唤作儿名”是明确的记忆错位；末句“先吹一口羹”仍是提醒防烫的照护动作，二者并存。\"}],\"allusion\":{\"source_id\":null,\"anchors\":[],\"supported\":false,\"relation\":\"无典源关系。\",\"compression\":\"无。\",\"redundancy\":\"无。\"},\"scores\":{\"expression\":3,\"progression\":3,\"diction\":3,\"allusion\":0},\"problem\":\"“按碗低声道”的主语稍可两解：是“我”按碗低声说，还是老人按碗低声说；不过“先吹一口羹”无论谁说出，都保留照护语意。\",\"suggestion\":\"可保留这组误唤与叮嘱的并置，若需更清晰可调整“按碗”的主语指向。\",\"decision\":\"keep\",\"parallelism\":\"not_applicable\"},{\"id\":\"cec3e22616b80\",\"experience\":\"老人推开盘子自言自语，已不记得来客是谁；手抖却仍知道羹烫，连声叫人慢慢吹。失忆与防烫的照护反应同时在场。\",\"evidence\":[\"不记客为谁\",\"手抖羹犹烫\",\"频呼慢慢吹\"],\"requirements\":[{\"id\":\"r1\",\"status\":\"satisfied\",\"evidence\":\"推盘还自语\",\"reason\":\"四句，每句五字，符合五绝。\"},{\"id\":\"r2\",\"status\":\"satisfied\",\"evidence\":\"不记客为谁\",\"reason\":\"“不记客为谁”直接写记忆衰退；后两句“手抖羹犹烫”“频呼慢慢吹”仍是对烫的警觉和照护提醒，二者并存。\"}],\"allusion\":{\"source_id\":null,\"anchors\":[],\"supported\":false,\"relation\":\"无典源关系。\",\"compression\":\"无。\",\"redundancy\":\"无。\"},\"scores\":{\"expression\":3,\"progression\":3,\"diction\":3,\"allusion\":0},\"problem\":\"“推盘还自语”与“不记客为谁”之间的动作关系略松，但整体仍可读为老人在饭桌边的失序自语。\",\"suggestion\":\"可保留现有的失忆与防烫并置；若求更紧，可让“推盘”与“客”的关系更明确。\",\"decision\":\"keep\",\"parallelism\":\"not_applicable\"},{\"id\":\"c75ce5d346131\",\"experience\":\"孙儿在吹热饭，老人错叫了“小香”；她用手试汤热，低声说已经凉了。记忆错位与试温照护并存，结尾从“试热”转为“已凉”。\",\"evidence\":[\"孙儿吹热饭\",\"错唤小香尝\",\"手试汤中热\",\"低声道已凉\"],\"requirements\":[{\"id\":\"r1\",\"status\":\"satisfied\",\"evidence\":\"孙儿吹热饭\",\"reason\":\"四句，每句五字，符合五绝。\"},{\"id\":\"r2\",\"status\":\"satisfied\",\"evidence\":\"错唤小香尝\",\"reason\":\"“错唤”呈现记忆衰退；后两句“手试汤中热”“低声道已凉”仍是替孙儿试烫的照护动作，二者成立。\"}],\"allusion\":{\"source_id\":null,\"anchors\":[],\"supported\":false,\"relation\":\"无典源关系。\",\"compression\":\"无。\",\"redundancy\":\"无。\"},\"scores\":{\"expression\":2,\"progression\":2,\"diction\":2,\"allusion\":0},\"problem\":\"与同组另一首仅末句不同；“手试汤中热”后接“低声道已凉”，试温结果由热直接转凉，中间缺少可感的过渡，句间推进稍显跳。\",\"suggestion\":\"可保留错唤与试温的核心，考虑让“试热”到“已凉”的结果关系更连贯。\",\"decision\":\"revise\",\"parallelism\":\"not_applicable\"},{\"id\":\"c65e963b49da\",\"experience\":\"老人端汤来叫“我”，却叫成旧时的名字；她按碗低声叮嘱先吹一口。误唤与防烫叮嘱并置，形成记忆模糊中仍照护的体验。\",\"evidence\":[\"端汤来唤我\",\"错唤旧时名\",\"按碗低声道\",\"先吹一口羹\"],\"requirements\":[{\"id\":\"r1\",\"status\":\"satisfied\",\"evidence\":\"端汤来唤我\",\"reason\":\"四句，每句五字，符合五绝。\"},{\"id\":\"r2\",\"status\":\"satisfied\",\"evidence\":\"错唤旧时名\",\"reason\":\"“错唤旧时名”写记忆错位；末句“先吹一口羹”仍是提醒防烫的照护动作，二者成立。\"}],\"allusion\":{\"source_id\":null,\"anchors\":[],\"supported\":false,\"relation\":\"无典源关系。\",\"compression\":\"无。\",\"redundancy\":\"无。\"},\"scores\":{\"expression\":3,\"progression\":3,\"diction\":3,\"allusion\":0},\"problem\":\"“按碗低声道”的主语仍稍可两解，但不影响误唤与防烫叮嘱的并置。\",\"suggestion\":\"可保留现有并置；若求更清晰，可调整“按碗”的主语。\",\"decision\":\"keep\",\"parallelism\":\"not_applicable\"},{\"id\":\"c0a4ec21e7a65\",\"experience\":\"孙儿俯身吹羹，老人误唤乳名；她用手试汤温，收回手说正凉。误认与试温照护在同一场景中并置。\",\"evidence\":[\"吹羹孙自俯\",\"误唤乳名香\",\"手试汤温浅\",\"收回道正凉\"],\"requirements\":[{\"id\":\"r1\",\"status\":\"satisfied\",\"evidence\":\"吹羹孙自俯\",\"reason\":\"四句，每句五字，符合五绝。\"},{\"id\":\"r2\",\"status\":\"satisfied\",\"evidence\":\"误唤乳名香\",\"reason\":\"“误唤乳名”写记忆错位；后两句“手试汤温浅”“收回道正凉”仍是试烫照护动作，二者成立。\"}],\"allusion\":{\"source_id\":null,\"anchors\":[],\"supported\":false,\"relation\":\"无典源关系。\",\"compression\":\"无。\",\"redundancy\":\"无。\"},\"scores\":{\"expression\":2,\"progression\":2,\"diction\":2,\"allusion\":0},\"problem\":\"“误唤乳名香”中“香”作谓语或补语较生硬，与“乳名”搭配不够自然；“手试汤温浅”的“浅”用于汤温也偏生。\",\"suggestion\":\"可保留误唤与试温的结构，调整“乳名香”“汤温浅”这类搭配，使句法更稳。\",\"decision\":\"revise\",\"parallelism\":\"not_applicable\"}]}",
+      "validation_error": "wrong or duplicate blind-review id"
+    },
+    "settings": {
+      "thinking": "disabled",
+      "max_tokens": 14000
+    },
+    "model": "deepseek-reasoner"
+  },
+  "response": {
+    "content": "{\"type\":\"json_object\",\"reviews\":[{\"id\":\"c6d73f39eec34\",\"experience\":\"祖母在饭桌旁把孙儿错唤成“小香”，但仍伸手试汤的温度，收回手说正好凉；记忆错位与照护动作落在同一件小事上。\",\"evidence\":[\"孙儿吹热饭\",\"错唤小香尝\",\"欲试汤中热\",\"收回正好凉\"],\"requirements\":[{\"id\":\"r1\",\"status\":\"satisfied\",\"evidence\":\"孙儿吹热饭\",\"reason\":\"四句，每句五字，是五绝体式。\"},{\"id\":\"r2\",\"status\":\"satisfied\",\"evidence\":\"错唤小香尝\",\"reason\":\"“错唤”写记忆出错，后两句“欲试汤中热”“收回正好凉”仍是替孙儿试烫的照护反应，二者在同一首中并立。\"}],\"allusion\":{\"source_id\":null,\"anchors\":[],\"supported\":false,\"relation\":\"无典源关系。\",\"compression\":\"无。\",\"redundancy\":\"无。\"},\"scores\":{\"expression\":3,\"progression\":3,\"diction\":2,\"allusion\":0},\"problem\":\"“小香”是谁、与孙儿是什么关系，正文没有交代，读者只能猜测是错认的对象。\",\"suggestion\":\"可保留错唤与试温的并置，若要让误称更可感，可让“小香”在句内显出与孙儿的关系。\",\"decision\":\"revise\",\"parallelism\":\"not_applicable\"},{\"id\":\"cc56b04d66dc4\",\"experience\":\"祖母端汤来叫“我”，却叫成儿子的名字；按碗低声嘱咐先吹一口，记错称呼与怕烫的叮咛同时存在。\",\"evidence\":[\"端汤来唤我\",\"误唤作儿名\",\"按碗低声道\",\"先吹一口羹\"],\"requirements\":[{\"id\":\"r1\",\"status\":\"satisfied\",\"evidence\":\"端汤来唤我\",\"reason\":\"四句，每句五字，是五绝体式。\"},{\"id\":\"r2\",\"status\":\"satisfied\",\"evidence\":\"误唤作儿名\",\"reason\":\"“误唤作儿名”明写记忆错位，末句“先吹一口羹”仍是防烫叮嘱，二者并存。\"}],\"allusion\":{\"source_id\":null,\"anchors\":[],\"supported\":false,\"relation\":\"无典源关系。\",\"compression\":\"无。\",\"redundancy\":\"无。\"},\"scores\":{\"expression\":3,\"progression\":3,\"diction\":3,\"allusion\":0},\"problem\":\"“按碗低声道”的主语可读作“我”也可读作祖母，句法指向稍松。\",\"suggestion\":\"可保留误唤与叮嘱的核心，若求清晰可调整“按碗”的主语。\",\"decision\":\"keep\",\"parallelism\":\"not_applicable\"},{\"id\":\"cec3e22616b80\",\"experience\":\"祖母推开盘子自言自语，已不记得来客是谁；手抖却仍知道羹烫，连声叫人慢慢吹，失忆与防烫反应同在场。\",\"evidence\":[\"推盘还自语\",\"不记客为谁\",\"手抖羹犹烫\",\"频呼慢慢吹\"],\"requirements\":[{\"id\":\"r1\",\"status\":\"satisfied\",\"evidence\":\"推盘还自语\",\"reason\":\"四句，每句五字，是五绝体式。\"},{\"id\":\"r2\",\"status\":\"satisfied\",\"evidence\":\"不记客为谁\",\"reason\":\"“不记客为谁”写记忆衰退，“手抖羹犹烫”“频呼慢慢吹”写对烫的警觉和照护提醒，二者并存。\"}],\"allusion\":{\"source_id\":null,\"anchors\":[],\"supported\":false,\"relation\":\"无典源关系。\",\"compression\":\"无。\",\"redundancy\":\"无。\"},\"scores\":{\"expression\":3,\"progression\":3,\"diction\":3,\"allusion\":0},\"problem\":\"“推盘还自语”与“不记客为谁”的动作关系略松，推盘与来客之间的场景联系没有落实。\",\"suggestion\":\"可保留失忆与防烫并置，若求更紧可让“推盘”与“客”在同一动作里显出关系。\",\"decision\":\"keep\",\"parallelism\":\"not_applicable\"},{\"id\":\"c75ce5d346131\",\"experience\":\"孙儿吹热饭，祖母错唤“小香”，又用手试汤热，低声说已凉；错认与试温并置，结尾由热转凉。\",\"evidence\":[\"孙儿吹热饭\",\"错唤小香尝\",\"手试汤中热\",\"低声道已凉\"],\"requirements\":[{\"id\":\"r1\",\"status\":\"satisfied\",\"evidence\":\"孙儿吹热饭\",\"reason\":\"四句，每句五字，是五绝体式。\"},{\"id\":\"r2\",\"status\":\"satisfied\",\"evidence\":\"错唤小香尝\",\"reason\":\"“错唤”写记忆出错，“手试汤中热”“低声道已凉”仍是试烫照护动作，二者成立。\"}],\"allusion\":{\"source_id\":null,\"anchors\":[],\"supported\":false,\"relation\":\"无典源关系。\",\"compression\":\"无。\",\"redundancy\":\"无。\"},\"scores\":{\"expression\":2,\"progression\":2,\"diction\":2,\"allusion\":0},\"problem\":\"“手试汤中热”后紧接“低声道已凉”，试热与已凉之间没有可感的过渡，结果转得跳。\",\"suggestion\":\"可保留错唤与试温的核心，让“试热”到“已凉”的结果关系更连贯。\",\"decision\":\"revise\",\"parallelism\":\"not_applicable\"},{\"id\":\"c65e963b49da8\",\"experience\":\"祖母端汤来叫“我”，却叫成旧时的名字；按碗低声叮嘱先吹一口，误唤与防烫叮嘱并存。\",\"evidence\":[\"端汤来唤我\",\"错唤旧时名\",\"按碗低声道\",\"先吹一口羹\"],\"requirements\":[{\"id\":\"r1\",\"status\":\"satisfied\",\"evidence\":\"端汤来唤我\",\"reason\":\"四句，每句五字，是五绝体式。\"},{\"id\":\"r2\",\"status\":\"satisfied\",\"evidence\":\"错唤旧时名\",\"reason\":\"“错唤旧时名”写记忆错位，末句“先吹一口羹”是防烫叮嘱，二者并存。\"}],\"allusion\":{\"source_id\":null,\"anchors\":[],\"supported\":false,\"relation\":\"无典源关系。\",\"compression\":\"无。\",\"redundancy\":\"无。\"},\"scores\":{\"expression\":3,\"progression\":3,\"diction\":3,\"allusion\":0},\"problem\":\"“按碗低声道”的主语仍可两解，但不影响误唤与防烫叮嘱的并置。\",\"suggestion\":\"可保留现有并置；若求更清晰可调整“按碗”的主语。\",\"decision\":\"keep\",\"parallelism\":\"not_applicable\"},{\"id\":\"c0a4ec21e7a65\",\"experience\":\"孙儿俯身吹羹，祖母误唤乳名；她用手试汤温，收回手说正凉。误认与试温照护在同一场景中并置。\",\"evidence\":[\"吹羹孙自俯\",\"误唤乳名香\",\"手试汤温浅\",\"收回道正凉\"],\"requirements\":[{\"id\":\"r1\",\"status\":\"satisfied\",\"evidence\":\"吹羹孙自俯\",\"reason\":\"四句，每句五字，是五绝体式。\"},{\"id\":\"r2\",\"status\":\"satisfied\",\"evidence\":\"误唤乳名香\",\"reason\":\"“误唤乳名”写记忆错位，“手试汤温浅”“收回道正凉”是试烫照护动作，二者成立。\"}],\"allusion\":{\"source_id\":null,\"anchors\":[],\"supported\":false,\"relation\":\"无典源关系。\",\"compression\":\"无。\",\"redundancy\":\"无。\"},\"scores\":{\"expression\":2,\"progression\":2,\"diction\":2,\"allusion\":0},\"problem\":\"“误唤乳名香”的“香”与“乳名”搭配生硬，“手试汤温浅”的“浅”用于汤温也不自然，句法关系不易落实。\",\"suggestion\":\"可保留误唤与试温的结构，调整“乳名香”“汤温浅”这类搭配，使句法更稳。\",\"decision\":\"revise\",\"parallelism\":\"not_applicable\"}]}",
+    "usage": {
+      "prompt_tokens": 3626,
+      "completion_tokens": 1869,
+      "total_tokens": 5495,
+      "prompt_tokens_details": {
+        "cached_tokens": 640
+      },
+      "prompt_cache_hit_tokens": 640,
+      "prompt_cache_miss_tokens": 2986
+    },
+    "request_settings": {
+      "max_tokens": 14000,
+      "response_format": "json_object",
+      "thinking": "disabled",
+      "temperature": "service_default"
+    },
+    "provider": {
+      "id": "0ce92630-737b-4b13-b9e8-a8f620e356f2",
+      "model": "deepseek-flash",
+      "created": 1795795690,
+      "started_utc": "2026-11-27T16:08:09.334423+00:00",
+      "base_url": "https://api.deepseek.com"
+    }
+  }
+}

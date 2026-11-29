@@ -1,0 +1,93 @@
+{
+  "request_sha256": "9669217873a2b8bc5f665dd3687331c2014435900568d2a0efb5872526e258b9",
+  "request": {
+    "system": "\n表达有两个并列重心：一是全篇要承载的体验、情感或思考，二是使之成立的表现方式。\n不能把第二项退化成换几种景物或润色古词。构思阶段比较用典、对面落笔、移情、虚实相生、比兴、反衬、直抒等不同路径，按题意取舍，不把手法数量当成绩。\n重点考察用典：先提出可核典源与眼前处境之间的关系，明确典故替正文省去了什么背景、人物关系或情绪交代，再写典源未承担的眼前内容。\n典故应参与立意和推进，不是成稿后添一个典名；不复述原故事，不把一般风雨、梦、铁锈硬认作典故。没有贴切材料时记录检索缺口，不能把不用典当成所有题的默认最优策略。\n在计划的allusion_load中写明主要表现方式、选择依据、压缩内容和风险；不用典也须说明比较过什么、为何本题不宜。omit写可删的重复交代。\n对面落笔须有对方的感知位置；移情须使物的状态承载人的体验；比兴须有关系推进。不能只报手法名称，不能为使用手法虚构必要事实。\n典雅来自有根据的凝练、自然句法、声情与关系的余味，不来自生僻词堆砌、倒装拼接或一味庄重。朴素与诙谐也能成立。\n只返回JSON {\"poem\":{\"title\":\"\",\"lines\":[\"逐句正文\"]}}。构思可调整，不能用说明救诗；不复述典源，不复制前作成句。",
+    "user": {
+      "original_prompt": "写七绝一首：修琴师把亡友未完成的琴交给初学的女儿。至少一处用典，让典故压缩背景、把篇幅留给眼前交付带来的体验；不要复述典源故事，不以琴声与怀念的描写清单代替表达。",
+      "plan": {
+        "experience": "亡友的琴被交出去，修琴师靠邻人一声笛忽然被旧游击中，随即按住情绪完成交付。",
+        "movement": "笛声乍起引发恍惚，旧事只闪一瞬；马上落回手中琴与女儿初学动作，以眼前交接压住追念。",
+        "perspective": "修琴师第一人称式旁立视角，感知先于回忆，不铺叙往事。",
+        "source_id": "sijiu",
+        "allusion_load": "向秀闻笛思旧压缩悼亡友与旧日游宴的关系；借它省去对亡友与琴师情谊的背景说明，篇幅让给交付现场。",
+        "omit": "不写闻笛怀念清单，不译《思旧赋》原文，不交代邻人身份。",
+        "present_detail": "笛声从隔壁来，女儿问弦怎么安，修琴师手上有漆灰。",
+        "risk": "题目核心是交付而非闻笛，笛声须短、只作触发。"
+      },
+      "sources": {
+        "sijiu": {
+          "title": "向秀《思旧赋》",
+          "url": "https://zh.wikisource.org/zh/思舊賦",
+          "text": "经其旧庐。邻人有吹笛者，发声寥亮。追思曩昔游宴之好，感音而叹。",
+          "scope": "经过已亡友人旧居，笛声使往日交游重现；不是凡闻笛都算思旧。以“山阳”“闻笛”等语承载时仍需实际的悼友关系。",
+          "evidence_kind": "primary_text_transcription",
+          "verified_on": "2026-11-27"
+        },
+        "juexian": {
+          "title": "《吕氏春秋·孝行览·本味》",
+          "url": "https://ctext.org/lv-shi-chun-qiu/ben-wei/zh",
+          "text": "鍾子期死，伯牙破琴絕弦，終身不復鼓琴，以為世無足復為鼓琴者。",
+          "scope": "知音死后破琴绝弦，压缩悼友与不复演奏的选择。可探索反用：失友并不必然结束琴声；这是新诗的选择，不是原典结局。不能把初学者自动称为新知音，不能说原典把琴传给孩子。",
+          "evidence_kind": "primary_text_search_transcription",
+          "verified_on": "2026-11-28",
+          "cross_reference": "https://pedia.cloud.edu.tw/Entry/Detail?title=破琴絕絃"
+        }
+      },
+      "metrical_target": {
+        "id": "ping_rhyme",
+        "tones": [
+          "PPZZZPP",
+          "ZZPPZZP",
+          "ZZPPPZZ",
+          "PPZZZPP"
+        ],
+        "rhyme_lines_1based": [
+          1,
+          2,
+          4
+        ],
+        "source": "https://www.gongfa.com/wanglishilv.htm",
+        "scope": "exact_basic_target",
+        "limitations": [
+          "只要求本次生成遵循基本谱，不代表其他合法变格均出律",
+          "首句同韵；不在此目标内开放邻韵或拗救",
+          "P为平、Z为仄，须按所选旧韵辨音"
+        ]
+      }
+    },
+    "settings": {
+      "thinking": "enabled",
+      "max_tokens": 12000
+    },
+    "model": "deepseek-reasoner"
+  },
+  "response": {
+    "content": "{\"poem\":{\"title\":\"付琴\",\"lines\":[\"摩挲未忍断纹边\",\"故友遗琴未了缘\",\"笛似山阳惊旧事\",\"今教弱女理残弦\"]}}",
+    "usage": {
+      "prompt_tokens": 1156,
+      "completion_tokens": 7768,
+      "total_tokens": 8924,
+      "prompt_tokens_details": {
+        "cached_tokens": 128
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 7721
+      },
+      "prompt_cache_hit_tokens": 128,
+      "prompt_cache_miss_tokens": 1028
+    },
+    "request_settings": {
+      "max_tokens": 12000,
+      "response_format": "json_object",
+      "thinking": "enabled",
+      "temperature": "service_default"
+    },
+    "provider": {
+      "id": "4d269ba0-9986-459a-b8ec-b52421da3711",
+      "model": "deepseek-flash",
+      "created": 1795862502,
+      "started_utc": "2026-11-28T10:41:41.424132+00:00",
+      "base_url": "https://api.deepseek.com"
+    }
+  }
+}

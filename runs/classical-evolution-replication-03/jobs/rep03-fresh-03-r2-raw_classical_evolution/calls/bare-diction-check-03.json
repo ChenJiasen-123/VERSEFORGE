@@ -1,0 +1,49 @@
+{
+  "request_sha256": "6f6b738a4c31a7b8f8ec7e3aafc7c7cbfc5b7f3561983d0f54b755008e2f126d",
+  "request": {
+    "system": "只读给定的一首古诗，检查语句是否能自行成立；你没有题目、创作构思或作者解释，不替作者推测想完成什么任务。\n逐句填写reading，辨认词语的实际搭配、动作与对象。允许省略、换主语、比喻、典语和非线性，不以日常白话顺畅为唯一标准，也不要求每句复述身份。\n若能从诗中读出合理关系，应如实保留。若一个词或词组必须靠额外编造事实、改变字义才能接通，要指出具体缺口，不能列出多种猜想后就判已通。\n只评句法语义，不查是否合题、是否准确用典，不评创意高低，不强迫加故事或解释留白。\n返回JSON {\"status\":\"clear|uncertain|broken\",\"reading\":[{\"passage_id\":\"p1\",\"meaning\":\"此句可读出的实际关系，或具体缺口\"}],\"issues\":[{\"passage_id\":\"p1\",\"importance\":\"central|local\",\"problem\":\"具体词语关系问题\"}],\"reason\":\"整体判断依据\"}。\nreading逐句覆盖所有给定编号，issues无问题可为空；central只指影响主要语意的缺口。不要把示意枚举原样返回。",
+    "user": {
+      "title": "义诊棚无药",
+      "passages": {
+        "p1": "医棚药罄焉，",
+        "p2": "我至许明年。",
+        "p3": "大馆成虚诺，",
+        "p4": "谁分斗水延？"
+      }
+    },
+    "settings": {
+      "thinking": "enabled",
+      "max_tokens": 8192
+    },
+    "model": "deepseek-reasoner"
+  },
+  "response": {
+    "content": "{\"status\":\"clear\",\"reading\":[{\"passage_id\":\"p1\",\"meaning\":\"医棚里的药已经用尽（“焉”作句末语气）。\"},{\"passage_id\":\"p2\",\"meaning\":\"我来到时，（对方）许诺明年（再来/有药）；“许”的主语和许诺内容承前省略。\"},{\"passage_id\":\"p3\",\"meaning\":\"大馆（先前许下的诺言）成了空头许诺；以“大馆”代指其承诺。\"},{\"passage_id\":\"p4\",\"meaning\":\"谁肯分出一点水来延续（性命）；“斗水”极言其少，“延”后省宾语。\"}],\"issues\":[],\"reason\":\"四句均有可辨认的主谓或动宾关系；省略主语、承前省中心语和以少喻多的用法在诗句中可自行承接，未见必须改变字义或额外编造事实才能接通的缺口。\"}",
+    "usage": {
+      "prompt_tokens": 359,
+      "completion_tokens": 3557,
+      "total_tokens": 3916,
+      "prompt_tokens_details": {
+        "cached_tokens": 128
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 3360
+      },
+      "prompt_cache_hit_tokens": 128,
+      "prompt_cache_miss_tokens": 231
+    },
+    "request_settings": {
+      "max_tokens": 8192,
+      "response_format": "json_object",
+      "thinking": "enabled",
+      "temperature": "service_default"
+    },
+    "provider": {
+      "id": "1a38f0d9-4772-4110-9cfb-be9fce04ad49",
+      "model": "deepseek-flash",
+      "created": 1795854240,
+      "started_utc": "2026-11-28T08:23:59.477294+00:00",
+      "base_url": "https://api.deepseek.com"
+    }
+  }
+}

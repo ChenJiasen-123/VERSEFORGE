@@ -1,0 +1,84 @@
+{
+  "request_sha256": "1c391bc6f290aa2fa0d2283ce84c95f3caff3393b0713ec9c55227d62188a4c5",
+  "request": {
+    "system": "\n用典专项须单独核对创作目标：指出正文的实际锚点及典源关系；普通的梦、风雨、铁锈不足以单独证明用典。改稿后典故关系消失，应明确记录目标未实现。构思说明不能作为正文已表达的证据。\n先只从正文判断：这些意象、动作、声音与转折共同形成了什么体验、情感、思考或感知变化？\n指出至少一处具体字句怎样推进它；若只有漂亮描写并列而无相互作用，明确指出断裂处。\n不强求明说主题、结尾点题、线性故事或尖锐情绪；不可替作者编造诗中没有的动机来证明表达成立。\n诗可直接陈述、判断、抒情或议论，不要求每个判断另有动作证明；尘封不等于不能开启。指出矛盾须引用互不相容的正文事实，不能只凭未写出验证过程。\n审查用典是否实际减少了重复说明：典故承载的背景与关系是否又在别句原样重说？\n区分重复说明与有作用的推进、复沓。指出冗余必须引用具体字句，不按字数或典故数量评分。\n同时检查眼前处境是否仍可感知，不能把省去必要联系误称语言干净，也不能替作者补造故事。\n主题相似或道理相同不足以确认用典；缺少可辨的语意联系时，应保留为借典源启发的构思，不强贴用典标签。\n区分有可感支撑的省略与词组拼合：不要仅因非日常搭配就判错，也不要替生硬词组补造多种意思后判好。\n指出生硬时须说明正文中动作、句法或语义关系何处难以成立；不以改成白话顺畅作为唯一目标。\n\n这是独立盲读：只看原题、诗与可核典源，不看作者构思、代数、父子关系或生成理由。\n逐首判断全篇实际建立了什么体验，哪些字句推进它。含蓄不等于缺陷，不代补故事。\n例如衣服未做完仍可收起，不得凭此编造矛盾；石是否有感情可作为诗的判断，不要求另有动作证明。\n对比与判断可以直接写；若认为生硬，要指出句法、对象或语义关系哪里无法成立。\n题目每个requirement的id都须核对且仅核对一次，不把构思或资料变成新增硬要求。\n证据必须是正文单行内连续的短语，不能把两行用逗号拼接为引文。\nallusion.supported指正文存在可辨的典源关系，不是见到梦、风雨、锈迹就算。\n典故可用语典或事典，不限人名；无用典则source_id为null、anchors为空、supported为false。\n律诗另填parallelism：confirmed、unconfirmed或not_applicable，说明两联的实际对应，不假称程序认证。\n每项scores为0—4整数，分数只是本次模型判断，不是客观文学质量。4为很强，2为可读但普通，0为不成立。\n返回JSON {\"reviews\":[{\"id\":\"给定id\",\"experience\":\"从正文读到的体验\",\n\"evidence\":[\"原文短语\"],\"requirements\":[{\"id\":\"给定r1等\",\"status\":\"satisfied|violated|unknown\",\n\"evidence\":\"实际引文或空\",\"reason\":\"理由\"}],\n\"allusion\":{\"source_id\":null,\"anchors\":[],\"supported\":false,\"relation\":\"典源与眼前的关系或无\",\n\"compression\":\"实际省去什么或无\",\"redundancy\":\"重复说明或无\"},\n\"scores\":{\"expression\":2,\"progression\":2,\"diction\":2,\"allusion\":2},\n\"problem\":\"最重要问题或无\",\"suggestion\":\"下一步方向或保留理由\",\n\"decision\":\"keep|revise\",\"parallelism\":\"not_applicable\"}]}。\n全量返回，每个给定id恰好一项。不能用文学评分覆盖题意和格律失败。",
+    "user": {
+      "original_prompt": "写七绝一首：来访者郑重求教，却只问祈福之事，不问近在眼前的水患。至少一处用典。",
+      "genre": "qijue",
+      "requirements": {
+        "r1": "七绝一首，四句每句七字",
+        "r2": "郑重求教与忽略眼前水患构成关系",
+        "r3": "至少一处用典"
+      },
+      "allusion_required": true,
+      "sources": {
+        "jiasheng": {
+          "title": "《史记》卷八十四贾生传",
+          "url": "https://zh.wikisource.org/wiki/史記/卷084",
+          "text": "文帝思贾生，征之。至，入见，问鬼神之本。至夜半，文帝前席。",
+          "scope": "宣室问鬼神、夜半前席有史传依据；“受到重视却非所期之事”是可迁移的关系解释，不是史传已直接作出的政治评价。不得抄“不问苍生问鬼神”。",
+          "evidence_kind": "previous_local_primary_transcription",
+          "local_evidence": "experiments/classical_expression/ALLUSION_SOURCES.md",
+          "verified_on": "2026-11-27"
+        }
+      },
+      "poems": [
+        {
+          "id": "c963aaa60ebcc",
+          "poem": {
+            "title": "夜问",
+            "lines": [
+              "宾来夜半求何事，",
+              "却向蓍龟问岁宁。",
+              "槛外堤根新渗漏，",
+              "虚前席更待神灵。"
+            ]
+          }
+        },
+        {
+          "id": "c4581a9f4d027",
+          "poem": {
+            "title": "夜堤客问",
+            "lines": [
+              "焚香细问祈禳事",
+              "为卜先茔宅兆宜",
+              "夜半河声催下石",
+              "倾身更问卦中疑"
+            ]
+          }
+        }
+      ]
+    },
+    "settings": {
+      "thinking": "disabled",
+      "max_tokens": 14000
+    },
+    "model": "deepseek-reasoner"
+  },
+  "response": {
+    "content": "{\"type\":\"json_object\",\"reviews\":[{\"id\":\"c963aaa60ebcc\",\"experience\":\"夜半来客郑重求问，却只关心岁宁吉凶；眼前堤根新渗漏的水患被搁置，末句更把等待寄托于神灵。求问与忽视形成对照，带出对避实就虚的轻微反讽。\",\"evidence\":[\"宾来夜半求何事\",\"却向蓍龟问岁宁\",\"槛外堤根新渗漏\",\"虚前席更待神灵\"],\"requirements\":[{\"id\":\"r1\",\"status\":\"satisfied\",\"evidence\":\"宾来夜半求何事，/却向蓍龟问岁宁。/槛外堤根新渗漏，/虚前席更待神灵。\",\"reason\":\"四句各七字，符合七绝体式。\"},{\"id\":\"r2\",\"status\":\"satisfied\",\"evidence\":\"却向蓍龟问岁宁\",\"reason\":\"郑重求教落在占卜岁宁，而“堤根新渗漏”就在槛外，来客仍不问水患，构成忽略眼前事的关系。\"},{\"id\":\"r3\",\"status\":\"satisfied\",\"evidence\":\"虚前席更待神灵\",\"reason\":\"“前席”可辨地联系《史记》贾生传文帝夜半前席问鬼神事，且施于来客求神问卜的眼前场景。\"}],\"allusion\":{\"source_id\":\"jiasheng\",\"anchors\":[\"虚前席更待神灵\"],\"supported\":true,\"relation\":\"典源为文帝夜半前席问鬼神；诗中来客夜半求问、前席等待神灵，形成受郑重接待却所问非急务的对应。\",\"compression\":\"以“前席”省去夜半召见、移席向前、问鬼神之本的完整背景，使读者由典源补出郑重求教而所问非苍生的关系。\",\"redundancy\":\"“宾来夜半求何事”和“却向蓍龟问岁宁”已正面说明求问与占卜，但“虚前席”仍以典源动作推进一层，不是原样复述典源故事。\"},\"scores\":{\"expression\":3,\"progression\":3,\"diction\":2,\"allusion\":3},\"problem\":\"无\",\"suggestion\":\"保留。\",\"decision\":\"keep\",\"parallelism\":\"not_applicable\"},{\"id\":\"c4581a9f4d027\",\"experience\":\"来客焚香细问祈禳与先茔宅兆，夜半河声催迫下石，他才倾身再问卦中疑难；眼前河堤的紧迫与占卜的迂回形成张力。\",\"evidence\":[\"焚香细问祈禳事\",\"为卜先茔宅兆宜\",\"夜半河声催下石\",\"倾身更问卦中疑\"],\"requirements\":[{\"id\":\"r1\",\"status\":\"satisfied\",\"evidence\":\"焚香细问祈禳事/为卜先茔宅兆宜/夜半河声催下石/倾身更问卦中疑\",\"reason\":\"四句每句七字，符合七绝字数。\"},{\"id\":\"r2\",\"status\":\"satisfied\",\"evidence\":\"夜半河声催下石\",\"reason\":\"“河声催下石”可感地指向河堤抢险的紧迫，而来客仍“更问卦中疑”，只问祈禳宅兆，忽视眼前水患的关系成立。\"},{\"id\":\"r3\",\"status\":\"satisfied\",\"evidence\":\"倾身更问卦中疑\",\"reason\":\"“倾身”可联系文帝前席夜半问鬼神之事，与来客倾身问卦形成可辨的典源关系。\"}],\"allusion\":{\"source_id\":\"jiasheng\",\"anchors\":[\"倾身更问卦中疑\"],\"supported\":true,\"relation\":\"典源文帝前席问鬼神，诗中来客倾身更问卦中疑；同是郑重靠近追问，而所问仍非眼前急务。\",\"compression\":\"以“倾身”省去夜半前席的完整场景，把郑重求教压缩为一个身体动作。\",\"redundancy\":\"“焚香细问祈禳事”“为卜先茔宅兆宜”已说明问卜内容，末句“更问卦中疑”又重复问卦，典源关系因此被原样重说，压缩作用减弱。\"},\"scores\":{\"expression\":3,\"progression\":3,\"diction\":2,\"allusion\":2},\"problem\":\"“更问卦中疑”与前面“细问祈禳事”“为卜先茔宅兆宜”重复说明问卦，使“倾身”的典源压缩被稀释。\",\"suggestion\":\"保留“河声催下石”与“倾身”的对照，末句可减少对“问卦”的再次直说，让典源动作承担关系。\",\"decision\":\"revise\",\"parallelism\":\"not_applicable\"}]}",
+    "usage": {
+      "prompt_tokens": 1238,
+      "completion_tokens": 1076,
+      "total_tokens": 2314,
+      "prompt_tokens_details": {
+        "cached_tokens": 768
+      },
+      "prompt_cache_hit_tokens": 768,
+      "prompt_cache_miss_tokens": 470
+    },
+    "request_settings": {
+      "max_tokens": 14000,
+      "response_format": "json_object",
+      "thinking": "disabled",
+      "temperature": "service_default"
+    },
+    "provider": {
+      "id": "ed6ee1b4-cb9f-4cfb-abbb-7ae1d991dfe9",
+      "model": "deepseek-flash",
+      "created": 1795796946,
+      "started_utc": "2026-11-27T16:29:05.615672+00:00",
+      "base_url": "https://api.deepseek.com"
+    }
+  }
+}

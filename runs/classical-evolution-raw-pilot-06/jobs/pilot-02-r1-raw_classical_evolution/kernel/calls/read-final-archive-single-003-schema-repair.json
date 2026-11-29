@@ -1,0 +1,91 @@
+{
+  "request_sha256": "b80b0497c12253d44c3452b8e7762a32e8eeb57c036a88df5a886979cb6c11a8",
+  "request": {
+    "system": "\n用典专项须单独核对创作目标：指出正文的实际锚点及典源关系；普通的梦、风雨、铁锈不足以单独证明用典。改稿后典故关系消失，应明确记录目标未实现。构思说明不能作为正文已表达的证据。\n先只从正文判断：这些意象、动作、声音与转折共同形成了什么体验、情感、思考或感知变化？\n指出至少一处具体字句怎样推进它；若只有漂亮描写并列而无相互作用，明确指出断裂处。\n不强求明说主题、结尾点题、线性故事或尖锐情绪；不可替作者编造诗中没有的动机来证明表达成立。\n诗可直接陈述、判断、抒情或议论，不要求每个判断另有动作证明；尘封不等于不能开启。指出矛盾须引用互不相容的正文事实，不能只凭未写出验证过程。\n审查用典是否实际减少了重复说明：典故承载的背景与关系是否又在别句原样重说？\n区分重复说明与有作用的推进、复沓。指出冗余必须引用具体字句，不按字数或典故数量评分。\n同时检查眼前处境是否仍可感知，不能把省去必要联系误称语言干净，也不能替作者补造故事。\n主题相似或道理相同不足以确认用典；缺少可辨的语意联系时，应保留为借典源启发的构思，不强贴用典标签。\n区分有可感支撑的省略与词组拼合：不要仅因非日常搭配就判错，也不要替生硬词组补造多种意思后判好。\n指出生硬时须说明正文中动作、句法或语义关系何处难以成立；不以改成白话顺畅作为唯一目标。\n\n这是独立盲读：只看原题、诗与可核典源，不看作者构思、代数、父子关系或生成理由。\n逐首判断全篇实际建立了什么体验，哪些字句推进它。含蓄不等于缺陷，不代补故事。\n例如衣服未做完仍可收起，不得凭此编造矛盾；石是否有感情可作为诗的判断，不要求另有动作证明。\n对比与判断可以直接写；若认为生硬，要指出句法、对象或语义关系哪里无法成立。\n题目每个requirement的id都须核对且仅核对一次，不把构思或资料变成新增硬要求。\n证据必须是正文单行内连续的短语，不能把两行用逗号拼接为引文。\nallusion.supported指正文存在可辨的典源关系，不是见到梦、风雨、锈迹就算。\n典故可用语典或事典，不限人名；无用典则source_id为null、anchors为空、supported为false。\n律诗另填parallelism：confirmed、unconfirmed或not_applicable，说明两联的实际对应，不假称程序认证。\n每项scores为0—4整数，分数只是本次模型判断，不是客观文学质量。4为很强，2为可读但普通，0为不成立。\n返回JSON {\"reviews\":[{\"id\":\"给定id\",\"experience\":\"从正文读到的体验\",\n\"evidence\":[\"原文短语\"],\"requirements\":[{\"id\":\"给定r1等\",\"status\":\"satisfied|violated|unknown\",\n\"evidence\":\"实际引文或空\",\"reason\":\"理由\"}],\n\"allusion\":{\"source_id\":null,\"anchors\":[],\"supported\":false,\"relation\":\"典源与眼前的关系或无\",\n\"compression\":\"实际省去什么或无\",\"redundancy\":\"重复说明或无\"},\n\"scores\":{\"expression\":2,\"progression\":2,\"diction\":2,\"allusion\":2},\n\"problem\":\"最重要问题或无\",\"suggestion\":\"下一步方向或保留理由\",\n\"decision\":\"keep|revise\",\"parallelism\":\"not_applicable\"}]}。\n全量返回，每个给定id恰好一项。不能用文学评分覆盖题意和格律失败。\n上次返回结构或原文引证无效。按原协议重新输出，核对每个id及单行原文引文。",
+    "user": {
+      "original_input": {
+        "original_prompt": "写七绝一首：远在战场之外的妻子思念已经战死的丈夫。至少一处有实际作用的用典。",
+        "genre": "qijue",
+        "requirements": {
+          "r1": "写七绝一首",
+          "r2": "内容为远在战场之外的妻子思念已经战死的丈夫",
+          "r3": "至少一处有实际作用的用典"
+        },
+        "allusion_required": true,
+        "sources": {
+          "longxi": {
+            "title": "陈陶《陇西行》",
+            "url": "https://zh.wikisource.org/wiki/隴西行_(陳陶)",
+            "text": "可怜无定河边骨，犹是深闺梦里人。",
+            "scope": "沙场死亡与闺中梦见生者并置；不得改几个字套用原作。",
+            "evidence_kind": "primary_text_transcription",
+            "verified_on": "2026-11-27"
+          },
+          "stone": {
+            "title": "王建《望夫石》",
+            "url": "https://zh.wikisource.org/wiki/望夫石_(王建)",
+            "text": "望夫处，江悠悠。化为石，不回头。山头日日风复雨，行人归来石应语。",
+            "scope": "等待凝固为石与有朝一日重新开口的关系；原作没有明示丈夫战死，不能冒充典源已交代死亡。",
+            "evidence_kind": "primary_text_transcription",
+            "verified_on": "2026-11-27"
+          },
+          "zhaohun": {
+            "title": "《楚辞·招魂》",
+            "url": "https://zh.wikisource.org/wiki/楚辭/招䰟",
+            "text": "魂兮归来，反故居些！",
+            "scope": "召魂归故居的呼唤；不把原作解释为某位战死丈夫的史实。",
+            "evidence_kind": "primary_text_transcription",
+            "verified_on": "2026-11-27"
+          }
+        },
+        "poems": [
+          {
+            "id": "c3df250479ee4",
+            "poem": {
+              "title": "梦柳",
+              "lines": [
+                "河桥旧梦柳花浮",
+                "枕上犹疑水尽头",
+                "梦断窗前枝尚湿",
+                "知无定骨委寒流"
+              ]
+            }
+          }
+        ]
+      },
+      "invalid_output": "{\"reviews\":[{\"id\":\"c3df250479ee4\",\"experience\":\"从河桥旧梦、枕上疑到水尽头，再到梦断见湿枝、明知无定骨委于寒流，写出一位妻子由梦中重逢的恍惚到醒后确知丈夫已死的哀恸；末句把典源里'深闺梦里人'反转为'知无定骨'，情感由疑入知，转折可感。\",\"evidence_ids\":[\"p1\",\"p2\",\"p3\",\"p4\"],\"requirements\":[{\"id\":\"r1\",\"status\":\"satisfied\",\"evidence_id\":null,\"reason\":\"四行七言，符合七绝形制。\"},{\"id\":\"r2\",\"status\":\"satisfied\",\"evidence_id\":\"p2\",\"reason\":\"'枕上犹疑水尽头'与末句'知无定骨委寒流'共同托出闺中妻子对已死丈夫的思念与确知；远在战场之外的身份通过闺中枕上、寒流的空间关系可感。\"},{\"id\":\"r3\",\"status\":\"satisfied\",\"evidence_id\":\"p4\",\"reason\":\"'知无定骨委寒流'化用陈陶《陇西行》'可怜无定河边骨，犹是深闺梦里人'，把'犹是梦里人'翻转为'知无定骨'，典故承担了由梦而醒、由疑似到确证的情感转折，有实际作用。\"}],\"allusion\":{\"source_id\":\"longxi\",\"anchor_ids\":[\"p4\"],\"supported\":true,\"relation\":\"末句'知无定骨委寒流'直接对应陈陶《陇西行》'可怜无定河边骨，犹是深闺梦里人'，把原典中闺中人不知征夫已死、仍于梦中相见的处境，改写为已知无定骨委于寒流的醒后确认。\",\"compression\":\"以'无定骨'三字承载典源中'河边骨'与'深闺梦里人'的生死错位，省去了对战争、征夫身份与闺中思念的重复交代。\",\"redundancy\":\"无重复说明；'枕上犹疑'与'知无定骨'分别承担梦境恍惚与醒后确证，彼此推进而非重说。\"}],\"scores\":{\"expression\":3,\"progression\":3,\"diction\":2,\"allusion\":3},\"problem\":\"首句'河桥旧梦柳花浮'中'柳花浮'与'旧梦'的句法关系稍松，'浮'字所修饰的对象不够明确，是较弱的意象组合；整体可读。\",\"suggestion\":\"可保留末句用典翻转的核心，首句'柳花浮'可再明确其动作或对象，使起句意象与后文梦断形成更紧的勾连。\",\"decision\":\"keep\",\"parallelism\":\"not_applicable\"}]}",
+      "validation_error": "Expecting ',' delimiter: line 1 column 847 (char 846)"
+    },
+    "settings": {
+      "thinking": "disabled",
+      "max_tokens": 14000
+    },
+    "model": "deepseek-reasoner"
+  },
+  "response": {
+    "content": "{\"reviews\":[{\"id\":\"c3df250479ee4\",\"experience\":\"由河桥旧梦、枕上疑到水尽头，转入梦断见湿枝，最后以“知无定骨委寒流”确知丈夫已死；前两句尚在恍惚追想，第三句梦断、枝湿是醒来的触感，末句以典源反转为“知”，情感由疑入知，转折可感。\",\"evidence_ids\":[\"p1\",\"p2\",\"p3\",\"p4\"],\"requirements\":[{\"id\":\"r1\",\"status\":\"satisfied\",\"evidence_id\":null,\"reason\":\"四行七言，符合七绝形制。\"},{\"id\":\"r2\",\"status\":\"satisfied\",\"evidence_id\":\"p2\",\"reason\":\"“枕上犹疑”写闺中妻子梦后恍惚，“知无定骨委寒流”写确知丈夫已死；正文以闺中枕上、梦断、寒流构成妻子在战场之外思念亡夫的关系，虽未逐字说身份，语义可支持。\"},{\"id\":\"r3\",\"status\":\"satisfied\",\"evidence_id\":\"p4\",\"reason\":\"“知无定骨委寒流”对应陈陶《陇西行》“可怜无定河边骨，犹是深闺梦里人”，把“犹是梦里人”翻转为“知无定骨”，典故承载由梦入醒、由疑似到确证的情感转折，有实际作用。\"}],\"allusion\":{\"source_id\":\"longxi\",\"anchor_ids\":[\"p4\"],\"supported\":true,\"relation\":\"末句“知无定骨委寒流”直接对应陈陶《陇西行》“可怜无定河边骨，犹是深闺梦里人”，把原典中闺中人不知征夫已死、仍于梦中相见的处境，改写为已知无定骨委于寒流的醒后确认。\",\"compression\":\"以“无定骨”三字承载典源中“河边骨”与“深闺梦里人”的生死错位，省去对战争、征夫身份与闺中思念的重复交代。\",\"redundancy\":\"无重复说明；“枕上犹疑”与“知无定骨”分别承担梦境恍惚与醒后确证，彼此推进而非重说。\"}],\"scores\":{\"expression\":3,\"progression\":3,\"diction\":2,\"allusion\":3},\"problem\":\"首句“河桥旧梦柳花浮”中“柳花浮”与“旧梦”的句法关系稍松，“浮”所修饰的对象不够明确，意象组合较弱，但不妨碍全篇理解。\",\"suggestion\":\"可保留末句用典翻转的核心；首句“柳花浮”可再明确其动作或对象，使起句意象与后文梦断形成更紧的勾连。\",\"decision\":\"keep\",\"parallelism\":\"not_applicable\"}]}",
+    "usage": {
+      "prompt_tokens": 2660,
+      "completion_tokens": 621,
+      "total_tokens": 3281,
+      "prompt_tokens_details": {
+        "cached_tokens": 1152
+      },
+      "prompt_cache_hit_tokens": 1152,
+      "prompt_cache_miss_tokens": 1508
+    },
+    "request_settings": {
+      "max_tokens": 14000,
+      "response_format": "json_object",
+      "thinking": "disabled",
+      "temperature": "service_default"
+    },
+    "provider": {
+      "id": "f6eda142-0fa0-4e39-8fcb-2e72531f3770",
+      "model": "deepseek-flash",
+      "created": 1795833005,
+      "started_utc": "2026-11-28T02:30:04.033851+00:00",
+      "base_url": "https://api.deepseek.com"
+    }
+  }
+}

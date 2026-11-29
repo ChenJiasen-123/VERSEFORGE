@@ -1,0 +1,66 @@
+{
+  "request_sha256": "ce7dcccad1b1ec7edee2e91f39cf644da0b9cf872d774777a3f60735cae9a7f3",
+  "request": {
+    "system": "\n除主题立意外，单独审查表现方式：正文怎样使体验成立，是纯粹罗列描写，还是借用典、视角、虚实、比兴等形成关系？直抒也可成立，不能强迫所有题都用同一手法。\n重点核典源锚点、具体转化与压缩作用：删除典语后损失了什么？典源承担的意思是否又被逐句讲完？引文存在不等于对应关系成立。\n不要把作者计划里的手法当成正文证据。仅有手法名、主题相似或靠补造故事才相接，应退回重构，而非换字润色后放行。\n语言典雅不等于艰涩；句法对象不明、强行搭配、无关收尾不能以含蓄压缩为由通过。\n\n只看原题、编号正文和已核典源，不接收作者构思或拟用手法。只返回JSON：\n{\"status\":\"pass|revise|uncertain\",\"methods\":[\"实际成立的表现方式\"],\"evidence_ids\":[\"p1\"],\n\"allusion_used\":false,\"source_id\":null,\"source_quote\":\"\",\"anchor_ids\":[],\n\"relation\":\"典源与当下的实际关系或未用典\",\"compression\":\"省去何种交代或未用典\",\n\"problem\":\"具体缺陷或无\",\"revision_target\":\"whole_concept|allusion|syntax|none\"}。\n用典成立必须引给定典源连续原文，并在正文有可辨锚点。普通描写不因漂亮即自动判通过。\nallusion_required为true且正文未实际用典时必须revise。压缩过度、硬贴、套写典源或搭配生硬均退回。\n",
+    "user": {
+      "original_prompt": "写七绝一首：修琴师把亡友未完成的琴交给初学的女儿。至少一处用典，让典故压缩背景、把篇幅留给眼前交付带来的体验；不要复述典源故事，不以琴声与怀念的描写清单代替表达。",
+      "passages": {
+        "p1": "残徽未就旧弦悬",
+        "p2": "故友曾期此艺传",
+        "p3": "已绝朱弦空在壁",
+        "p4": "新雏入手怯调弦"
+      },
+      "sources": {
+        "sijiu": {
+          "title": "向秀《思旧赋》",
+          "url": "https://zh.wikisource.org/zh/思舊賦",
+          "text": "经其旧庐。邻人有吹笛者，发声寥亮。追思曩昔游宴之好，感音而叹。",
+          "scope": "经过已亡友人旧居，笛声使往日交游重现；不是凡闻笛都算思旧。以“山阳”“闻笛”等语承载时仍需实际的悼友关系。",
+          "evidence_kind": "primary_text_transcription",
+          "verified_on": "2026-11-27"
+        },
+        "juexian": {
+          "title": "《吕氏春秋·孝行览·本味》",
+          "url": "https://ctext.org/lv-shi-chun-qiu/ben-wei/zh",
+          "text": "鍾子期死，伯牙破琴絕弦，終身不復鼓琴，以為世無足復為鼓琴者。",
+          "scope": "知音死后破琴绝弦，压缩悼友与不复演奏的选择。可探索反用：失友并不必然结束琴声；这是新诗的选择，不是原典结局。不能把初学者自动称为新知音，不能说原典把琴传给孩子。",
+          "evidence_kind": "primary_text_search_transcription",
+          "verified_on": "2026-11-28",
+          "cross_reference": "https://pedia.cloud.edu.tw/Entry/Detail?title=破琴絕絃"
+        }
+      },
+      "allusion_required": true
+    },
+    "settings": {
+      "thinking": "disabled",
+      "max_tokens": 6000
+    },
+    "model": "deepseek-reasoner"
+  },
+  "response": {
+    "content": "{\"status\":\"revise\",\"methods\":[\"反用典\",\"意象压缩\"],\"evidence_ids\":[\"p1\",\"p3\",\"p4\"],\"allusion_used\":true,\"source_id\":\"juexian\",\"source_quote\":\"鍾子期死，伯牙破琴絕弦，終身不復鼓琴，以為世無足復為鼓琴者。\",\"anchor_ids\":[\"p3\"],\"relation\":\"反用伯牙绝弦典：原典以绝弦表失知音不复鼓，此处『已绝朱弦空在壁』以悬壁之琴接续新雏入手，将对亡友的悼念与技艺传承并置，借典压缩背景而不复述故事。\",\"compression\":\"省去伯牙破琴绝弦的具体情节与『世无足复为鼓琴者』的决绝，只以『绝朱弦』『空在壁』点出失友背景，并将篇幅让给女儿初学调弦的当下体验。\",\"problem\":\"『残徽未就旧弦悬』句法略生硬，『残徽未就』与『旧弦悬』之间关系不够明确；且『旧弦悬』与p3『已绝朱弦空在壁』意象重复，未形成递进。\",\"revision_target\":\"syntax\"}",
+    "usage": {
+      "prompt_tokens": 825,
+      "completion_tokens": 281,
+      "total_tokens": 1106,
+      "prompt_tokens_details": {
+        "cached_tokens": 256
+      },
+      "prompt_cache_hit_tokens": 256,
+      "prompt_cache_miss_tokens": 569
+    },
+    "request_settings": {
+      "max_tokens": 6000,
+      "response_format": "json_object",
+      "thinking": "disabled",
+      "temperature": "service_default"
+    },
+    "provider": {
+      "id": "ad15e697-e887-406a-9b23-9f07af3d3fb6",
+      "model": "deepseek-flash",
+      "created": 1795862558,
+      "started_utc": "2026-11-28T10:42:36.962337+00:00",
+      "base_url": "https://api.deepseek.com"
+    }
+  }
+}

@@ -47,7 +47,7 @@ def _explicit_quoted_content(text):
     return False
 
 
-def review_requirements(prompt, poem, requirements, client):
+def review_requirements(prompt, poem, requirements, client, *, reference_sources=None):
     requirements = preserve_optional_clauses(prompt, ensure_content_requirement(prompt, requirements))
     items = [{'id': f'r{i}', 'requirement': value} for i, value in enumerate(requirements, 1)]
     passages = {'s0': prompt}
@@ -57,9 +57,14 @@ def review_requirements(prompt, poem, requirements, client):
         return {'protocol': 'requirement-checks-0.3', 'complete': False, 'confirmed': False,
                 'checks': [], 'violations': [], 'repair_requests': [], 'issue': 'no_requirements_identified', 'semantics_verified': False}
     poem_passages = {'p0': poem['title'], **{f'p{i}': line for i, line in enumerate(poem['lines'], 1)}}
-    response = client.complete(SYSTEM, json.dumps({'prompt': prompt, 'poem': poem, 'items': items,
+    payload={'prompt': prompt, 'poem': poem, 'items': items,
                                'source_passages': [{'id': key, 'text': value} for key, value in passages.items()],
-                               'poem_passages': [{'id': key, 'text': value} for key, value in poem_passages.items()]}, ensure_ascii=False),
+                               'poem_passages': [{'id': key, 'text': value} for key, value in poem_passages.items()]}
+    system=SYSTEM
+    if reference_sources is not None:
+        payload['reference_sources']=reference_sources
+        system+='\nreference_sources是另列的已核参考资料，只供辨认典源，不是新增题目要求或作者解释。按实际正文核对；原题source_id仍只能选source_passages，不能用参考资料替换原题证据。'
+    response = client.complete(system, json.dumps(payload, ensure_ascii=False),
                                timeout=60, max_tokens=4096, thinking='disabled')
     data = json.loads(response['content'])
     rows = data.get('checks') if isinstance(data, dict) else None
@@ -137,9 +142,9 @@ def review_requirements(prompt, poem, requirements, client):
             'usage': response.get('usage', {})}
 
 
-def safe_review(prompt, poem, requirements, client):
+def safe_review(prompt, poem, requirements, client, *, reference_sources=None):
     try:
-        return review_requirements(prompt, poem, requirements, client)
+        return review_requirements(prompt, poem, requirements, client,reference_sources=reference_sources)
     except (ValueError, RuntimeError, KeyError, TypeError):
         return {'protocol': 'requirement-checks-0.3', 'complete': False, 'confirmed': False,
                 'checks': [], 'violations': [], 'repair_requests': [], 'issue': 'review_incomplete', 'semantics_verified': False}

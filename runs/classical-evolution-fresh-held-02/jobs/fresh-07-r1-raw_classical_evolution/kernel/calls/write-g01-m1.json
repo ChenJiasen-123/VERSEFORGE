@@ -1,0 +1,274 @@
+{
+  "request_sha256": "7c39343713d20a02092c5d579272edfed46be430b91248ad2de4b5e56ec38b9d",
+  "request": {
+    "system": "\n用户明确要求用典专项时，须把它作为本轮创作目标贯穿构思、写作、改稿和选稿；不能在构思里写过典源、正文却退回一般描写，就算完成。先探索典源中的关系如何参与眼前体验，再决定落笔。题目硬约束优先，不贴合时明确记录练习未完成，不以生硬贴典交差。\n用典可用少量文字承载已有的背景、关系与情感。先判断典故已经承担什么，再删去重复交代，\n把篇幅留给眼前独有、典源不能替代的处境。不先铺满意思再安放典故，也不逐句翻译典源故事。\n不为减少字数牺牲必要联系；绝句字数固定，减少的是冗余，不是越短越好。\n语言陌生不等于病句：允许能由动作、感官或语境直接领会的压缩；避免仅为押韵拼合词组。\n允许直抒、议论及有作用的复沓，不把解释性字句一概删去。典故不贴切时宁可不用。\n\n创作或改写一首古典诗词，遵守给定原题、体裁与指定基本谱。\nP为平、Z为仄；仄起不是押仄韵。优先用自然句法组织意义，不能逐字换到谱过为止。\nunknown是资料或义项待核，不是错字；不得自行挑选合谱读音充当已核实。\n构思可在写作中调整，但不能只靠构思说明声称有表达；最终由正文接受盲读。\n不要用空形、失步行、骨先知之类缺少句法或语意联系的词组充数。\n允许直抒和议论、必要复沓、留白；不把每句都改成动作，不强制结尾点题。\n给出的mutation指明本次操作；crossover只融合构思关系并重写完整作品，不拼接父诗句子。\n返回JSON {\"plan\":{与给定构思相同字段},\"poem\":{\"title\":\"\",\"lines\":[\"逐句正文\"]},\n\"change\":{\"problem_addressed\":\"本次处理的问题或初稿\",\"preserved\":\"保留什么\",\n\"changed\":\"如何改变或初始写法\",\"tradeoff\":\"代价与待核项\"}}。",
+    "user": {
+      "original_prompt": "写七绝一首：医者被郑重请进富宅，主人只问延寿的符咒，门外病人仍在等。至少一处用典。",
+      "requirements": [
+        "写七绝一首",
+        "医者被郑重请进富宅",
+        "主人只问延寿的符咒",
+        "门外病人仍在等",
+        "至少一处用典"
+      ],
+      "task": {
+        "topic": "医者入富宅，主人只求延寿符咒而门外病人仍候",
+        "genre": "qijue",
+        "max_lines": 4,
+        "required_words": [],
+        "forbidden_words": [],
+        "extra_requirements": "样题原文（以下摘要或构思不得取消原文硬要求）：\n写七绝一首：医者被郑重请进富宅，主人只问延寿的符咒，门外病人仍在等。至少一处用典。\n明示要求摘要：[\"写七绝一首\", \"医者被郑重请进富宅\", \"主人只问延寿的符咒\", \"门外病人仍在等\", \"至少一处用典\"]\n举例或可选手法，并非必用素材：[]\n创作偏好：仅提取原题硬要求，不将所选基本谱写成题目额外要求。\n让联想在全篇中展开，不逐条把题干翻译成诗句，不用结尾解释题意。只输出作品。",
+        "qijue_pattern": "ping_rhyme",
+        "ci_profile": null,
+        "wujue_pattern": null,
+        "lushi_pattern": null
+      },
+      "metrical_target": {
+        "id": "ping_rhyme",
+        "tones": [
+          "PPZZZPP",
+          "ZZPPZZP",
+          "ZZPPPZZ",
+          "PPZZZPP"
+        ],
+        "rhyme_lines_1based": [
+          1,
+          2,
+          4
+        ],
+        "source": "https://www.gongfa.com/wanglishilv.htm",
+        "scope": "exact_basic_target",
+        "limitations": [
+          "只要求本次生成遵循基本谱，不代表其他合法变格均出律",
+          "首句同韵；不在此目标内开放邻韵或拗救",
+          "P为平、Z为仄，须按所选旧韵辨音"
+        ]
+      },
+      "sources": {
+        "jiasheng": {
+          "title": "《史记》卷八十四贾生传",
+          "url": "https://zh.wikisource.org/wiki/史記/卷084",
+          "text": "文帝思贾生，征之。至，入见，问鬼神之本。至夜半，文帝前席。",
+          "scope": "宣室问鬼神、夜半前席有史传依据；“受到重视却非所期之事”是可迁移的关系解释，不是史传已直接作出的政治评价。不得抄“不问苍生问鬼神”。",
+          "evidence_kind": "previous_local_primary_transcription",
+          "local_evidence": "experiments/classical_expression/ALLUSION_SOURCES.md",
+          "verified_on": "2026-11-27"
+        }
+      },
+      "expression_plan": {
+        "experience": "医者受束帛郑重聘入富宅，主人只问灵符能否益寿；医者却觉空受前席之礼，目光落在门边袖手等候多时的病人身上。",
+        "movement": "由高堂束帛聘医写起，接主人只问灵符，借“前席”点出礼遇所问非急，转到门边病人候久收束。",
+        "perspective": "医者侧身堂内，视线由主人问符转到门边候诊者。",
+        "source_id": "jiasheng",
+        "allusion_load": "用“前席”压缩受礼遇却所问非急迫之事的处境，让主人问灵符益寿与门边病人等候并置，典故只作判断转折。",
+        "omit": "不交代富宅姓氏、医者来路，不铺陈符咒形制与陈设清单。",
+        "present_detail": "束帛、灵符、门边袖手、候多时。",
+        "risk": "“前席”典须只作礼遇与所问非急的判断转折，避免直译史传；门边视角保持线索单一。"
+      },
+      "operator": "expression_rebuild",
+      "problem_to_address": "后两句转折略直，“却觉虚蒙前席礼”的“虚蒙”与“前席礼”搭配稍欠圆融，但仍可读。",
+      "parent": {
+        "poem": {
+          "title": "应聘",
+          "lines": [
+            "高堂束帛聘名医，",
+            "但问灵符益寿期。",
+            "却觉虚蒙前席礼，",
+            "门边袖手候多时。"
+          ]
+        },
+        "review": {
+          "id": "g00-i1",
+          "experience": "医者被厚礼请入高堂，主人只急着问灵符延寿；医者感到这份尊礼落空，门外早有病人袖手等候，形成内外冷热的对照与反讽。",
+          "evidence_ids": [
+            "p1",
+            "p2",
+            "p3",
+            "p4"
+          ],
+          "central_relation": {
+            "status": "clear",
+            "reading": "医者受富宅束帛聘请入堂，主人却只问延寿符咒；医者自觉受礼而所问非其道，同时门边病人久候。",
+            "evidence_ids": [
+              "p1",
+              "p2",
+              "p3",
+              "p4"
+            ],
+            "reason": "“聘名医”“但问灵符”“虚蒙前席礼”“门边候多时”人物、动作与对照关系可读出。",
+            "evidence": [
+              "高堂束帛聘名医，",
+              "但问灵符益寿期。",
+              "却觉虚蒙前席礼，",
+              "门边袖手候多时。"
+            ]
+          },
+          "requirements": [
+            {
+              "id": "r1",
+              "status": "satisfied",
+              "evidence_id": null,
+              "reason": "四句七言，两句一联，符合七绝形制。",
+              "evidence": ""
+            },
+            {
+              "id": "r2",
+              "status": "satisfied",
+              "evidence_id": "p1",
+              "reason": "“高堂束帛聘名医”写出富宅以束帛郑重延请医者。",
+              "evidence": "高堂束帛聘名医，"
+            },
+            {
+              "id": "r3",
+              "status": "satisfied",
+              "evidence_id": "p2",
+              "reason": "“但问灵符益寿期”写主人只问延寿符咒。",
+              "evidence": "但问灵符益寿期。"
+            },
+            {
+              "id": "r4",
+              "status": "satisfied",
+              "evidence_id": "p4",
+              "reason": "“门边袖手候多时”写门外病人仍在等候。",
+              "evidence": "门边袖手候多时。"
+            },
+            {
+              "id": "r5",
+              "status": "satisfied",
+              "evidence_id": "p3",
+              "reason": "“前席礼”接贾谊受文帝前席问鬼神事，典源关系在正文有锚点。",
+              "evidence": "却觉虚蒙前席礼，"
+            }
+          ],
+          "allusion": {
+            "source_id": "jiasheng",
+            "anchor_ids": [
+              "p3"
+            ],
+            "supported": true,
+            "integration": "natural",
+            "source_quote": "至夜半，文帝前席。",
+            "relation": "典源中贾谊受文帝前席之礼而所问为鬼神；诗中“虚蒙前席礼”把主人郑重延请却只问符咒的错位落在医者身上，以“虚”点出礼遇非所期。",
+            "compression": "省去贾谊与文帝的具体身份及问鬼神情节，只取“前席”所承载的受礼与所问错位。",
+            "redundancy": "“但问灵符”“虚蒙前席礼”分别承担主人所问与医者感受，未把典源背景另句重述。",
+            "anchors": [
+              "却觉虚蒙前席礼，"
+            ]
+          },
+          "scores": {
+            "expression": 2,
+            "progression": 2,
+            "diction": 2,
+            "allusion": 2
+          },
+          "problem": "后两句转折略直，“却觉虚蒙前席礼”的“虚蒙”与“前席礼”搭配稍欠圆融，但仍可读。",
+          "suggestion": "可保留内外对照与用典关系，只调整第三句使“受礼而所问非道”的感受更贴切自然。",
+          "decision": "revise",
+          "parallelism": "not_applicable",
+          "evidence": [
+            "高堂束帛聘名医，",
+            "但问灵符益寿期。",
+            "却觉虚蒙前席礼，",
+            "门边袖手候多时。"
+          ]
+        },
+        "checks": {
+          "hard_issues": [],
+          "meter_status": "unknown"
+        },
+        "metrical_feedback": {
+          "status": "unknown",
+          "rule_source": "https://www.gongfa.com/wanglishilv.htm",
+          "line_targets": [
+            {
+              "line": 1,
+              "current_text": "高堂束帛聘名医",
+              "required_tones": "PPZZZPP",
+              "required_tones_chinese": "平／平／仄／仄／仄／平／平"
+            },
+            {
+              "line": 2,
+              "current_text": "但问灵符益寿期",
+              "required_tones": "ZZPPZZP",
+              "required_tones_chinese": "仄／仄／平／平／仄／仄／平"
+            },
+            {
+              "line": 3,
+              "current_text": "却觉虚蒙前席礼",
+              "required_tones": "ZZPPPZZ",
+              "required_tones_chinese": "仄／仄／平／平／平／仄／仄"
+            },
+            {
+              "line": 4,
+              "current_text": "门边袖手候多时",
+              "required_tones": "PPZZZPP",
+              "required_tones_chinese": "平／平／仄／仄／仄／平／平"
+            }
+          ],
+          "rhyme_lines_1based": [
+            1,
+            2,
+            4
+          ],
+          "instruction": "P为平、Z为仄。failed是所选谱与当前资料下明确不符，修改时保护其他已通过位置并兼顾诗意。unknown仅表示缺字或读音、归部未决，不等于错字，不要为消除unknown而机械换字；不得自行选择合谱读音冒充语境核验。每稿仍须重新检查；不构成完整合律认证。",
+          "findings_to_review": [
+            {
+              "kind": "missing_reading",
+              "status": "unknown",
+              "line": 3,
+              "character": 1,
+              "text": "却",
+              "expected_tone": "Z",
+              "sources": []
+            },
+            {
+              "kind": "incomplete_glyph_candidates",
+              "status": "unknown",
+              "line": 3,
+              "character": 4,
+              "text": "蒙",
+              "expected_tone": "P",
+              "sources": [
+                "https://zh.wikisource.org/wiki/平水韻"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "settings": {
+      "thinking": "enabled",
+      "max_tokens": 16384
+    },
+    "model": "deepseek-reasoner"
+  },
+  "response": {
+    "content": "{\"plan\":{\"allusion_load\":\"用“前席问”压缩受礼遇却所问非急迫之事的处境，让主人问灵符益寿与门边病人等候并置，典故只作判断转折。\",\"experience\":\"医者受束帛郑重聘入富宅，主人只问灵符能否益寿；医者却觉礼重而所问非急，目光落在门边袖手等候多时的病人身上。\",\"movement\":\"由高堂束帛聘医写起，接主人只问灵符，借“前席问”点出礼遇所问非急，转到门边病人候久收束。\",\"omit\":\"不交代富宅姓氏、医者来路，不铺陈符咒形制与陈设清单。\",\"perspective\":\"医者侧身堂内，视线由主人问符转到门边候诊者。\",\"present_detail\":\"束帛、灵符、前席问、门边袖手、候多时。\",\"risk\":\"“前席”典只作礼遇与所问非急的判断转折，避免直译史传；门边视角保持线索单一。\",\"source_id\":\"jiasheng\"},\"poem\":{\"title\":\"聘医\",\"lines\":[\"高堂束帛聘名医，\",\"但问灵符益寿期。\",\"礼重翻嫌前席问，\",\"门边袖手候多时。\"]},\"change\":{\"problem_addressed\":\"初稿第三句“却觉虚蒙前席礼”中“虚蒙”与“前席礼”搭配略生，转折也偏直。\",\"preserved\":\"保留七绝形制、束帛聘医、主人只问灵符、门边病人久候，以及“前席”所承载的受礼遇而所问非急的用典关系。\",\"changed\":\"将第三句改为“礼重翻嫌前席问”，以“礼重”承束帛，“翻嫌”直接转出医者对所问非急的抵触，并把“前席”与“问”合成典故中的问答关系，替换原先较生硬的“虚蒙前席礼”。\",\"tradeoff\":\"“翻嫌”略带议论色彩，但前两句已给出问符语境，可读为医者感受；用典仍只取礼遇与所问错位，不展开贾谊本事。待核项：无新增典源。\"}}",
+    "usage": {
+      "prompt_tokens": 3312,
+      "completion_tokens": 5353,
+      "total_tokens": 8665,
+      "prompt_tokens_details": {
+        "cached_tokens": 768
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 4838
+      },
+      "prompt_cache_hit_tokens": 768,
+      "prompt_cache_miss_tokens": 2544
+    },
+    "request_settings": {
+      "max_tokens": 16384,
+      "response_format": "json_object",
+      "thinking": "enabled",
+      "temperature": "service_default"
+    },
+    "provider": {
+      "id": "ea78020c-8c78-477d-a1c6-82a7e6b08b5a",
+      "model": "deepseek-flash",
+      "created": 1795850925,
+      "started_utc": "2026-11-28T07:28:43.890749+00:00",
+      "base_url": "https://api.deepseek.com"
+    }
+  }
+}

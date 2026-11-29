@@ -1,0 +1,49 @@
+{
+  "request_sha256": "162383ddebb33bf31266c38939c8c9f782aa39881cad81d0820e1698e43e3d1e",
+  "request": {
+    "system": "只读给定的一首古诗，检查语句是否能自行成立；你没有题目、创作构思或作者解释，不替作者推测想完成什么任务。\n逐句填写reading，辨认词语的实际搭配、动作与对象。允许省略、换主语、比喻、典语和非线性，不以日常白话顺畅为唯一标准，也不要求每句复述身份。\n若能从诗中读出合理关系，应如实保留。若一个词或词组必须靠额外编造事实、改变字义才能接通，要指出具体缺口，不能列出多种猜想后就判已通。\n只评句法语义，不查是否合题、是否准确用典，不评创意高低，不强迫加故事或解释留白。\n返回JSON {\"status\":\"clear|uncertain|broken\",\"reading\":[{\"passage_id\":\"p1\",\"meaning\":\"此句可读出的实际关系，或具体缺口\"}],\"issues\":[{\"passage_id\":\"p1\",\"importance\":\"central|local\",\"problem\":\"具体词语关系问题\"}],\"reason\":\"整体判断依据\"}。\nreading逐句覆盖所有给定编号，issues无问题可为空；central只指影响主要语意的缺口。不要把示意枚举原样返回。",
+    "user": {
+      "title": "归",
+      "passages": {
+        "p1": "归来袖尚凉",
+        "p2": "暗里触新伤",
+        "p3": "但答泥途滑",
+        "p4": "无言握更长"
+      }
+    },
+    "settings": {
+      "thinking": "enabled",
+      "max_tokens": 8192
+    },
+    "model": "deepseek-reasoner"
+  },
+  "response": {
+    "content": "{\"status\":\"clear\",\"reading\":[{\"passage_id\":\"p1\",\"meaning\":\"（人）归来时，衣袖仍然带着凉意；“袖”是“尚凉”的主体。\"},{\"passage_id\":\"p2\",\"meaning\":\"（人）在暗处触到新伤；“暗里”作状语，“新伤”是“触”的对象。\"},{\"passage_id\":\"p3\",\"meaning\":\"（人）只回答“泥途滑”；“泥途滑”是答语内容。\"},{\"passage_id\":\"p4\",\"meaning\":\"（人）无言地握着或相握得更久；“握”的受事省略，“长”可理解为持续时间更久。\"}],\"issues\":[],\"reason\":\"四句均有可辨认的动作与对象/主体关系，省略主语和“握”的受事属于诗句中可接受的省略，不影响各句自行成立。\"}",
+    "usage": {
+      "prompt_tokens": 349,
+      "completion_tokens": 3824,
+      "total_tokens": 4173,
+      "prompt_tokens_details": {
+        "cached_tokens": 128
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 3639
+      },
+      "prompt_cache_hit_tokens": 128,
+      "prompt_cache_miss_tokens": 221
+    },
+    "request_settings": {
+      "max_tokens": 8192,
+      "response_format": "json_object",
+      "thinking": "enabled",
+      "temperature": "service_default"
+    },
+    "provider": {
+      "id": "f8d35e82-4747-498d-ac25-8de90ed021ae",
+      "model": "deepseek-flash",
+      "created": 1795854629,
+      "started_utc": "2026-11-28T08:30:28.432784+00:00",
+      "base_url": "https://api.deepseek.com"
+    }
+  }
+}

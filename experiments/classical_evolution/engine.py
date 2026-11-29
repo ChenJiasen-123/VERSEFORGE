@@ -90,6 +90,7 @@ def blind_payload(topic, candidates, sources):
 
 
 class ClassicalEvolution:
+    writer_system = WRITER_SYSTEM
     def __init__(self, topic, sources, client, directory, *, config=None, progress=lambda _:None):
         self.topic, self.sources = topic, sources
         self.config = {**DEFAULT_CONFIG, **(config or {})}
@@ -152,7 +153,7 @@ class ClassicalEvolution:
                 for k in ('problem_addressed','preserved','changed','tradeoff')):
                 raise ValueError('missing mutation rationale')
             return {'plan':p,'poem':poem,'change':change}
-        obj=self.client.json(action,WRITER_SYSTEM,data,validate,thinking='enabled',
+        obj=self.client.json(action,self.writer_system,data,validate,thinking='enabled',
                              max_tokens=self.config['generation_tokens'])
         return {'id':ident,'generation':generation,'parent_ids':[p['id'] for p in parents],
                 'operator':operator,**obj,'checks':known_checks(obj['poem'],self.task)}
@@ -173,8 +174,11 @@ class ClassicalEvolution:
 
     def _select(self, pool):
         return select_survivors(pool,size=self.config['population'],
-            rank_key=lambda c:rank_key(c,self.topic),genome=genome,similarity=prompt_similarity,
+            rank_key=self._rank_key,genome=genome,similarity=prompt_similarity,
             max_similarity=self.config['max_similarity'])
+
+    def _rank_key(self, candidate):
+        return rank_key(candidate,self.topic)
 
     def _operator(self, parent, generation):
         g=gates(parent,self.topic)
@@ -216,7 +220,7 @@ class ClassicalEvolution:
                 state['pending']=pending
                 self._save_state(state)
                 children=pending['children']
-                ranked=sorted(parents,key=lambda c:rank_key(c,self.topic),reverse=True)
+                ranked=sorted(parents,key=self._rank_key,reverse=True)
                 # Target failed candidates as well as elites, preserving diversity.
                 for i,parent in enumerate(ranked[:self.config['mutation_count']]):
                     ident=f'g{generation:02d}-m{i}'
@@ -229,7 +233,7 @@ class ClassicalEvolution:
                     except (ValueError,KeyError,TypeError,RuntimeError):
                         self.store.event('candidate_failed',candidate_id=ident,operator=operator)
                 pairs=crossover_pairs(parents,count=self.config['crossover_count'],
-                    rank_key=lambda c:rank_key(c,self.topic),genome=genome,similarity=prompt_similarity)
+                    rank_key=self._rank_key,genome=genome,similarity=prompt_similarity)
                 for i,pair in enumerate(pairs):
                     ident=f'g{generation:02d}-x{i}'
                     if any(p['id']==ident for p in children):continue
@@ -250,12 +254,12 @@ class ClassicalEvolution:
                 state['history'].append({'generation':generation,'pool_ids':[p['id'] for p in pool],
                     'survivor_ids':[p['id'] for p in survivors],
                     'selection':[{'id':p['id'],'selected':p['id'] in {s['id'] for s in survivors},
-                         'gates':gates(p,self.topic),'rank':rank_key(p,self.topic)[:-1]} for p in pool]})
+                         'gates':gates(p,self.topic),'rank':self._rank_key(p)[:-1]} for p in pool]})
                 self._save_state(state)
             # Blind rereading across ALL generations: a later edit never erases a parent.
             pool=self._read('read-final-archive',state['archive']) if state['archive'] else []
             qualified=sorted((p for p in pool if eligible(p,self.topic)),
-                             key=lambda c:rank_key(c,self.topic),reverse=True)
+                             key=self._rank_key,reverse=True)
             selected=qualified[0] if qualified else None
             comparison=None
             if self.config['pairwise'] and len(qualified)>=2 and not self.client.mock:
@@ -268,7 +272,7 @@ class ClassicalEvolution:
             self.store.save('final-blind-reviews.json',pool)
             result={'protocol':VERSION,'status':'candidate_ready' if selected else 'needs_review',
                     'poem':selected['poem'] if selected else None,'selected':selected,
-                    'best_unfinished':max(pool,key=lambda p:rank_key(p,self.topic)) if pool and not selected else None,
+                    'best_unfinished':max(pool,key=self._rank_key) if pool and not selected else None,
                     'completed_generations':state['generation'],'requested_generations':self.config['generations'],
                     'candidate_count':len(state['archive']),'history':state['history'],
                     'pairwise_comparison':comparison,'budget':self.client.summary(),

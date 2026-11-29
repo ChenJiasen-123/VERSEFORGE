@@ -1,0 +1,72 @@
+{
+  "request_sha256": "660b9c4e91d910c8c89f100f6e7db559949ef71324b704c5e7277973c259767c",
+  "request": {
+    "system": "\n用典专项须单独核对创作目标：指出正文的实际锚点及典源关系；普通的梦、风雨、铁锈不足以单独证明用典。改稿后典故关系消失，应明确记录目标未实现。构思说明不能作为正文已表达的证据。\n先只从正文判断：这些意象、动作、声音与转折共同形成了什么体验、情感、思考或感知变化？\n指出至少一处具体字句怎样推进它；若只有漂亮描写并列而无相互作用，明确指出断裂处。\n不强求明说主题、结尾点题、线性故事或尖锐情绪；不可替作者编造诗中没有的动机来证明表达成立。\n诗可直接陈述、判断、抒情或议论，不要求每个判断另有动作证明；尘封不等于不能开启。指出矛盾须引用互不相容的正文事实，不能只凭未写出验证过程。\n审查用典是否实际减少了重复说明：典故承载的背景与关系是否又在别句原样重说？\n区分重复说明与有作用的推进、复沓。指出冗余必须引用具体字句，不按字数或典故数量评分。\n同时检查眼前处境是否仍可感知，不能把省去必要联系误称语言干净，也不能替作者补造故事。\n主题相似或道理相同不足以确认用典；缺少可辨的语意联系时，应保留为借典源启发的构思，不强贴用典标签。\n区分有可感支撑的省略与词组拼合：不要仅因非日常搭配就判错，也不要替生硬词组补造多种意思后判好。\n指出生硬时须说明正文中动作、句法或语义关系何处难以成立；不以改成白话顺畅作为唯一目标。\n\n这是独立盲读：只看原题、诗与可核典源，不看作者构思、代数、父子关系或生成理由。\n逐首判断全篇实际建立了什么体验，哪些字句推进它。含蓄不等于缺陷，不代补故事。\n例如衣服未做完仍可收起，不得凭此编造矛盾；石是否有感情可作为诗的判断，不要求另有动作证明。\n对比与判断可以直接写；若认为生硬，要指出句法、对象或语义关系哪里无法成立。\n题目每个requirement的id都须核对且仅核对一次，不把构思或资料变成新增硬要求。\n证据必须是正文单行内连续的短语，不能把两行用逗号拼接为引文。\nallusion.supported指正文存在可辨的典源关系，不是见到梦、风雨、锈迹就算。\n典故可用语典或事典，不限人名；无用典则source_id为null、anchors为空、supported为false。\n律诗另填parallelism：confirmed、unconfirmed或not_applicable，说明两联的实际对应，不假称程序认证。\n每项scores为0—4整数，分数只是本次模型判断，不是客观文学质量。4为很强，2为可读但普通，0为不成立。\n返回JSON {\"reviews\":[{\"id\":\"给定id\",\"experience\":\"从正文读到的体验\",\n\"evidence\":[\"原文短语\"],\"requirements\":[{\"id\":\"给定r1等\",\"status\":\"satisfied|violated|unknown\",\n\"evidence\":\"实际引文或空\",\"reason\":\"理由\"}],\n\"allusion\":{\"source_id\":null,\"anchors\":[],\"supported\":false,\"relation\":\"典源与眼前的关系或无\",\n\"compression\":\"实际省去什么或无\",\"redundancy\":\"重复说明或无\"},\n\"scores\":{\"expression\":2,\"progression\":2,\"diction\":2,\"allusion\":2},\n\"problem\":\"最重要问题或无\",\"suggestion\":\"下一步方向或保留理由\",\n\"decision\":\"keep|revise\",\"parallelism\":\"not_applicable\"}]}。\n全量返回，每个给定id恰好一项。不能用文学评分覆盖题意和格律失败。",
+    "user": {
+      "original_prompt": "写五绝一首：窗外孩子练笛，想起已故的、曾与自己一同学笛的朋友。至少一处用典。",
+      "genre": "wujue",
+      "requirements": {
+        "r1": "五绝一首",
+        "r2": "窗外孩子练笛的场景",
+        "r3": "由笛声想起已故的、曾与自己一同学笛的朋友",
+        "r4": "至少一处用典"
+      },
+      "allusion_required": true,
+      "sources": {
+        "sijiu": {
+          "title": "向秀《思旧赋》",
+          "url": "https://zh.wikisource.org/zh/思舊賦",
+          "text": "经其旧庐。邻人有吹笛者，发声寥亮。追思曩昔游宴之好，感音而叹。",
+          "scope": "经过已亡友人旧居，笛声使往日交游重现；不是凡闻笛都算思旧。以“山阳”“闻笛”等语承载时仍需实际的悼友关系。",
+          "evidence_kind": "primary_text_transcription",
+          "verified_on": "2026-11-27"
+        }
+      },
+      "poems": [
+        {
+          "id": "c61446c1a01c3",
+          "poem": {
+            "title": "邻窗闻笛",
+            "lines": [
+              "邻窗乍涩声，",
+              "断续未成清。",
+              "此曲山阳笛，",
+              "犹闻按指轻。"
+            ]
+          }
+        }
+      ]
+    },
+    "settings": {
+      "thinking": "disabled",
+      "max_tokens": 14000
+    },
+    "model": "deepseek-reasoner"
+  },
+  "response": {
+    "content": "{\"reviews\": [{\"id\": \"c61446c1a01c3\", \"experience\": \"从邻窗断续、尚未成调的笛声起笔，由“此曲山阳笛”把眼前生涩的练习与对亡友的追忆接上，末句“犹闻按指轻”让听者仿佛又见旧日同窗按指学笛的轻巧动作，悼念含蓄而可感。\", \"evidence_ids\": [\"p1\", \"p2\", \"p3\", \"p4\"], \"requirements\": [{\"id\": \"r1\", \"status\": \"satisfied\", \"evidence_id\": null, \"reason\": \"四句五言，共二十字，符合五绝形制。\", \"evidence\": \"\"}, {\"id\": \"r2\", \"status\": \"satisfied\", \"evidence_id\": \"p1\", \"reason\": \"“邻窗乍涩声”点出窗外邻家传来生涩笛声，场景成立。\", \"evidence\": \"邻窗乍涩声，\"}, {\"id\": \"r3\", \"status\": \"satisfied\", \"evidence_id\": \"p4\", \"reason\": \"由“山阳笛”的悼友典源转入“犹闻按指轻”，将对已故同窗学笛友人的追忆落实为按指动作的想象，关系可辨。\", \"evidence\": \"犹闻按指轻。\"}, {\"id\": \"r4\", \"status\": \"satisfied\", \"evidence_id\": \"p3\", \"reason\": \"“此曲山阳笛”用向秀《思旧赋》闻笛思旧事典，且与悼亡友人的语境相合。\", \"evidence\": \"此曲山阳笛，\"}], \"allusion\": {\"source_id\": \"sijiu\", \"anchor_ids\": [\"p3\"], \"supported\": true, \"relation\": \"向秀经亡友旧居闻邻笛而追思往昔；此处由邻窗笛声引出“山阳笛”，以闻笛怀人对应悼念已故学笛友人。\", \"compression\": \"以“山阳笛”三字承载闻笛思旧的典源背景，省去直述向秀旧居、邻人吹笛等本事。\", \"redundancy\": \"后句“犹闻按指轻”转为想象旧友按指动作，是对典源情感的具体化推进，不是原样重说典源。\", \"anchors\": [\"此曲山阳笛，\"]}, \"scores\": {\"expression\": 3, \"progression\": 3, \"diction\": 3, \"allusion\": 3}, \"problem\": \"无显著问题；“乍涩声”与“未成清”略近，但能分别从初起和断续两面写孩子练笛的生涩，尚不构成冗余。\", \"suggestion\": \"保留。若要再推敲，可让“按指轻”与前两句的生涩形成更明确的对照，但现有表达已能读通。\", \"decision\": \"keep\", \"parallelism\": \"not_applicable\", \"evidence\": [\"邻窗乍涩声，\", \"断续未成清。\", \"此曲山阳笛，\", \"犹闻按指轻。\"]}]}",
+    "usage": {
+      "prompt_tokens": 1733,
+      "completion_tokens": 559,
+      "total_tokens": 2292,
+      "prompt_tokens_details": {
+        "cached_tokens": 1280
+      },
+      "prompt_cache_hit_tokens": 1280,
+      "prompt_cache_miss_tokens": 453
+    },
+    "request_settings": {
+      "max_tokens": 14000,
+      "response_format": "json_object",
+      "thinking": "disabled",
+      "temperature": "service_default"
+    },
+    "provider": {
+      "id": "211f272a-0cd5-44be-b4d4-5370b5ee1230",
+      "model": "deepseek-flash",
+      "created": 1795834542,
+      "started_utc": "2026-11-28T02:55:41.669444+00:00",
+      "base_url": "https://api.deepseek.com"
+    }
+  }
+}

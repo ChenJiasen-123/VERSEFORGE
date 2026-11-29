@@ -1,0 +1,120 @@
+{
+  "request_sha256": "89bd108341fccdecd99e54d4ca8dbf8ef0b98190ca4bff6eea79b547c6857115",
+  "request": {
+    "system": "\n用典专项须单独核对创作目标：指出正文的实际锚点及典源关系；普通的梦、风雨、铁锈不足以单独证明用典。改稿后典故关系消失，应明确记录目标未实现。构思说明不能作为正文已表达的证据。\n先只从正文判断：这些意象、动作、声音与转折共同形成了什么体验、情感、思考或感知变化？\n指出至少一处具体字句怎样推进它；若只有漂亮描写并列而无相互作用，明确指出断裂处。\n不强求明说主题、结尾点题、线性故事或尖锐情绪；不可替作者编造诗中没有的动机来证明表达成立。\n诗可直接陈述、判断、抒情或议论，不要求每个判断另有动作证明；尘封不等于不能开启。指出矛盾须引用互不相容的正文事实，不能只凭未写出验证过程。\n审查用典是否实际减少了重复说明：典故承载的背景与关系是否又在别句原样重说？\n区分重复说明与有作用的推进、复沓。指出冗余必须引用具体字句，不按字数或典故数量评分。\n同时检查眼前处境是否仍可感知，不能把省去必要联系误称语言干净，也不能替作者补造故事。\n主题相似或道理相同不足以确认用典；缺少可辨的语意联系时，应保留为借典源启发的构思，不强贴用典标签。\n区分有可感支撑的省略与词组拼合：不要仅因非日常搭配就判错，也不要替生硬词组补造多种意思后判好。\n指出生硬时须说明正文中动作、句法或语义关系何处难以成立；不以改成白话顺畅作为唯一目标。\n\n这是独立盲读：只看原题、诗与可核典源，不看作者构思、代数、父子关系或生成理由。\n逐首判断全篇实际建立了什么体验，哪些字句推进它。含蓄不等于缺陷，不代补故事。\n例如衣服未做完仍可收起，不得凭此编造矛盾；石是否有感情可作为诗的判断，不要求另有动作证明。\n对比与判断可以直接写；若认为生硬，要指出句法、对象或语义关系哪里无法成立。\n题目每个requirement的id都须核对且仅核对一次，不把构思或资料变成新增硬要求。\n证据必须是正文单行内连续的短语，不能把两行用逗号拼接为引文。\nallusion.supported指正文存在可辨的典源关系，不是见到梦、风雨、锈迹就算。\n典故可用语典或事典，不限人名；无用典则source_id为null、anchors为空、supported为false。\n律诗另填parallelism：confirmed、unconfirmed或not_applicable，说明两联的实际对应，不假称程序认证。\n每项scores为0—4整数，分数只是本次模型判断，不是客观文学质量。4为很强，2为可读但普通，0为不成立。\n返回JSON {\"reviews\":[{\"id\":\"给定id\",\"experience\":\"从正文读到的体验\",\n\"evidence\":[\"原文短语\"],\"requirements\":[{\"id\":\"给定r1等\",\"status\":\"satisfied|violated|unknown\",\n\"evidence\":\"实际引文或空\",\"reason\":\"理由\"}],\n\"allusion\":{\"source_id\":null,\"anchors\":[],\"supported\":false,\"relation\":\"典源与眼前的关系或无\",\n\"compression\":\"实际省去什么或无\",\"redundancy\":\"重复说明或无\"},\n\"scores\":{\"expression\":2,\"progression\":2,\"diction\":2,\"allusion\":2},\n\"problem\":\"最重要问题或无\",\"suggestion\":\"下一步方向或保留理由\",\n\"decision\":\"keep|revise\",\"parallelism\":\"not_applicable\"}]}。\n全量返回，每个给定id恰好一项。不能用文学评分覆盖题意和格律失败。",
+    "user": {
+      "original_prompt": "写七绝一首：来访者郑重求教，却只问祈福之事，不问近在眼前的水患。至少一处用典。",
+      "genre": "qijue",
+      "requirements": {
+        "r1": "七绝一首，四句每句七字",
+        "r2": "郑重求教与忽略眼前水患构成关系",
+        "r3": "至少一处用典"
+      },
+      "allusion_required": true,
+      "sources": {
+        "jiasheng": {
+          "title": "《史记》卷八十四贾生传",
+          "url": "https://zh.wikisource.org/wiki/史記/卷084",
+          "text": "文帝思贾生，征之。至，入见，问鬼神之本。至夜半，文帝前席。",
+          "scope": "宣室问鬼神、夜半前席有史传依据；“受到重视却非所期之事”是可迁移的关系解释，不是史传已直接作出的政治评价。不得抄“不问苍生问鬼神”。",
+          "evidence_kind": "previous_local_primary_transcription",
+          "local_evidence": "experiments/classical_expression/ALLUSION_SOURCES.md",
+          "verified_on": "2026-11-27"
+        }
+      },
+      "poems": [
+        {
+          "id": "c03aadb3d67e7",
+          "poem": {
+            "title": "客问",
+            "lines": [
+              "冲泥执礼心何切",
+              "却问灾祥与福缘",
+              "贾傅虚蒙前席礼",
+              "空阶水漫欲平川"
+            ]
+          }
+        },
+        {
+          "id": "c77472d76abf4",
+          "poem": {
+            "title": "问禳",
+            "lines": [
+              "来人郑重求祥礼，",
+              "却问丰年不问堤。",
+              "水到檐前声渐急，",
+              "犹前席问福高低。"
+            ]
+          }
+        },
+        {
+          "id": "c76d0824f5aef",
+          "poem": {
+            "title": "问禳",
+            "lines": [
+              "虔心再问祈祥礼，",
+              "只问丰年不问澜。",
+              "水到檐前声渐急，",
+              "犹前席问岁平安。"
+            ]
+          }
+        },
+        {
+          "id": "cdc7168a71590",
+          "poem": {
+            "title": "客问",
+            "lines": [
+              "冲泥执礼吾何切",
+              "却问祈禳与福缘",
+              "贾傅曾蒙前席礼",
+              "前阶水涨欲平川"
+            ]
+          }
+        },
+        {
+          "id": "c908cc12880e0",
+          "poem": {
+            "title": "客至问福",
+            "lines": [
+              "冲泥客至衣犹湿",
+              "拱手殷勤问福缘",
+              "礼重空劳前席问",
+              "空阶漫水欲平川"
+            ]
+          }
+        }
+      ]
+    },
+    "settings": {
+      "thinking": "disabled",
+      "max_tokens": 14000
+    },
+    "model": "deepseek-reasoner"
+  },
+  "response": {
+    "content": "{\"reviews\":[{\"id\":\"c03aadb3d67e7\",\"experience\":\"来访者冒泥执礼，态度急切，却把询问落在灾祥福缘上；诗人借贾谊前席的旧典反照眼前，末句水已经漫上台阶、逼近平地，而问者仍未及水患，形成郑重其礼与危迫其境的落差。\",\"evidence\":[\"冲泥执礼心何切\",\"却问灾祥与福缘\",\"空阶水漫欲平川\"],\"requirements\":[{\"id\":\"r1\",\"status\":\"satisfied\",\"evidence\":\"冲泥执礼心何切\",\"reason\":\"四句均为七字，符合七绝形制。\"},{\"id\":\"r2\",\"status\":\"satisfied\",\"evidence\":\"却问灾祥与福缘\",\"reason\":\"来访者郑重执礼却只问祈福灾祥，末句又写水漫空阶，二者在正文中构成求教重心偏移与水患迫近的关系。\"},{\"id\":\"r3\",\"status\":\"satisfied\",\"evidence\":\"贾傅虚蒙前席礼\",\"reason\":\"“贾傅”指贾谊，“前席礼”对应文帝夜半前席问鬼神事，典源关系可辨。\"}],\"allusion\":{\"source_id\":\"jiasheng\",\"anchors\":[\"贾傅虚蒙前席礼\"],\"supported\":true,\"relation\":\"以贾谊受前席之礼却所问非民生急务的旧事，映照眼前来客郑重求问却只问福缘、不问水患。\",\"compression\":\"用“贾傅”“前席礼”省去文帝夜半前席问鬼神的具体背景，并把受礼重却所问非急的对照带入当前场景。\",\"redundancy\":\"首联已写“却问灾祥与福缘”，用典后又以“水漫欲平川”收束，典事与眼前实景各有推进，未原样重说。\"},\"scores\":{\"expression\":2,\"progression\":2,\"diction\":2,\"allusion\":2},\"problem\":\"无\",\"suggestion\":\"保留。用典与眼前水患形成可感的对照，末句收束有效。\",\"decision\":\"keep\",\"parallelism\":\"not_applicable\"},{\"id\":\"c77472d76abf4\",\"experience\":\"来人郑重求祥问礼，却把问题落在丰年与福气上，不问堤防；檐前水声渐急，他仍在前席问福之高低。全篇把仪式性的郑重与眼前水患的逼近并置，形成反讽。\",\"evidence\":[\"却问丰年不问堤\",\"水到檐前声渐急\",\"犹前席问福高低\"],\"requirements\":[{\"id\":\"r1\",\"status\":\"satisfied\",\"evidence\":\"来人郑重求祥礼\",\"reason\":\"四句均为七字，符合七绝。\"},{\"id\":\"r2\",\"status\":\"satisfied\",\"evidence\":\"却问丰年不问堤\",\"reason\":\"明确写问丰年而不问堤，随后水到檐前，构成求问内容与眼前水患的关系。\"},{\"id\":\"r3\",\"status\":\"satisfied\",\"evidence\":\"犹前席问福高低\",\"reason\":\"“前席”用文帝前席问贾谊事，可辨为贾谊典的语典化使用。\"}],\"allusion\":{\"source_id\":\"jiasheng\",\"anchors\":[\"犹前席问福高低\"],\"supported\":true,\"relation\":\"以“前席”唤起文帝前席问鬼神之事，映照眼前来客受礼遇而所问仍止于福祥。\",\"compression\":\"以“前席”二字省去文帝夜半前席、问鬼神之本的具体情节，把受重礼而问非急务的关系压缩进当前一问。\",\"redundancy\":\"“却问丰年不问堤”与“犹前席问福高低”语义相近，但前者是叙述来客所问，后者借典把“前席”礼遇与问福并置，尚非完全重复。\"},\"scores\":{\"expression\":2,\"progression\":2,\"diction\":2,\"allusion\":2},\"problem\":\"“犹前席问福高低”句法稍紧，“前席”作状语与“问福高低”搭配略生硬，但不影响整体可读。\",\"suggestion\":\"可考虑调整“犹前席问福高低”的句法，使前席与问福的关系更自然；整体保留。\",\"decision\":\"keep\",\"parallelism\":\"not_applicable\"},{\"id\":\"c76d0824f5aef\",\"experience\":\"虔心再问祈祥之礼，仍只问丰年不问波澜；水已到檐前、声音渐急，问者还在前席问岁平安。郑重其礼与忽略水患的对照在末两句被推紧。\",\"evidence\":[\"只问丰年不问澜\",\"水到檐前声渐急\",\"犹前席问岁平安\"],\"requirements\":[{\"id\":\"r1\",\"status\":\"satisfied\",\"evidence\":\"虔心再问祈祥礼\",\"reason\":\"四句均为七字，符合七绝。\"},{\"id\":\"r2\",\"status\":\"satisfied\",\"evidence\":\"只问丰年不问澜\",\"reason\":\"直接写只问丰年、不问波澜，与后文水到檐前形成对照关系。\"},{\"id\":\"r3\",\"status\":\"satisfied\",\"evidence\":\"犹前席问岁平安\",\"reason\":\"“前席”可辨为贾谊前席典的语典使用。\"}],\"allusion\":{\"source_id\":\"jiasheng\",\"anchors\":[\"犹前席问岁平安\"],\"supported\":true,\"relation\":\"借文帝前席问贾谊的旧事，写眼前来客受礼重却只问岁平安、不问水患。\",\"compression\":\"“前席”压缩了文帝夜半前席问鬼神的具体背景，把礼遇与所问非急务的关系带入当前。\",\"redundancy\":\"“只问丰年不问澜”与“犹前席问岁平安”意思接近，后者借典稍作提升，但“问岁平安”与前句“问丰年”重复度较高。\"},\"scores\":{\"expression\":2,\"progression\":2,\"diction\":2,\"allusion\":2},\"problem\":\"“犹前席问岁平安”句法略生硬，且与前句“只问丰年”在语义上重复较多。\",\"suggestion\":\"可精简前句或调整末句，使用典承担更多推进而非重复“问福”。\",\"decision\":\"keep\",\"parallelism\":\"not_applicable\"},{\"id\":\"cdc7168a71590\",\"experience\":\"诗人写自己冲泥执礼、心切而来，却问的是祈禳福缘；随后以贾谊曾蒙前席之礼自比或反照，末句前阶水涨欲平川，水患已迫而所问仍偏。\",\"evidence\":[\"冲泥执礼吾何切\",\"却问祈禳与福缘\",\"前阶水涨欲平川\"],\"requirements\":[{\"id\":\"r1\",\"status\":\"satisfied\",\"evidence\":\"冲泥执礼吾何切\",\"reason\":\"四句均为七字，符合七绝。\"},{\"id\":\"r2\",\"status\":\"satisfied\",\"evidence\":\"却问祈禳与福缘\",\"reason\":\"执礼心切却只问祈禳福缘，末句前阶水涨，构成所问与水患的关系。\"},{\"id\":\"r3\",\"status\":\"satisfied\",\"evidence\":\"贾傅曾蒙前席礼\",\"reason\":\"“贾傅”“前席礼”明确指向贾谊受文帝前席礼问的典源。\"}],\"allusion\":{\"source_id\":\"jiasheng\",\"anchors\":[\"贾傅曾蒙前席礼\"],\"supported\":true,\"relation\":\"用贾谊蒙前席之礼的旧事，反照眼前执礼心切却所问止于祈禳福缘。\",\"compression\":\"“贾傅曾蒙前席礼”省去文帝夜半前席问鬼神的具体情节，以受礼遇而所问非急务的关系压缩当前情境。\",\"redundancy\":\"“却问祈禳与福缘”已点明所问，用典句再提“前席礼”，但典句重在礼遇与所问的错位，末句以水涨收束，推进尚存。\"},\"scores\":{\"expression\":2,\"progression\":2,\"diction\":2,\"allusion\":2},\"problem\":\"“冲泥执礼吾何切”中“吾何切”语感稍涩，但不构成硬伤。\",\"suggestion\":\"可微调“吾何切”使句意更顺；整体保留。\",\"decision\":\"keep\",\"parallelism\":\"not_applicable\"},{\"id\":\"c908cc12880e0\",\"experience\":\"来客冲泥而至、衣犹湿，拱手殷勤问福缘；礼数虽重，却空劳前席之问，而空阶漫水已欲平川。全篇把来客的郑重、问福的偏狭与水患的逼近叠在一起。\",\"evidence\":[\"冲泥客至衣犹湿\",\"拱手殷勤问福缘\",\"空阶漫水欲平川\"],\"requirements\":[{\"id\":\"r1\",\"status\":\"satisfied\",\"evidence\":\"冲泥客至衣犹湿\",\"reason\":\"四句均为七字，符合七绝。\"},{\"id\":\"r2\",\"status\":\"satisfied\",\"evidence\":\"拱手殷勤问福缘\",\"reason\":\"来客殷勤问福缘，末句空阶漫水欲平川，构成忽略眼前水患的关系。\"},{\"id\":\"r3\",\"status\":\"satisfied\",\"evidence\":\"礼重空劳前席问\",\"reason\":\"“前席问”可辨为贾谊前席典的语典使用。\"}],\"allusion\":{\"source_id\":\"jiasheng\",\"anchors\":[\"礼重空劳前席问\"],\"supported\":true,\"relation\":\"借文帝前席问贾谊的旧事，写来客礼重却只问福缘，空劳前席之问。\",\"compression\":\"“前席问”压缩了文帝夜半前席问鬼神的具体背景，把受礼重而所问非急务的关系带入当前。\",\"redundancy\":\"“拱手殷勤问福缘”已写问福，末句“空阶漫水欲平川”以景收束，用典句“礼重空劳前席问”承担评价，未完全重复。\"},\"scores\":{\"expression\":2,\"progression\":2,\"diction\":2,\"allusion\":2},\"problem\":\"“礼重空劳前席问”中“空劳”与“前席问”的搭配稍紧，但句意可通。\",\"suggestion\":\"保留。用典、问福与水漫空阶的关系已建立，末句收束有效。\",\"decision\":\"keep\",\"parallelism\":\"not_applicable\"}]}",
+    "usage": {
+      "prompt_tokens": 1429,
+      "completion_tokens": 2367,
+      "total_tokens": 3796,
+      "prompt_tokens_details": {
+        "cached_tokens": 640
+      },
+      "prompt_cache_hit_tokens": 640,
+      "prompt_cache_miss_tokens": 789
+    },
+    "request_settings": {
+      "max_tokens": 14000,
+      "response_format": "json_object",
+      "thinking": "disabled",
+      "temperature": "service_default"
+    },
+    "provider": {
+      "id": "67ec7aae-8eb8-40d8-83ea-be0fcb773f20",
+      "model": "deepseek-flash",
+      "created": 1795795716,
+      "started_utc": "2026-11-27T16:08:35.790181+00:00",
+      "base_url": "https://api.deepseek.com"
+    }
+  }
+}

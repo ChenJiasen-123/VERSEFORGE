@@ -1,0 +1,49 @@
+{
+  "request_sha256": "e5a300fe27f852f1092c17d124b6443615a91daf43143bb676c29fa738ac168b",
+  "request": {
+    "system": "只读给定的一首古诗，检查语句是否能自行成立；你没有题目、创作构思或作者解释，不替作者推测想完成什么任务。\n逐句填写reading，辨认词语的实际搭配、动作与对象。允许省略、换主语、比喻、典语和非线性，不以日常白话顺畅为唯一标准，也不要求每句复述身份。\n若能从诗中读出合理关系，应如实保留。若一个词或词组必须靠额外编造事实、改变字义才能接通，要指出具体缺口，不能列出多种猜想后就判已通。\n只评句法语义，不查是否合题、是否准确用典，不评创意高低，不强迫加故事或解释留白。\n返回JSON {\"status\":\"clear|uncertain|broken\",\"reading\":[{\"passage_id\":\"p1\",\"meaning\":\"此句可读出的实际关系，或具体缺口\"}],\"issues\":[{\"passage_id\":\"p1\",\"importance\":\"central|local\",\"problem\":\"具体词语关系问题\"}],\"reason\":\"整体判断依据\"}。\nreading逐句覆盖所有给定编号，issues无问题可为空；central只指影响主要语意的缺口。不要把示意枚举原样返回。",
+    "user": {
+      "title": "雨夜理亡友遗棋闻隔牖旧曲",
+      "passages": {
+        "p1": "灯昏雨细理遗棋",
+        "p2": "拾子枰边手渐迟",
+        "p3": "隔牖人低吟旧曲",
+        "p4": "山阳笛起泪先垂"
+      }
+    },
+    "settings": {
+      "thinking": "enabled",
+      "max_tokens": 8192
+    },
+    "model": "deepseek-reasoner"
+  },
+  "response": {
+    "content": "{\"status\":\"clear\",\"reading\":[{\"passage_id\":\"p1\",\"meaning\":\"灯色昏暗、雨丝细密之中，整理遗留的棋子或残棋；主语承前省略，场景状语与“理遗棋”的动宾关系可成立。\"},{\"passage_id\":\"p2\",\"meaning\":\"在棋枰边拾取棋子，手渐渐迟缓；主语省略，“拾子”与“手渐迟”可连读为同一场景中的动作与状态。\"},{\"passage_id\":\"p3\",\"meaning\":\"隔着窗子，有人低声吟唱旧曲；“隔牖”表处所阻隔，“人”作主语，“低吟旧曲”作谓语，关系清楚。\"},{\"passage_id\":\"p4\",\"meaning\":\"“山阳笛”的笛声响起，泪水先自落下；“山阳笛起”与“泪先垂”为时间相接的两个表述，垂泪主语省略，句意可通。\"}],\"issues\":[],\"reason\":\"四句均有可辨认的主谓、动宾或状语修饰关系；省略主语、处所状语以及“山阳笛”作为典语使用，均属诗句常态，不需要额外编造事实或改变字义才能接通。\"}",
+    "usage": {
+      "prompt_tokens": 374,
+      "completion_tokens": 3210,
+      "total_tokens": 3584,
+      "prompt_tokens_details": {
+        "cached_tokens": 128
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 2951
+      },
+      "prompt_cache_hit_tokens": 128,
+      "prompt_cache_miss_tokens": 246
+    },
+    "request_settings": {
+      "max_tokens": 8192,
+      "response_format": "json_object",
+      "thinking": "enabled",
+      "temperature": "service_default"
+    },
+    "provider": {
+      "id": "3082d579-53c5-45a8-9abd-882cfec9d935",
+      "model": "deepseek-flash",
+      "created": 1795853831,
+      "started_utc": "2026-11-28T08:17:10.774502+00:00",
+      "base_url": "https://api.deepseek.com"
+    }
+  }
+}

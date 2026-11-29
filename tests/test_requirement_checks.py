@@ -19,6 +19,18 @@ def row(**updates):
 
 
 class RequirementTests(unittest.TestCase):
+    def test_reference_material_does_not_replace_original_task_passages(self):
+        class Capture(Client):
+            def complete(self,system,user,**kwargs):
+                self.payload=json.loads(user)
+                return super().complete(system,user,**kwargs)
+        client=Capture([]);sources={'example':{'text':'参考古文'}}
+        review_requirements(PROMPT,POEM,[PROMPT[:-1]],client,reference_sources=sources)
+        self.assertEqual(client.payload['reference_sources'],sources)
+        self.assertEqual(client.payload['prompt'],PROMPT)
+        self.assertEqual(client.payload['source_passages'][0],{'id':'s0','text':PROMPT})
+        self.assertEqual(len(client.payload['items']),1)
+
     def run_check(self, rows, poem=POEM):
         return review_requirements(PROMPT, poem, [PROMPT[:-1]], Client(rows))
 

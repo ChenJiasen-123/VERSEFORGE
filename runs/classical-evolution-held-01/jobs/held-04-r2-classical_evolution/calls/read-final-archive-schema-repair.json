@@ -1,0 +1,171 @@
+{
+  "request_sha256": "9ad98d3762751a573176fdf9401fcd16c1d944fc6977eae79c6700f9fe39c832",
+  "request": {
+    "system": "\n用典专项须单独核对创作目标：指出正文的实际锚点及典源关系；普通的梦、风雨、铁锈不足以单独证明用典。改稿后典故关系消失，应明确记录目标未实现。构思说明不能作为正文已表达的证据。\n先只从正文判断：这些意象、动作、声音与转折共同形成了什么体验、情感、思考或感知变化？\n指出至少一处具体字句怎样推进它；若只有漂亮描写并列而无相互作用，明确指出断裂处。\n不强求明说主题、结尾点题、线性故事或尖锐情绪；不可替作者编造诗中没有的动机来证明表达成立。\n诗可直接陈述、判断、抒情或议论，不要求每个判断另有动作证明；尘封不等于不能开启。指出矛盾须引用互不相容的正文事实，不能只凭未写出验证过程。\n审查用典是否实际减少了重复说明：典故承载的背景与关系是否又在别句原样重说？\n区分重复说明与有作用的推进、复沓。指出冗余必须引用具体字句，不按字数或典故数量评分。\n同时检查眼前处境是否仍可感知，不能把省去必要联系误称语言干净，也不能替作者补造故事。\n主题相似或道理相同不足以确认用典；缺少可辨的语意联系时，应保留为借典源启发的构思，不强贴用典标签。\n区分有可感支撑的省略与词组拼合：不要仅因非日常搭配就判错，也不要替生硬词组补造多种意思后判好。\n指出生硬时须说明正文中动作、句法或语义关系何处难以成立；不以改成白话顺畅作为唯一目标。\n\n这是独立盲读：只看原题、诗与可核典源，不看作者构思、代数、父子关系或生成理由。\n逐首判断全篇实际建立了什么体验，哪些字句推进它。含蓄不等于缺陷，不代补故事。\n例如衣服未做完仍可收起，不得凭此编造矛盾；石是否有感情可作为诗的判断，不要求另有动作证明。\n对比与判断可以直接写；若认为生硬，要指出句法、对象或语义关系哪里无法成立。\n题目每个requirement的id都须核对且仅核对一次，不把构思或资料变成新增硬要求。\n证据必须是正文单行内连续的短语，不能把两行用逗号拼接为引文。\nallusion.supported指正文存在可辨的典源关系，不是见到梦、风雨、锈迹就算。\n典故可用语典或事典，不限人名；无用典则source_id为null、anchors为空、supported为false。\n律诗另填parallelism：confirmed、unconfirmed或not_applicable，说明两联的实际对应，不假称程序认证。\n每项scores为0—4整数，分数只是本次模型判断，不是客观文学质量。4为很强，2为可读但普通，0为不成立。\n返回JSON {\"reviews\":[{\"id\":\"给定id\",\"experience\":\"从正文读到的体验\",\n\"evidence\":[\"原文短语\"],\"requirements\":[{\"id\":\"给定r1等\",\"status\":\"satisfied|violated|unknown\",\n\"evidence\":\"实际引文或空\",\"reason\":\"理由\"}],\n\"allusion\":{\"source_id\":null,\"anchors\":[],\"supported\":false,\"relation\":\"典源与眼前的关系或无\",\n\"compression\":\"实际省去什么或无\",\"redundancy\":\"重复说明或无\"},\n\"scores\":{\"expression\":2,\"progression\":2,\"diction\":2,\"allusion\":2},\n\"problem\":\"最重要问题或无\",\"suggestion\":\"下一步方向或保留理由\",\n\"decision\":\"keep|revise\",\"parallelism\":\"not_applicable\"}]}。\n全量返回，每个给定id恰好一项。不能用文学评分覆盖题意和格律失败。\n上次返回结构或原文引证无效。按原协议重新输出，核对每个id及单行原文引文。",
+    "user": {
+      "original_input": {
+        "original_prompt": "写七绝一首：春日旧城遗址，一位农人正在播种。至少一处用典，不必写成兴亡议论。",
+        "genre": "qijue",
+        "requirements": {
+          "r1": "七绝一首，四句每句七字",
+          "r2": "旧城遗址与当下农人播种共同参与表达",
+          "r3": "至少一处用典"
+        },
+        "allusion_required": true,
+        "sources": {
+          "shuli": {
+            "title": "《诗经·黍离》及毛诗序",
+            "url": "https://zh.wikisource.org/zh/詩經/黍離",
+            "text": "彼黍离离，彼稷之苗。知我者，谓我心忧，不知我者，谓我何求。",
+            "scope": "毛诗序解释为周大夫过旧都故宗庙宫室尽为禾黍的悲感；区分诗正文与序的解释，不把凡见黍稷都当故国之悲。",
+            "evidence_kind": "primary_text_transcription",
+            "verified_on": "2026-11-27"
+          }
+        },
+        "poems": [
+          {
+            "id": "cecb4a5126ea7",
+            "poem": {
+              "title": "春日旧城遗址见农人播种",
+              "lines": [
+                "废井荒台深草没，",
+                "残砖隙里试春耕。",
+                "离离黍稷何须省，",
+                "碎瓦斜阳覆土声。"
+              ]
+            }
+          },
+          {
+            "id": "ca18b12f91ec4",
+            "poem": {
+              "title": "春日旧城遗址见农人播种",
+              "lines": [
+                "老圃低头匀黍种",
+                "残垣半掩野桃红",
+                "离离旧黍谁相问",
+                "笑指泥痕问碧空"
+              ]
+            }
+          },
+          {
+            "id": "ccb6ec04aa838",
+            "poem": {
+              "title": "旧城春播",
+              "lines": [
+                "故垒无声春草满，",
+                "田夫撒种向城来。",
+                "离离彼稷今苗绿，",
+                "水罐苔深叟未回。"
+              ]
+            }
+          },
+          {
+            "id": "c656f2dbed994",
+            "poem": {
+              "title": "春日旧城遗址见农人播种",
+              "lines": [
+                "废井荒台深草没，",
+                "残砖隙里试春耕。",
+                "离离黍稷何须省，",
+                "碎瓦斜阳点种声。"
+              ]
+            }
+          },
+          {
+            "id": "c8db1cbb7861a",
+            "poem": {
+              "title": "旧城春播",
+              "lines": [
+                "故垒无声春草满，",
+                "田夫撒种向城来。",
+                "离离彼稷苗初绿，",
+                "水罐苔深老叟回。"
+              ]
+            }
+          },
+          {
+            "id": "c5422fa33daa1",
+            "poem": {
+              "title": "春日旧城遗址见农人播种",
+              "lines": [
+                "废井荒台春草碧，",
+                "残砖隙里老农耕。",
+                "离离黍稷今犹绿，",
+                "水罐苔深覆土声。"
+              ]
+            }
+          },
+          {
+            "id": "cb5279277b1c8",
+            "poem": {
+              "title": "春日旧城遗址农人播种",
+              "lines": [
+                "我自低头匀黍种",
+                "残垣半掩野桃红",
+                "离离旧黍何须问",
+                "笑指泥痕望碧空"
+              ]
+            }
+          },
+          {
+            "id": "cad8277643011",
+            "poem": {
+              "title": "旧城春播",
+              "lines": [
+                "故垒春深苔自满",
+                "衰翁播谷向城来",
+                "离离彼稷苗初绿",
+                "汲瓮苔深我独回"
+              ]
+            }
+          },
+          {
+            "id": "cb2e2ea7500bd",
+            "poem": {
+              "title": "春日旧城遗址见农人播种",
+              "lines": [
+                "老圃低头匀黍粒，",
+                "残垣半掩野桃红。",
+                "离离旧黍今还种，",
+                "笑指泥痕问碧空。"
+              ]
+            }
+          }
+        ]
+      },
+      "invalid_output": "{\"type\":\"json_object\",\"reviews\":[{\"id\":\"cecb4a5126ea7\",\"experience\":\"废址深草间，农人于残砖缝试耕，末以斜阳覆瓦与落土声收束，呈现荒废与春耕并置的静观。\",\"evidence\":[\"残砖隙里试春耕\",\"碎瓦斜阳覆土声\"],\"requirements\":[{\"id\":\"r1\",\"status\":\"satisfied\",\"evidence\":\"废井荒台深草没\",\"reason\":\"四句七字，合七绝。\"},{\"id\":\"r2\",\"status\":\"satisfied\",\"evidence\":\"残砖隙里试春耕\",\"reason\":\"旧城废井残砖与试耕直接并置。\"},{\"id\":\"r3\",\"status\":\"satisfied\",\"evidence\":\"离离黍稷何须省\",\"reason\":\"'离离黍稷'与《黍离》'彼黍离离，彼稷之苗'有可辨语意联系，构成用典。\"}],\"allusion\":{\"source_id\":\"shuli\",\"anchors\":[\"离离黍稷何须省\"],\"supported\":true,\"relation\":\"借《黍离》禾黍意象对照眼前废址春耕，但'何须省'转出不必悲叹之意。\",\"compression\":\"以'离离黍稷'唤起故都禾黍的典源背景，省去直接叙述兴亡。\",\"redundancy\":\"首句'废井荒台深草没'已铺荒废，第三句典源承接禾黍，未必原样重说。\"},\"scores\":{\"expression\":2,\"progression\":2,\"diction\":2,\"allusion\":2},\"problem\":\"第三句'何须省'语义略跳，省什么不够明；但整体可读。\",\"suggestion\":\"可让'何须省'与前两句的荒废、试耕关系更紧。\",\"decision\":\"revise\",\"parallelism\":\"not_applicable\"},{\"id\":\"ca18b12f91ec4\",\"experience\":\"老圃低头匀种，残垣野桃相映，末以笑指泥痕问空收束，带一点轻快自问。\",\"evidence\":[\"老圃低头匀黍种\",\"笑指泥痕问碧空\"],\"requirements\":[{\"id\":\"r1\",\"status\":\"satisfied\",\"evidence\":\"老圃低头匀黍种\",\"reason\":\"四句七字。\"},{\"id\":\"r2\",\"status\":\"satisfied\",\"evidence\":\"残垣半掩野桃红\",\"reason\":\"残垣与老圃匀种共同出现。\"},{\"id\":\"r3\",\"status\":\"satisfied\",\"evidence\":\"离离旧黍谁相问\",\"reason\":\"'离离旧黍'与《黍离》语典可辨。\"}],\"allusion\":{\"source_id\":\"shuli\",\"anchors\":[\"离离旧黍谁相问\"],\"supported\":true,\"relation\":\"借《黍离》禾黍起问，与眼前播种形成古今对照。\",\"compression\":\"'离离旧黍'唤起故都黍离之悲的联想。\",\"redundancy\":\"'谁相问'与末句'问碧空'两处问，略近重复设问。\"},\"scores\":{\"expression\":2,\"progression\":2,\"diction\":2,\"allusion\":2},\"problem\":\"第三、四句连续设问，推进略弱。\",\"suggestion\":\"可让一问落实于眼前动作或景物。\",\"decision\":\"revise\",\"parallelism\":\"not_applicable\"},{\"id\":\"ccb6ec04aa838\",\"experience\":\"故垒春草满，田夫向城撒种，末以苔深水罐、叟未回留下未完成感。\",\"evidence\":[\"田夫撒种向城来\",\"水罐苔深叟未回\"],\"requirements\":[{\"id\":\"r1\",\"status\":\"satisfied\",\"evidence\":\"故垒无声春草满\",\"reason\":\"四句七字。\"},{\"id\":\"r2\",\"status\":\"satisfied\",\"evidence\":\"田夫撒种向城来\",\"reason\":\"故垒与撒种并置。\"},{\"id\":\"r3\",\"status\":\"satisfied\",\"evidence\":\"离离彼稷今苗绿\",\"reason\":\"'离离彼稷'直接取自《黍离》。\"}],\"allusion\":{\"source_id\":\"shuli\",\"anchors\":[\"离离彼稷今苗绿\"],\"supported\":true,\"relation\":\"用《黍离》'彼黍离离，彼稷之苗'，以'今苗绿'转出眼前生机。\",\"compression\":\"借典源禾黍意象省去兴亡叙述。\",\"redundancy\":\"'故垒无声春草满'与'离离彼稷今苗绿'分写荒与绿，不算原样重说。\"},\"scores\":{\"expression\":2,\"progression\":2,\"diction\":2,\"allusion\":2},\"problem\":\"末句'叟未回'与前文田夫撒种的关系不够清楚，像另起一景。\",\"suggestion\":\"可让水罐、叟与撒种动作有更明确的承接。\",\"decision\":\"revise\",\"parallelism\":\"not_applicable\"},{\"id\":\"c656f2dbed994\",\"experience\":\"与第一首几乎相同，唯末字改'点种声'，荒址春耕的静观仍在。\",\"evidence\":[\"残砖隙里试春耕\",\"碎瓦斜阳点种声\"],\"requirements\":[{\"id\":\"r1\",\"status\":\"satisfied\",\"evidence\":\"废井荒台深草没\",\"reason\":\"四句七字。\"},{\"id\":\"r2\",\"status\":\"satisfied\",\"evidence\":\"残砖隙里试春耕\",\"reason\":\"废址与试耕并置。\"},{\"id\":\"r3\",\"status\":\"satisfied\",\"evidence\":\"离离黍稷何须省\",\"reason\":\"'离离黍稷'与《黍离》可辨。\"}],\"allusion\":{\"source_id\":\"shuli\",\"anchors\":[\"离离黍稷何须省\"],\"supported\":true,\"relation\":\"借《黍离》禾黍语典对照废址春耕。\",\"compression\":\"以典源唤起禾黍故都背景。\",\"redundancy\":\"与前首高度重复，非内在冗余。\",\"},\"scores\":{\"expression\":2,\"progression\":2,\"diction\":2,\"allusion\":2},\"problem\":\"与cecb4a5126ea7仅末三字不同，整体新意有限。\",\"suggestion\":\"保留一首即可，或使'点种声'与'覆土声'的听觉选择更明确。\",\"decision\":\"revise\",\"parallelism\":\"not_applicable\"},{\"id\":\"c8db1cbb7861a\",\"experience\":\"故垒春草、田夫撒种、苗初绿、老叟回，构成完整的春播归来小景。\",\"evidence\":[\"田夫撒种向城来\",\"水罐苔深老叟回\"],\"requirements\":[{\"id\":\"r1\",\"status\":\"satisfied\",\"evidence\":\"故垒无声春草满\",\"reason\":\"四句七字。\"},{\"id\":\"r2\",\"status\":\"satisfied\",\"evidence\":\"田夫撒种向城来\",\"reason\":\"故垒与撒种并置。\"},{\"id\":\"r3\",\"status\":\"satisfied\",\"evidence\":\"离离彼稷苗初绿\",\"reason\":\"'离离彼稷'取自《黍离》。\"}],\"allusion\":{\"source_id\":\"shuli\",\"anchors\":[\"离离彼稷苗初绿\"],\"supported\":true,\"relation\":\"用《黍离》禾黍语典，以苗绿转出生机。\",\"compression\":\"借典源省去兴亡直述。\",\"redundancy\":\"无原样重说。\"},\"scores\":{\"expression\":2,\"progression\":2,\"diction\":2,\"allusion\":2},\"problem\":\"四句较平，末句'老叟回'与'田夫撒种'人物关系略含混。\",\"suggestion\":\"可明确田夫与老叟是否同一人。\",\"decision\":\"revise\",\"parallelism\":\"not_applicable\"},{\"id\":\"c5422fa33daa1\",\"experience\":\"废井春草、老农耕于残砖、黍稷犹绿、水罐覆土声，荒址与春耕并置。\",\"evidence\":[\"残砖隙里老农耕\",\"水罐苔深覆土声\"],\"requirements\":[{\"id\":\"r1\",\"status\":\"satisfied\",\"evidence\":\"废井荒台春草碧\",\"reason\":\"四句七字。\"},{\"id\":\"r2\",\"status\":\"satisfied\",\"evidence\":\"残砖隙里老农耕\",\"reason\":\"废址与农耕并置。\"},{\"id\":\"r3\",\"status\":\"satisfied\",\"evidence\":\"离离黍稷今犹绿\",\"reason\":\"'离离黍稷'与《黍离》可辨。\"}],\"allusion\":{\"source_id\":\"shuli\",\"anchors\":[\"离离黍稷今犹绿\"],\"supported\":true,\"relation\":\"借《黍离》禾黍意象，以'今犹绿'对照。\",\"compression\":\"以典源唤起故都禾黍背景。\",\"redundancy\":\"'春草碧'与'黍稷今犹绿'分指草与黍，不算重说。\"},\"scores\":{\"expression\":2,\"progression\":2,\"diction\":2,\"allusion\":2},\"problem\":\"末句'水罐苔深覆土声'主语关系略跳，水罐与覆土声如何相连不够明。\",\"suggestion\":\"可补足水罐与覆土动作的关系。\",\"decision\":\"revise\",\"parallelism\":\"not_applicable\"},{\"id\":\"cb5279277b1c8\",\"experience\":\"我低头匀种，残垣野桃，旧黍何须问，笑指泥痕望空，带第一人称自问。\",\"evidence\":[\"我自低头匀黍种\",\"笑指泥痕望碧空\"],\"requirements\":[{\"id\":\"r1\",\"status\":\"satisfied\",\"evidence\":\"我自低头匀黍种\",\"reason\":\"四句七字。\"},{\"id\":\"r2\",\"status\":\"satisfied\",\"evidence\":\"残垣半掩野桃红\",\"reason\":\"残垣与我匀种并置。\"},{\"id\":\"r3\",\"status\":\"satisfied\",\"evidence\":\"离离旧黍何须问\",\"reason\":\"'离离旧黍'与《黍离》可辨。\"}],\"allusion\":{\"source_id\":\"shuli\",\"anchors\":[\"离离旧黍何须问\"],\"supported\":true,\"relation\":\"借《黍离》禾黍语典转入'何须问'的当下态度。\",\"compression\":\"以典源省去兴亡铺叙。\",\"redundancy\":\"'何须问'与'笑指泥痕望碧空'不再重复问，较好。\"},\"scores\":{\"expression\":2,\"progression\":2,\"diction\":2,\"allusion\":2},\"problem\":\"标题称农人播种，正文作'我'，视角可，但'我'与题中农人是否同一未明。\",\"suggestion\":\"可保留第一人称，但让身份线索更清。\",\"decision\":\"revise\",\"parallelism\":\"not_applicable\"},{\"id\":\"cad8277643011\",\"experience\":\"故垒苔满，衰翁播谷向城，苗初绿，末以汲瓮苔深我独回收束，带孤独感。\",\"evidence\":[\"衰翁播谷向城来\",\"汲瓮苔深我独回\"],\"requirements\":[{\"id\":\"r1\",\"status\":\"satisfied\",\"evidence\":\"故垒春深苔自满\",\"reason\":\"四句七字。\"},{\"id\":\"r2\",\"status\":\"satisfied\",\"evidence\":\"衰翁播谷向城来\",\"reason\":\"故垒与播谷并置。\"},{\"id\":\"r3\",\"status\":\"satisfied\",\"evidence\":\"离离彼稷苗初绿\",\"reason\":\"'离离彼稷'取自《黍离》。\"}],\"allusion\":{\"source_id\":\"shuli\",\"anchors\":[\"离离彼稷苗初绿\"],\"supported\":true,\"relation\":\"用《黍离》禾黍语典，以苗初绿对照。\",\"compression\":\"借典源省去兴亡叙述。\",\"redundancy\":\"无原样重说。\"},\"scores\":{\"expression\":2,\"progression\":2,\"diction\":2,\"allusion\":2},\"problem\":\"末句'汲瓮苔深我独回'与前文衰翁播谷的动作关系不连贯，'我'出现突然。\",\"suggestion\":\"可明确'我'与衰翁或汲瓮的关系。\",\"decision\":\"revise\",\"parallelism\":\"not_applicable\"},{\"id\":\"cb2e2ea7500bd\",\"experience\":\"老圃低头匀黍粒，残垣野桃，旧黍今还种，笑指泥痕问空，春播与旧黍相续。\",\"evidence\":[\"老圃低头匀黍粒\",\"离离旧黍今还种\"],\"requirements\":[{\"id\":\"r1\",\"status\":\"satisfied\",\"evidence\":\"老圃低头匀黍粒\",\"reason\":\"四句七字。\"},{\"id\":\"r2\",\"status\":\"satisfied\",\"evidence\":\"残垣半掩野桃红\",\"reason\":\"残垣与老圃匀种并置。\"},{\"id\":\"r3\",\"status\":\"satisfied\",\"evidence\":\"离离旧黍今还种\",\"reason\":\"'离离旧黍'与《黍离》可辨。\"}],\"allusion\":{\"source_id\":\"shuli\",\"anchors\":[\"离离旧黍今还种\"],\"supported\":true,\"relation\":\"借《黍离》禾黍意象，以'今还种'转入当下。\",\"compression\":\"以典源省去兴亡铺陈。\",\"redundancy\":\"第三句'旧黍今还种'已承接前二句，末句再'问碧空'略泛。\"},\"scores\":{\"expression\":2,\"progression\":2,\"diction\":2,\"allusion\":2},\"problem\":\"末句'问碧空'与'今还种'的实景关系较弱，偏向空泛收束。\",\"suggestion\":\"可让末句落在泥痕、种子或声音等具体物上。\",\"decision\":\"revise\",\"parallelism\":\"not_applicable\"}]}",
+      "validation_error": "Expecting ':' delimiter: line 1 column 2781 (char 2780)"
+    },
+    "settings": {
+      "thinking": "disabled",
+      "max_tokens": 14000
+    },
+    "model": "deepseek-reasoner"
+  },
+  "response": {
+    "content": "{\"type\":\"json_object\",\"reviews\":[{\"id\":\"cecb4a5126ea7\",\"experience\":\"废址深草间有人于残砖缝里试耕，斜阳覆瓦，动作收在覆土声里，荒废与春耕并置而不作兴亡议论。\",\"evidence\":[\"残砖隙里试春耕\",\"碎瓦斜阳覆土声\"],\"requirements\":[{\"id\":\"r1\",\"status\":\"satisfied\",\"evidence\":\"废井荒台深草没\",\"reason\":\"四句，每句七字，合七绝。\"},{\"id\":\"r2\",\"status\":\"satisfied\",\"evidence\":\"残砖隙里试春耕\",\"reason\":\"旧城废井残砖与当下试耕在同一首中并置。\"},{\"id\":\"r3\",\"status\":\"satisfied\",\"evidence\":\"离离黍稷何须省\",\"reason\":\"'离离黍稷'与《黍离》'彼黍离离，彼稷之苗'有可辨语意联系，语典成立。\"}],\"allusion\":{\"source_id\":\"shuli\",\"anchors\":[\"离离黍稷何须省\"],\"supported\":true,\"relation\":\"借《黍离》禾黍语典，眼前却是春耕，'何须省'转出不必沉于旧悲的当下态度。\",\"compression\":\"以'离离黍稷'唤起禾黍故都背景，省去直接铺叙兴亡。\",\"redundancy\":\"首句'废井荒台深草没'写眼前荒址，第三句借典转出态度，不是原样重说。\"},\"scores\":{\"expression\":2,\"progression\":2,\"diction\":2,\"allusion\":2},\"problem\":\"'何须省'的宾语不够明，'省'字略跳；但四句仍可读。\",\"suggestion\":\"可让'何须省'与前两句荒址、试耕的关系更紧。\",\"decision\":\"revise\",\"parallelism\":\"not_applicable\"},{\"id\":\"ca18b12f91ec4\",\"experience\":\"老圃低头匀种，残垣半掩野桃，旧黍之问与末句笑指泥痕问空相接，带轻快自问而略带空落。\",\"evidence\":[\"老圃低头匀黍种\",\"笑指泥痕问碧空\"],\"requirements\":[{\"id\":\"r1\",\"status\":\"satisfied\",\"evidence\":\"老圃低头匀黍种\",\"reason\":\"四句，每句七字。\"},{\"id\":\"r2\",\"status\":\"satisfied\",\"evidence\":\"残垣半掩野桃红\",\"reason\":\"残垣与老圃匀种共同出现，遗址与播种并置。\"},{\"id\":\"r3\",\"status\":\"satisfied\",\"evidence\":\"离离旧黍谁相问\",\"reason\":\"'离离旧黍'与《黍离》禾黍语典可辨。\"}],\"allusion\":{\"source_id\":\"shuli\",\"anchors\":[\"离离旧黍谁相问\"],\"supported\":true,\"relation\":\"借《黍离》禾黍起问，与眼前播种形成古今对照。\",\"compression\":\"'离离旧黍'唤起故都禾黍之悲的联想，省去直述。\",\"redundancy\":\"'谁相问'与末句'问碧空'两处设问，意思略近重复。\"},\"scores\":{\"expression\":2,\"progression\":2,\"diction\":2,\"allusion\":2},\"problem\":\"第三、四句连续设问，推进略弱。\",\"suggestion\":\"可让一问落实于眼前动作或景物，减少两问相叠。\",\"decision\":\"revise\",\"parallelism\":\"not_applicable\"},{\"id\":\"ccb6ec04aa838\",\"experience\":\"故垒春草满，田夫向城撒种，黍稷苗绿，末以苔深水罐、叟未回收束，留下未完成感。\",\"evidence\":[\"田夫撒种向城来\",\"水罐苔深叟未回\"],\"requirements\":[{\"id\":\"r1\",\"status\":\"satisfied\",\"evidence\":\"故垒无声春草满\",\"reason\":\"四句，每句七字。\"},{\"id\":\"r2\",\"status\":\"satisfied\",\"evidence\":\"田夫撒种向城来\",\"reason\":\"故垒与撒种并置。\"},{\"id\":\"r3\",\"status\":\"satisfied\",\"evidence\":\"离离彼稷今苗绿\",\"reason\":\"'离离彼稷'直接取自《黍离》'彼稷之苗'。\"}],\"allusion\":{\"source_id\":\"shuli\",\"anchors\":[\"离离彼稷今苗绿\"],\"supported\":true,\"relation\":\"用《黍离》禾黍语典，以'今苗绿'转出眼前生机。\",\"compression\":\"借典源禾黍意象省去兴亡叙述。\",\"redundancy\":\"'故垒无声春草满'与'离离彼稷今苗绿'分写荒与绿，不是原样重说。\"},\"scores\":{\"expression\":2,\"progression\":2,\"diction\":2,\"allusion\":2},\"problem\":\"末句'叟未回'与前文田夫撒种的关系不够清楚，像另起一景。\",\"suggestion\":\"可让水罐、叟与撒种动作有更明确的承接。\",\"decision\":\"revise\",\"parallelism\":\"not_applicable\"},{\"id\":\"c656f2dbed994\",\"experience\":\"与cecb4a5126ea7几乎相同，唯末字作'点种声'，荒址春耕的静观仍在。\",\"evidence\":[\"残砖隙里试春耕\",\"碎瓦斜阳点种声\"],\"requirements\":[{\"id\":\"r1\",\"status\":\"satisfied\",\"evidence\":\"废井荒台深草没\",\"reason\":\"四句，每句七字。\"},{\"id\":\"r2\",\"status\":\"satisfied\",\"evidence\":\"残砖隙里试春耕\",\"reason\":\"废址与试耕并置。\"},{\"id\":\"r3\",\"status\":\"satisfied\",\"evidence\":\"离离黍稷何须省\",\"reason\":\"'离离黍稷'与《黍离》可辨。\"}],\"allusion\":{\"source_id\":\"shuli\",\"anchors\":[\"离离黍稷何须省\"],\"supported\":true,\"relation\":\"借《黍离》禾黍语典对照废址春耕。\",\"compression\":\"以典源唤起禾黍故都背景，省去直述兴亡。\",\"redundancy\":\"与cecb4a5126ea7高度重复，这是整首重复，不是篇内冗余。\"},\"scores\":{\"expression\":2,\"progression\":2,\"diction\":2,\"allusion\":2},\"problem\":\"与cecb4a5126ea7仅末三字不同，整体新意有限。\",\"suggestion\":\"保留一首即可，或使'点种声'与'覆土声'的听觉选择更明确。\",\"decision\":\"revise\",\"parallelism\":\"not_applicable\"},{\"id\":\"c8db1cbb7861a\",\"experience\":\"故垒春草、田夫撒种、苗初绿、老叟回，构成春播归来的小景，荒址被农事接住。\",\"evidence\":[\"田夫撒种向城来\",\"水罐苔深老叟回\"],\"requirements\":[{\"id\":\"r1\",\"status\":\"satisfied\",\"evidence\":\"故垒无声春草满\",\"reason\":\"四句，每句七字。\"},{\"id\":\"r2\",\"status\":\"satisfied\",\"evidence\":\"田夫撒种向城来\",\"reason\":\"故垒与撒种并置。\"},{\"id\":\"r3\",\"status\":\"satisfied\",\"evidence\":\"离离彼稷苗初绿\",\"reason\":\"'离离彼稷'取自《黍离》。\"}],\"allusion\":{\"source_id\":\"shuli\",\"anchors\":[\"离离彼稷苗初绿\"],\"supported\":true,\"relation\":\"用《黍离》禾黍语典，以苗绿转出生机。\",\"compression\":\"借典源省去兴亡直述。\",\"redundancy\":\"无原样重说。\"},\"scores\":{\"expression\":2,\"progression\":2,\"diction\":2,\"allusion\":2},\"problem\":\"四句较平，末句'老叟回'与'田夫撒种'的人物关系略含混。\",\"suggestion\":\"可明确田夫与老叟是否同一人。\",\"decision\":\"revise\",\"parallelism\":\"not_applicable\"},{\"id\":\"c5422fa33daa1\",\"experience\":\"废井春草、老农耕于残砖、黍稷犹绿，末以水罐苔深覆土声收束，荒址与春耕并置。\",\"evidence\":[\"残砖隙里老农耕\",\"水罐苔深覆土声\"],\"requirements\":[{\"id\":\"r1\",\"status\":\"satisfied\",\"evidence\":\"废井荒台春草碧\",\"reason\":\"四句，每句七字。\"},{\"id\":\"r2\",\"status\":\"satisfied\",\"evidence\":\"残砖隙里老农耕\",\"reason\":\"废址与农耕并置。\"},{\"id\":\"r3\",\"status\":\"satisfied\",\"evidence\":\"离离黍稷今犹绿\",\"reason\":\"'离离黍稷'与《黍离》可辨。\"}],\"allusion\":{\"source_id\":\"shuli\",\"anchors\":[\"离离黍稷今犹绿\"],\"supported\":true,\"relation\":\"借《黍离》禾黍意象，以'今犹绿'对照。\",\"compression\":\"以典源唤起故都禾黍背景。\",\"redundancy\":\"'春草碧'与'黍稷今犹绿'分指草与黍，不算重说。\"},\"scores\":{\"expression\":2,\"progression\":2,\"diction\":2,\"allusion\":2},\"problem\":\"末句'水罐苔深覆土声'主语关系略跳，水罐与覆土声如何相连不够明。\",\"suggestion\":\"可补足水罐与覆土动作的关系。\",\"decision\":\"revise\",\"parallelism\":\"not_applicable\"},{\"id\":\"cb5279277b1c8\",\"experience\":\"我低头匀种，残垣野桃，旧黍不必问，笑指泥痕望空，带第一人称的自问与轻快。\",\"evidence\":[\"我自低头匀黍种\",\"笑指泥痕望碧空\"],\"requirements\":[{\"id\":\"r1\",\"status\":\"satisfied\",\"evidence\":\"我自低头匀黍种\",\"reason\":\"四句，每句七字。\"},{\"id\":\"r2\",\"status\":\"satisfied\",\"evidence\":\"残垣半掩野桃红\",\"reason\":\"残垣与我匀种并置。\"},{\"id\":\"r3\",\"status\":\"satisfied\",\"evidence\":\"离离旧黍何须问\",\"reason\":\"'离离旧黍'与《黍离》可辨。\"}],\"allusion\":{\"source_id\":\"shuli\",\"anchors\":[\"离离旧黍何须问\"],\"supported\":true,\"relation\":\"借《黍离》禾黍语典转入'何须问'的当下态度。\",\"compression\":\"以典源省去兴亡铺叙。\",\"redundancy\":\"'何须问'与末句'望碧空'不再重复问，较ca18b12f91ec4为省。\"},\"scores\":{\"expression\":2,\"progression\":2,\"diction\":2,\"allusion\":2},\"problem\":\"题目称农人播种，正文作'我'，视角可，但'我'与题中农人是否同一未明。\",\"suggestion\":\"可保留第一人称，但让身份线索更清。\",\"decision\":\"revise\",\"parallelism\":\"not_applicable\"},{\"id\":\"cad8277643011\",\"experience\":\"故垒苔满，衰翁播谷向城，苗初绿，末以汲瓮苔深我独回收束，孤独感从'我独回'透出。\",\"evidence\":[\"衰翁播谷向城来\",\"汲瓮苔深我独回\"],\"requirements\":[{\"id\":\"r1\",\"status\":\"satisfied\",\"evidence\":\"故垒春深苔自满\",\"reason\":\"四句，每句七字。\"},{\"id\":\"r2\",\"status\":\"satisfied\",\"evidence\":\"衰翁播谷向城来\",\"reason\":\"故垒与播谷并置。\"},{\"id\":\"r3\",\"status\":\"satisfied\",\"evidence\":\"离离彼稷苗初绿\",\"reason\":\"'离离彼稷'取自《黍离》。\"}],\"allusion\":{\"source_id\":\"shuli\",\"anchors\":[\"离离彼稷苗初绿\"],\"supported\":true,\"relation\":\"用《黍离》禾黍语典，以苗初绿对照。\",\"compression\":\"借典源省去兴亡叙述。\",\"redundancy\":\"无原样重说。\"},\"scores\":{\"expression\":2,\"progression\":2,\"diction\":2,\"allusion\":2},\"problem\":\"末句'汲瓮苔深我独回'与前文衰翁播谷的动作关系不连贯，'我'出现突然。\",\"suggestion\":\"可明确'我'与衰翁或汲瓮的关系。\",\"decision\":\"revise\",\"parallelism\":\"not_applicable\"},{\"id\":\"cb2e2ea7500bd\",\"experience\":\"老圃低头匀黍粒，残垣野桃，旧黍今还种，末以笑指泥痕问空收束，春播与旧黍相续。\",\"evidence\":[\"老圃低头匀黍粒\",\"离离旧黍今还种\"],\"requirements\":[{\"id\":\"r1\",\"status\":\"satisfied\",\"evidence\":\"老圃低头匀黍粒\",\"reason\":\"四句，每句七字。\"},{\"id\":\"r2\",\"status\":\"satisfied\",\"evidence\":\"残垣半掩野桃红\",\"reason\":\"残垣与老圃匀种并置。\"},{\"id\":\"r3\",\"status\":\"satisfied\",\"evidence\":\"离离旧黍今还种\",\"reason\":\"'离离旧黍'与《黍离》可辨。\"}],\"allusion\":{\"source_id\":\"shuli\",\"anchors\":[\"离离旧黍今还种\"],\"supported\":true,\"relation\":\"借《黍离》禾黍意象，以'今还种'转入当下。\",\"compression\":\"以典源省去兴亡铺陈。\",\"redundancy\":\"第三句'今还种'已承接前二句，末句再'问碧空'略泛。\"},\"scores\":{\"expression\":2,\"progression\":2,\"diction\":2,\"allusion\":2},\"problem\":\"末句'问碧空'与'今还种'的实景关系较弱，偏向空泛收束。\",\"suggestion\":\"可让末句落在泥痕、种子或声音等具体物上。\",\"decision\":\"revise\",\"parallelism\":\"not_applicable\"}]}",
+    "usage": {
+      "prompt_tokens": 5527,
+      "completion_tokens": 3279,
+      "total_tokens": 8806,
+      "prompt_tokens_details": {
+        "cached_tokens": 640
+      },
+      "prompt_cache_hit_tokens": 640,
+      "prompt_cache_miss_tokens": 4887
+    },
+    "request_settings": {
+      "max_tokens": 14000,
+      "response_format": "json_object",
+      "thinking": "disabled",
+      "temperature": "service_default"
+    },
+    "provider": {
+      "id": "bb3fd94e-a71a-4de3-ac1a-509ebbe6e32b",
+      "model": "deepseek-flash",
+      "created": 1795796724,
+      "started_utc": "2026-11-27T16:25:23.254537+00:00",
+      "base_url": "https://api.deepseek.com"
+    }
+  }
+}

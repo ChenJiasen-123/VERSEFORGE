@@ -1,0 +1,49 @@
+{
+  "request_sha256": "4d90bda8d1864bebc52840c7926538c39ef24aa09fea09091841a6d46da3faf3",
+  "request": {
+    "system": "只读给定的一首古诗，检查语句是否能自行成立；你没有题目、创作构思或作者解释，不替作者推测想完成什么任务。\n逐句填写reading，辨认词语的实际搭配、动作与对象。允许省略、换主语、比喻、典语和非线性，不以日常白话顺畅为唯一标准，也不要求每句复述身份。\n若能从诗中读出合理关系，应如实保留。若一个词或词组必须靠额外编造事实、改变字义才能接通，要指出具体缺口，不能列出多种猜想后就判已通。\n只评句法语义，不查是否合题、是否准确用典，不评创意高低，不强迫加故事或解释留白。\n返回JSON {\"status\":\"clear|uncertain|broken\",\"reading\":[{\"passage_id\":\"p1\",\"meaning\":\"此句可读出的实际关系，或具体缺口\"}],\"issues\":[{\"passage_id\":\"p1\",\"importance\":\"central|local\",\"problem\":\"具体词语关系问题\"}],\"reason\":\"整体判断依据\"}。\nreading逐句覆盖所有给定编号，issues无问题可为空；central只指影响主要语意的缺口。不要把示意枚举原样返回。",
+    "user": {
+      "title": "留门",
+      "passages": {
+        "p1": "灯前指爪认残痕，",
+        "p2": "瓦片堆阶欲换门。",
+        "p3": "尚记扶墙初过膝，",
+        "p4": "留门不拆待归村。"
+      }
+    },
+    "settings": {
+      "thinking": "enabled",
+      "max_tokens": 8192
+    },
+    "model": "deepseek-reasoner"
+  },
+  "response": {
+    "content": "{\"status\":\"clear\",\"reading\":[{\"passage_id\":\"p1\",\"meaning\":\"灯前，人用指爪（手指、指甲）辨认或触摸残留的痕迹；主语省略，“指爪”作辨认的工具，句意可通。\"},{\"passage_id\":\"p2\",\"meaning\":\"瓦片堆积在台阶上，将要更换门；“欲换门”的主语承场景省略，指屋主或相关的人。\"},{\"passage_id\":\"p3\",\"meaning\":\"还记得某人扶着墙时，身高刚刚过膝；“尚记”的主语是叙述者，“扶墙”者承语境省略。\"},{\"passage_id\":\"p4\",\"meaning\":\"把门留着不拆除，等待离村的人回村归来；“留”“拆”“待”的主语省略，动作对象分别为门和归村者。\"}],\"issues\":[],\"reason\":\"各句虽多省略主语，但动作、对象与场景关系可按常见诗句省略和借代读通；未发现必须增补事实或改变字义才能成立的缺口。\"}",
+    "usage": {
+      "prompt_tokens": 365,
+      "completion_tokens": 6147,
+      "total_tokens": 6512,
+      "prompt_tokens_details": {
+        "cached_tokens": 128
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 5929
+      },
+      "prompt_cache_hit_tokens": 128,
+      "prompt_cache_miss_tokens": 237
+    },
+    "request_settings": {
+      "max_tokens": 8192,
+      "response_format": "json_object",
+      "thinking": "enabled",
+      "temperature": "service_default"
+    },
+    "provider": {
+      "id": "f5343c2e-c4be-43da-adc7-8d6c9a1dc18d",
+      "model": "deepseek-flash",
+      "created": 1795854175,
+      "started_utc": "2026-11-28T08:22:54.469518+00:00",
+      "base_url": "https://api.deepseek.com"
+    }
+  }
+}

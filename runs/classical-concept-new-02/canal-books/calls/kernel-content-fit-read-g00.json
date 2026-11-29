@@ -1,0 +1,107 @@
+{
+  "request_sha256": "8172bedbf45dd9dcb4482df39af0d4f980539d7d3acc699d4b0694499d53c965",
+  "request": {
+    "system": "\n解释原题时区分限制范围和逐项覆盖：“只能写其形、声、用、痕”规定允许的描写范围，不等于四项必须全部出现；原题明说逐项须有时才逐项核对。\n原题给定的人物关系也是阅读语境，不要求诗中复述身份标签；结合实际动作、称谓、语意与给定典源判断有无支持，不把“没有逐字说出身份”等同于违题。正文若与题定关系矛盾或没有支持，则如实指出。\n对面落笔、移情可以不用典源，不能因为没有典源就否定这些表达路径。用典仍只认给定已核材料及正文实际建立的对应，不自行补造出处。\n只返回合法JSON对象。只读原题、关键内容dimensions及匿名诗正文，不看标题、作者计划、分数、谱体检查或代数。\n每项判断诗中是否实际呈现关键处境，以及它如何参与全篇体验。只出现地名或相关名词不等于成立。\n不要要求题目中人物身份都再明说，题目可提供身份；正文仍须有与该处境相容的实际关系。\n允许留白、直抒、欢乐、移情和非线性；不要规定每句有动作、结尾总结或所有信息逐字出现。\n替换检查不可用成地理唯一性比赛。若关系仍通用而关键内容缺席，判partial/absent；不可靠脑补救诗。\n返回 {\"reviews\":[{\"id\":\"给定id\",\"checks\":[{\"dimension_id\":\"d1\",\"status\":\"supported|partial|absent|uncertain\",\"evidence_ids\":[\"p1\"],\"reason\":\"实际依据及替换后损失或无\"}],\"experience\":\"实际读到的体验\",\"problem\":\"主要缺口或无\"}]}。\nevidence_ids只能是本首正文编号；absent可以空，其余须有证据。每首、每项各一次。",
+    "user": {
+      "dimensions": [
+        {
+          "id": "d1",
+          "quote": "端午过后",
+          "replacement_applicable": true,
+          "role": "点明时令背景，为搬迁场景提供时间坐标，可借节令余韵反衬日常人情，而非规定必须写端午习俗"
+        },
+        {
+          "id": "d2",
+          "quote": "苏州运河边的一家旧书铺搬迁",
+          "replacement_applicable": true,
+          "role": "构成核心事件与空间关系：旧书铺、运河、搬迁三者的结合是独特场景，替换城市或地点会失去运河与书铺的特定联结"
+        },
+        {
+          "id": "d3",
+          "quote": "街坊帮忙把书一箱箱递上小船",
+          "replacement_applicable": true,
+          "role": "提供搬迁的具体动作与互助关系，是呈现人情的核心画面，需以递书、装船等实际动作承载邻里协作"
+        },
+        {
+          "id": "d4",
+          "quote": "写出这次搬迁中的人情，不得写成送别挽歌",
+          "replacement_applicable": false,
+          "role": "限定情感基调：应写互助温情而非伤别哀挽，决定全诗情绪走向，避免落入离别悲调"
+        }
+      ],
+      "original_prompt": "写七律一首：端午过后，苏州运河边的一家旧书铺搬迁，街坊帮忙把书一箱箱递上小船。写出这次搬迁中的人情，不得写成送别挽歌。",
+      "poems": [
+        {
+          "id": "bc601e8b78e9c",
+          "passages": {
+            "p1": "端阳节后运河舟",
+            "p2": "旧铺吴门众手收",
+            "p3": "里巷争传箱与箧",
+            "p4": "扁舟稳载笑和讴",
+            "p5": "抽书偶见题笺字",
+            "p6": "拂案犹存待客瓯",
+            "p7": "隔水呼茶留后约",
+            "p8": "街坊拍手语声稠"
+          }
+        },
+        {
+          "id": "ba89968536124",
+          "passages": {
+            "p1": "端阳过后柳阴长",
+            "p2": "旧架移书就小航",
+            "p3": "里巷相呼争递箧",
+            "p4": "船头接去未开箱",
+            "p5": "舟中检页逢人问",
+            "p6": "岸上沾灰答话忙",
+            "p7": "载重船低茶未煮",
+            "p8": "齐声拍手约同尝"
+          }
+        },
+        {
+          "id": "b6ec7ed7510e8",
+          "passages": {
+            "p1": "端阳过后运河舟，",
+            "p2": "旧铺搬书到岸头。",
+            "p3": "巷口传箱人语杂，",
+            "p4": "船头接箧笑声稠。",
+            "p5": "开箱见字争传阅，",
+            "p6": "拍手称奇赞未休。",
+            "p7": "次第装书船渐重，",
+            "p8": "诸邻抚掌道全收。"
+          }
+        }
+      ]
+    },
+    "settings": {
+      "thinking": "disabled",
+      "max_tokens": 14000
+    },
+    "model": "deepseek-reasoner"
+  },
+  "response": {
+    "content": "{\"reviews\":[{\"id\":\"bc601e8b78e9c\",\"checks\":[{\"dimension_id\":\"d1\",\"status\":\"supported\",\"evidence_ids\":[\"p1\"],\"reason\":\"“端阳节后运河舟”点明端午之后、运河行舟的时令背景，能建立搬迁的时间坐标。\"},{\"dimension_id\":\"d2\",\"status\":\"supported\",\"evidence_ids\":[\"p1\",\"p2\",\"p3\",\"p4\"],\"reason\":\"“旧铺吴门众手收”“扁舟稳载”结合运河舟、旧铺与装船搬迁，构成旧书铺搬迁的独特空间与事件；替换城市会失去吴门、运河与书铺的特定联结。\"},{\"dimension_id\":\"d3\",\"status\":\"supported\",\"evidence_ids\":[\"p2\",\"p3\",\"p4\",\"p7\",\"p8\"],\"reason\":\"“众手收”“争传箱与箧”“扁舟稳载”以及隔水呼茶、街坊拍手，呈现街坊递书装船、协作互助的具体动作。\"},{\"dimension_id\":\"d4\",\"status\":\"supported\",\"evidence_ids\":[\"p4\",\"p7\",\"p8\"],\"reason\":\"“笑和讴”“留后约”“街坊拍手语声稠”以笑语、邀约和喧闹收束，情感偏互助温情而非送别挽歌。\"}],\"experience\":\"读来是端午后运河边旧书铺搬迁的忙碌欢快场景：街坊争相传箱、小船稳载，笑语和拍手声不断，人情温暖而积极。\",\"problem\":\"无\"},{\"id\":\"ba89968536124\",\"checks\":[{\"dimension_id\":\"d1\",\"status\":\"supported\",\"evidence_ids\":[\"p1\"],\"reason\":\"“端阳过后柳阴长”直接点明端午之后的时令背景，为搬迁提供时间坐标。\"},{\"dimension_id\":\"d2\",\"status\":\"supported\",\"evidence_ids\":[\"p2\",\"p3\",\"p4\"],\"reason\":\"“旧架移书就小航”“船头接去”把旧书架、书、小航与搬迁动作结合，呈现运河边旧书铺装船的核心场景。\"},{\"dimension_id\":\"d3\",\"status\":\"supported\",\"evidence_ids\":[\"p3\",\"p4\",\"p5\",\"p6\"],\"reason\":\"“里巷相呼争递箧”“船头接去”“舟中检页逢人问”“岸上沾灰答话忙”具体呈现街坊递箱、船岸互动协作。\"},{\"dimension_id\":\"d4\",\"status\":\"supported\",\"evidence_ids\":[\"p3\",\"p7\",\"p8\"],\"reason\":\"“争递箧”“约同尝”“齐声拍手”表现出协作后的亲切欢快，不是伤别挽歌。\"}],\"experience\":\"诗中是邻里相呼递书、船头船岸一问一答的忙碌场景，结尾约定同尝、齐声拍手，显出搬迁中的热闹与人情温度。\",\"problem\":\"无\"},{\"id\":\"b6ec7ed7510e8\",\"checks\":[{\"dimension_id\":\"d1\",\"status\":\"supported\",\"evidence_ids\":[\"p1\"],\"reason\":\"“端阳过后运河舟”点明端午之后、运河行舟的时令背景。\"},{\"dimension_id\":\"d2\",\"status\":\"supported\",\"evidence_ids\":[\"p1\",\"p2\"],\"reason\":\"“运河舟”“旧铺搬书到岸头”结合旧书铺、运河与搬迁，形成特定场景；虽较简，仍保有核心空间关系。\"},{\"dimension_id\":\"d3\",\"status\":\"supported\",\"evidence_ids\":[\"p2\",\"p3\",\"p4\",\"p7\",\"p8\"],\"reason\":\"“搬书到岸头”“传箱”“船头接箧”“次第装书”以实际动作呈现街坊协作装船。\"},{\"dimension_id\":\"d4\",\"status\":\"supported\",\"evidence_ids\":[\"p4\",\"p6\",\"p8\"],\"reason\":\"“笑声稠”“赞未休”“诸邻抚掌”情绪欢快，重在互助完成搬迁，而非送别挽歌。\"}],\"experience\":\"读来是邻里传箱接箧、开箱争阅、拍手称奇的欢快搬迁过程，结尾装书船重、众人道收，气氛热烈温情。\",\"problem\":\"无\"}]}",
+    "usage": {
+      "prompt_tokens": 1105,
+      "completion_tokens": 925,
+      "total_tokens": 2030,
+      "prompt_tokens_details": {
+        "cached_tokens": 256
+      },
+      "prompt_cache_hit_tokens": 256,
+      "prompt_cache_miss_tokens": 849
+    },
+    "request_settings": {
+      "max_tokens": 14000,
+      "response_format": "json_object",
+      "thinking": "disabled",
+      "temperature": "service_default"
+    },
+    "provider": {
+      "id": "24d97a37-97ba-449d-a233-784025edc89e",
+      "model": "deepseek-flash",
+      "created": 1795859651,
+      "started_utc": "2026-11-28T09:54:09.915476+00:00",
+      "base_url": "https://api.deepseek.com"
+    }
+  }
+}

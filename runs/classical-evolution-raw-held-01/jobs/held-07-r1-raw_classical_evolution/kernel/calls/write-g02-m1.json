@@ -1,0 +1,239 @@
+{
+  "request_sha256": "aeeeab7f486a7faab578b0e7bef3097d21c2692d407520c1ae30731a3e96096b",
+  "request": {
+    "system": "\n用户明确要求用典专项时，须把它作为本轮创作目标贯穿构思、写作、改稿和选稿；不能在构思里写过典源、正文却退回一般描写，就算完成。先探索典源中的关系如何参与眼前体验，再决定落笔。题目硬约束优先，不贴合时明确记录练习未完成，不以生硬贴典交差。\n用典可用少量文字承载已有的背景、关系与情感。先判断典故已经承担什么，再删去重复交代，\n把篇幅留给眼前独有、典源不能替代的处境。不先铺满意思再安放典故，也不逐句翻译典源故事。\n不为减少字数牺牲必要联系；绝句字数固定，减少的是冗余，不是越短越好。\n语言陌生不等于病句：允许能由动作、感官或语境直接领会的压缩；避免仅为押韵拼合词组。\n允许直抒、议论及有作用的复沓，不把解释性字句一概删去。典故不贴切时宁可不用。\n\n创作或改写一首古典诗词，遵守给定原题、体裁与指定基本谱。\nP为平、Z为仄；仄起不是押仄韵。优先用自然句法组织意义，不能逐字换到谱过为止。\nunknown是资料或义项待核，不是错字；不得自行挑选合谱读音充当已核实。\n构思可在写作中调整，但不能只靠构思说明声称有表达；最终由正文接受盲读。\n不要用空形、失步行、骨先知之类缺少句法或语意联系的词组充数。\n允许直抒和议论、必要复沓、留白；不把每句都改成动作，不强制结尾点题。\n给出的mutation指明本次操作；crossover只融合构思关系并重写完整作品，不拼接父诗句子。\n返回JSON {\"plan\":{与给定构思相同字段},\"poem\":{\"title\":\"\",\"lines\":[\"逐句正文\"]},\n\"change\":{\"problem_addressed\":\"本次处理的问题或初稿\",\"preserved\":\"保留什么\",\n\"changed\":\"如何改变或初始写法\",\"tradeoff\":\"代价与待核项\"}}。",
+    "user": {
+      "original_prompt": "写七绝一首：来访者郑重求教，却只问祈福之事，不问近在眼前的水患。至少一处用典。",
+      "requirements": [
+        "写七绝一首",
+        "内容体现来访者郑重求教却只问祈福、不问眼前水患",
+        "至少一处用典"
+      ],
+      "task": {
+        "topic": "来访者郑重求教却只问祈福不问眼前水患，含用典",
+        "genre": "qijue",
+        "max_lines": 4,
+        "required_words": [],
+        "forbidden_words": [],
+        "extra_requirements": "样题原文（以下摘要或构思不得取消原文硬要求）：\n写七绝一首：来访者郑重求教，却只问祈福之事，不问近在眼前的水患。至少一处用典。\n明示要求摘要：[\"写七绝一首\", \"内容体现来访者郑重求教却只问祈福、不问眼前水患\", \"至少一处用典\"]\n举例或可选手法，并非必用素材：[]\n创作偏好：仅提取原题硬要求，不将所选基本谱写成题目额外要求。\n让联想在全篇中展开，不逐条把题干翻译成诗句，不用结尾解释题意。只输出作品。",
+        "qijue_pattern": "ping_rhyme",
+        "ci_profile": null,
+        "wujue_pattern": null,
+        "lushi_pattern": null
+      },
+      "metrical_target": {
+        "id": "ping_rhyme",
+        "tones": [
+          "PPZZZPP",
+          "ZZPPZZP",
+          "ZZPPPZZ",
+          "PPZZZPP"
+        ],
+        "rhyme_lines_1based": [
+          1,
+          2,
+          4
+        ],
+        "source": "https://www.gongfa.com/wanglishilv.htm",
+        "scope": "exact_basic_target",
+        "limitations": [
+          "只要求本次生成遵循基本谱，不代表其他合法变格均出律",
+          "首句同韵；不在此目标内开放邻韵或拗救",
+          "P为平、Z为仄，须按所选旧韵辨音"
+        ]
+      },
+      "sources": {
+        "jiasheng": {
+          "title": "《史记》卷八十四贾生传",
+          "url": "https://zh.wikisource.org/wiki/史記/卷084",
+          "text": "文帝思贾生，征之。至，入见，问鬼神之本。至夜半，文帝前席。",
+          "scope": "宣室问鬼神、夜半前席有史传依据；“受到重视却非所期之事”是可迁移的关系解释，不是史传已直接作出的政治评价。不得抄“不问苍生问鬼神”。",
+          "evidence_kind": "previous_local_primary_transcription",
+          "local_evidence": "experiments/classical_expression/ALLUSION_SOURCES.md",
+          "verified_on": "2026-11-27"
+        }
+      },
+      "expression_plan": {
+        "experience": "来客执简登阶，礼数极虔，展开简册却只推演禳灾吉日；窗外涛声已逼到座前，水气侵席，主人由期待转为无言。",
+        "movement": "先写来客宾阶执简、礼数虔敬，次写所问限于禳灾吉日，第三句以“有似当时宣室事”明示今客与旧典的类比，末句以涛声到座、水侵客筵收束。",
+        "perspective": "主人自述，面对来客。",
+        "source_id": "jiasheng",
+        "allusion_load": "用“宣室事”暗指文帝夜半前席问鬼神，以“有似”把来客叩问禳灾择吉与宣室问鬼神并置，点出郑重却问非所急；不搬“不问苍生”成句。",
+        "omit": "省略贾生被征、文帝追问鬼神的全过程交代，也不直接评论时政。",
+        "present_detail": "简册铺开、笔点吉日、涛声到座、水侵客筵。",
+        "risk": "“有似”略近议论，须让末句现场水势压实反衬；用典仍需读者知宣室旧事。"
+      },
+      "operator": "perspective_change",
+      "problem_to_address": "无重大成立问题；第三句“有似当时宣室事”略直露地点出类比，但仍与前后句共同起作用。",
+      "parent": {
+        "poem": {
+          "title": "客问",
+          "lines": [
+            "宾阶执简礼何虔",
+            "但叩禳灾吉日篇",
+            "有似当时宣室事",
+            "涛声到座水侵筵"
+          ]
+        },
+        "review": {
+          "id": "g01-m0",
+          "experience": "来客在阶前持简行礼极为恭敬，却只叩问禳灾择吉之事；诗人由此联想到宣室问鬼神旧事，而座下涛声已至、水势侵席，郑重其礼与眼前水患之间的错位因此可感。",
+          "evidence_ids": [
+            "p1",
+            "p2",
+            "p3",
+            "p4"
+          ],
+          "requirements": [
+            {
+              "id": "r1",
+              "status": "satisfied",
+              "evidence_id": null,
+              "reason": "全篇四句，每句七言，符合七绝形制。",
+              "evidence": ""
+            },
+            {
+              "id": "r2",
+              "status": "satisfied",
+              "evidence_id": "p2",
+              "reason": "“但叩禳灾吉日篇”直接写来客只问祈福择吉；“涛声到座水侵筵”使眼前水患可感，却无人问及，郑重求教与所问非急形成对照。",
+              "evidence": "但叩禳灾吉日篇"
+            },
+            {
+              "id": "r3",
+              "status": "satisfied",
+              "evidence_id": "p3",
+              "reason": "“有似当时宣室事”以宣室问鬼神之事为典，与来客只问禳灾吉日形成可比关系，且未抄“不问苍生问鬼神”。",
+              "evidence": "有似当时宣室事"
+            }
+          ],
+          "allusion": {
+            "source_id": "jiasheng",
+            "anchor_ids": [
+              "p3"
+            ],
+            "supported": true,
+            "relation": "正文以“宣室事”指向文帝召贾生问鬼神之本、夜半前席的旧事，与眼前来客郑重却只问祈福形成类比。",
+            "compression": "典故承担了“受礼遇而所问非急”的背景，省去复述文帝召见、夜半前席等情节；后两句以涛声水侵补出眼前危机，未原样重说典源。",
+            "redundancy": "无重复说明。",
+            "anchors": [
+              "有似当时宣室事"
+            ]
+          },
+          "scores": {
+            "expression": 3,
+            "progression": 3,
+            "diction": 3,
+            "allusion": 3
+          },
+          "problem": "无重大成立问题；第三句“有似当时宣室事”略直露地点出类比，但仍与前后句共同起作用。",
+          "suggestion": "可保留现稿；若再打磨，可让“宣室事”与眼前水患的对照更含蓄地落在动作或声音上，而不必增加解释。",
+          "decision": "keep",
+          "parallelism": "not_applicable",
+          "evidence": [
+            "宾阶执简礼何虔",
+            "但叩禳灾吉日篇",
+            "有似当时宣室事",
+            "涛声到座水侵筵"
+          ]
+        },
+        "checks": {
+          "hard_issues": [],
+          "meter_status": "unknown"
+        },
+        "metrical_feedback": {
+          "status": "unknown",
+          "rule_source": "https://www.gongfa.com/wanglishilv.htm",
+          "line_targets": [
+            {
+              "line": 1,
+              "current_text": "宾阶执简礼何虔",
+              "required_tones": "PPZZZPP",
+              "required_tones_chinese": "平／平／仄／仄／仄／平／平"
+            },
+            {
+              "line": 2,
+              "current_text": "但叩禳灾吉日篇",
+              "required_tones": "ZZPPZZP",
+              "required_tones_chinese": "仄／仄／平／平／仄／仄／平"
+            },
+            {
+              "line": 3,
+              "current_text": "有似当时宣室事",
+              "required_tones": "ZZPPPZZ",
+              "required_tones_chinese": "仄／仄／平／平／平／仄／仄"
+            },
+            {
+              "line": 4,
+              "current_text": "涛声到座水侵筵",
+              "required_tones": "PPZZZPP",
+              "required_tones_chinese": "平／平／仄／仄／仄／平／平"
+            }
+          ],
+          "rhyme_lines_1based": [
+            1,
+            2,
+            4
+          ],
+          "instruction": "P为平、Z为仄。failed是所选谱与当前资料下明确不符，修改时保护其他已通过位置并兼顾诗意。unknown仅表示缺字或读音、归部未决，不等于错字，不要为消除unknown而机械换字；不得自行选择合谱读音冒充语境核验。每稿仍须重新检查；不构成完整合律认证。",
+          "findings_to_review": [
+            {
+              "kind": "missing_reading",
+              "status": "unknown",
+              "line": 2,
+              "character": 2,
+              "text": "叩",
+              "expected_tone": "Z",
+              "sources": []
+            },
+            {
+              "kind": "incomplete_glyph_candidates",
+              "status": "unknown",
+              "line": 3,
+              "character": 3,
+              "text": "当",
+              "expected_tone": "P",
+              "sources": [
+                "https://zh.wikisource.org/wiki/平水韻"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "settings": {
+      "thinking": "enabled",
+      "max_tokens": 16384
+    },
+    "model": "deepseek-reasoner"
+  },
+  "response": {
+    "content": "{\"plan\":{\"allusion_load\":\"用“宣室事”暗指文帝夜半前席问鬼神之本，作为郑重求教却问非所急的旧日参照；诗中由来访者自忆此典，与己身只叩禳灾吉日形成对照，不搬“不问苍生”成句。\",\"experience\":\"来访者清晨执简登阶，礼数极虔，展开简册却只推演禳灾吉日；他自忆宣室问鬼神旧事，而座下涛声已到、水气侵筵，仍不问眼前水患。\",\"movement\":\"首句写来访者执简登阶的郑重，次句写所问限于禳灾吉日，第三句由“却忆”引入宣室旧事作类比，末句以涛声到座、水侵客筵收束，使不问水患之意自现。\",\"omit\":\"省略贾生被征、文帝追问鬼神的全过程，也不直接评论时政；不把“不问苍生”成句写入。\",\"perspective\":\"来访者自述，面对所谒之人。\",\"present_detail\":\"清晨执简、登阶行礼、简册铺开、笔点吉日、涛声到座、水侵客筵。\",\"risk\":\"“却忆当时宣室事”仍稍直露；须靠末句水势逼席压实反衬，且读者需知宣室旧事。\",\"source_id\":\"jiasheng\"},\"poem\":{\"title\":\"问吉\",\"lines\":[\"清晨执简谒阶前\",\"为问禳灾吉日篇\",\"却忆当时宣室事\",\"涛声到座水侵筵\"]},\"change\":{\"problem_addressed\":\"父诗从主人视角写来客，第三句“有似”直露点出类比；本次按 perspective_change 改为来访者自述。\",\"preserved\":\"保留七绝四句、先韵、首二四句押韵、宣室事用典，以及来客只问禳灾吉日而涛声水势逼席的对照。\",\"changed\":\"由主人观察来客改为来访者“清晨执简”自述；第三句由“有似当时宣室事”改为“却忆当时宣室事”，把旧典放进来访者自己的心理活动，末句水侵客筵从被观察者转为自身体验。\",\"tradeoff\":\"“却忆”仍偏直露；“当”读平声须按语境核验；宣室旧事仍需读者知典。\"}}",
+    "usage": {
+      "prompt_tokens": 3044,
+      "completion_tokens": 7013,
+      "total_tokens": 10057,
+      "prompt_tokens_details": {
+        "cached_tokens": 768
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 6468
+      },
+      "prompt_cache_hit_tokens": 768,
+      "prompt_cache_miss_tokens": 2276
+    },
+    "request_settings": {
+      "max_tokens": 16384,
+      "response_format": "json_object",
+      "thinking": "enabled",
+      "temperature": "service_default"
+    },
+    "provider": {
+      "id": "629fd88f-ca99-40fa-a0e1-970a4a885aba",
+      "model": "deepseek-flash",
+      "created": 1795834116,
+      "started_utc": "2026-11-28T02:48:35.762120+00:00",
+      "base_url": "https://api.deepseek.com"
+    }
+  }
+}

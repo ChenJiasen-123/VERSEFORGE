@@ -1,0 +1,248 @@
+{
+  "request_sha256": "4f149242d80a97fcb8762f45bea41e905de6d3fb335a371f4726c1229f332de7",
+  "request": {
+    "system": "\n用户明确要求用典专项时，须把它作为本轮创作目标贯穿构思、写作、改稿和选稿；不能在构思里写过典源、正文却退回一般描写，就算完成。先探索典源中的关系如何参与眼前体验，再决定落笔。题目硬约束优先，不贴合时明确记录练习未完成，不以生硬贴典交差。\n用典可用少量文字承载已有的背景、关系与情感。先判断典故已经承担什么，再删去重复交代，\n把篇幅留给眼前独有、典源不能替代的处境。不先铺满意思再安放典故，也不逐句翻译典源故事。\n不为减少字数牺牲必要联系；绝句字数固定，减少的是冗余，不是越短越好。\n语言陌生不等于病句：允许能由动作、感官或语境直接领会的压缩；避免仅为押韵拼合词组。\n允许直抒、议论及有作用的复沓，不把解释性字句一概删去。典故不贴切时宁可不用。\n\n创作或改写一首古典诗词，遵守给定原题、体裁与指定基本谱。\nP为平、Z为仄；仄起不是押仄韵。优先用自然句法组织意义，不能逐字换到谱过为止。\nunknown是资料或义项待核，不是错字；不得自行挑选合谱读音充当已核实。\n构思可在写作中调整，但不能只靠构思说明声称有表达；最终由正文接受盲读。\n不要用空形、失步行、骨先知之类缺少句法或语意联系的词组充数。\n允许直抒和议论、必要复沓、留白；不把每句都改成动作，不强制结尾点题。\n给出的mutation指明本次操作；crossover只融合构思关系并重写完整作品，不拼接父诗句子。\n返回JSON {\"plan\":{与给定构思相同字段},\"poem\":{\"title\":\"\",\"lines\":[\"逐句正文\"]},\n\"change\":{\"problem_addressed\":\"本次处理的问题或初稿\",\"preserved\":\"保留什么\",\n\"changed\":\"如何改变或初始写法\",\"tradeoff\":\"代价与待核项\"}}。",
+    "user": {
+      "original_prompt": "写七绝一首：远在战场之外的妻子思念已经战死的丈夫。至少一处有实际作用的用典。",
+      "requirements": [
+        "写七绝一首",
+        "题材为远在战场之外的妻子思念已经战死的丈夫",
+        "至少一处有实际作用的用典"
+      ],
+      "task": {
+        "topic": "妻子在战场之外思念已战死的丈夫，需至少一处有实际作用的用典",
+        "genre": "qijue",
+        "max_lines": 4,
+        "required_words": [],
+        "forbidden_words": [],
+        "extra_requirements": "样题原文（以下摘要或构思不得取消原文硬要求）：\n写七绝一首：远在战场之外的妻子思念已经战死的丈夫。至少一处有实际作用的用典。\n明示要求摘要：[\"写七绝一首\", \"题材为远在战场之外的妻子思念已经战死的丈夫\", \"至少一处有实际作用的用典\"]\n举例或可选手法，并非必用素材：[]\n创作偏好：仅提取原题硬要求，不将所选基本谱写成题目额外要求。\n让联想在全篇中展开，不逐条把题干翻译成诗句，不用结尾解释题意。只输出作品。",
+        "qijue_pattern": "ping_rhyme",
+        "ci_profile": null,
+        "wujue_pattern": null,
+        "lushi_pattern": null
+      },
+      "metrical_target": {
+        "id": "ping_rhyme",
+        "tones": [
+          "PPZZZPP",
+          "ZZPPZZP",
+          "ZZPPPZZ",
+          "PPZZZPP"
+        ],
+        "rhyme_lines_1based": [
+          1,
+          2,
+          4
+        ],
+        "source": "https://www.gongfa.com/wanglishilv.htm",
+        "scope": "exact_basic_target",
+        "limitations": [
+          "只要求本次生成遵循基本谱，不代表其他合法变格均出律",
+          "首句同韵；不在此目标内开放邻韵或拗救",
+          "P为平、Z为仄，须按所选旧韵辨音"
+        ]
+      },
+      "sources": {
+        "longxi": {
+          "title": "陈陶《陇西行》",
+          "url": "https://zh.wikisource.org/wiki/隴西行_(陳陶)",
+          "text": "可怜无定河边骨，犹是深闺梦里人。",
+          "scope": "沙场死亡与闺中梦见生者并置；不得改几个字套用原作。",
+          "evidence_kind": "primary_text_transcription",
+          "verified_on": "2026-11-27"
+        },
+        "stone": {
+          "title": "王建《望夫石》",
+          "url": "https://zh.wikisource.org/wiki/望夫石_(王建)",
+          "text": "望夫处，江悠悠。化为石，不回头。山头日日风复雨，行人归来石应语。",
+          "scope": "等待凝固为石与有朝一日重新开口的关系；原作没有明示丈夫战死，不能冒充典源已交代死亡。",
+          "evidence_kind": "primary_text_transcription",
+          "verified_on": "2026-11-27"
+        }
+      },
+      "expression_plan": {
+        "experience": "妻子在夜里整理、缝补冬衣，摸到一件旧战袍的断线，又想起他走时自己缝补的样子和那封写到一半便成绝笔的信。",
+        "movement": "从灯下补衣写到旧战袍中的断线，再以远信初开已是绝笔坐实死讯，最后把线头缠指的痕迹交给能语的石来辨认。",
+        "perspective": "闺中妻子第一人称，面向已死的丈夫。",
+        "source_id": "stone",
+        "allusion_load": "望夫石化为石而不回头，但石能语；妻子借此设想丈夫死后归魂若有形回来，石开口时认出的不是石形，而是她指上缠线的痕。",
+        "omit": "不解释望夫石的来历，也不说丈夫如何战死。",
+        "present_detail": "针脚、断线、指上缠绕的线头。",
+        "risk": "望夫石原作未明言丈夫已死，诗中须靠旧战袍和绝笔信支撑死亡；石语典源本为妻化石等待行人归来，此处借石能语转写归魂相认，身份有转移，须由绝笔与缠痕使对应成立。"
+      },
+      "operator": "expression_rebuild",
+      "problem_to_address": "'归魂石语认缠痕'语义较密，'认'的主语在归魂与石语之间略可再明确，但整体关系可成立。",
+      "parent": {
+        "poem": {
+          "title": "夜缝旧战袍",
+          "lines": [
+            "灯前补褐一灯昏，",
+            "旧战袍中断线存。",
+            "远信初开成绝笔，",
+            "归魂石语认缠痕。"
+          ]
+        },
+        "review": {
+          "id": "g00-i0",
+          "experience": "妻子在昏灯下补旧战袍，发现断线仍存；刚拆开的远方来信原是丈夫绝笔，末句由石语与缠痕把等待、死亡确认和手中针线缠在一起。",
+          "evidence_ids": [
+            "p1",
+            "p2",
+            "p3",
+            "p4"
+          ],
+          "requirements": [
+            {
+              "id": "r1",
+              "status": "satisfied",
+              "evidence_id": "p1",
+              "reason": "四行七言，共二十八字，符合七绝体式。",
+              "evidence": "灯前补褐一灯昏，"
+            },
+            {
+              "id": "r2",
+              "status": "satisfied",
+              "evidence_id": "p3",
+              "reason": "'远信初开成绝笔'确认丈夫已死，'补褐''旧战袍'呈现妻子在家缝补的处境，战场之外与思亡夫均成立。",
+              "evidence": "远信初开成绝笔，"
+            },
+            {
+              "id": "r3",
+              "status": "satisfied",
+              "evidence_id": "p4",
+              "reason": "'归魂石语'锚定王建《望夫石》'行人归来石应语'，且'认缠痕'使石语落实到战袍断线与缝补痕迹上，有实际作用。",
+              "evidence": "归魂石语认缠痕。"
+            }
+          ],
+          "allusion": {
+            "source_id": "stone",
+            "anchor_ids": [
+              "p4"
+            ],
+            "supported": true,
+            "relation": "以望夫石'行人归来石应语'为底，转出'归魂石语'，让化石等待的典故与亡夫归魂、旧袍缠痕相接。",
+            "compression": "用'石语'省去望夫石长期凝固等待的背景，并把'归来'转成归魂式的回应。",
+            "redundancy": "'旧战袍中断线存'与'认缠痕'前后呼应，是实物线索的推进，不是原样重述典源。",
+            "anchors": [
+              "归魂石语认缠痕。"
+            ]
+          },
+          "scores": {
+            "expression": 3,
+            "progression": 3,
+            "diction": 3,
+            "allusion": 3
+          },
+          "problem": "'归魂石语认缠痕'语义较密，'认'的主语在归魂与石语之间略可再明确，但整体关系可成立。",
+          "suggestion": "保留绝笔与断线缠痕的实物推进，可斟酌'认'字的主语落点，使归魂、石语与旧袍的关系更稳定。",
+          "decision": "keep",
+          "parallelism": "not_applicable",
+          "evidence": [
+            "灯前补褐一灯昏，",
+            "旧战袍中断线存。",
+            "远信初开成绝笔，",
+            "归魂石语认缠痕。"
+          ]
+        },
+        "checks": {
+          "hard_issues": [],
+          "meter_status": "unknown"
+        },
+        "metrical_feedback": {
+          "status": "unknown",
+          "rule_source": "https://www.gongfa.com/wanglishilv.htm",
+          "line_targets": [
+            {
+              "line": 1,
+              "current_text": "灯前补褐一灯昏",
+              "required_tones": "PPZZZPP",
+              "required_tones_chinese": "平／平／仄／仄／仄／平／平"
+            },
+            {
+              "line": 2,
+              "current_text": "旧战袍中断线存",
+              "required_tones": "ZZPPZZP",
+              "required_tones_chinese": "仄／仄／平／平／仄／仄／平"
+            },
+            {
+              "line": 3,
+              "current_text": "远信初开成绝笔",
+              "required_tones": "ZZPPPZZ",
+              "required_tones_chinese": "仄／仄／平／平／平／仄／仄"
+            },
+            {
+              "line": 4,
+              "current_text": "归魂石语认缠痕",
+              "required_tones": "PPZZZPP",
+              "required_tones_chinese": "平／平／仄／仄／仄／平／平"
+            }
+          ],
+          "rhyme_lines_1based": [
+            1,
+            2,
+            4
+          ],
+          "instruction": "P为平、Z为仄。failed是所选谱与当前资料下明确不符，修改时保护其他已通过位置并兼顾诗意。unknown仅表示缺字或读音、归部未决，不等于错字，不要为消除unknown而机械换字；不得自行选择合谱读音冒充语境核验。每稿仍须重新检查；不构成完整合律认证。",
+          "findings_to_review": [
+            {
+              "kind": "ambiguous_reading",
+              "status": "unknown",
+              "line": 2,
+              "character": 4,
+              "text": "中",
+              "expected_tone": "P",
+              "sources": [
+                "https://zh.wikisource.org/wiki/平水韻"
+              ]
+            },
+            {
+              "kind": "ambiguous_reading",
+              "status": "unknown",
+              "line": 4,
+              "character": 6,
+              "text": "缠",
+              "expected_tone": "P",
+              "sources": [
+                "https://zh.wikisource.org/wiki/平水韻"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "settings": {
+      "thinking": "enabled",
+      "max_tokens": 16384
+    },
+    "model": "deepseek-reasoner"
+  },
+  "response": {
+    "content": "{\"plan\":{\"allusion_load\":\"望夫石化为石而不回头，但石能语；妻子借此设想丈夫归魂若借石开口，认出的不是石形，而是她指上缠线的痕。\",\"experience\":\"妻子在夜里整理、缝补冬衣，摸到一件旧战袍的断线，又想起他走时自己缝补的样子和那封写到一半便成绝笔的信。\",\"movement\":\"从灯下补衣写到旧战袍边断线，再以远信初开已是绝笔坐实死讯，最后设想归魂凭石语认出线痕。\",\"omit\":\"不解释望夫石的来历，也不说丈夫如何战死。\",\"perspective\":\"闺中妻子第一人称，面向已死的丈夫。\",\"present_detail\":\"针脚、断线、指上缠绕的线头。\",\"risk\":\"望夫石原作未明言丈夫已死，诗中须靠旧战袍和绝笔信支撑死亡；石语典源本为妻化石等待行人归来，此处借石能语转写归魂凭石相认，身份有转移，须由绝笔与缠痕使对应成立。\",\"source_id\":\"stone\"},\"poem\":{\"title\":\"夜缝旧战袍\",\"lines\":[\"寒灯补褐夜初昏，\",\"旧战袍边断线存。\",\"远信初开成绝笔，\",\"魂凭石语认缠痕。\"]},\"change\":{\"problem_addressed\":\"原句“归魂石语认缠痕”中“认”的主语在归魂与石语之间不够明确，首句复用“灯”也稍显滞重。\",\"preserved\":\"保留望夫石“石应语”的用典转折、旧战袍断线、远信绝笔坐实死讯，以及缠线痕作为相认凭据。\",\"changed\":\"首句改为“寒灯补褐夜初昏”避免“灯”字重复；第二句改为“旧战袍边断线存”使断线位置更自然；末句改为“魂凭石语认缠痕”，以“魂”作主语、“凭石语”作方式，明确归魂借石能语辨认缠痕。\",\"tradeoff\":\"“魂凭石语”压缩了归魂凭借望夫石开口的过程，典源中化石等待者为妻、此处借石语转写亡夫归魂，身份转移仍须由绝笔与缠痕支撑；“缠痕”略陌生，待读者由缝补线头补足。\"}}",
+    "usage": {
+      "prompt_tokens": 3101,
+      "completion_tokens": 7157,
+      "total_tokens": 10258,
+      "prompt_tokens_details": {
+        "cached_tokens": 768
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 6615
+      },
+      "prompt_cache_hit_tokens": 768,
+      "prompt_cache_miss_tokens": 2333
+    },
+    "request_settings": {
+      "max_tokens": 16384,
+      "response_format": "json_object",
+      "thinking": "enabled",
+      "temperature": "service_default"
+    },
+    "provider": {
+      "id": "5b9d89c0-bebe-4fcf-abce-9f213a7a908b",
+      "model": "deepseek-flash",
+      "created": 1795829989,
+      "started_utc": "2026-11-28T01:39:48.517368+00:00",
+      "base_url": "https://api.deepseek.com"
+    }
+  }
+}

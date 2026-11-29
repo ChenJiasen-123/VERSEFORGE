@@ -1,0 +1,220 @@
+{
+  "request_sha256": "d723af3c0a8b034298b51f075503a702b4229eeaffb609751f563bfc48fbab20",
+  "request": {
+    "system": "\n表达审读须区分“复述发生了什么”和“读出了怎样的体验、关系或判断”。古雅词汇、合题、物象数量本身不加表达分。\nexpression：0=关系无法成立；1=大部分只将题面换成古语或堆叠景物，局部可取；2=正文建立可感的关系，多数句子共同起作用；3=表达集中准确，有自己的发现；4=关系与语言高度完成。\nprogression看各句使经验如何变化、深入、受阻或回应，不把换地点、加景物本身当作推进。朴素喜悦、平稳展开、直抒和必要复沓都可能有效，不强制反转、冲突、故事或金句。\ndiction看实际句法和语意搭配，压缩可以含蓄，但不能替生硬短语补造事件。指出具体原文的对象或语义问题；不要只说“略直、可更含蓄”，也不为解释清楚而要求改成白话。\n给experience、problem和suggestion填写上述实际阅读，而不是复述作者可能想写什么；评分可以低，不能为保证出稿把明显未成立处评过门槛。\n\n解释原题时区分限制范围和逐项覆盖：“只能写其形、声、用、痕”规定允许的描写范围，不等于四项必须全部出现；原题明说逐项须有时才逐项核对。\n原题给定的人物关系也是阅读语境，不要求诗中复述身份标签；结合实际动作、称谓、语意与给定典源判断有无支持，不把“没有逐字说出身份”等同于违题。正文若与题定关系矛盾或没有支持，则如实指出。\n对面落笔、移情可以不用典源，不能因为没有典源就否定这些表达路径。用典仍只认给定已核材料及正文实际建立的对应，不自行补造出处。\n\n用典专项须单独核对创作目标：指出正文的实际锚点及典源关系；普通的梦、风雨、铁锈不足以单独证明用典。改稿后典故关系消失，应明确记录目标未实现。构思说明不能作为正文已表达的证据。\n先只从正文判断：这些意象、动作、声音与转折共同形成了什么体验、情感、思考或感知变化？\n指出至少一处具体字句怎样推进它；若只有漂亮描写并列而无相互作用，明确指出断裂处。\n不强求明说主题、结尾点题、线性故事或尖锐情绪；不可替作者编造诗中没有的动机来证明表达成立。\n诗可直接陈述、判断、抒情或议论，不要求每个判断另有动作证明；尘封不等于不能开启。指出矛盾须引用互不相容的正文事实，不能只凭未写出验证过程。\n审查用典是否实际减少了重复说明：典故承载的背景与关系是否又在别句原样重说？\n区分重复说明与有作用的推进、复沓。指出冗余必须引用具体字句，不按字数或典故数量评分。\n同时检查眼前处境是否仍可感知，不能把省去必要联系误称语言干净，也不能替作者补造故事。\n主题相似或道理相同不足以确认用典；缺少可辨的语意联系时，应保留为借典源启发的构思，不强贴用典标签。\n区分有可感支撑的省略与词组拼合：不要仅因非日常搭配就判错，也不要替生硬词组补造多种意思后判好。\n指出生硬时须说明正文中动作、句法或语义关系何处难以成立；不以改成白话顺畅作为唯一目标。\n\n这是独立盲读：只看原题、诗与可核典源，不看作者构思、代数、父子关系或生成理由。\n逐首判断全篇实际建立了什么体验，哪些字句推进它。含蓄不等于缺陷，不代补故事。\n例如衣服未做完仍可收起，不得凭此编造矛盾；石是否有感情可作为诗的判断，不要求另有动作证明。\n对比与判断可以直接写；若认为生硬，要指出句法、对象或语义关系哪里无法成立。\n题目每个requirement的id都须核对且仅核对一次，不把构思或资料变成新增硬要求。\n证据必须是正文单行内连续的短语，不能把两行用逗号拼接为引文。\nallusion.supported指正文存在可辨的典源关系，不是见到梦、风雨、锈迹就算。\n典故可用语典或事典，不限人名；无用典则source_id为null、anchors为空、supported为false。\n律诗另填parallelism：confirmed、unconfirmed或not_applicable，说明两联的实际对应，不假称程序认证。\n每项scores为0—4整数，分数只是本次模型判断，不是客观文学质量。4为很强，2为可读但普通，0为不成立。\n返回JSON {\"reviews\":[{\"id\":\"给定id\",\"experience\":\"从正文读到的体验\",\n\"evidence\":[\"原文短语\"],\"requirements\":[{\"id\":\"给定r1等\",\"status\":\"satisfied|violated|unknown\",\n\"evidence\":\"实际引文或空\",\"reason\":\"理由\"}],\n\"allusion\":{\"source_id\":null,\"anchors\":[],\"supported\":false,\"relation\":\"典源与眼前的关系或无\",\n\"compression\":\"实际省去什么或无\",\"redundancy\":\"重复说明或无\"},\n\"scores\":{\"expression\":2,\"progression\":2,\"diction\":2,\"allusion\":2},\n\"problem\":\"最重要问题或无\",\"suggestion\":\"下一步方向或保留理由\",\n\"decision\":\"keep|revise\",\"parallelism\":\"not_applicable\"}]}。\n全量返回，每个给定id恰好一项。不能用文学评分覆盖题意和格律失败。\n原文证据改用每首poem_passages内的编号，程序会取回对应原文。不要重抄或拼接诗句。\n每项review用evidence_ids:[\"p1\"]替代evidence；每项requirements用evidence_id:\"p1\"替代evidence，无需引文的否定或行数判断可用null并在reason说明。\nallusion用anchor_ids:[\"p1\"]替代anchors；不用典时为空数组。p0是标题，仅requirements可引用；表达和用典的依据须在p1起的正文。\n编号是每首诗局部的，不可借用另一首的编号。其他字段及所有实际判断要求仍按原协议，全量返回给定id。\n",
+    "user": {
+      "allusion_required": false,
+      "genre": "wujue",
+      "original_prompt": "写五绝一首：送行的人赶到渡口，船已离岸。不得出现愁、孤、寂三字。",
+      "poems": [
+        {
+          "id": "c536c5df13a6a",
+          "poem": {
+            "lines": [
+              "奔来石滑危",
+              "一棹去如驰",
+              "喘定看回手",
+              "招邀隔水知"
+            ],
+            "title": "渡口送行"
+          },
+          "poem_passages": {
+            "p0": "渡口送行",
+            "p1": "奔来石滑危",
+            "p2": "一棹去如驰",
+            "p3": "喘定看回手",
+            "p4": "招邀隔水知"
+          }
+        },
+        {
+          "id": "c67d3b87896f2",
+          "poem": {
+            "lines": [
+              "来迟舸已遥",
+              "不见去时桡",
+              "石上巾犹暖",
+              "还看影渐消"
+            ],
+            "title": "送行"
+          },
+          "poem_passages": {
+            "p0": "送行",
+            "p1": "来迟舸已遥",
+            "p2": "不见去时桡",
+            "p3": "石上巾犹暖",
+            "p4": "还看影渐消"
+          }
+        },
+        {
+          "id": "cc4441a962025",
+          "poem": {
+            "lines": [
+              "津亭失去舟",
+              "赶到石阶头",
+              "浪到阶前碎",
+              "鞋尖湿未收"
+            ],
+            "title": "渡口送行"
+          },
+          "poem_passages": {
+            "p0": "渡口送行",
+            "p1": "津亭失去舟",
+            "p2": "赶到石阶头",
+            "p3": "浪到阶前碎",
+            "p4": "鞋尖湿未收"
+          }
+        },
+        {
+          "id": "c21ea62df500d",
+          "poem": {
+            "lines": [
+              "来迟舸已遥",
+              "不见去时桡",
+              "石上笺犹暖",
+              "还看影渐消"
+            ],
+            "title": "送行"
+          },
+          "poem_passages": {
+            "p0": "送行",
+            "p1": "来迟舸已遥",
+            "p2": "不见去时桡",
+            "p3": "石上笺犹暖",
+            "p4": "还看影渐消"
+          }
+        },
+        {
+          "id": "cd4ebd707e1ea",
+          "poem": {
+            "lines": [
+              "奔来石滑迟",
+              "一棹去如驰",
+              "喘定看回手",
+              "相招隔水知"
+            ],
+            "title": "渡口送行"
+          },
+          "poem_passages": {
+            "p0": "渡口送行",
+            "p1": "奔来石滑迟",
+            "p2": "一棹去如驰",
+            "p3": "喘定看回手",
+            "p4": "相招隔水知"
+          }
+        },
+        {
+          "id": "c3aef9b74e3b3",
+          "poem": {
+            "lines": [
+              "来迟去影微，",
+              "石暖置征衣。",
+              "坐久帆痕小，",
+              "衣留石上晖。"
+            ],
+            "title": "渡口"
+          },
+          "poem_passages": {
+            "p0": "渡口",
+            "p1": "来迟去影微，",
+            "p2": "石暖置征衣。",
+            "p3": "坐久帆痕小，",
+            "p4": "衣留石上晖。"
+          }
+        },
+        {
+          "id": "c3f7fd8c7d05e",
+          "poem": {
+            "lines": [
+              "来迟舸已遥",
+              "不见去时桡",
+              "石上巾微暖",
+              "还看影渐消"
+            ],
+            "title": "送行"
+          },
+          "poem_passages": {
+            "p0": "送行",
+            "p1": "来迟舸已遥",
+            "p2": "不见去时桡",
+            "p3": "石上巾微暖",
+            "p4": "还看影渐消"
+          }
+        },
+        {
+          "id": "ce122276c30d8",
+          "poem": {
+            "lines": [
+              "奔来石滑危",
+              "一棹去如驰",
+              "喘定伊回手",
+              "招邀隔水知"
+            ],
+            "title": "渡口送行"
+          },
+          "poem_passages": {
+            "p0": "渡口送行",
+            "p1": "奔来石滑危",
+            "p2": "一棹去如驰",
+            "p3": "喘定伊回手",
+            "p4": "招邀隔水知"
+          }
+        },
+        {
+          "id": "c4821d225df84",
+          "poem": {
+            "lines": [
+              "来迟岸石温，",
+              "渡远水留痕。",
+              "置物岩头坐，",
+              "船微寸影存。"
+            ],
+            "title": "渡口"
+          },
+          "poem_passages": {
+            "p0": "渡口",
+            "p1": "来迟岸石温，",
+            "p2": "渡远水留痕。",
+            "p3": "置物岩头坐，",
+            "p4": "船微寸影存。"
+          }
+        }
+      ],
+      "requirements": {
+        "r1": "写五绝一首",
+        "r2": "内容为送行的人赶到渡口、船已离岸"
+      },
+      "sources": {}
+    },
+    "settings": {
+      "thinking": "disabled",
+      "max_tokens": 14000
+    },
+    "model": "deepseek-reasoner"
+  },
+  "response": {
+    "content": "{\"type\":\"json_object\",\"reviews\":[{\"id\":\"c536c5df13a6a\",\"experience\":\"送行人奔到湿滑渡口，船已疾驰而去；喘息稍定，见船上人回手相招，隔水彼此意会。由急奔、扑空转为隔水呼应的瞬间。\",\"evidence_ids\":[\"p1\",\"p2\",\"p3\",\"p4\"],\"requirements\":[{\"id\":\"r1\",\"status\":\"satisfied\",\"evidence_id\":\"p1\",\"reason\":\"四行五言，共二十字，符合五绝形制。\"},{\"id\":\"r2\",\"status\":\"satisfied\",\"evidence_id\":\"p2\",\"reason\":\"“一棹去如驰”写船已离岸疾行，后两行写赶到者喘息与隔水相招，切合送行赶到、船已离岸。\"}],\"allusion\":{\"source_id\":null,\"anchor_ids\":[],\"supported\":false,\"relation\":\"无用典。\",\"compression\":\"无。\",\"redundancy\":\"无。\"},\"scores\":{\"expression\":3,\"progression\":3,\"diction\":2,\"allusion\":2},\"problem\":\"“奔来石滑危”句法紧缩，“危”字单独作谓语略生硬，但尚可读作石阶险滑。\",\"suggestion\":\"保留奔来、喘定、回手、隔水相招的动作链，局部调整首句句法即可。\",\"decision\":\"keep\",\"parallelism\":\"not_applicable\"},{\"id\":\"c67d3b87896f2\",\"experience\":\"赶到时船已远，去桨不可见；石上巾尚暖，人仍望着影渐消。以余温与远影写迟到后的停留。\",\"evidence_ids\":[\"p1\",\"p2\",\"p3\",\"p4\"],\"requirements\":[{\"id\":\"r1\",\"status\":\"satisfied\",\"evidence_id\":\"p0\",\"reason\":\"四行五言，共二十字，符合五绝。\"},{\"id\":\"r2\",\"status\":\"satisfied\",\"evidence_id\":\"p1\",\"reason\":\"“来迟舸已遥”直接写赶到而船已远；“不见去时桡”补足离岸。\"}],\"allusion\":{\"source_id\":null,\"anchor_ids\":[],\"supported\":false,\"relation\":\"无用典。\",\"compression\":\"无。\",\"redundancy\":\"无。\"},\"scores\":{\"expression\":2,\"progression\":2,\"diction\":2,\"allusion\":2},\"problem\":\"“石上巾犹暖”的暖由何而来未在正文建立，赶到的送行者是否刚坐过、巾是否人所遗，均无支撑；与前两句的“遥”形成时间跳跃但缺必要联系。\",\"suggestion\":\"补出巾与石温的现实关系，或删去易生歧义的“暖”字，使余温成为可感动作的结果。\",\"decision\":\"revise\",\"parallelism\":\"not_applicable\"},{\"id\":\"cc4441a962025\",\"experience\":\"赶到津亭石阶，船已失去踪影；浪碎阶前，鞋尖湿而未收。以水湿鞋尖收束，留下伫立感。\",\"evidence_ids\":[\"p1\",\"p2\",\"p3\",\"p4\"],\"requirements\":[{\"id\":\"r1\",\"status\":\"satisfied\",\"evidence_id\":\"p0\",\"reason\":\"四行五言，共二十字，符合五绝。\"},{\"id\":\"r2\",\"status\":\"satisfied\",\"evidence_id\":\"p1\",\"reason\":\"“津亭失去舟”写船已离岸不见，“赶到石阶头”写送行者赶到渡口。\"}],\"allusion\":{\"source_id\":null,\"anchor_ids\":[],\"supported\":false,\"relation\":\"无用典。\",\"compression\":\"无。\",\"redundancy\":\"无。\"},\"scores\":{\"expression\":2,\"progression\":2,\"diction\":2,\"allusion\":2},\"problem\":\"“津亭失去舟”句法较文，“失去”作动词带“舟”略生硬；后两句浪碎、鞋湿有画面，但与“赶到”的动作连成同一时间层，推进稍弱。\",\"suggestion\":\"可将“失去舟”改为更自然的“舟已远”一类，使首句与后三句的眼前感一致。\",\"decision\":\"revise\",\"parallelism\":\"not_applicable\"},{\"id\":\"c21ea62df500d\",\"experience\":\"来迟船远，去桨不见；石上笺尚暖，仍看影消。由物之温到影之消，写迟到后的凝望。\",\"evidence_ids\":[\"p1\",\"p2\",\"p3\",\"p4\"],\"requirements\":[{\"id\":\"r1\",\"status\":\"satisfied\",\"evidence_id\":\"p0\",\"reason\":\"四行五言，共二十字，符合五绝。\"},{\"id\":\"r2\",\"status\":\"satisfied\",\"evidence_id\":\"p1\",\"reason\":\"“来迟舸已遥”写送到时船已远，“不见去时桡”补足离岸。\"}],\"allusion\":{\"source_id\":null,\"anchor_ids\":[],\"supported\":false,\"relation\":\"无用典。\",\"compression\":\"无。\",\"redundancy\":\"无。\"},\"scores\":{\"expression\":2,\"progression\":2,\"diction\":2,\"allusion\":2},\"problem\":\"“石上笺犹暖”与 c67d 同构，笺何以在石上、何以暖，正文未建立；暖字突兀，易被读成硬凑对仗。\",\"suggestion\":\"若保留笺，应让“置笺”或“拾笺”的动作出现；否则换为能由赶到动作直接支撑的物象。\",\"decision\":\"revise\",\"parallelism\":\"not_applicable\"},{\"id\":\"cd4ebd707e1ea\",\"experience\":\"奔来石滑，船去如驰；喘定后见对方回手，隔水相招而知。写赶到扑空后隔水一瞬的呼应。\",\"evidence_ids\":[\"p1\",\"p2\",\"p3\",\"p4\"],\"requirements\":[{\"id\":\"r1\",\"status\":\"satisfied\",\"evidence_id\":\"p0\",\"reason\":\"四行五言，共二十字，符合五绝。\"},{\"id\":\"r2\",\"status\":\"satisfied\",\"evidence_id\":\"p1\",\"reason\":\"“一棹去如驰”写船已离岸，“奔来石滑迟”写赶到渡口。\"}],\"allusion\":{\"source_id\":null,\"anchor_ids\":[],\"supported\":false,\"relation\":\"无用典。\",\"compression\":\"无。\",\"redundancy\":\"无。\"},\"scores\":{\"expression\":3,\"progression\":3,\"diction\":2,\"allusion\":2},\"problem\":\"“奔来石滑迟”的“迟”与“一棹去如驰”形成对照，但“石滑迟”三字连读不顺，迟是行迟还是到迟，语义可两解而未定。\",\"suggestion\":\"保留奔来、喘定、回手、相招的链条，把“石滑迟”改为更明确的动作或状态。\",\"decision\":\"keep\",\"parallelism\":\"not_applicable\"},{\"id\":\"c3aef9b74e3b3\",\"experience\":\"来迟见去影微，石暖置征衣；坐久帆痕小，衣上留石上余晖。写送行者久坐渡口，以衣与石温写等待。\",\"evidence_ids\":[\"p1\",\"p2\",\"p3\",\"p4\"],\"requirements\":[{\"id\":\"r1\",\"status\":\"satisfied\",\"evidence_id\":\"p0\",\"reason\":\"四行五言，共二十字，符合五绝。\"},{\"id\":\"r2\",\"status\":\"satisfied\",\"evidence_id\":\"p1\",\"reason\":\"“来迟去影微”写赶到而船影已微，切合船已离岸。\"}],\"allusion\":{\"source_id\":null,\"anchor_ids\":[],\"supported\":false,\"relation\":\"无用典。\",\"compression\":\"无。\",\"redundancy\":\"无。\"},\"scores\":{\"expression\":2,\"progression\":2,\"diction\":2,\"allusion\":2},\"problem\":\"“石暖置征衣”中“置”的主语不明，是送行者置衣于石，还是衣本在石上？后句“衣留石上晖”又重复衣与石的关系，四句之间推进主要靠“暖—小—晖”的景物并列，动作链断裂。\",\"suggestion\":\"明确谁置衣、谁坐久，使“石暖—坐久—衣留晖”成为同一动作的延续而非并列画面。\",\"decision\":\"revise\",\"parallelism\":\"not_applicable\"},{\"id\":\"c3f7fd8c7d05e\",\"experience\":\"来迟船远，去桨不见；石上巾微暖，还看影渐消。与 c67d 相差一字，整体仍是迟到后对余温与远影的凝望。\",\"evidence_ids\":[\"p1\",\"p2\",\"p3\",\"p4\"],\"requirements\":[{\"id\":\"r1\",\"status\":\"satisfied\",\"evidence_id\":\"p0\",\"reason\":\"四行五言，共二十字，符合五绝。\"},{\"id\":\"r2\",\"status\":\"satisfied\",\"evidence_id\":\"p1\",\"reason\":\"“来迟舸已遥”写赶到时船已远，“不见去时桡”补离岸。\"}],\"allusion\":{\"source_id\":null,\"anchor_ids\":[],\"supported\":false,\"relation\":\"无用典。\",\"compression\":\"无。\",\"redundancy\":\"无。\"},\"scores\":{\"expression\":2,\"progression\":2,\"diction\":2,\"allusion\":2},\"problem\":\"“石上巾微暖”的巾与暖同样缺少动作支撑，暖从何来、巾为何在石上均无交代；与 c67d 几乎重复，未因“微”字获得新关系。\",\"suggestion\":\"补出置巾或坐石的动作，使温成为可感的痕迹；若保留现句，需让第三句与第四句的“看”发生联系。\",\"decision\":\"revise\",\"parallelism\":\"not_applicable\"},{\"id\":\"ce122276c30d8\",\"experience\":\"奔来石滑危，船去如驰；喘定后她回手，隔水相招而知。写赶到者与船上人隔水相应的一刻。\",\"evidence_ids\":[\"p1\",\"p2\",\"p3\",\"p4\"],\"requirements\":[{\"id\":\"r1\",\"status\":\"satisfied\",\"evidence_id\":\"p0\",\"reason\":\"四行五言，共二十字，符合五绝。\"},{\"id\":\"r2\",\"status\":\"satisfied\",\"evidence_id\":\"p1\",\"reason\":\"“一棹去如驰”写船已离岸，“奔来石滑危”写送行者赶到。\"}],\"allusion\":{\"source_id\":null,\"anchor_ids\":[],\"supported\":false,\"relation\":\"无用典。\",\"compression\":\"无。\",\"redundancy\":\"无。\"},\"scores\":{\"expression\":3,\"progression\":3,\"diction\":2,\"allusion\":2},\"problem\":\"“喘定伊回手”中“伊”作第三人称，与前后动作的主语关系稍隔；首句“石滑危”仍略生硬。\",\"suggestion\":\"保留回手、隔水相招的核心，将“伊”换为更自然的主语承接，并顺首句句法。\",\"decision\":\"keep\",\"parallelism\":\"not_applicable\"},{\"id\":\"c4821d225df84\",\"experience\":\"来迟而岸石尚温，渡远水留痕；置物岩头坐，船微寸影存。写赶到后坐在石上，看远船残影。\",\"evidence_ids\":[\"p1\",\"p2\",\"p3\",\"p4\"],\"requirements\":[{\"id\":\"r1\",\"status\":\"satisfied\",\"evidence_id\":\"p0\",\"reason\":\"四行五言，共二十字，符合五绝。\"},{\"id\":\"r2\",\"status\":\"satisfied\",\"evidence_id\":\"p1\",\"reason\":\"“来迟岸石温”写赶到时船已远，末句“船微寸影存”补船已离岸。\"}],\"allusion\":{\"source_id\":null,\"anchor_ids\":[],\"supported\":false,\"relation\":\"无用典。\",\"compression\":\"无。\",\"redundancy\":\"无。\"},\"scores\":{\"expression\":2,\"progression\":2,\"diction\":2,\"allusion\":2},\"problem\":\"“置物岩头坐”主语省略后动作关系不清，是置物而坐还是物置于岩头；“船微寸影存”的“寸影”与“微”语义叠合，末句偏解释。\",\"suggestion\":\"明确置物与坐的主语，删去“微”“寸”中重复的一层，使残影成为前二句水痕的自然收束。\",\"decision\":\"revise\",\"parallelism\":\"not_applicable\"}]}",
+    "usage": {
+      "prompt_tokens": 2509,
+      "completion_tokens": 2819,
+      "total_tokens": 5328,
+      "prompt_tokens_details": {
+        "cached_tokens": 1280
+      },
+      "prompt_cache_hit_tokens": 1280,
+      "prompt_cache_miss_tokens": 1229
+    },
+    "request_settings": {
+      "max_tokens": 14000,
+      "response_format": "json_object",
+      "thinking": "disabled",
+      "temperature": "service_default"
+    },
+    "provider": {
+      "id": "f7f693ec-d874-44c5-8eb2-8a68d2c84d18",
+      "model": "deepseek-flash",
+      "created": 1795830070,
+      "started_utc": "2026-11-28T01:41:09.808056+00:00",
+      "base_url": "https://api.deepseek.com"
+    }
+  }
+}

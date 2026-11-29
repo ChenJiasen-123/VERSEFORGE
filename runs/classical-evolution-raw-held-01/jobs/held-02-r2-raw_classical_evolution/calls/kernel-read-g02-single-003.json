@@ -1,0 +1,94 @@
+{
+  "request_sha256": "4e2875fc2603b9feece9a661c848ba07813257645ed90b7adc6816b9f69b4a69",
+  "request": {
+    "system": "\n表达审读须区分“复述发生了什么”和“读出了怎样的体验、关系或判断”。古雅词汇、合题、物象数量本身不加表达分。\nexpression：0=关系无法成立；1=大部分只将题面换成古语或堆叠景物，局部可取；2=正文建立可感的关系，多数句子共同起作用；3=表达集中准确，有自己的发现；4=关系与语言高度完成。\nprogression看各句使经验如何变化、深入、受阻或回应，不把换地点、加景物本身当作推进。朴素喜悦、平稳展开、直抒和必要复沓都可能有效，不强制反转、冲突、故事或金句。\ndiction看实际句法和语意搭配，压缩可以含蓄，但不能替生硬短语补造事件。指出具体原文的对象或语义问题；不要只说“略直、可更含蓄”，也不为解释清楚而要求改成白话。\n给experience、problem和suggestion填写上述实际阅读，而不是复述作者可能想写什么；评分可以低，不能为保证出稿把明显未成立处评过门槛。\n\n解释原题时区分限制范围和逐项覆盖：“只能写其形、声、用、痕”规定允许的描写范围，不等于四项必须全部出现；原题明说逐项须有时才逐项核对。\n原题给定的人物关系也是阅读语境，不要求诗中复述身份标签；结合实际动作、称谓、语意与给定典源判断有无支持，不把“没有逐字说出身份”等同于违题。正文若与题定关系矛盾或没有支持，则如实指出。\n对面落笔、移情可以不用典源，不能因为没有典源就否定这些表达路径。用典仍只认给定已核材料及正文实际建立的对应，不自行补造出处。\n\n用典专项须单独核对创作目标：指出正文的实际锚点及典源关系；普通的梦、风雨、铁锈不足以单独证明用典。改稿后典故关系消失，应明确记录目标未实现。构思说明不能作为正文已表达的证据。\n先只从正文判断：这些意象、动作、声音与转折共同形成了什么体验、情感、思考或感知变化？\n指出至少一处具体字句怎样推进它；若只有漂亮描写并列而无相互作用，明确指出断裂处。\n不强求明说主题、结尾点题、线性故事或尖锐情绪；不可替作者编造诗中没有的动机来证明表达成立。\n诗可直接陈述、判断、抒情或议论，不要求每个判断另有动作证明；尘封不等于不能开启。指出矛盾须引用互不相容的正文事实，不能只凭未写出验证过程。\n审查用典是否实际减少了重复说明：典故承载的背景与关系是否又在别句原样重说？\n区分重复说明与有作用的推进、复沓。指出冗余必须引用具体字句，不按字数或典故数量评分。\n同时检查眼前处境是否仍可感知，不能把省去必要联系误称语言干净，也不能替作者补造故事。\n主题相似或道理相同不足以确认用典；缺少可辨的语意联系时，应保留为借典源启发的构思，不强贴用典标签。\n区分有可感支撑的省略与词组拼合：不要仅因非日常搭配就判错，也不要替生硬词组补造多种意思后判好。\n指出生硬时须说明正文中动作、句法或语义关系何处难以成立；不以改成白话顺畅作为唯一目标。\n\n这是独立盲读：只看原题、诗与可核典源，不看作者构思、代数、父子关系或生成理由。\n逐首判断全篇实际建立了什么体验，哪些字句推进它。含蓄不等于缺陷，不代补故事。\n例如衣服未做完仍可收起，不得凭此编造矛盾；石是否有感情可作为诗的判断，不要求另有动作证明。\n对比与判断可以直接写；若认为生硬，要指出句法、对象或语义关系哪里无法成立。\n题目每个requirement的id都须核对且仅核对一次，不把构思或资料变成新增硬要求。\n证据必须是正文单行内连续的短语，不能把两行用逗号拼接为引文。\nallusion.supported指正文存在可辨的典源关系，不是见到梦、风雨、锈迹就算。\n典故可用语典或事典，不限人名；无用典则source_id为null、anchors为空、supported为false。\n律诗另填parallelism：confirmed、unconfirmed或not_applicable，说明两联的实际对应，不假称程序认证。\n每项scores为0—4整数，分数只是本次模型判断，不是客观文学质量。4为很强，2为可读但普通，0为不成立。\n返回JSON {\"reviews\":[{\"id\":\"给定id\",\"experience\":\"从正文读到的体验\",\n\"evidence\":[\"原文短语\"],\"requirements\":[{\"id\":\"给定r1等\",\"status\":\"satisfied|violated|unknown\",\n\"evidence\":\"实际引文或空\",\"reason\":\"理由\"}],\n\"allusion\":{\"source_id\":null,\"anchors\":[],\"supported\":false,\"relation\":\"典源与眼前的关系或无\",\n\"compression\":\"实际省去什么或无\",\"redundancy\":\"重复说明或无\"},\n\"scores\":{\"expression\":2,\"progression\":2,\"diction\":2,\"allusion\":2},\n\"problem\":\"最重要问题或无\",\"suggestion\":\"下一步方向或保留理由\",\n\"decision\":\"keep|revise\",\"parallelism\":\"not_applicable\"}]}。\n全量返回，每个给定id恰好一项。不能用文学评分覆盖题意和格律失败。\n原文证据改用每首poem_passages内的编号，程序会取回对应原文。不要重抄或拼接诗句。\n每项review用evidence_ids:[\"p1\"]替代evidence；每项requirements用evidence_id:\"p1\"替代evidence，无需引文的否定或行数判断可用null并在reason说明。\nallusion用anchor_ids:[\"p1\"]替代anchors；不用典时为空数组。p0是标题，仅requirements可引用；表达和用典的依据须在p1起的正文。\n编号是每首诗局部的，不可借用另一首的编号。其他字段及所有实际判断要求仍按原协议，全量返回给定id。\n",
+    "user": {
+      "allusion_required": true,
+      "genre": "qijue",
+      "original_prompt": "写七绝一首：修表匠拆开已故父亲留下的旧钟，听见熟悉的零件声。至少一处用典。",
+      "poems": [
+        {
+          "id": "cf98aa835bc0a",
+          "poem": {
+            "lines": [
+              "灯前拆尽旧机空",
+              "碎件微声恍与同",
+              "欲应还疑邻笛起",
+              "游丝一颤旧声中"
+            ],
+            "title": "拆父遗钟"
+          },
+          "poem_passages": {
+            "p0": "拆父遗钟",
+            "p1": "灯前拆尽旧机空",
+            "p2": "碎件微声恍与同",
+            "p3": "欲应还疑邻笛起",
+            "p4": "游丝一颤旧声中"
+          }
+        }
+      ],
+      "requirements": {
+        "r1": "七言绝句一首",
+        "r2": "题旨为修表匠拆开已故父亲留下的旧钟并听见熟悉的零件声",
+        "r3": "至少一处用典"
+      },
+      "sources": {
+        "lanke": {
+          "evidence_kind": "primary_text_transcription",
+          "scope": "归乡时的物是人非；只借诗中明确关系，不自行编造故事，不把钥匙当作斧柄。",
+          "text": "怀旧空吟闻笛赋，到乡翻似烂柯人。",
+          "title": "刘禹锡《酬乐天扬州初逢席上见赠》",
+          "url": "https://zh.wikisource.org/zh-hant/酬樂天揚州初逢席上見贈",
+          "verified_on": "2026-11-27"
+        },
+        "sijiu": {
+          "evidence_kind": "primary_text_transcription",
+          "scope": "经过已亡友人旧居，笛声使往日交游重现；不是凡闻笛都算思旧。以“山阳”“闻笛”等语承载时仍需实际的悼友关系。",
+          "text": "经其旧庐。邻人有吹笛者，发声寥亮。追思曩昔游宴之好，感音而叹。",
+          "title": "向秀《思旧赋》",
+          "url": "https://zh.wikisource.org/zh/思舊賦",
+          "verified_on": "2026-11-27"
+        },
+        "zhaohun": {
+          "evidence_kind": "primary_text_transcription",
+          "scope": "召魂归故居的呼唤；不把原作解释为某位战死丈夫的史实。",
+          "text": "魂兮归来，反故居些！",
+          "title": "《楚辞·招魂》",
+          "url": "https://zh.wikisource.org/wiki/楚辭/招䰟",
+          "verified_on": "2026-11-27"
+        }
+      }
+    },
+    "settings": {
+      "thinking": "disabled",
+      "max_tokens": 14000
+    },
+    "model": "deepseek-reasoner"
+  },
+  "response": {
+    "content": "{\"reviews\":[{\"id\":\"cf98aa835bc0a\",\"experience\":\"灯下拆尽旧钟，碎件发出微响，恍若父亲旧日拆表之声；正欲应声，却疑是邻笛勾起追思，终于在一缕游丝般的颤音里，旧声重现。全诗由拆钟的实景转入听觉的恍惚，再落到疑与颤的瞬间，哀思与技艺记忆交织。\",\"evidence_ids\":[\"p1\",\"p2\",\"p3\",\"p4\"],\"requirements\":[{\"id\":\"r1\",\"status\":\"satisfied\",\"evidence_id\":null,\"reason\":\"四句七言，首句入韵，符合七绝形制。\"},{\"id\":\"r2\",\"status\":\"satisfied\",\"evidence_id\":\"p1\",\"reason\":\"首句“灯前拆尽旧机空”直接点出修表匠拆开旧钟，题中“已故父亲留下”由“旧钟”及后文“恍与同”“邻笛”悼亡之意支撑。\"},{\"id\":\"r3\",\"status\":\"satisfied\",\"evidence_id\":\"p3\",\"reason\":\"“邻笛起”用向秀《思旧赋》闻邻笛而思亡友事，与拆父遗钟、追念亡父的实际语境相合。\"}],\"allusion\":{\"source_id\":\"sijiu\",\"anchor_ids\":[\"p3\"],\"supported\":true,\"relation\":\"向秀经旧庐闻邻笛而追思亡友，此处借“邻笛”写拆钟时闻声而疑、追念亡父的悼亡之情，典源与实际语境相合。\",\"compression\":\"以“邻笛”三字承载闻声思旧的典源背景，省去直述向秀故事，使悼父之情借典含蓄表达。\",\"redundancy\":\"无重复说明；后句“游丝一颤旧声中”转入眼前声音的颤动，未原样重述典源。\"},\"scores\":{\"expression\":3,\"progression\":3,\"diction\":3,\"allusion\":3},\"problem\":\"“欲应还疑邻笛起”中“欲应”的主语略含混，是应声还是应人，读者需略作揣测；另“旧机空”与“碎件微声”之间，拆尽与仍有微声的先后关系稍显紧凑。\",\"suggestion\":\"可保留整体结构，在第二句略作时序或动作上的铺垫，使“拆尽”后仍闻微声的过渡更自然；“欲应”处可稍明确主语，减少歧义。\",\"decision\":\"keep\",\"parallelism\":\"not_applicable\"}]}",
+    "usage": {
+      "prompt_tokens": 1966,
+      "completion_tokens": 572,
+      "total_tokens": 2538,
+      "prompt_tokens_details": {
+        "cached_tokens": 1280
+      },
+      "prompt_cache_hit_tokens": 1280,
+      "prompt_cache_miss_tokens": 686
+    },
+    "request_settings": {
+      "max_tokens": 14000,
+      "response_format": "json_object",
+      "thinking": "disabled",
+      "temperature": "service_default"
+    },
+    "provider": {
+      "id": "4e4c44e7-9afd-4a05-92e0-41beea82aba7",
+      "model": "deepseek-flash",
+      "created": 1795835164,
+      "started_utc": "2026-11-28T03:06:03.148791+00:00",
+      "base_url": "https://api.deepseek.com"
+    }
+  }
+}

@@ -1,0 +1,274 @@
+{
+  "request_sha256": "4d58f70f630123fe09845808b60177e240d8f57a9ed4ae20d0c9eb50e2df6951",
+  "request": {
+    "system": "\n用户明确要求用典专项时，须把它作为本轮创作目标贯穿构思、写作、改稿和选稿；不能在构思里写过典源、正文却退回一般描写，就算完成。先探索典源中的关系如何参与眼前体验，再决定落笔。题目硬约束优先，不贴合时明确记录练习未完成，不以生硬贴典交差。\n用典可用少量文字承载已有的背景、关系与情感。先判断典故已经承担什么，再删去重复交代，\n把篇幅留给眼前独有、典源不能替代的处境。不先铺满意思再安放典故，也不逐句翻译典源故事。\n不为减少字数牺牲必要联系；绝句字数固定，减少的是冗余，不是越短越好。\n语言陌生不等于病句：允许能由动作、感官或语境直接领会的压缩；避免仅为押韵拼合词组。\n允许直抒、议论及有作用的复沓，不把解释性字句一概删去。典故不贴切时宁可不用。\n\n创作或改写一首古典诗词，遵守给定原题、体裁与指定基本谱。\nP为平、Z为仄；仄起不是押仄韵。优先用自然句法组织意义，不能逐字换到谱过为止。\nunknown是资料或义项待核，不是错字；不得自行挑选合谱读音充当已核实。\n构思可在写作中调整，但不能只靠构思说明声称有表达；最终由正文接受盲读。\n不要用空形、失步行、骨先知之类缺少句法或语意联系的词组充数。\n允许直抒和议论、必要复沓、留白；不把每句都改成动作，不强制结尾点题。\n给出的mutation指明本次操作；crossover只融合构思关系并重写完整作品，不拼接父诗句子。\n返回JSON {\"plan\":{与给定构思相同字段},\"poem\":{\"title\":\"\",\"lines\":[\"逐句正文\"]},\n\"change\":{\"problem_addressed\":\"本次处理的问题或初稿\",\"preserved\":\"保留什么\",\n\"changed\":\"如何改变或初始写法\",\"tradeoff\":\"代价与待核项\"}}。",
+    "user": {
+      "original_prompt": "写七绝一首：医者被郑重请进富宅，主人只问延寿的符咒，门外病人仍在等。至少一处用典。",
+      "requirements": [
+        "七绝一首（四句，每句七字）",
+        "至少一处用典"
+      ],
+      "task": {
+        "topic": "医者被延入富宅，主人只求延寿符咒，门外病人仍候",
+        "genre": "qijue",
+        "max_lines": 4,
+        "required_words": [],
+        "forbidden_words": [],
+        "extra_requirements": "样题原文（以下摘要或构思不得取消原文硬要求）：\n写七绝一首：医者被郑重请进富宅，主人只问延寿的符咒，门外病人仍在等。至少一处用典。\n明示要求摘要：[\"七绝一首（四句，每句七字）\", \"至少一处用典\"]\n举例或可选手法，并非必用素材：[]\n创作偏好：仅提取原题硬要求，不将所选基本谱写成题目额外要求。\n让联想在全篇中展开，不逐条把题干翻译成诗句，不用结尾解释题意。只输出作品。",
+        "qijue_pattern": "ping_rhyme",
+        "ci_profile": null,
+        "wujue_pattern": null,
+        "lushi_pattern": null
+      },
+      "metrical_target": {
+        "id": "ping_rhyme",
+        "tones": [
+          "PPZZZPP",
+          "ZZPPZZP",
+          "ZZPPPZZ",
+          "PPZZZPP"
+        ],
+        "rhyme_lines_1based": [
+          1,
+          2,
+          4
+        ],
+        "source": "https://www.gongfa.com/wanglishilv.htm",
+        "scope": "exact_basic_target",
+        "limitations": [
+          "只要求本次生成遵循基本谱，不代表其他合法变格均出律",
+          "首句同韵；不在此目标内开放邻韵或拗救",
+          "P为平、Z为仄，须按所选旧韵辨音"
+        ]
+      },
+      "sources": {
+        "jiasheng": {
+          "title": "《史记》卷八十四贾生传",
+          "url": "https://zh.wikisource.org/wiki/史記/卷084",
+          "text": "文帝思贾生，征之。至，入见，问鬼神之本。至夜半，文帝前席。",
+          "scope": "宣室问鬼神、夜半前席有史传依据；“受到重视却非所期之事”是可迁移的关系解释，不是史传已直接作出的政治评价。不得抄“不问苍生问鬼神”。",
+          "evidence_kind": "previous_local_primary_transcription",
+          "local_evidence": "experiments/classical_expression/ALLUSION_SOURCES.md",
+          "verified_on": "2026-11-27"
+        }
+      },
+      "expression_plan": {
+        "experience": "医者被延入富宅，主人礼意很浓却只索延寿符；门外病者按胸等候，门内门外所求不同。",
+        "movement": "首句写迎入礼意，次句写主人只索符，第三句用宣室典点出所问偏，末句转写门外病者扪胸。",
+        "perspective": "医者旁观，门内门外并置。",
+        "source_id": "jiasheng",
+        "allusion_load": "借汉文帝宣室召贾谊问鬼神事，写礼遇虽隆而所问非医道；以“宣室问”与富宅求符对照。",
+        "omit": "不说明主人怕死缘由，不补叙文帝问鬼神全文。",
+        "present_detail": "朱门、灵符、宣室、门前病者扪胸。",
+        "risk": "宣室典未出现“鬼神”二字，需赖典源识别；末句以病者扪胸收束，可能偏静。"
+      },
+      "operator": "diction_revision",
+      "problem_to_address": "“驻岁容”语义偏含混，与“延寿”的落点不够贴实。",
+      "parent": {
+        "poem": {
+          "title": "延医",
+          "lines": [
+            "朱门礼客意偏浓，",
+            "只乞灵符驻岁容。",
+            "汉主殷勤宣室问，",
+            "门前病者正扪胸。"
+          ]
+        },
+        "review": {
+          "id": "g00-i2",
+          "experience": "朱门主人殷勤礼客，却只求驻颜灵符；诗人借汉文帝宣室问鬼神之事，把“所重非所急”的判断带出，末句门外病者扪胸待救形成冷峻对照。",
+          "evidence_ids": [
+            "p1",
+            "p2",
+            "p3",
+            "p4"
+          ],
+          "central_relation": {
+            "status": "clear",
+            "reading": "富宅主人郑重延医，却只索求延寿灵符；门外仍有病人扪胸待救，诗人以汉主宣室问鬼神的历史情景作比。",
+            "evidence_ids": [
+              "p1",
+              "p2",
+              "p3",
+              "p4"
+            ],
+            "reason": "四句依次写出礼客、乞符、用典对照、门外病者，人物、动作与转折均可从正文读出。",
+            "evidence": [
+              "朱门礼客意偏浓，",
+              "只乞灵符驻岁容。",
+              "汉主殷勤宣室问，",
+              "门前病者正扪胸。"
+            ]
+          },
+          "requirements": [
+            {
+              "id": "r1",
+              "status": "satisfied",
+              "evidence_id": null,
+              "reason": "四句，每句七字，符合七绝形制。",
+              "evidence": ""
+            },
+            {
+              "id": "r2",
+              "status": "satisfied",
+              "evidence_id": "p3",
+              "reason": "“汉主殷勤宣室问”对应《史记》贾生传中文帝召见贾生、宣室问鬼神之事的典源关系。",
+              "evidence": "汉主殷勤宣室问，"
+            }
+          ],
+          "allusion": {
+            "source_id": "jiasheng",
+            "anchor_ids": [
+              "p3"
+            ],
+            "supported": true,
+            "integration": "natural",
+            "source_quote": "文帝思贾生，征之。至，入见，问鬼神之本。至夜半，文帝前席。",
+            "relation": "典源中文帝郑重召见贾生而所问在鬼神；眼前主人郑重礼医而只求灵符，二者都落到“相待甚重而所问非急”的关系上。",
+            "compression": "省去贾生被召回、夜半前席及问答细节，只用“宣室问”唤起所重非所急的对照。",
+            "redundancy": "前两句已写乞符，第三句用典另起历史参照，未把典源故事原样复述。",
+            "anchors": [
+              "汉主殷勤宣室问，"
+            ]
+          },
+          "scores": {
+            "expression": 3,
+            "progression": 3,
+            "diction": 2,
+            "allusion": 3
+          },
+          "problem": "“驻岁容”语义偏含混，与“延寿”的落点不够贴实。",
+          "suggestion": "保留宣室问与门外病者的对照结构，将“驻岁容”改为更落地的求寿表述。",
+          "decision": "revise",
+          "parallelism": "not_applicable",
+          "evidence": [
+            "朱门礼客意偏浓，",
+            "只乞灵符驻岁容。",
+            "汉主殷勤宣室问，",
+            "门前病者正扪胸。"
+          ]
+        },
+        "checks": {
+          "hard_issues": [],
+          "meter_status": "unknown"
+        },
+        "metrical_feedback": {
+          "status": "unknown",
+          "rule_source": "https://www.gongfa.com/wanglishilv.htm",
+          "line_targets": [
+            {
+              "line": 1,
+              "current_text": "朱门礼客意偏浓",
+              "required_tones": "PPZZZPP",
+              "required_tones_chinese": "平／平／仄／仄／仄／平／平"
+            },
+            {
+              "line": 2,
+              "current_text": "只乞灵符驻岁容",
+              "required_tones": "ZZPPZZP",
+              "required_tones_chinese": "仄／仄／平／平／仄／仄／平"
+            },
+            {
+              "line": 3,
+              "current_text": "汉主殷勤宣室问",
+              "required_tones": "ZZPPPZZ",
+              "required_tones_chinese": "仄／仄／平／平／平／仄／仄"
+            },
+            {
+              "line": 4,
+              "current_text": "门前病者正扪胸",
+              "required_tones": "PPZZZPP",
+              "required_tones_chinese": "平／平／仄／仄／仄／平／平"
+            }
+          ],
+          "rhyme_lines_1based": [
+            1,
+            2,
+            4
+          ],
+          "instruction": "P为平、Z为仄。failed是所选谱与当前资料下明确不符，修改时保护其他已通过位置并兼顾诗意。unknown仅表示缺字或读音、归部未决，不等于错字，不要为消除unknown而机械换字；不得自行选择合谱读音冒充语境核验。每稿仍须重新检查；不构成完整合律认证。",
+          "findings_to_review": [
+            {
+              "kind": "incomplete_glyph_candidates",
+              "status": "unknown",
+              "line": 1,
+              "character": 1,
+              "text": "朱",
+              "expected_tone": "P",
+              "sources": [
+                "https://zh.wikisource.org/wiki/平水韻"
+              ]
+            },
+            {
+              "kind": "ambiguous_reading",
+              "status": "unknown",
+              "line": 2,
+              "character": 1,
+              "text": "只",
+              "expected_tone": "Z",
+              "sources": [
+                "https://zh.wikisource.org/wiki/平水韻"
+              ]
+            },
+            {
+              "kind": "ambiguous_reading",
+              "status": "unknown",
+              "line": 3,
+              "character": 3,
+              "text": "殷",
+              "expected_tone": "P",
+              "sources": [
+                "https://zh.wikisource.org/wiki/平水韻"
+              ]
+            },
+            {
+              "kind": "ambiguous_reading",
+              "status": "unknown",
+              "line": 4,
+              "character": 5,
+              "text": "正",
+              "expected_tone": "Z",
+              "sources": [
+                "https://zh.wikisource.org/wiki/平水韻"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "settings": {
+      "thinking": "enabled",
+      "max_tokens": 16384
+    },
+    "model": "deepseek-reasoner"
+  },
+  "response": {
+    "content": "{\"plan\":{\"allusion_load\":\"借汉文帝宣室召贾谊问鬼神事，写礼遇虽隆而所问非医道；以“宣室问”与富宅求符对照。\",\"experience\":\"医者被延入富宅，主人礼意很浓却只索延寿符；门外病者求痊等候，门内门外所求不同。\",\"movement\":\"首句写迎入礼意，次句写主人只求永年符，第三句用宣室典点出所问偏，末句转写门前病者求痊。\",\"omit\":\"不说明主人怕死缘由，不补叙文帝问鬼神全文。\",\"perspective\":\"医者旁观，门内门外并置。\",\"present_detail\":\"朱门、灵符、宣室、门前病者求痊。\",\"risk\":\"宣室典未出现“鬼神”二字，需赖典源识别；改先韵后与原先冬韵不同，末句“求痊”直白但清楚。\",\"source_id\":\"jiasheng\"},\"poem\":{\"title\":\"延医\",\"lines\":[\"朱门礼客意何虔，\",\"但乞灵符祝永年。\",\"汉主殷勤宣室问，\",\"门前病者正求痊。\"]},\"change\":{\"problem_addressed\":\"“驻岁容”语义偏含混，与“延寿”的落点不够贴实；末句“扪胸”虽静，但门外病人等待求治的关系不够直接。\",\"preserved\":\"保留朱门礼客、灵符、宣室用典以及门内门外所求不同的对照结构。\",\"changed\":\"首句改“意何虔”以就韵并强化礼意；第二句改为“但乞灵符祝永年”，把求寿落到“永年”；末句改为“门前病者正求痊”，直接写门外待救。全诗由冬韵改为先韵。\",\"tradeoff\":\"“宣室问”仍未点出“鬼神”，依赖典源识别；改韵后失去原“容、胸”韵及“扪胸”细节；“祝永年”较直白。待核项包括“殷勤”之“殷”读平及“痊”属先韵的版本核对。\"}}",
+    "usage": {
+      "prompt_tokens": 3178,
+      "completion_tokens": 6380,
+      "total_tokens": 9558,
+      "prompt_tokens_details": {
+        "cached_tokens": 2944
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 5897
+      },
+      "prompt_cache_hit_tokens": 2944,
+      "prompt_cache_miss_tokens": 234
+    },
+    "request_settings": {
+      "max_tokens": 16384,
+      "response_format": "json_object",
+      "thinking": "enabled",
+      "temperature": "service_default"
+    },
+    "provider": {
+      "id": "cee0310a-e7e4-4c55-9372-3b98dd234e4f",
+      "model": "deepseek-flash",
+      "created": 1795852841,
+      "started_utc": "2026-11-28T08:00:39.791893+00:00",
+      "base_url": "https://api.deepseek.com"
+    }
+  }
+}

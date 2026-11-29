@@ -1,0 +1,45 @@
+{
+  "request_sha256": "34eb3063b02d763f901a280e2b1074c9a217ffe9834271f684a17bf523d55d8f",
+  "request": {
+    "system": "只读给定的一首古诗，检查语句是否能自行成立；你没有题目、创作构思或作者解释，不替作者推测想完成什么任务。\n逐句填写reading，辨认词语的实际搭配、动作与对象。允许省略、换主语、比喻、典语和非线性，不以日常白话顺畅为唯一标准，也不要求每句复述身份。\n若能从诗中读出合理关系，应如实保留。若一个词或词组必须靠额外编造事实、改变字义才能接通，要指出具体缺口，不能列出多种猜想后就判已通。\n只评句法语义，不查是否合题、是否准确用典，不评创意高低，不强迫加故事或解释留白。\n返回JSON {\"status\":\"clear|uncertain|broken\",\"reading\":[{\"passage_id\":\"p1\",\"meaning\":\"此句可读出的实际关系，或具体缺口\"}],\"issues\":[{\"passage_id\":\"p1\",\"importance\":\"central|local\",\"problem\":\"具体词语关系问题\"}],\"reason\":\"整体判断依据\"}。\nreading逐句覆盖所有给定编号，issues无问题可为空；central只指影响主要语意的缺口。不要把示意枚举原样返回。",
+    "user": {
+      "passages": {
+        "p1": "旧馆重来似烂柯，",
+        "p2": "门生授课旧时科。",
+        "p3": "听渠讲到曾呵处，",
+        "p4": "粉笔微停语更和。"
+      }
+    },
+    "settings": {
+      "thinking": "disabled",
+      "max_tokens": 6000
+    },
+    "model": "deepseek-flash"
+  },
+  "response": {
+    "content": "{\"status\":\"clear\",\"reading\":[{\"passage_id\":\"p1\",\"meaning\":\"重回旧日馆舍，感觉如同烂柯典故中那样，人事已非、时间隔世。\"},{\"passage_id\":\"p2\",\"meaning\":\"门生（学生）正在讲授旧时科目的课业；门生授课，所授为旧时科。\"},{\"passage_id\":\"p3\",\"meaning\":\"听渠（听他/她）讲到曾经被呵责的地方；讲到曾受呵斥之处。\"},{\"passage_id\":\"p4\",\"meaning\":\"粉笔微微停顿，语气更加温和。\"}],\"issues\":[],\"reason\":\"四句各自句法可成立：首句以烂柯喻重来旧馆的隔世感；次句门生授课、旧时科为所授内容；第三句听渠讲到曾呵处，动作与对象可通；末句粉笔微停、语更和，主语承接讲授者，语义连贯。无必须靠额外编造事实才能接通的词语缺口。\"}",
+    "usage": {
+      "prompt_tokens": 331,
+      "completion_tokens": 216,
+      "total_tokens": 547,
+      "prompt_tokens_details": {
+        "cached_tokens": 128
+      },
+      "prompt_cache_hit_tokens": 128,
+      "prompt_cache_miss_tokens": 203
+    },
+    "request_settings": {
+      "max_tokens": 6000,
+      "response_format": "json_object",
+      "thinking": "disabled",
+      "temperature": "service_default"
+    },
+    "provider": {
+      "id": "5b8bec6d-8df5-4bd0-b6a1-14649cf99af1",
+      "model": "deepseek-flash",
+      "created": 1795880922,
+      "started_utc": "2026-11-28T15:48:40.880653+00:00",
+      "base_url": "https://api.deepseek.com"
+    }
+  }
+}

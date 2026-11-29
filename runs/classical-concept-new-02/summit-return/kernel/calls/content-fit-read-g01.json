@@ -1,0 +1,86 @@
+{
+  "request_sha256": "927f109085946e14613d384d66432dcbbd07aa01ec9c52ce84b32fcd4d52f419",
+  "request": {
+    "system": "只返回合法JSON对象。只读原题、关键内容dimensions及匿名诗正文，不看标题、作者计划、分数、谱体检查或代数。\n每项判断诗中是否实际呈现关键处境，以及它如何参与全篇体验。只出现地名或相关名词不等于成立。\n不要要求题目中人物身份都再明说，题目可提供身份；正文仍须有与该处境相容的实际关系。\n允许留白、直抒、欢乐、移情和非线性；不要规定每句有动作、结尾总结或所有信息逐字出现。\n替换检查不可用成地理唯一性比赛。若关系仍通用而关键内容缺席，判partial/absent；不可靠脑补救诗。\n返回 {\"reviews\":[{\"id\":\"给定id\",\"checks\":[{\"dimension_id\":\"d1\",\"status\":\"supported|partial|absent|uncertain\",\"evidence_ids\":[\"p1\"],\"reason\":\"实际依据及替换后损失或无\"}],\"experience\":\"实际读到的体验\",\"problem\":\"主要缺口或无\"}]}。\nevidence_ids只能是本首正文编号；absent可以空，其余须有证据。每首、每项各一次。",
+    "user": {
+      "original_prompt": "用《忆江南》词牌写一首词：登山者先到山顶，却在合照前折返去扶仍在坡上的陌生人。不在结尾写道德评语。",
+      "dimensions": [
+        {
+          "id": "d1",
+          "quote": "登山者先到山顶，却在合照前折返去扶仍在坡上的陌生人",
+          "role": "构成全词核心事件与转折的处境：先行抵达者放弃合照、返回坡上扶助未至者，为全词提供叙事骨架和情感张力来源，而非规定具体词句。",
+          "replacement_applicable": true
+        },
+        {
+          "id": "d2",
+          "quote": "不在结尾写道德评语",
+          "role": "限定结尾表达方式：收束于事件或景象本身，不直接下褒贬判断，约束全词结句的写法取向。",
+          "replacement_applicable": false
+        }
+      ],
+      "poems": [
+        {
+          "id": "b19453271a10d",
+          "passages": {
+            "p1": "峰已到",
+            "p2": "催我入图中",
+            "p3": "转见坡腰人未上",
+            "p4": "回身伸手去相从",
+            "p5": "坡脚水壶空"
+          }
+        },
+        {
+          "id": "b3fe6eef8b410",
+          "passages": {
+            "p1": "峰头立，",
+            "p2": "留影队方空。",
+            "p3": "坡半衣单人尚滞，",
+            "p4": "回身石级手相从。",
+            "p5": "同上最高峰。"
+          }
+        },
+        {
+          "id": "b39f9d9eeeed0",
+          "passages": {
+            "p1": "山巅照，",
+            "p2": "呼我入群中。",
+            "p3": "回眼坡腰人未上，",
+            "p4": "回身伸手与君同，",
+            "p5": "歇脚水壶空。"
+          }
+        }
+      ]
+    },
+    "settings": {
+      "thinking": "disabled",
+      "max_tokens": 14000
+    },
+    "model": "deepseek-reasoner"
+  },
+  "response": {
+    "content": "{\"reviews\":[{\"id\":\"b19453271a10d\",\"checks\":[{\"dimension_id\":\"d1\",\"status\":\"supported\",\"evidence_ids\":[\"p1\",\"p2\",\"p3\",\"p4\"],\"reason\":\"“峰已到”“催我入图中”写先行登顶并被催合照，“转见坡腰人未上”“回身伸手去相从”写折返扶助坡上陌生人，核心处境实际呈现；替换后便会失去这一转折。\"},{\"dimension_id\":\"d2\",\"status\":\"supported\",\"evidence_ids\":[\"p4\",\"p5\"],\"reason\":\"结尾以“回身伸手去相从”的行动和“坡脚水壶空”的景象收束，未另加褒贬评语；替换成道德评语会改变结句取向。\"}],\"experience\":\"先写登顶、催促入照，随即转见坡腰未上之人，回身伸手相扶，收在坡脚空壶的日常景象上，叙事转折清晰，情感含而不露。\",\"problem\":\"无\"},{\"id\":\"b3fe6eef8b410\",\"checks\":[{\"dimension_id\":\"d1\",\"status\":\"supported\",\"evidence_ids\":[\"p1\",\"p2\",\"p3\",\"p4\"],\"reason\":\"“峰头立”“留影队方空”写登顶合影情境，“坡半衣单人尚滞”“回身石级手相从”写见坡上滞留者而折返扶手相从，核心事件完整。\"},{\"dimension_id\":\"d2\",\"status\":\"supported\",\"evidence_ids\":[\"p4\",\"p5\"],\"reason\":\"收尾为“回身石级手相从”“同上最高峰”，以动作与共同登顶收束，没有直接道德评语；替换为评语会失去以事结情的写法。\"}],\"experience\":\"开篇立峰头、留影队空，接写坡半有人滞留，回身沿石级扶助并同上高峰，叙事连贯，收在共同登顶的画面。\",\"problem\":\"无\"},{\"id\":\"b39f9d9eeeed0\",\"checks\":[{\"dimension_id\":\"d1\",\"status\":\"supported\",\"evidence_ids\":[\"p1\",\"p2\",\"p3\",\"p4\"],\"reason\":\"“山巅照”“呼我入群中”表明先到山顶将被纳入合照，“回眼坡腰人未上”后“回身伸手与君同”折返扶助，核心处境成立；替换后会缺失这一转折。\"},{\"dimension_id\":\"d2\",\"status\":\"supported\",\"evidence_ids\":[\"p4\",\"p5\"],\"reason\":\"结尾落在“回身伸手与君同”的动作和“歇脚水壶空”的景象，未出现总结性道德判断；改为评语会改变结句方式。\"}],\"experience\":\"先写山巅合照招呼，转见坡腰人未上而回身伸手，结以歇脚空壶，事件与景象自然收束，不直说褒贬。\",\"problem\":\"无\"}]}",
+    "usage": {
+      "prompt_tokens": 845,
+      "completion_tokens": 642,
+      "total_tokens": 1487,
+      "prompt_tokens_details": {
+        "cached_tokens": 384
+      },
+      "prompt_cache_hit_tokens": 384,
+      "prompt_cache_miss_tokens": 461
+    },
+    "request_settings": {
+      "max_tokens": 14000,
+      "response_format": "json_object",
+      "thinking": "disabled",
+      "temperature": "service_default"
+    },
+    "provider": {
+      "id": "87c3ec28-11eb-4758-8180-92e72ba6f0f1",
+      "model": "deepseek-flash",
+      "created": 1795859641,
+      "started_utc": "2026-11-28T09:54:00.435131+00:00",
+      "base_url": "https://api.deepseek.com"
+    }
+  }
+}

@@ -1,0 +1,81 @@
+{
+  "request_sha256": "99fdc1041cb5f1692a1b846262d10c88f8642557ef1c0cea89e9c4ad7d42fe56",
+  "request": {
+    "system": "\n用典专项须单独核对创作目标：指出正文的实际锚点及典源关系；普通的梦、风雨、铁锈不足以单独证明用典。改稿后典故关系消失，应明确记录目标未实现。构思说明不能作为正文已表达的证据。\n先只从正文判断：这些意象、动作、声音与转折共同形成了什么体验、情感、思考或感知变化？\n指出至少一处具体字句怎样推进它；若只有漂亮描写并列而无相互作用，明确指出断裂处。\n不强求明说主题、结尾点题、线性故事或尖锐情绪；不可替作者编造诗中没有的动机来证明表达成立。\n诗可直接陈述、判断、抒情或议论，不要求每个判断另有动作证明；尘封不等于不能开启。指出矛盾须引用互不相容的正文事实，不能只凭未写出验证过程。\n审查用典是否实际减少了重复说明：典故承载的背景与关系是否又在别句原样重说？\n区分重复说明与有作用的推进、复沓。指出冗余必须引用具体字句，不按字数或典故数量评分。\n同时检查眼前处境是否仍可感知，不能把省去必要联系误称语言干净，也不能替作者补造故事。\n主题相似或道理相同不足以确认用典；缺少可辨的语意联系时，应保留为借典源启发的构思，不强贴用典标签。\n区分有可感支撑的省略与词组拼合：不要仅因非日常搭配就判错，也不要替生硬词组补造多种意思后判好。\n指出生硬时须说明正文中动作、句法或语义关系何处难以成立；不以改成白话顺畅作为唯一目标。\n\n这是独立盲读：只看原题、诗与可核典源，不看作者构思、代数、父子关系或生成理由。\n逐首判断全篇实际建立了什么体验，哪些字句推进它。含蓄不等于缺陷，不代补故事。\n例如衣服未做完仍可收起，不得凭此编造矛盾；石是否有感情可作为诗的判断，不要求另有动作证明。\n对比与判断可以直接写；若认为生硬，要指出句法、对象或语义关系哪里无法成立。\n题目每个requirement的id都须核对且仅核对一次，不把构思或资料变成新增硬要求。\n证据必须是正文单行内连续的短语，不能把两行用逗号拼接为引文。\nallusion.supported指正文存在可辨的典源关系，不是见到梦、风雨、锈迹就算。\n典故可用语典或事典，不限人名；无用典则source_id为null、anchors为空、supported为false。\n律诗另填parallelism：confirmed、unconfirmed或not_applicable，说明两联的实际对应，不假称程序认证。\n每项scores为0—4整数，分数只是本次模型判断，不是客观文学质量。4为很强，2为可读但普通，0为不成立。\n返回JSON {\"reviews\":[{\"id\":\"给定id\",\"experience\":\"从正文读到的体验\",\n\"evidence\":[\"原文短语\"],\"requirements\":[{\"id\":\"给定r1等\",\"status\":\"satisfied|violated|unknown\",\n\"evidence\":\"实际引文或空\",\"reason\":\"理由\"}],\n\"allusion\":{\"source_id\":null,\"anchors\":[],\"supported\":false,\"relation\":\"典源与眼前的关系或无\",\n\"compression\":\"实际省去什么或无\",\"redundancy\":\"重复说明或无\"},\n\"scores\":{\"expression\":2,\"progression\":2,\"diction\":2,\"allusion\":2},\n\"problem\":\"最重要问题或无\",\"suggestion\":\"下一步方向或保留理由\",\n\"decision\":\"keep|revise\",\"parallelism\":\"not_applicable\"}]}。\n全量返回，每个给定id恰好一项。不能用文学评分覆盖题意和格律失败。",
+    "user": {
+      "original_prompt": "写七绝一首：辞去待遇优厚却失去自主的差事后，第一次为生活费用发愁。至少一处用典，不得简单把辞职写成已经解决一切。",
+      "genre": "qijue",
+      "requirements": {
+        "r1": "写七绝一首",
+        "r2": "内容为辞去待遇优厚却失去自主的差事后，第一次为生活费用发愁",
+        "r3": "至少一处用典",
+        "r4": "不得简单把辞职写成已经解决一切"
+      },
+      "allusion_required": true,
+      "sources": {
+        "yewei": {
+          "title": "《庄子·秋水》曳尾涂中",
+          "url": "https://ctext.org/text.pl?if=gb&node=2826&show=parallel",
+          "text": "此龟者，宁其死为留骨而贵乎，宁其生而曳尾于涂中乎？",
+          "scope": "在死后尊贵与活着自在之间选择后者；不能把它泛化成凡贫穷都高尚，也不替眼前人抹掉选择的代价。",
+          "evidence_kind": "primary_text_search_excerpt",
+          "verified_on": "2026-11-27"
+        },
+        "hezhe": {
+          "title": "《庄子·外物》涸辙之鲋",
+          "url": "https://zh.wikisource.org/wiki/莊子/外物",
+          "text": "君岂有斗升之水而活我哉？",
+          "scope": "眼前只需少量及时救济，却得到遥远大水的承诺。不可反写成歌颂宏愿。",
+          "evidence_kind": "previous_local_source_card",
+          "local_evidence": "research/allusion-practice-20261127T042751Z/summary.json",
+          "verified_on": "2026-11-27"
+        }
+      },
+      "poems": [
+        {
+          "id": "c1883a61eaf1a",
+          "poem": {
+            "title": "辞差初窘",
+            "lines": [
+              "妻询月俸几时酬，",
+              "我对空囊只自羞。",
+              "案上催单沾雨气，",
+              "泥涂曳尾亦须愁。"
+            ]
+          }
+        }
+      ]
+    },
+    "settings": {
+      "thinking": "disabled",
+      "max_tokens": 14000
+    },
+    "model": "deepseek-reasoner"
+  },
+  "response": {
+    "content": "{\"reviews\": [{\"id\": \"c1883a61eaf1a\", \"experience\": \"辞差后第一次面对家计：妻子问月俸何时发，自己只能对着空囊羞愧；案上催缴单在雨气中逼近，末句以“曳尾涂中”自嘲——选了自在，却仍要为泥涂里的生活发愁。全篇由一问一羞一单推进到自解又自嘲，窘迫感可触。\", \"evidence_ids\": [\"p1\", \"p2\", \"p3\", \"p4\"], \"requirements\": [{\"id\": \"r1\", \"status\": \"satisfied\", \"evidence_id\": null, \"reason\": \"四句七言，押平声尤韵，符合七绝格式。\", \"evidence\": \"\"}, {\"id\": \"r2\", \"status\": \"satisfied\", \"evidence_id\": \"p1\", \"reason\": \"“妻询月俸几时酬”直写辞差后家用无着、被问收入的第一次窘迫，符合题意。\", \"evidence\": \"妻询月俸几时酬，\"}, {\"id\": \"r3\", \"status\": \"satisfied\", \"evidence_id\": \"p4\", \"reason\": \"“泥涂曳尾”对应《庄子·秋水》宁生曳尾于涂中，以典自况辞差求自主，与眼前愁并用，典源关系可辨。\", \"evidence\": \"泥涂曳尾亦须愁。\"}, {\"id\": \"r4\", \"status\": \"satisfied\", \"evidence_id\": \"p4\", \"reason\": \"“亦须愁”说明选择自在后仍要为生活发愁，并未写成辞职已解决一切。\", \"evidence\": \"泥涂曳尾亦须愁。\"}], \"allusion\": {\"source_id\": \"yewei\", \"anchor_ids\": [\"p4\"], \"supported\": true, \"relation\": \"用《庄子·秋水》龟宁曳尾涂中而生的选择，自比辞差求自主；典源本含代价，末句“亦须愁”正落在代价上。\", \"compression\": \"以“曳尾”四字省去神龟宁生勿死、留骨而贵的整段抉择，读者需知典源才能读出自主与代价的双关。\", \"redundancy\": \"前两句已写空囊自羞，末句借典再点“须愁”，属于收束而非原样重说；典源背景未被另句展开复述。\", \"anchors\": [\"泥涂曳尾亦须愁。\"]}, \"scores\": {\"expression\": 3, \"progression\": 2, \"diction\": 2, \"allusion\": 3}, \"problem\": \"铺垫略平：前两句问答直露，“催单沾雨气”的物象与前后关系稍弱，末句用典的转折虽成立，但全篇变化幅度不大。\", \"suggestion\": \"可保留“妻询—自羞—催单—曳尾须愁”的推进链；若修改，宜让“雨气”或催单与“泥涂”的窘迫形成更具体的呼应，而非增添新景物。\", \"decision\": \"keep\", \"parallelism\": \"not_applicable\", \"evidence\": [\"妻询月俸几时酬，\", \"我对空囊只自羞。\", \"案上催单沾雨气，\", \"泥涂曳尾亦须愁。\"]}]}",
+    "usage": {
+      "prompt_tokens": 1890,
+      "completion_tokens": 594,
+      "total_tokens": 2484,
+      "prompt_tokens_details": {
+        "cached_tokens": 1280
+      },
+      "prompt_cache_hit_tokens": 1280,
+      "prompt_cache_miss_tokens": 610
+    },
+    "request_settings": {
+      "max_tokens": 14000,
+      "response_format": "json_object",
+      "thinking": "disabled",
+      "temperature": "service_default"
+    },
+    "provider": {
+      "id": "32b68e26-b8be-4aca-9e9f-947860330230",
+      "model": "deepseek-flash",
+      "created": 1795832820,
+      "started_utc": "2026-11-28T02:26:59.069476+00:00",
+      "base_url": "https://api.deepseek.com"
+    }
+  }
+}

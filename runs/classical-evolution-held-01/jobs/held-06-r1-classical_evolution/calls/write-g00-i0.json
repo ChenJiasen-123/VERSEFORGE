@@ -1,0 +1,92 @@
+{
+  "request_sha256": "a568270fd364c4cd62d493fd90d300c9da6c82582065750be773a3b43b84f18d",
+  "request": {
+    "system": "\n用户明确要求用典专项时，须把它作为本轮创作目标贯穿构思、写作、改稿和选稿；不能在构思里写过典源、正文却退回一般描写，就算完成。先探索典源中的关系如何参与眼前体验，再决定落笔。题目硬约束优先，不贴合时明确记录练习未完成，不以生硬贴典交差。\n用典可用少量文字承载已有的背景、关系与情感。先判断典故已经承担什么，再删去重复交代，\n把篇幅留给眼前独有、典源不能替代的处境。不先铺满意思再安放典故，也不逐句翻译典源故事。\n不为减少字数牺牲必要联系；绝句字数固定，减少的是冗余，不是越短越好。\n语言陌生不等于病句：允许能由动作、感官或语境直接领会的压缩；避免仅为押韵拼合词组。\n允许直抒、议论及有作用的复沓，不把解释性字句一概删去。典故不贴切时宁可不用。\n\n创作或改写一首古典诗词，遵守给定原题、体裁与指定基本谱。\nP为平、Z为仄；仄起不是押仄韵。优先用自然句法组织意义，不能逐字换到谱过为止。\nunknown是资料或义项待核，不是错字；不得自行挑选合谱读音充当已核实。\n构思可在写作中调整，但不能只靠构思说明声称有表达；最终由正文接受盲读。\n不要用空形、失步行、骨先知之类缺少句法或语意联系的词组充数。\n允许直抒和议论、必要复沓、留白；不把每句都改成动作，不强制结尾点题。\n给出的mutation指明本次操作；crossover只融合构思关系并重写完整作品，不拼接父诗句子。\n返回JSON {\"plan\":{与给定构思相同字段},\"poem\":{\"title\":\"\",\"lines\":[\"逐句正文\"]},\n\"change\":{\"problem_addressed\":\"本次处理的问题或初稿\",\"preserved\":\"保留什么\",\n\"changed\":\"如何改变或初始写法\",\"tradeoff\":\"代价与待核项\"}}。",
+    "user": {
+      "original_prompt": "写五绝一首：听到兄弟升迁，真心高兴，又察觉自己的嫉妒。不必道德说教。",
+      "requirements": [
+        "五绝一首，四句每句五字",
+        "对兄弟升迁的高兴与自身嫉妒同时成立"
+      ],
+      "task": {
+        "topic": "写五绝一首：听到兄弟升迁，真心高兴，又察觉自己的嫉妒。不必道德说教。",
+        "genre": "wujue",
+        "max_lines": 4,
+        "required_words": [],
+        "forbidden_words": [],
+        "extra_requirements": "",
+        "qijue_pattern": null,
+        "ci_profile": null,
+        "wujue_pattern": "ze_no_rhyme",
+        "lushi_pattern": null
+      },
+      "metrical_target": {
+        "id": "ze_no_rhyme",
+        "tones": [
+          "ZZPPZ",
+          "PPZZP",
+          "PPPZZ",
+          "ZZZPP"
+        ],
+        "rhyme_lines_1based": [
+          2,
+          4
+        ],
+        "source": "https://www.gongfa.com/wanglishilv.htm",
+        "source_section": "第二章第五节律绝（甲）五言绝句",
+        "scope": "exact_basic_target",
+        "limitations": [
+          "仅核指定律绝基本谱，不覆盖古绝、可平可仄、拗救或首句邻韵",
+          "P为平、Z为仄，按旧韵辨音，缺字与多音保留unknown"
+        ]
+      },
+      "sources": {},
+      "expression_plan": {
+        "experience": "深夜接到兄弟升迁电话，先说恭喜，挂断后听见自己心跳里有酸意",
+        "movement": "首句报喜，次句写笑声停顿，三四句借灯影写心头暗处，不说破嫉妒",
+        "perspective": "第一人称，挂电话后独处",
+        "source_id": null,
+        "allusion_load": "资料无可用典源，不强行用典",
+        "omit": "兄弟升迁经过、自我道德评判",
+        "present_detail": "电话听筒的余温、喜字出口后喉咙发紧、灯下影子",
+        "risk": "五绝篇幅紧，情绪转折需落在具体动作上"
+      },
+      "operator": "initial",
+      "problem_to_address": "初稿"
+    },
+    "settings": {
+      "thinking": "enabled",
+      "max_tokens": 16384
+    },
+    "model": "deepseek-reasoner"
+  },
+  "response": {
+    "content": "{\"plan\":{\"allusion_load\":\"资料无可用典源，不强行用典\",\"experience\":\"深夜接到兄弟升迁电话，先说恭喜，挂断后听见自己心跳里有酸意\",\"movement\":\"首句报喜，次句写笑声停顿，三四句借灯影写心头暗处，不说破嫉妒\",\"omit\":\"兄弟升迁经过、自我道德评判\",\"perspective\":\"第一人称，挂电话后独处\",\"present_detail\":\"电话听筒的余温、喜字出口后喉咙发紧、灯下影子\",\"risk\":\"五绝篇幅紧，情绪转折需落在具体动作上\",\"source_id\":null},\"poem\":{\"title\":\"闻弟升迁\",\"lines\":[\"喜自听筒起，\",\"欢声一霎沉。\",\"灯前孤影在，\",\"暗里自惊心。\"]},\"change\":{\"problem_addressed\":\"初稿\",\"preserved\":\"保留真心高兴与自身嫉妒同时成立、电话独处场景、不说教\",\"changed\":\"按五绝基本谱重写：首句喜从听筒起，次句欢声顿沉，三四句由灯前孤影转入暗里惊心\",\"tradeoff\":\"五绝仅二十字，听筒余温、喉咙发紧等细节未全入；资料无典，未强行用典；韵脚沉、心同属侵韵，听筒之“听”按平声入谱\"}}",
+    "usage": {
+      "prompt_tokens": 980,
+      "completion_tokens": 2581,
+      "total_tokens": 3561,
+      "prompt_tokens_details": {
+        "cached_tokens": 256
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 2283
+      },
+      "prompt_cache_hit_tokens": 256,
+      "prompt_cache_miss_tokens": 724
+    },
+    "request_settings": {
+      "max_tokens": 16384,
+      "response_format": "json_object",
+      "thinking": "enabled",
+      "temperature": "service_default"
+    },
+    "provider": {
+      "id": "9383728c-b204-40a5-a44c-9fd96b2c6501",
+      "model": "deepseek-flash",
+      "created": 1795795155,
+      "started_utc": "2026-11-27T15:59:14.257192+00:00",
+      "base_url": "https://api.deepseek.com"
+    }
+  }
+}

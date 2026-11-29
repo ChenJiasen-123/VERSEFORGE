@@ -159,17 +159,22 @@ class NamedClient:
             thinking=kw.get('thinking') or 'disabled',max_tokens=min(kw.get('max_tokens',8192),16384))
 
 class KernelClient:
-    def __init__(self,api,poetics=''):self.api=api;self.poetics=poetics;self.action=None;self.model=api.model;self.mock=api.mock
+    def __init__(self,api,poetics='',creation_poetics=None):
+        self.api=api;self.poetics=poetics;self.creation_poetics=creation_poetics
+        self.action=None;self.model=api.model;self.mock=api.mock
     def complete(self,system,user,**kw):
         if self.action is None:raise ValueError('missing kernel action identity')
         payload=json.loads(user);passages=None
         system=TASK_SEMANTICS+system
-        if self.action.startswith(('initial-plans','reviewed-plans','write-')):
+        if self.action.startswith('write-') and self.creation_poetics is not None:
+            system=self.creation_poetics+'\n'+system
+        elif self.action.startswith(('initial-plans','reviewed-plans','concept-seeds','concept-offspring','write-')):
             system=self.poetics+'\n'+system
         elif self.action.startswith('read-'):
             system=READER_CALIBRATION+system+EVIDENCE_POLICY+SEMANTIC_SCHEMA
             payload,passages=reader_request(payload)
-        r=self.api.call('kernel-'+self.action,system,payload,thinking=kw.get('thinking') or 'disabled',max_tokens=kw.get('max_tokens',8192))
+        effort={'reasoning_effort':kw['reasoning_effort']} if kw.get('reasoning_effort') is not None else {}
+        r=self.api.call('kernel-'+self.action,system,payload,thinking=kw.get('thinking') or 'disabled',max_tokens=kw.get('max_tokens',8192),**effort)
         if passages is not None:
             inner=payload.get('original_input',payload)
             r={**r,'content':resolve_reader_evidence(r.get('content'),passages,inner.get('sources',{}))}
@@ -254,17 +259,26 @@ def select_sources(prompt,library,api):
     selected=api.json('source-selection',SOURCE_SELECTOR,{'original_prompt':prompt,'verified_sources':library},validate,max_tokens=3000)
     return selected,{i:library[i] for i in selected['source_ids']}
 
-def run_raw(prompt,directory,client,*,hint='auto',library=None,config=None,progress=lambda _:None):
+def run_raw(prompt,directory,client,*,hint='auto',library=None,config=None,progress=lambda _:None,evolution_class=None,aesthetic_preferences=''):
     if not isinstance(prompt,str) or not prompt.strip() or len(prompt)>10000:raise ValueError('原题须为1—10000字文本')
     library=library if library is not None else json.loads((ROOT/'experiments/classical_evolution/sources.json').read_text(encoding='utf-8'))
     config={**DEFAULT_CONFIG,**(config or {})}
     knowledge=json.loads((ROOT/'experiments/classical_expression/knowledge.json').read_text(encoding='utf-8'))
     poetics='\n'.join(SYSTEM.strip().splitlines()[:3]+knowledge['principles'])
+    if knowledge.get('method_studies'):
+        poetics+='\n表现手法细读材料（迁移关系，不套用原作结构或成句）：\n'+json.dumps(knowledge['method_studies'],ensure_ascii=False)
+    if aesthetic_preferences:
+        poetics+='\n用户创作偏好（仅作创作参考，不替代原题，不作为盲读证据）：'+json.dumps(aesthetic_preferences,ensure_ascii=False)
     binding={'protocol':VERSION,'entry_source_sha256':hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
         'code_sha256':code_digest(),'prompt':prompt,'hint':hint,'source_library':library,'config':config,
         'poetics_knowledge':knowledge,'critic_policy':CRITIC_POLICY,
         'diction_policy':DICTION_POLICY,'diction_source_sha256':hashlib.sha256((ROOT/'classical_diction.py').read_bytes()).hexdigest(),
-        'model':client.model,'mode':'mock' if getattr(client,'mock',False) else 'live'}
+        'model':client.model,'mode':'mock' if getattr(client,'mock',False) else 'live',
+        'aesthetic_preferences':aesthetic_preferences}
+    if evolution_class is not None:
+        import inspect
+        binding['evolution_extension']={'class':evolution_class.__name__,
+            'source_sha256':hashlib.sha256(Path(inspect.getfile(evolution_class)).read_bytes()).hexdigest()}
     store=RunStore(directory,binding);done=store.load('result.json')
     if done:return done
     api=RecordedClient(client,store,seconds=config['seconds'],max_calls=config['max_calls'],generation_tokens=config['generation_tokens'],progress=progress)
@@ -282,9 +296,10 @@ def run_raw(prompt,directory,client,*,hint='auto',library=None,config=None,progr
         if topic['allusion_required'] and not sources:
             result={'status':'needs_review','poem':None,'message':'已核典源库没有找到适用材料，未强行拼贴。','budget':api.summary(),'protocol':VERSION,'effective_topic':topic}
             store.save('result.json',result);return result
-        proxy=KernelClient(api,poetics)
+        proxy=KernelClient(api,poetics,creation_poetics='' if
+            getattr(evolution_class,'dedicated_creation_prompt',False) else None)
         def stage(action):proxy.action=action;progress('演化：'+action)
-        kernel=IndividualEvolution(topic,sources,proxy,Path(directory)/'kernel',
+        kernel=(evolution_class or IndividualEvolution)(topic,sources,proxy,Path(directory)/'kernel',
             config={**config,'entry_source_sha256':binding['entry_source_sha256'],'poetics_knowledge_sha256':digest(knowledge),'critic_policy':CRITIC_POLICY},progress=stage)
         r=kernel.run();result={**r,'protocol':VERSION,'effective_topic':topic,'kernel_protocol':r['protocol']}
         result['kernel_budget']=r['budget'];result['budget']=api.summary()

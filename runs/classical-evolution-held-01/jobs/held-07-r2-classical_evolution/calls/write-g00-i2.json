@@ -1,0 +1,103 @@
+{
+  "request_sha256": "97b2a7ad1bc5955f0f2393af197ef91d1cd8e9d10430664922541b0cad44c696",
+  "request": {
+    "system": "\n用户明确要求用典专项时，须把它作为本轮创作目标贯穿构思、写作、改稿和选稿；不能在构思里写过典源、正文却退回一般描写，就算完成。先探索典源中的关系如何参与眼前体验，再决定落笔。题目硬约束优先，不贴合时明确记录练习未完成，不以生硬贴典交差。\n用典可用少量文字承载已有的背景、关系与情感。先判断典故已经承担什么，再删去重复交代，\n把篇幅留给眼前独有、典源不能替代的处境。不先铺满意思再安放典故，也不逐句翻译典源故事。\n不为减少字数牺牲必要联系；绝句字数固定，减少的是冗余，不是越短越好。\n语言陌生不等于病句：允许能由动作、感官或语境直接领会的压缩；避免仅为押韵拼合词组。\n允许直抒、议论及有作用的复沓，不把解释性字句一概删去。典故不贴切时宁可不用。\n\n创作或改写一首古典诗词，遵守给定原题、体裁与指定基本谱。\nP为平、Z为仄；仄起不是押仄韵。优先用自然句法组织意义，不能逐字换到谱过为止。\nunknown是资料或义项待核，不是错字；不得自行挑选合谱读音充当已核实。\n构思可在写作中调整，但不能只靠构思说明声称有表达；最终由正文接受盲读。\n不要用空形、失步行、骨先知之类缺少句法或语意联系的词组充数。\n允许直抒和议论、必要复沓、留白；不把每句都改成动作，不强制结尾点题。\n给出的mutation指明本次操作；crossover只融合构思关系并重写完整作品，不拼接父诗句子。\n返回JSON {\"plan\":{与给定构思相同字段},\"poem\":{\"title\":\"\",\"lines\":[\"逐句正文\"]},\n\"change\":{\"problem_addressed\":\"本次处理的问题或初稿\",\"preserved\":\"保留什么\",\n\"changed\":\"如何改变或初始写法\",\"tradeoff\":\"代价与待核项\"}}。",
+    "user": {
+      "original_prompt": "写七绝一首：来访者郑重求教，却只问祈福之事，不问近在眼前的水患。至少一处用典。",
+      "requirements": [
+        "七绝一首，四句每句七字",
+        "郑重求教与忽略眼前水患构成关系",
+        "至少一处用典"
+      ],
+      "task": {
+        "topic": "写七绝一首：来访者郑重求教，却只问祈福之事，不问近在眼前的水患。至少一处用典。",
+        "genre": "qijue",
+        "max_lines": 4,
+        "required_words": [],
+        "forbidden_words": [],
+        "extra_requirements": "",
+        "qijue_pattern": "ping_no_rhyme",
+        "ci_profile": null,
+        "wujue_pattern": null,
+        "lushi_pattern": null
+      },
+      "metrical_target": {
+        "id": "ping_no_rhyme",
+        "tones": [
+          "PPZZPPZ",
+          "ZZPPZZP",
+          "ZZPPPZZ",
+          "PPZZZPP"
+        ],
+        "rhyme_lines_1based": [
+          2,
+          4
+        ],
+        "source": "https://www.gongfa.com/wanglishilv.htm",
+        "scope": "exact_basic_target",
+        "limitations": [
+          "只要求本次生成遵循基本谱，不代表其他合法变格均出律",
+          "首句同韵；不在此目标内开放邻韵或拗救",
+          "P为平、Z为仄，须按所选旧韵辨音"
+        ]
+      },
+      "sources": {
+        "jiasheng": {
+          "title": "《史记》卷八十四贾生传",
+          "url": "https://zh.wikisource.org/wiki/史記/卷084",
+          "text": "文帝思贾生，征之。至，入见，问鬼神之本。至夜半，文帝前席。",
+          "scope": "宣室问鬼神、夜半前席有史传依据；“受到重视却非所期之事”是可迁移的关系解释，不是史传已直接作出的政治评价。不得抄“不问苍生问鬼神”。",
+          "evidence_kind": "previous_local_primary_transcription",
+          "local_evidence": "experiments/classical_expression/ALLUSION_SOURCES.md",
+          "verified_on": "2026-11-27"
+        }
+      },
+      "expression_plan": {
+        "experience": "求教者问的是先人葬地风水，可眼前河堤正在夜里加桩，水声近得掩住他的话。",
+        "movement": "一二句写他低声陈说葬地问吉凶，三句以夜堤打桩声与水声压来，末句写他凑近再问一遍。",
+        "perspective": "同在堤上守夜的人。",
+        "source_id": "jiasheng",
+        "allusion_load": "借“问鬼神之本”置换成问葬地吉凶，承载郑重求教却绕开迫近之患的关系。",
+        "omit": "省去世系、官爵与“苍生”这类直白对举。",
+        "present_detail": "夜堤木桩、水打桩脚、说话被水声掩去。",
+        "risk": "葬地问吉与贾生典的贴合稍远；若读不出“所问非急”，用典即失效。"
+      },
+      "operator": "initial",
+      "problem_to_address": "初稿"
+    },
+    "settings": {
+      "thinking": "enabled",
+      "max_tokens": 16384
+    },
+    "model": "deepseek-reasoner"
+  },
+  "response": {
+    "content": "{\"plan\":{\"allusion_load\":\"借“问鬼神之本”置换成问葬地吉凶，承载郑重求教却绕开迫近之患的关系；以“夜半”“倾身”暗应文帝前席之态，不点人名。\",\"experience\":\"求教者焚香低声问的是先人葬地风水，可眼前河堤正在夜里下石，水声近得压住他的话。\",\"movement\":\"一二句写他郑重陈说葬地问吉凶；三句夜半河声催人下石压来；末句写他倾身凑近，再问卦中疑处。\",\"omit\":\"省去世系、官爵与“苍生”这类直白对举，也不复述宣室故事。\",\"perspective\":\"同在堤上守夜、被求教的人。\",\"present_detail\":\"夜堤下石、河声催迫、问话被水声掩住。\",\"risk\":\"葬地问吉与贾生典的贴合稍远；“所问非急”若读不出，用典即失效。\",\"source_id\":\"jiasheng\"},\"poem\":{\"title\":\"夜堤客问\",\"lines\":[\"焚香细问祈禳事\",\"为卜先茔宅兆宜\",\"夜半河声催下石\",\"倾身更问卦中疑\"]},\"change\":{\"problem_addressed\":\"初稿：把“郑重求教却只问祈福、不问近在水患”落成四句七绝，并按给定平仄谱押支韵。\",\"preserved\":\"保留贾生典所承载的“所问非急”关系，以及夜堤、水声、下石这些眼前细节。\",\"changed\":\"用“祈禳”“宅兆”“卦中疑”具体化为问葬地吉凶；第三句以河声催下石让水患压入；“倾身”暗应前席，代替直述重视。\",\"tradeoff\":\"“下石”略行业化，“兆/卦”与“宅兆”义近稍重；贾生典属暗用，读不出“所问非急”时用典即失效，需盲读验证。\"}}",
+    "usage": {
+      "prompt_tokens": 1210,
+      "completion_tokens": 5203,
+      "total_tokens": 6413,
+      "prompt_tokens_details": {
+        "cached_tokens": 384
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 4742
+      },
+      "prompt_cache_hit_tokens": 384,
+      "prompt_cache_miss_tokens": 826
+    },
+    "request_settings": {
+      "max_tokens": 16384,
+      "response_format": "json_object",
+      "thinking": "enabled",
+      "temperature": "service_default"
+    },
+    "provider": {
+      "id": "7640d406-2b5a-49ba-8fdc-8dde8be0cc10",
+      "model": "deepseek-flash",
+      "created": 1795796914,
+      "started_utc": "2026-11-27T16:28:33.614199+00:00",
+      "base_url": "https://api.deepseek.com"
+    }
+  }
+}

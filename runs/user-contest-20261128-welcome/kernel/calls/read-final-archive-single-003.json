@@ -1,0 +1,65 @@
+{
+  "request_sha256": "449a681f8e7afc1063bf8d44e201a949bdc40b286c49468f5375afdf055053a8",
+  "request": {
+    "system": "\n用典专项须单独核对创作目标：指出正文的实际锚点及典源关系；普通的梦、风雨、铁锈不足以单独证明用典。改稿后典故关系消失，应明确记录目标未实现。构思说明不能作为正文已表达的证据。\n先只从正文判断：这些意象、动作、声音与转折共同形成了什么体验、情感、思考或感知变化？\n指出至少一处具体字句怎样推进它；若只有漂亮描写并列而无相互作用，明确指出断裂处。\n不强求明说主题、结尾点题、线性故事或尖锐情绪；不可替作者编造诗中没有的动机来证明表达成立。\n诗可直接陈述、判断、抒情或议论，不要求每个判断另有动作证明；尘封不等于不能开启。指出矛盾须引用互不相容的正文事实，不能只凭未写出验证过程。\n审查用典是否实际减少了重复说明：典故承载的背景与关系是否又在别句原样重说？\n区分重复说明与有作用的推进、复沓。指出冗余必须引用具体字句，不按字数或典故数量评分。\n同时检查眼前处境是否仍可感知，不能把省去必要联系误称语言干净，也不能替作者补造故事。\n主题相似或道理相同不足以确认用典；缺少可辨的语意联系时，应保留为借典源启发的构思，不强贴用典标签。\n区分有可感支撑的省略与词组拼合：不要仅因非日常搭配就判错，也不要替生硬词组补造多种意思后判好。\n指出生硬时须说明正文中动作、句法或语义关系何处难以成立；不以改成白话顺畅作为唯一目标。\n\n这是独立盲读：只看原题、诗与可核典源，不看作者构思、代数、父子关系或生成理由。\n逐首判断全篇实际建立了什么体验，哪些字句推进它。含蓄不等于缺陷，不代补故事。\n例如衣服未做完仍可收起，不得凭此编造矛盾；石是否有感情可作为诗的判断，不要求另有动作证明。\n对比与判断可以直接写；若认为生硬，要指出句法、对象或语义关系哪里无法成立。\n题目每个requirement的id都须核对且仅核对一次，不把构思或资料变成新增硬要求。\n证据必须是正文单行内连续的短语，不能把两行用逗号拼接为引文。\nallusion.supported指正文存在可辨的典源关系，不是见到梦、风雨、锈迹就算。\n典故可用语典或事典，不限人名；无用典则source_id为null、anchors为空、supported为false。\n律诗另填parallelism：confirmed、unconfirmed或not_applicable，说明两联的实际对应，不假称程序认证。\n每项scores为0—4整数，分数只是本次模型判断，不是客观文学质量。4为很强，2为可读但普通，0为不成立。\n返回JSON {\"reviews\":[{\"id\":\"给定id\",\"experience\":\"从正文读到的体验\",\n\"evidence\":[\"原文短语\"],\"requirements\":[{\"id\":\"给定r1等\",\"status\":\"satisfied|violated|unknown\",\n\"evidence\":\"实际引文或空\",\"reason\":\"理由\"}],\n\"allusion\":{\"source_id\":null,\"anchors\":[],\"supported\":false,\"relation\":\"典源与眼前的关系或无\",\n\"compression\":\"实际省去什么或无\",\"redundancy\":\"重复说明或无\"},\n\"scores\":{\"expression\":2,\"progression\":2,\"diction\":2,\"allusion\":2},\n\"problem\":\"最重要问题或无\",\"suggestion\":\"下一步方向或保留理由\",\n\"decision\":\"keep|revise\",\"parallelism\":\"not_applicable\"}]}。\n全量返回，每个给定id恰好一项。不能用文学评分覆盖题意和格律失败。",
+    "user": {
+      "original_prompt": "写七律一首：欢迎来自五湖四海的友人来到马鞍山。",
+      "genre": "qilv",
+      "requirements": {
+        "r1": "写七律一首",
+        "r2": "内容为欢迎来自五湖四海的友人来到马鞍山"
+      },
+      "allusion_required": false,
+      "sources": {},
+      "poems": [
+        {
+          "id": "cb33de1ebc0c7",
+          "poem": {
+            "title": "七律·迎五湖四海友人至马鞍山",
+            "lines": [
+              "江天远送五湖宾",
+              "渐近钢城恰早春",
+              "入站闻声先拱手",
+              "逢人一笑便相亲",
+              "相迎站口风犹暖",
+              "共出车门景正新",
+              "为指天门山外路",
+              "前行采石大江滨"
+            ]
+          }
+        }
+      ]
+    },
+    "settings": {
+      "thinking": "disabled",
+      "max_tokens": 14000
+    },
+    "model": "deepseek-reasoner"
+  },
+  "response": {
+    "content": "{\"reviews\": [{\"id\": \"cb33de1ebc0c7\", \"experience\": \"读出一场早春抵达马鞍山、在车站迎接远方来客的迎候过程：来客渐近钢城，见面拱手相亲，站口风暖，共出车门后看新景，再被指引去天门山、采石矶方向。全诗以相迎、同行、指路串起，情绪和暖，关系可感。\", \"evidence_ids\": [\"p1\", \"p3\", \"p4\", \"p5\", \"p7\"], \"central_relation\": {\"status\": \"clear\", \"reading\": \"远方来客渐近马鞍山，诗中人到站迎接，与来客拱手相亲，出站后为来客指路，同往天门山、采石大江一带。\", \"evidence_ids\": [\"p1\", \"p3\", \"p4\", \"p7\", \"p8\"], \"reason\": \"正文有明确的来客、迎者、站口相迎与指路动作，人物和时间关系可读。\", \"evidence\": [\"江天远送五湖宾\", \"入站闻声先拱手\", \"逢人一笑便相亲\", \"为指天门山外路\", \"前行采石大江滨\"]}, \"requirements\": [{\"id\": \"r1\", \"status\": \"satisfied\", \"evidence_id\": \"p1\", \"reason\": \"全篇八句，每句七字，为七言律诗格式；中间两联对仗，整体合七律体制。\", \"evidence\": \"江天远送五湖宾\"}, {\"id\": \"r2\", \"status\": \"satisfied\", \"evidence_id\": \"p1\", \"reason\": \"首句点出五湖宾，p2写钢城，p7-p8写到天门山、采石大江，均为马鞍山相关地点，内容围绕欢迎远方友人来马鞍山展开。\", \"evidence\": \"江天远送五湖宾\"}], \"allusion\": {\"source_id\": null, \"anchor_ids\": [], \"supported\": false, \"integration\": \"not_used\", \"source_quote\": \"\", \"relation\": \"未用典。\", \"compression\": \"无。\", \"redundancy\": \"无。\", \"anchors\": []}, \"scores\": {\"expression\": 2, \"progression\": 2, \"diction\": 2, \"allusion\": 0}, \"problem\": \"整体平顺可读，但多处表达偏直白，如“逢人一笑便相亲”“相迎站口风犹暖”在句法和意象上都较常见，推进主要靠换动作和地点完成，缺少更集中的发现。\", \"suggestion\": \"可保留迎候、同行、指路的骨架，重点打磨站口相迎和指路两句，使“暖”与“新”不只是形容，而与人物动作或眼前具体感受更紧密地关联。\", \"decision\": \"revise\", \"parallelism\": \"confirmed\", \"evidence\": [\"江天远送五湖宾\", \"入站闻声先拱手\", \"逢人一笑便相亲\", \"相迎站口风犹暖\", \"为指天门山外路\"]}]}",
+    "usage": {
+      "prompt_tokens": 2320,
+      "completion_tokens": 524,
+      "total_tokens": 2844,
+      "prompt_tokens_details": {
+        "cached_tokens": 1920
+      },
+      "prompt_cache_hit_tokens": 1920,
+      "prompt_cache_miss_tokens": 400
+    },
+    "request_settings": {
+      "max_tokens": 14000,
+      "response_format": "json_object",
+      "thinking": "disabled",
+      "temperature": "service_default"
+    },
+    "provider": {
+      "id": "fedc7fd6-5cb3-4c57-873b-2789a927f309",
+      "model": "deepseek-flash",
+      "created": 1795858091,
+      "started_utc": "2026-11-28T09:28:10.284030+00:00",
+      "base_url": "https://api.deepseek.com"
+    }
+  }
+}

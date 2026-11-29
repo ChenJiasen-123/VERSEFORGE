@@ -1,0 +1,71 @@
+{
+  "request_sha256": "37152f846ec56a3e71c26e2ccfd2a81ca340d1f2097b27397545ed87d338b300",
+  "request": {
+    "system": "\n用典专项须单独核对创作目标：指出正文的实际锚点及典源关系；普通的梦、风雨、铁锈不足以单独证明用典。改稿后典故关系消失，应明确记录目标未实现。构思说明不能作为正文已表达的证据。\n先只从正文判断：这些意象、动作、声音与转折共同形成了什么体验、情感、思考或感知变化？\n指出至少一处具体字句怎样推进它；若只有漂亮描写并列而无相互作用，明确指出断裂处。\n不强求明说主题、结尾点题、线性故事或尖锐情绪；不可替作者编造诗中没有的动机来证明表达成立。\n诗可直接陈述、判断、抒情或议论，不要求每个判断另有动作证明；尘封不等于不能开启。指出矛盾须引用互不相容的正文事实，不能只凭未写出验证过程。\n审查用典是否实际减少了重复说明：典故承载的背景与关系是否又在别句原样重说？\n区分重复说明与有作用的推进、复沓。指出冗余必须引用具体字句，不按字数或典故数量评分。\n同时检查眼前处境是否仍可感知，不能把省去必要联系误称语言干净，也不能替作者补造故事。\n主题相似或道理相同不足以确认用典；缺少可辨的语意联系时，应保留为借典源启发的构思，不强贴用典标签。\n区分有可感支撑的省略与词组拼合：不要仅因非日常搭配就判错，也不要替生硬词组补造多种意思后判好。\n指出生硬时须说明正文中动作、句法或语义关系何处难以成立；不以改成白话顺畅作为唯一目标。\n\n这是独立盲读：只看原题、诗与可核典源，不看作者构思、代数、父子关系或生成理由。\n逐首判断全篇实际建立了什么体验，哪些字句推进它。含蓄不等于缺陷，不代补故事。\n例如衣服未做完仍可收起，不得凭此编造矛盾；石是否有感情可作为诗的判断，不要求另有动作证明。\n对比与判断可以直接写；若认为生硬，要指出句法、对象或语义关系哪里无法成立。\n题目每个requirement的id都须核对且仅核对一次，不把构思或资料变成新增硬要求。\n证据必须是正文单行内连续的短语，不能把两行用逗号拼接为引文。\nallusion.supported指正文存在可辨的典源关系，不是见到梦、风雨、锈迹就算。\n典故可用语典或事典，不限人名；无用典则source_id为null、anchors为空、supported为false。\n律诗另填parallelism：confirmed、unconfirmed或not_applicable，说明两联的实际对应，不假称程序认证。\n每项scores为0—4整数，分数只是本次模型判断，不是客观文学质量。4为很强，2为可读但普通，0为不成立。\n返回JSON {\"reviews\":[{\"id\":\"给定id\",\"experience\":\"从正文读到的体验\",\n\"evidence\":[\"原文短语\"],\"requirements\":[{\"id\":\"给定r1等\",\"status\":\"satisfied|violated|unknown\",\n\"evidence\":\"实际引文或空\",\"reason\":\"理由\"}],\n\"allusion\":{\"source_id\":null,\"anchors\":[],\"supported\":false,\"relation\":\"典源与眼前的关系或无\",\n\"compression\":\"实际省去什么或无\",\"redundancy\":\"重复说明或无\"},\n\"scores\":{\"expression\":2,\"progression\":2,\"diction\":2,\"allusion\":2},\n\"problem\":\"最重要问题或无\",\"suggestion\":\"下一步方向或保留理由\",\n\"decision\":\"keep|revise\",\"parallelism\":\"not_applicable\"}]}。\n全量返回，每个给定id恰好一项。不能用文学评分覆盖题意和格律失败。",
+    "user": {
+      "original_prompt": "写五绝一首：学艺归乡，旧师傅的店已换过几轮招牌，问遍附近的人也无人知道他的名字。至少一处用典。",
+      "genre": "wujue",
+      "requirements": {
+        "r1": "写五绝一首",
+        "r2": "内容包含学艺归乡、旧师傅的店已换过几轮招牌、问遍附近无人知其名",
+        "r3": "至少一处用典"
+      },
+      "allusion_required": true,
+      "sources": {
+        "lanke": {
+          "title": "刘禹锡《酬乐天扬州初逢席上见赠》",
+          "url": "https://zh.wikisource.org/zh-hant/酬樂天揚州初逢席上見贈",
+          "text": "怀旧空吟闻笛赋，到乡翻似烂柯人。",
+          "scope": "归乡时的物是人非；只借诗中明确关系，不自行编造故事，不把钥匙当作斧柄。",
+          "evidence_kind": "primary_text_transcription",
+          "verified_on": "2026-11-27"
+        }
+      },
+      "poems": [
+        {
+          "id": "ce1b9af9a600c",
+          "poem": {
+            "title": "归寻旧师",
+            "lines": [
+              "归乡似烂柯，",
+              "旧肆换牌多。",
+              "遍问无人识，",
+              "名微艺未磨。"
+            ]
+          }
+        }
+      ]
+    },
+    "settings": {
+      "thinking": "disabled",
+      "max_tokens": 14000
+    },
+    "model": "deepseek-reasoner"
+  },
+  "response": {
+    "content": "{\"reviews\": [{\"id\": \"ce1b9af9a600c\", \"experience\": \"归乡者发现旧师之肆已数换招牌，遍问左右无人识其名；他带着沧海桑田之感，以“艺未磨”自守，体验由错愕、寻访落空转入自我确认。\", \"evidence_ids\": [\"p1\", \"p2\", \"p3\", \"p4\"], \"central_relation\": {\"status\": \"clear\", \"reading\": \"学艺者归乡，见旧师傅的店铺招牌已换过多轮，问遍附近人都不知师傅名字，末句以自己技艺未磨作结。\", \"evidence_ids\": [\"p1\", \"p2\", \"p3\", \"p4\"], \"reason\": \"“归乡”“旧肆”“遍问无人识”“艺未磨”共同建立了归乡寻旧师而不得的关系，人物动作与对象可辨。\", \"evidence\": [\"归乡似烂柯，\", \"旧肆换牌多。\", \"遍问无人识，\", \"名微艺未磨。\"]}, \"requirements\": [{\"id\": \"r1\", \"status\": \"satisfied\", \"evidence_id\": null, \"reason\": \"四句五言，共二十字，符合五绝体式。\", \"evidence\": \"\"}, {\"id\": \"r2\", \"status\": \"satisfied\", \"evidence_id\": \"p2\", \"reason\": \"“归乡似烂柯”点归乡，“旧肆换牌多”写旧师傅的店已换过几轮招牌，“遍问无人识”写问遍附近无人知其名；学艺身份由末句“艺未磨”带出。\", \"evidence\": \"旧肆换牌多。\"}, {\"id\": \"r3\", \"status\": \"satisfied\", \"evidence_id\": \"p1\", \"reason\": \"“归乡似烂柯”用刘禹锡“到乡翻似烂柯人”语典，借归乡物是人非之感。\", \"evidence\": \"归乡似烂柯，\"}], \"allusion\": {\"source_id\": \"lanke\", \"anchor_ids\": [\"p1\"], \"supported\": true, \"integration\": \"natural\", \"source_quote\": \"怀旧空吟闻笛赋，到乡翻似烂柯人。\", \"relation\": \"典源写归乡时恍如隔世、人事全非；正文以“归乡似烂柯”直接承接这一关系，落到旧肆换牌、无人识师的眼前处境。\", \"compression\": \"省去王质观棋、斧柯烂尽的具体故事，只取归乡后人事已非的体验。\", \"redundancy\": \"后文“旧肆换牌多”“遍问无人识”是具体展开，不是把典故背景原样重说。\", \"anchors\": [\"归乡似烂柯，\"]}, \"scores\": {\"expression\": 3, \"progression\": 3, \"diction\": 2, \"allusion\": 3}, \"problem\": \"“名微艺未磨”中“名微”与“艺未磨”的关系稍显跳脱：前文写无人识师之名，末句却转到自身艺业，主语转换略急。\", \"suggestion\": \"可保留典故与整体结构，在末句前补一处更清楚的转折，使“无人识师”到“自守其艺”的过渡更可感。\", \"decision\": \"revise\", \"parallelism\": \"not_applicable\", \"evidence\": [\"归乡似烂柯，\", \"旧肆换牌多。\", \"遍问无人识，\", \"名微艺未磨。\"]}]}",
+    "usage": {
+      "prompt_tokens": 2382,
+      "completion_tokens": 633,
+      "total_tokens": 3015,
+      "prompt_tokens_details": {
+        "cached_tokens": 1920
+      },
+      "prompt_cache_hit_tokens": 1920,
+      "prompt_cache_miss_tokens": 462
+    },
+    "request_settings": {
+      "max_tokens": 14000,
+      "response_format": "json_object",
+      "thinking": "disabled",
+      "temperature": "service_default"
+    },
+    "provider": {
+      "id": "dec15539-4b3c-434d-b9bb-1c38424d28c2",
+      "model": "deepseek-flash",
+      "created": 1795852918,
+      "started_utc": "2026-11-28T08:01:56.975730+00:00",
+      "base_url": "https://api.deepseek.com"
+    }
+  }
+}

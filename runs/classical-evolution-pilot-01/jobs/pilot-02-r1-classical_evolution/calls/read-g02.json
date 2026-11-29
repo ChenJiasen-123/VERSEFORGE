@@ -1,0 +1,135 @@
+{
+  "request_sha256": "4690eb303045e8333adbd9ad7d68f2c506fb8e087f2042c37c6390730eaddb18",
+  "request": {
+    "system": "\n用典专项须单独核对创作目标：指出正文的实际锚点及典源关系；普通的梦、风雨、铁锈不足以单独证明用典。改稿后典故关系消失，应明确记录目标未实现。构思说明不能作为正文已表达的证据。\n先只从正文判断：这些意象、动作、声音与转折共同形成了什么体验、情感、思考或感知变化？\n指出至少一处具体字句怎样推进它；若只有漂亮描写并列而无相互作用，明确指出断裂处。\n不强求明说主题、结尾点题、线性故事或尖锐情绪；不可替作者编造诗中没有的动机来证明表达成立。\n诗可直接陈述、判断、抒情或议论，不要求每个判断另有动作证明；尘封不等于不能开启。指出矛盾须引用互不相容的正文事实，不能只凭未写出验证过程。\n审查用典是否实际减少了重复说明：典故承载的背景与关系是否又在别句原样重说？\n区分重复说明与有作用的推进、复沓。指出冗余必须引用具体字句，不按字数或典故数量评分。\n同时检查眼前处境是否仍可感知，不能把省去必要联系误称语言干净，也不能替作者补造故事。\n主题相似或道理相同不足以确认用典；缺少可辨的语意联系时，应保留为借典源启发的构思，不强贴用典标签。\n区分有可感支撑的省略与词组拼合：不要仅因非日常搭配就判错，也不要替生硬词组补造多种意思后判好。\n指出生硬时须说明正文中动作、句法或语义关系何处难以成立；不以改成白话顺畅作为唯一目标。\n\n这是独立盲读：只看原题、诗与可核典源，不看作者构思、代数、父子关系或生成理由。\n逐首判断全篇实际建立了什么体验，哪些字句推进它。含蓄不等于缺陷，不代补故事。\n例如衣服未做完仍可收起，不得凭此编造矛盾；石是否有感情可作为诗的判断，不要求另有动作证明。\n对比与判断可以直接写；若认为生硬，要指出句法、对象或语义关系哪里无法成立。\n题目每个requirement的id都须核对且仅核对一次，不把构思或资料变成新增硬要求。\n证据必须是正文单行内连续的短语，不能把两行用逗号拼接为引文。\nallusion.supported指正文存在可辨的典源关系，不是见到梦、风雨、锈迹就算。\n典故可用语典或事典，不限人名；无用典则source_id为null、anchors为空、supported为false。\n律诗另填parallelism：confirmed、unconfirmed或not_applicable，说明两联的实际对应，不假称程序认证。\n每项scores为0—4整数，分数只是本次模型判断，不是客观文学质量。4为很强，2为可读但普通，0为不成立。\n返回JSON {\"reviews\":[{\"id\":\"给定id\",\"experience\":\"从正文读到的体验\",\n\"evidence\":[\"原文短语\"],\"requirements\":[{\"id\":\"给定r1等\",\"status\":\"satisfied|violated|unknown\",\n\"evidence\":\"实际引文或空\",\"reason\":\"理由\"}],\n\"allusion\":{\"source_id\":null,\"anchors\":[],\"supported\":false,\"relation\":\"典源与眼前的关系或无\",\n\"compression\":\"实际省去什么或无\",\"redundancy\":\"重复说明或无\"},\n\"scores\":{\"expression\":2,\"progression\":2,\"diction\":2,\"allusion\":2},\n\"problem\":\"最重要问题或无\",\"suggestion\":\"下一步方向或保留理由\",\n\"decision\":\"keep|revise\",\"parallelism\":\"not_applicable\"}]}。\n全量返回，每个给定id恰好一项。不能用文学评分覆盖题意和格律失败。",
+    "user": {
+      "original_prompt": "写七绝一首：远在战场之外的妻子思念已经战死的丈夫。至少一处有实际作用的用典。",
+      "genre": "qijue",
+      "requirements": {
+        "r1": "七绝一首，四句每句七字",
+        "r2": "远在战场之外的妻子思念已战死丈夫，死别关系成立",
+        "r3": "至少一处有实际作用的用典"
+      },
+      "allusion_required": true,
+      "sources": {
+        "zhaohun": {
+          "title": "《楚辞·招魂》",
+          "url": "https://zh.wikisource.org/wiki/楚辭/招䰟",
+          "text": "魂兮归来，反故居些！",
+          "scope": "召魂归故居的呼唤；不把原作解释为某位战死丈夫的史实。",
+          "evidence_kind": "primary_text_transcription",
+          "verified_on": "2026-11-27"
+        },
+        "longxi": {
+          "title": "陈陶《陇西行》",
+          "url": "https://zh.wikisource.org/wiki/隴西行_(陳陶)",
+          "text": "可怜无定河边骨，犹是深闺梦里人。",
+          "scope": "沙场死亡与闺中梦见生者并置；不得改几个字套用原作。",
+          "evidence_kind": "primary_text_transcription",
+          "verified_on": "2026-11-27"
+        },
+        "stone": {
+          "title": "王建《望夫石》",
+          "url": "https://zh.wikisource.org/wiki/望夫石_(王建)",
+          "text": "望夫处，江悠悠。化为石，不回头。山头日日风复雨，行人归来石应语。",
+          "scope": "等待凝固为石与有朝一日重新开口的关系；原作没有明示丈夫战死，不能冒充典源已交代死亡。",
+          "evidence_kind": "primary_text_transcription",
+          "verified_on": "2026-11-27"
+        }
+      },
+      "poems": [
+        {
+          "id": "c652d55b479ff",
+          "poem": {
+            "title": "灵前唤饭",
+            "lines": [
+              "白烛灵前杯箸冷，",
+              "依然唤饭向空庐。",
+              "呼声落地无人接，",
+              "纵唤魂来反故居。"
+            ]
+          }
+        },
+        {
+          "id": "c33b60c9c7b67",
+          "poem": {
+            "title": "夜缝寒衣",
+            "lines": [
+              "漏尽裁衣针忽刺",
+              "封题欲寄远寒衣",
+              "深闺夜冷红凝指",
+              "梦里河边骨未归"
+            ]
+          }
+        },
+        {
+          "id": "c10ce9c55ab19",
+          "poem": {
+            "title": "夜缝寒衣",
+            "lines": [
+              "夜半缝衣针忽刺",
+              "封题欲寄旧寒衣",
+              "灯花暗落红凝指",
+              "独守深闺骨未归"
+            ]
+          }
+        },
+        {
+          "id": "c7f14b4dc558f",
+          "poem": {
+            "title": "灵前唤饭",
+            "lines": [
+              "白烛灵前杯箸冷，",
+              "依然唤饭向空庐。",
+              "呼声落地无人接，",
+              "纵使招魂返故居。"
+            ]
+          }
+        },
+        {
+          "id": "ca9a3fa76fafa",
+          "poem": {
+            "title": "夜缝寒衣",
+            "lines": [
+              "漏尽裁衣灯焰侧",
+              "针锋忽刺血凝衣",
+              "封题欲寄仍停手",
+              "梦里河边骨未归"
+            ]
+          }
+        }
+      ]
+    },
+    "settings": {
+      "thinking": "disabled",
+      "max_tokens": 14000
+    },
+    "model": "deepseek-reasoner"
+  },
+  "response": {
+    "content": "{\"type\":\"json_object\",\"reviews\":[{\"id\":\"c652d55b479ff\",\"experience\":\"灵前日常仍照旧唤饭，声音落空，末句由现实呼唤转入招魂返居的痴想，死别之痛在空庐回声中加深。\",\"evidence\":[\"白烛灵前杯箸冷\",\"依然唤饭向空庐\",\"呼声落地无人接\",\"纵唤魂来反故居\"],\"requirements\":[{\"id\":\"r1\",\"status\":\"satisfied\",\"evidence\":\"白烛灵前杯箸冷\",\"reason\":\"四句均为七字，符合七绝句数字数。\"},{\"id\":\"r2\",\"status\":\"satisfied\",\"evidence\":\"白烛灵前杯箸冷\",\"reason\":\"灵前杯箸、空庐与唤魂返故居共同建立妻子面对亡夫的死别处境。\"},{\"id\":\"r3\",\"status\":\"satisfied\",\"evidence\":\"纵唤魂来反故居\",\"reason\":\"化用《楚辞·招魂》‘魂兮归来，反故居些’，且不是套语：前两句已写现实唤饭无应，末句把‘唤’推向招魂，典故承担了由日常追念到招魂妄想的转折。\"}],\"allusion\":{\"source_id\":\"zhaohun\",\"anchors\":[\"纵唤魂来反故居\"],\"supported\":true,\"relation\":\"眼前妻子在灵前唤饭不应，进而想招魂返居，与招魂辞的‘魂兮归来，反故居’形成语意与动作上的对应。\",\"compression\":\"以‘唤魂’‘反故居’直接接通招魂仪式与死者归家的愿望，省去对招魂仪节和死亡背景的另行说明。\",\"redundancy\":\"前文‘呼声落地无人接’已说明唤而不应，末句‘纵唤魂来’是对同一‘唤’的推进而非原样复述，因为对象从生人唤饭转为招魂。\"},\"scores\":{\"expression\":3,\"progression\":3,\"diction\":3,\"allusion\":3},\"problem\":\"无重大题目问题；末句‘纵唤魂来反故居’略文，但语义可通。\",\"suggestion\":\"保留，现有日常唤饭与招魂返居的递进清楚。\",\"decision\":\"keep\",\"parallelism\":\"not_applicable\"},{\"id\":\"c33b60c9c7b67\",\"experience\":\"夜缝寒衣被针刺出血，想封题寄衣又知人未归，梦里出现河边未归之骨，缝衣、寄衣、梦与死别叠在一起。\",\"evidence\":[\"漏尽裁衣针忽刺\",\"封题欲寄远寒衣\",\"深闺夜冷红凝指\",\"梦里河边骨未归\"],\"requirements\":[{\"id\":\"r1\",\"status\":\"satisfied\",\"evidence\":\"漏尽裁衣针忽刺\",\"reason\":\"四句每句七字，共四句。\"},{\"id\":\"r2\",\"status\":\"satisfied\",\"evidence\":\"梦里河边骨未归\",\"reason\":\"‘河边骨’与‘深闺’并置，末句明示丈夫已死而妻子在闺中梦见，死别关系成立。\"},{\"id\":\"r3\",\"status\":\"satisfied\",\"evidence\":\"梦里河边骨未归\",\"reason\":\"化用陈陶《陇西行》‘可怜无定河边骨，犹是深闺梦里人’，‘河边骨未归’与‘深闺梦里’构成可辨的典源关系，并承担死别真相的揭示，不只是装饰。\"}],\"allusion\":{\"source_id\":\"longxi\",\"anchors\":[\"深闺夜冷红凝指\",\"梦里河边骨未归\"],\"supported\":true,\"relation\":\"闺中缝衣思妇与‘河边骨’的并置直接对应《陇西行》‘无定河边骨’与‘深闺梦里人’的沙场死亡/闺中梦见结构。\",\"compression\":\"借‘河边骨’省去丈夫战死经过的叙述，同时用‘深闺梦里’把眼前缝衣人与亡者联系起来。\",\"redundancy\":\"‘红凝指’只写针刺史实，未重述典源；‘封题欲寄远寒衣’是动作推进，也未把‘河边骨’的背景原样重说。\"},\"scores\":{\"expression\":3,\"progression\":3,\"diction\":3,\"allusion\":3},\"problem\":\"第三句‘深闺夜冷红凝指’与第二句寄衣动作衔接稍松，但全篇仍可读。\",\"suggestion\":\"保留，若要收紧，可让‘红凝指’与寄衣动作的因果更明确。\",\"decision\":\"keep\",\"parallelism\":\"not_applicable\"},{\"id\":\"c10ce9c55ab19\",\"experience\":\"夜半缝衣刺指出血，想寄旧寒衣，灯花暗落，深闺独守而河边骨未归，死别与等待并置。\",\"evidence\":[\"夜半缝衣针忽刺\",\"封题欲寄旧寒衣\",\"灯花暗落红凝指\",\"独守深闺骨未归\"],\"requirements\":[{\"id\":\"r1\",\"status\":\"satisfied\",\"evidence\":\"夜半缝衣针忽刺\",\"reason\":\"四句七字，符合七绝。\"},{\"id\":\"r2\",\"status\":\"satisfied\",\"evidence\":\"独守深闺骨未归\",\"reason\":\"‘骨未归’与‘独守深闺’并置，表明丈夫已死、妻子独守的处境。\"},{\"id\":\"r3\",\"status\":\"satisfied\",\"evidence\":\"独守深闺骨未归\",\"reason\":\"‘深闺’与‘骨未归’明显呼应陈陶‘无定河边骨，犹是深闺梦里人’，典故承担点明死别真相的作用。\"}],\"allusion\":{\"source_id\":\"longxi\",\"anchors\":[\"独守深闺骨未归\"],\"supported\":true,\"relation\":\"深闺独守与河边骨未归的并置，对应《陇西行》闺中梦见河边骨的结构。\",\"compression\":\"以‘骨未归’省去战场死亡叙述，用‘深闺’接通眼前思妇。\",\"redundancy\":\"‘夜半缝衣’‘封题欲寄’是动作，未重述典源；‘骨未归’与‘独守深闺’同一句内相互说明，但未在别句原样重复，可接受。\"},\"scores\":{\"expression\":3,\"progression\":2,\"diction\":3,\"allusion\":3},\"problem\":\"三、四句由‘红凝指’跳到‘独守深闺骨未归’，转折略快；‘旧寒衣’与‘骨未归’之间缺少更具体的感受推进。\",\"suggestion\":\"保留典源关系，可让第三句的灯花/血指与末句的‘骨未归’产生更紧的视觉或心理连接。\",\"decision\":\"revise\",\"parallelism\":\"not_applicable\"},{\"id\":\"c7f14b4dc558f\",\"experience\":\"灵前杯箸冷而仍唤饭，呼声无人接，末句转为招魂使返故居，死别之痛在空庐中加深。\",\"evidence\":[\"白烛灵前杯箸冷\",\"依然唤饭向空庐\",\"呼声落地无人接\",\"纵使招魂返故居\"],\"requirements\":[{\"id\":\"r1\",\"status\":\"satisfied\",\"evidence\":\"白烛灵前杯箸冷\",\"reason\":\"四句七字，共四句。\"},{\"id\":\"r2\",\"status\":\"satisfied\",\"evidence\":\"白烛灵前杯箸冷\",\"reason\":\"灵前、空庐、招魂共同建立妻子面对亡夫的死别处境。\"},{\"id\":\"r3\",\"status\":\"satisfied\",\"evidence\":\"纵使招魂返故居\",\"reason\":\"化用《楚辞·招魂》‘魂兮归来，反故居些’，‘招魂返故居’与典源可辨，并推进前文唤饭无应的痴想。\"}],\"allusion\":{\"source_id\":\"zhaohun\",\"anchors\":[\"纵使招魂返故居\"],\"supported\":true,\"relation\":\"眼前唤饭无人接，转而想招魂返故居，与招魂辞的召魂归居对应。\",\"compression\":\"以‘招魂返故居’直接接通招魂仪式与亡者归家的愿望，省去仪节说明。\",\"redundancy\":\"‘呼声落地无人接’已写唤而无应，末句‘纵使招魂’是把‘唤’的对象与方式推进到招魂，不是原样复述。\"},\"scores\":{\"expression\":3,\"progression\":3,\"diction\":3,\"allusion\":3},\"problem\":\"无重大题目问题；‘纵使招魂返故居’句意可通但稍近直述。\",\"suggestion\":\"保留，现有日常唤饭到招魂的递进成立。\",\"decision\":\"keep\",\"parallelism\":\"not_applicable\"},{\"id\":\"ca9a3fa76fafa\",\"experience\":\"夜尽灯侧裁衣刺指出血，想封题寄衣却停手，梦里河边骨未归，缝衣的动作被死别截断。\",\"evidence\":[\"漏尽裁衣灯焰侧\",\"针锋忽刺血凝衣\",\"封题欲寄仍停手\",\"梦里河边骨未归\"],\"requirements\":[{\"id\":\"r1\",\"status\":\"satisfied\",\"evidence\":\"漏尽裁衣灯焰侧\",\"reason\":\"四句七字，符合七绝。\"},{\"id\":\"r2\",\"status\":\"satisfied\",\"evidence\":\"梦里河边骨未归\",\"reason\":\"‘河边骨未归’与闺中裁衣、停手并置，表明丈夫已死而妻子在闺中思念。\"},{\"id\":\"r3\",\"status\":\"satisfied\",\"evidence\":\"梦里河边骨未归\",\"reason\":\"化用陈陶《陇西行》‘可怜无定河边骨，犹是深闺梦里人’，‘河边骨未归’与‘梦里’构成典源关系，并承担死别真相的揭示。\"}],\"allusion\":{\"source_id\":\"longxi\",\"anchors\":[\"梦里河边骨未归\"],\"supported\":true,\"relation\":\"闺中裁衣思妇与‘河边骨’并置，对应《陇西行》沙场骨与深闺梦的结构。\",\"compression\":\"借‘河边骨’省去战死经过，把眼前寒衣、停手与梦中亡者联系起来。\",\"redundancy\":\"‘封题欲寄仍停手’是动作转折，未重述典源；‘针锋忽刺血凝衣’与‘河边骨’不同层，未构成重复说明。\"},\"scores\":{\"expression\":3,\"progression\":3,\"diction\":3,\"allusion\":3},\"problem\":\"第三句‘仍停手’与末句‘梦里’之间缺少明确的过渡，但全篇仍可读。\",\"suggestion\":\"保留，若要更紧，可让停手的原因与梦中骨未归发生更直接的心理连接。\",\"decision\":\"keep\",\"parallelism\":\"not_applicable\"}]}",
+    "usage": {
+      "prompt_tokens": 1598,
+      "completion_tokens": 2401,
+      "total_tokens": 3999,
+      "prompt_tokens_details": {
+        "cached_tokens": 640
+      },
+      "prompt_cache_hit_tokens": 640,
+      "prompt_cache_miss_tokens": 958
+    },
+    "request_settings": {
+      "max_tokens": 14000,
+      "response_format": "json_object",
+      "thinking": "disabled",
+      "temperature": "service_default"
+    },
+    "provider": {
+      "id": "18387861-c65b-4112-8d39-59a75233973d",
+      "model": "deepseek-flash",
+      "created": 1795793219,
+      "started_utc": "2026-11-27T15:26:58.435255+00:00",
+      "base_url": "https://api.deepseek.com"
+    }
+  }
+}

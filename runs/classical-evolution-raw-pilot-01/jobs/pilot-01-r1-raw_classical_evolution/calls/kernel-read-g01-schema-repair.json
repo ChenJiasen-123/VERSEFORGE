@@ -1,0 +1,127 @@
+{
+  "request_sha256": "861c3f52341bdb7a27be1e42fba77bd07c780e4eadee2e5e22c7d1539a540603",
+  "request": {
+    "system": "\n用典专项须单独核对创作目标：指出正文的实际锚点及典源关系；普通的梦、风雨、铁锈不足以单独证明用典。改稿后典故关系消失，应明确记录目标未实现。构思说明不能作为正文已表达的证据。\n先只从正文判断：这些意象、动作、声音与转折共同形成了什么体验、情感、思考或感知变化？\n指出至少一处具体字句怎样推进它；若只有漂亮描写并列而无相互作用，明确指出断裂处。\n不强求明说主题、结尾点题、线性故事或尖锐情绪；不可替作者编造诗中没有的动机来证明表达成立。\n诗可直接陈述、判断、抒情或议论，不要求每个判断另有动作证明；尘封不等于不能开启。指出矛盾须引用互不相容的正文事实，不能只凭未写出验证过程。\n审查用典是否实际减少了重复说明：典故承载的背景与关系是否又在别句原样重说？\n区分重复说明与有作用的推进、复沓。指出冗余必须引用具体字句，不按字数或典故数量评分。\n同时检查眼前处境是否仍可感知，不能把省去必要联系误称语言干净，也不能替作者补造故事。\n主题相似或道理相同不足以确认用典；缺少可辨的语意联系时，应保留为借典源启发的构思，不强贴用典标签。\n区分有可感支撑的省略与词组拼合：不要仅因非日常搭配就判错，也不要替生硬词组补造多种意思后判好。\n指出生硬时须说明正文中动作、句法或语义关系何处难以成立；不以改成白话顺畅作为唯一目标。\n\n这是独立盲读：只看原题、诗与可核典源，不看作者构思、代数、父子关系或生成理由。\n逐首判断全篇实际建立了什么体验，哪些字句推进它。含蓄不等于缺陷，不代补故事。\n例如衣服未做完仍可收起，不得凭此编造矛盾；石是否有感情可作为诗的判断，不要求另有动作证明。\n对比与判断可以直接写；若认为生硬，要指出句法、对象或语义关系哪里无法成立。\n题目每个requirement的id都须核对且仅核对一次，不把构思或资料变成新增硬要求。\n证据必须是正文单行内连续的短语，不能把两行用逗号拼接为引文。\nallusion.supported指正文存在可辨的典源关系，不是见到梦、风雨、锈迹就算。\n典故可用语典或事典，不限人名；无用典则source_id为null、anchors为空、supported为false。\n律诗另填parallelism：confirmed、unconfirmed或not_applicable，说明两联的实际对应，不假称程序认证。\n每项scores为0—4整数，分数只是本次模型判断，不是客观文学质量。4为很强，2为可读但普通，0为不成立。\n返回JSON {\"reviews\":[{\"id\":\"给定id\",\"experience\":\"从正文读到的体验\",\n\"evidence\":[\"原文短语\"],\"requirements\":[{\"id\":\"给定r1等\",\"status\":\"satisfied|violated|unknown\",\n\"evidence\":\"实际引文或空\",\"reason\":\"理由\"}],\n\"allusion\":{\"source_id\":null,\"anchors\":[],\"supported\":false,\"relation\":\"典源与眼前的关系或无\",\n\"compression\":\"实际省去什么或无\",\"redundancy\":\"重复说明或无\"},\n\"scores\":{\"expression\":2,\"progression\":2,\"diction\":2,\"allusion\":2},\n\"problem\":\"最重要问题或无\",\"suggestion\":\"下一步方向或保留理由\",\n\"decision\":\"keep|revise\",\"parallelism\":\"not_applicable\"}]}。\n全量返回，每个给定id恰好一项。不能用文学评分覆盖题意和格律失败。\n上次返回结构或原文引证无效。按原协议重新输出，核对每个id及单行原文引文。",
+    "user": {
+      "invalid_output": "{\n  \"reviews\": [\n    {\n      \"id\": \"c14e69b01e8ba\",\n      \"experience\": \"从倒扣的空腔清响、磨亮的把手涩声，到朝夕盛冷热、磕碰同倾的边棱，呈现一只旧饭盒的日常使用痕迹，带出勤恳往复的平静感。\",\n      \"evidence\": [\"空腔倒扣响偏清\", \"把手磨明涩有声\", \"晓出昏归盛冷热\", \"边棱磕处总同倾\"],\n      \"requirements\": [\n        {\"id\": \"r1\", \"status\": \"satisfied\", \"evidence\": \"全诗四句七言\", \"reason\": \"四句七言，符合七绝形式。\"},\n        {\"id\": \"r2\", \"status\": \"satisfied\", \"evidence\": \"旧饭盒\", \"reason\": \"标题含“饭盒”。\"},\n        {\"id\": \"r3\", \"status\": \"satisfied\", \"evidence\": \"\", \"reason\": \"正文无“饭”“盒”二字。\"},\n        {\"id\": \"r4\", \"status\": \"satisfied\", \"evidence\": \"空腔倒扣响偏清；把手磨明涩有声；晓出昏归盛冷热；边棱磕处总同倾\", \"reason\": \"写了形（空腔、把手、边棱）、声（响、涩有声）、用（盛冷热）、痕（磨明、磕处），四项皆备。\"}\n      ],\n      \"allusion\": {\"source_id\": null, \"anchors\": [], \"supported\": false, \"relation\": \"无典源可核\", \"compression\": \"无\", \"redundancy\": \"无\"},\n      \"scores\": {\"expression\": 3, \"progression\": 3, \"diction\": 3, \"allusion\": 2},\n      \"problem\": \"无显著问题；末句“总同倾”略平，但可接受。\",\n      \"suggestion\": \"保留。\",\n      \"decision\": \"keep\",\n      \"parallelism\": \"not_applicable\"\n    },\n    {\n      \"id\": \"c546e18f620f3\",\n      \"experience\": \"旧匣微鸣、启盖脆声、深底黑影与中央水痕，呈现一只旧饭盒被开启时的声响与内部痕迹，静物感较强。\",\n      \"evidence\": [\"砖边旧匣带微鸣\", \"乍启圆沿作脆声\", \"影聚同投深底黑\", \"中央积久水痕清\"],\n      \"requirements\": [\n        {\"id\": \"r1\", \"status\": \"satisfied\", \"evidence\": \"全诗四句七言\", \"reason\": \"四句七言，符合七绝形式。\"},\n        {\"id\": \"r2\", \"status\": \"satisfied\", \"evidence\": \"旧饭盒\", \"reason\": \"标题含“饭盒”。\"},\n        {\"id\": \"r3\", \"status\": \"satisfied\", \"evidence\": \"\", \"reason\": \"正文无“饭”“盒”二字。\"},\n        {\"id\": \"r4\", \"status\": \"satisfied\", \"evidence\": \"砖边旧匣带微鸣；乍启圆沿作脆声；影聚同投深底黑；中央积久水痕清\", \"reason\": \"写了形（圆沿、深底）、声（微鸣、脆声）、痕（水痕清），但“用”未明确写出，盛物之用缺席；只算部分满足。\"}\n      ],\n      \"allusion\": {\"source_id\": null, \"anchors\": [], \"supported\": false, \"relation\": \"无典源可核\", \"compression\": \"无\", \"redundancy\": \"无\"},\n      \"scores\": {\"expression\": 3, \"progression\": 2, \"diction\": 3, \"allusion\": 2},\n      \"problem\": \"“用”的维度未在正文中明确呈现，四句主要写声与痕，缺少使用场景。\",\n      \"suggestion\": \"可补一句暗示盛物或携带的用途，否则r4不完整。\",\n      \"decision\": \"revise\",\n      \"parallelism\": \"not_applicable\"\n    },\n    {\n      \"id\": \"c027af37a4366\",\n      \"experience\": \"提梁掉漆、松盖随途作响，到案开盖腾热气，边沿旧迹磨明，呈现旧饭盒被携带、打开、使用的完整日常片段，有生活气息与时间感。\",\n      \"evidence\": [\"提梁掉漆趁人行\", \"松盖随途一两声\", \"到案开时腾热气\", \"边沿旧迹久磨明\"],\n      \"requirements\": [\n        {\"id\": \"r1\", \"status\": \"satisfied\", \"evidence\": \"全诗四句七言\", \"reason\": \"四句七言，符合七绝形式。\"},\n        {\"id\": \"r2\", \"status\": \"satisfied\", \"evidence\": \"题旧饭盒\", \"reason\": \"标题含“饭盒”。\"},\n        {\"id\": \"r3\", \"status\": \"satisfied\", \"evidence\": \"\", \"reason\": \"正文无“饭”“盒”二字。\"},\n        {\"id\": \"r4\", \"status\": \"satisfied\", \"evidence\": \"提梁掉漆趁人行；松盖随途一两声；到案开时腾热气；边沿旧迹久磨明\", \"reason\": \"形（提梁、盖、边沿）、声（一两声）、用（到案开时腾热气暗示盛热食）、痕（掉漆、旧迹磨明）皆备。\"}\n      ],\n      \"allusion\": {\"source_id\": null, \"anchors\": [], \"supported\": false, \"relation\": \"无典源可核\", \"compression\": \"无\", \"redundancy\": \"无\"},\n      \"scores\": {\"expression\": 3, \"progression\": 3, \"diction\": 3, \"allusion\": 2},\n      \"problem\": \"无显著问题；末句“久磨明”稍熟。\",\n      \"suggestion\": \"保留。\",\n      \"decision\": \"keep\",\n      \"parallelism\": \"not_applicable\"\n    },\n    {\n      \"id\": \"cdce16c1b3380\",\n      \"experience\": \"倒扣清响、擦久提梁涩声、朝夕偏侧、磕处同倾，呈现旧饭盒被长期使用后的形态与声音，带出辛劳重复的意味。\",\n      \"evidence\": [\"空腔倒扣响偏清\", \"擦久提梁涩有声\", \"晓出昏归偏一侧\", \"边棱磕处总同倾\"],\n      \"requirements\": [\n        {\"id\": \"r1\", \"status\": \"satisfied\", \"evidence\": \"全诗四句七言\", \"reason\": \"四句七言，符合七绝形式。\"},\n        {\"id\": \"r2\", \"status\": \"satisfied\", \"evidence\": \"旧饭盒\", \"reason\": \"标题含“饭盒”。\"},\n        {\"id\": \"r3\", \"status\": \"satisfied\", \"evidence\": \"\", \"reason\": \"正文无“饭”“盒”二字。\"},\n        {\"id\": \"r4\", \"status\": \"satisfied\", \"evidence\": \"空腔倒扣响偏清；擦久提梁涩有声；晓出昏归偏一侧；边棱磕处总同倾\", \"reason\": \"写了形（空腔、提梁、边棱）、声（响、涩有声）、用（晓出昏归暗示携带使用）、痕（磨、磕），基本满足。\"}\n      ],\n      \"allusion\": {\"source_id\": null, \"anchors\": [], \"supported\": false, \"relation\": \"无典源可核\", \"compression\": \"无\", \"redundancy\": \"无\"},\n      \"scores\": {\"expression\": 3, \"progression\": 3, \"diction\": 3, \"allusion\": 2},\n      \"problem\": \"“用”的维度较含蓄，但“晓出昏归”可感知为携带使用，尚可。\",\n      \"suggestion\": \"保留。\",\n      \"decision\": \"keep\",\n      \"parallelism\": \"not_applicable\"\n    },\n    {\n      \"id\": \"c0b1dd6b4ee12\",\n      \"experience\": \"砖边旧匣微鸣、启沿脆声、影落深底黑、中央水痕清，呈现旧饭盒开启时的声音与内部光影水痕，偏静物特写。\",\n      \"evidence\": [\"砖边旧匣起微鸣\", \"乍启圆沿作脆声\", \"影落人窥深底黑\", \"中央积久水痕清\"],\n      \"requirements\": [\n        {\"id\": \"r1\", \"status\": \"satisfied\", \"evidence\": \"全诗四句七言\", \"reason\": \"四句七言，符合七绝形式。\"},\n        {\"id\": \"r2\", \"status\": \"satisfied\", \"evidence\": \"旧饭盒\", \"reason\": \"标题含“饭盒”。\"},\n        {\"id\": \"r3\", \"status\": \"satisfied\", \"evidence\": \"\", \"reason\": \"正文无“饭”“盒”二字。\"},\n        {\"id\": \"r4\", \"status\": \"violated\", \"evidence\": \"\", \"reason\": \"四句只写声、形与痕，未涉及“用”的维度，不满足只写形声用痕的要求。\"}\n      ],\n      \"allusion\": {\"source_id\": null, \"anchors\": [], \"supported\": false, \"relation\": \"无典源可核\", \"compression\": \"无\", \"redundancy\": \"无\"},\n      \"scores\": {\"expression\": 3, \"progression\": 2, \"diction\": 3, \"allusion\": 2},\n      \"problem\": \"“用”的维度完全缺席，全诗偏静态描写。\",\n      \"suggestion\": \"需加入携带或盛物等使用场景。\",\n      \"decision\": \"revise\",\n      \"parallelism\": \"not_applicable\"\n    },\n    {\n      \"id\": \"ccbb2a6c086de\",\n      \"experience\": \"提梁倒扣自鸣、启盖脆声、朝夕盛冷热、磕处同倾，呈现旧饭盒的日常使用与磨损，语言利落。\",\n      \"evidence\": [\"提梁倒扣自清鸣\", \"启盖圆沿递脆声\", \"晓出昏归盛冷热\", \"边棱磕处总同倾\"],\n      \"requirements\": [\n        {\"id\": \"r1\", \"status\": \"satisfied\", \"evidence\": \"全诗四句七言\", \"reason\": \"四句七言，符合七绝形式。\"},\n        {\"id\": \"r2\", \"status\": \"satisfied\", \"evidence\": \"旧饭盒\", \"reason\": \"标题含“饭盒”。\"},\n        {\"id\": \"r3\", \"status\": \"satisfied\", \"evidence\": \"\", \"reason\": \"正文无“饭”“盒”二字。\"},\n        {\"id\": \"r4\", \"status\": \"satisfied\", \"evidence\": \"提梁倒扣自清鸣；启盖圆沿递脆声；晓出昏归盛冷热；边棱磕处总同倾\", \"reason\": \"形（提梁、盖、圆沿、边棱）、声（清鸣、脆声）、用（盛冷热）、痕（磕处）皆备。\"}\n      ],\n      \"allusion\": {\"source_id\": null, \"anchors\": [], \"supported\": false, \"relation\": \"无典源可核\", \"compression\": \"无\", \"redundancy\": \"无\"},\n      \"scores\": {\"expression\": 3, \"progression\": 3, \"diction\": 3, \"allusion\": 2},\n      \"problem\": \"无显著问题；与前首c14e69b01e8ba近似，但独立看可成立。\",\n      \"suggestion\": \"保留。\",\n      \"decision\": \"keep\",\n      \"parallelism\": \"not_applicable\"\n    }\n  ]\n}",
+      "original_input": {
+        "allusion_required": false,
+        "genre": "qijue",
+        "original_prompt": "为旧饭盒题七绝一首。诗题须标注饭盒，正文不得出现饭、盒二字，只能写它的形、声、用、痕。",
+        "poems": [
+          {
+            "id": "c14e69b01e8ba",
+            "poem": {
+              "lines": [
+                "空腔倒扣响偏清",
+                "把手磨明涩有声",
+                "晓出昏归盛冷热",
+                "边棱磕处总同倾"
+              ],
+              "title": "旧饭盒"
+            }
+          },
+          {
+            "id": "c546e18f620f3",
+            "poem": {
+              "lines": [
+                "砖边旧匣带微鸣",
+                "乍启圆沿作脆声",
+                "影聚同投深底黑",
+                "中央积久水痕清"
+              ],
+              "title": "旧饭盒"
+            }
+          },
+          {
+            "id": "c027af37a4366",
+            "poem": {
+              "lines": [
+                "提梁掉漆趁人行，",
+                "松盖随途一两声。",
+                "到案开时腾热气，",
+                "边沿旧迹久磨明。"
+              ],
+              "title": "题旧饭盒"
+            }
+          },
+          {
+            "id": "cdce16c1b3380",
+            "poem": {
+              "lines": [
+                "空腔倒扣响偏清",
+                "擦久提梁涩有声",
+                "晓出昏归偏一侧",
+                "边棱磕处总同倾"
+              ],
+              "title": "旧饭盒"
+            }
+          },
+          {
+            "id": "c0b1dd6b4ee12",
+            "poem": {
+              "lines": [
+                "砖边旧匣起微鸣",
+                "乍启圆沿作脆声",
+                "影落人窥深底黑",
+                "中央积久水痕清"
+              ],
+              "title": "旧饭盒"
+            }
+          },
+          {
+            "id": "ccbb2a6c086de",
+            "poem": {
+              "lines": [
+                "提梁倒扣自清鸣",
+                "启盖圆沿递脆声",
+                "晓出昏归盛冷热",
+                "边棱磕处总同倾"
+              ],
+              "title": "旧饭盒"
+            }
+          }
+        ],
+        "requirements": {
+          "r1": "七言绝句一首",
+          "r2": "诗题须标注饭盒",
+          "r3": "正文不得出现“饭”“盒”二字",
+          "r4": "只写饭盒的形、声、用、痕"
+        },
+        "sources": {}
+      },
+      "validation_error": "requirement evidence not in poem"
+    },
+    "settings": {
+      "thinking": "disabled",
+      "max_tokens": 14000
+    },
+    "model": "deepseek-reasoner"
+  },
+  "response": {
+    "content": "{\"reviews\":[{\"id\":\"c14e69b01e8ba\",\"experience\":\"一只旧饭盒被倒扣、被摩挲、被早晚携带盛食，最后以磕碰后总朝同一侧倾斜收束，形成日常重复劳作的平静感知。\",\"evidence\":[\"空腔倒扣响偏清\",\"把手磨明涩有声\",\"晓出昏归盛冷热\",\"边棱磕处总同倾\"],\"requirements\":[{\"id\":\"r1\",\"status\":\"satisfied\",\"evidence\":\"空腔倒扣响偏清\",\"reason\":\"全篇四句，每句七字，符合七绝。\"},{\"id\":\"r2\",\"status\":\"satisfied\",\"evidence\":\"\",\"reason\":\"标题为“旧饭盒”，含“饭盒”二字；正文引证不涉标题。\"},{\"id\":\"r3\",\"status\":\"satisfied\",\"evidence\":\"空腔倒扣响偏清\",\"reason\":\"正文四句无“饭”“盒”二字。\"},{\"id\":\"r4\",\"status\":\"satisfied\",\"evidence\":\"空腔倒扣响偏清\",\"reason\":\"“空腔”“把手”“边棱”写形，“响”“涩有声”写声，“盛冷热”“晓出昏归”写用，“磨明”“磕处”写痕，四项均有正文落点。\"}],\"allusion\":{\"source_id\":null,\"anchors\":[],\"supported\":false,\"relation\":\"无可核典源\",\"compression\":\"无\",\"redundancy\":\"无\"},\"scores\":{\"expression\":3,\"progression\":3,\"diction\":3,\"allusion\":0},\"problem\":\"“总同倾”收束略平，但全篇形声用痕有实际推进。\",\"suggestion\":\"保留。\",\"decision\":\"keep\",\"parallelism\":\"not_applicable\"},{\"id\":\"c546e18f620f3\",\"experience\":\"旧匣在砖边微鸣，启盖时圆沿脆响，视线落入深底黑影与中央水痕，形成静物特写式的开启瞬间。\",\"evidence\":[\"砖边旧匣带微鸣\",\"乍启圆沿作脆声\",\"影聚同投深底黑\",\"中央积久水痕清\"],\"requirements\":[{\"id\":\"r1\",\"status\":\"satisfied\",\"evidence\":\"砖边旧匣带微鸣\",\"reason\":\"四句七言，符合七绝。\"},{\"id\":\"r2\",\"status\":\"satisfied\",\"evidence\":\"\",\"reason\":\"标题为“旧饭盒”，含“饭盒”二字。\"},{\"id\":\"r3\",\"status\":\"satisfied\",\"evidence\":\"砖边旧匣带微鸣\",\"reason\":\"正文无“饭”“盒”二字。\"},{\"id\":\"r4\",\"status\":\"satisfied\",\"evidence\":\"砖边旧匣带微鸣\",\"reason\":\"“旧匣”“圆沿”“深底”写形，“微鸣”“脆声”写声，“积久水痕”写痕；但“用”仅靠标题暗示，正文没有盛物、携带或开启取食的落点，四项中“用”偏弱。\"}],\"allusion\":{\"source_id\":null,\"anchors\":[],\"supported\":false,\"relation\":\"无可核典源\",\"compression\":\"无\",\"redundancy\":\"无\"},\"scores\":{\"expression\":3,\"progression\":2,\"diction\":3,\"allusion\":0},\"problem\":\"“用”的维度在正文中没有可感落点，四句集中在声、影、痕，开启动作未与使用发生关系。\",\"suggestion\":\"可在启盖之后补一个取食、盛物或携带的瞬间，使“用”不依赖标题。\",\"decision\":\"revise\",\"parallelism\":\"not_applicable\"},{\"id\":\"c027af37a4366\",\"experience\":\"提梁掉漆、松盖随行作响，到案开盖腾出热气，边沿旧迹被久磨而明，形成携带、打开、使用的连续日常片段。\",\"evidence\":[\"提梁掉漆趁人行\",\"松盖随途一两声\",\"到案开时腾热气\",\"边沿旧迹久磨明\"],\"requirements\":[{\"id\":\"r1\",\"status\":\"satisfied\",\"evidence\":\"提梁掉漆趁人行\",\"reason\":\"四句七言，符合七绝。\"},{\"id\":\"r2\",\"status\":\"satisfied\",\"evidence\":\"\",\"reason\":\"标题为“题旧饭盒”，含“饭盒”二字。\"},{\"id\":\"r3\",\"status\":\"satisfied\",\"evidence\":\"提梁掉漆趁人行\",\"reason\":\"正文四句无“饭”“盒”二字。\"},{\"id\":\"r4\",\"status\":\"satisfied\",\"evidence\":\"提梁掉漆趁人行\",\"reason\":\"“提梁”“松盖”“边沿”写形，“一两声”写声，“到案开时腾热气”写用，“掉漆”“旧迹久磨明”写痕，四项均有正文落点。\"}],\"allusion\":{\"source_id\":null,\"anchors\":[],\"supported\":false,\"relation\":\"无可核典源\",\"compression\":\"无\",\"redundancy\":\"无\"},\"scores\":{\"expression\":3,\"progression\":3,\"diction\":3,\"allusion\":0},\"problem\":\"“久磨明”略熟，但全篇动作与痕迹相互推进，未见断裂。\",\"suggestion\":\"保留。\",\"decision\":\"keep\",\"parallelism\":\"not_applicable\"},{\"id\":\"cdce16c1b3380\",\"experience\":\"倒扣空腔清响、久擦提梁涩声，早晚出行总偏一侧，磕处同倾，呈现旧饭盒长期单侧使用后的形态与声音。\",\"evidence\":[\"空腔倒扣响偏清\",\"擦久提梁涩有声\",\"晓出昏归偏一侧\",\"边棱磕处总同倾\"],\"requirements\":[{\"id\":\"r1\",\"status\":\"satisfied\",\"evidence\":\"空腔倒扣响偏清\",\"reason\":\"四句七言，符合七绝。\"},{\"id\":\"r2\",\"status\":\"satisfied\",\"evidence\":\"\",\"reason\":\"标题为“旧饭盒”，含“饭盒”二字。\"},{\"id\":\"r3\",\"status\":\"satisfied\",\"evidence\":\"空腔倒扣响偏清\",\"reason\":\"正文无“饭”“盒”二字。\"},{\"id\":\"r4\",\"status\":\"satisfied\",\"evidence\":\"空腔倒扣响偏清\",\"reason\":\"“空腔”“提梁”“边棱”写形，“响”“涩有声”写声，“晓出昏归”写携带之用，“擦久”“磕处”写痕，四项均有落点。\"}],\"allusion\":{\"source_id\":null,\"anchors\":[],\"supported\":false,\"relation\":\"无可核典源\",\"compression\":\"无\",\"redundancy\":\"无\"},\"scores\":{\"expression\":3,\"progression\":3,\"diction\":3,\"allusion\":0},\"problem\":\"“偏一侧”与“总同倾”形成同向复沓，有推进但略近重复。\",\"suggestion\":\"保留；若再改，可让“偏一侧”承担更多具体动作而非仅重复倾向。\",\"decision\":\"keep\",\"parallelism\":\"not_applicable\"},{\"id\":\"c0b1dd6b4ee12\",\"experience\":\"砖边旧匣微鸣、启沿脆响，人影落入深底黑影，中央积久水痕清亮，构成开启时向内窥看的静物画面。\",\"evidence\":[\"砖边旧匣起微鸣\",\"乍启圆沿作脆声\",\"影落人窥深底黑\",\"中央积久水痕清\"],\"requirements\":[{\"id\":\"r1\",\"status\":\"satisfied\",\"evidence\":\"砖边旧匣起微鸣\",\"reason\":\"四句七言，符合七绝。\"},{\"id\":\"r2\",\"status\":\"satisfied\",\"evidence\":\"\",\"reason\":\"标题为“旧饭盒”，含“饭盒”二字。\"},{\"id\":\"r3\",\"status\":\"satisfied\",\"evidence\":\"砖边旧匣起微鸣\",\"reason\":\"正文无“饭”“盒”二字。\"},{\"id\":\"r4\",\"status\":\"violated\",\"evidence\":\"影落人窥深底黑\",\"reason\":\"“旧匣”“圆沿”“深底”写形，“微鸣”“脆声”写声，“积久水痕”写痕，但四句没有任何盛物、携带、开启取食等“用”的落点，四项不齐。\"}],\"allusion\":{\"source_id\":null,\"anchors\":[],\"supported\":false,\"relation\":\"无可核典源\",\"compression\":\"无\",\"redundancy\":\"无\"},\"scores\":{\"expression\":3,\"progression\":2,\"diction\":3,\"allusion\":0},\"problem\":\"“用”的维度在正文完全缺席，全诗停在声、影、痕的静态特写。\",\"suggestion\":\"需在启盖之后加入一个使用动作或盛物痕迹，使“用”可感。\",\"decision\":\"revise\",\"parallelism\":\"not_applicable\"},{\"id\":\"ccbb2a6c086de\",\"experience\":\"提梁倒扣自鸣、启盖圆沿递出脆声，早晚盛冷热，边棱磕处总同倾，形成旧饭盒日常开合、盛食、磨损的连续感知。\",\"evidence\":[\"提梁倒扣自清鸣\",\"启盖圆沿递脆声\",\"晓出昏归盛冷热\",\"边棱磕处总同倾\"],\"requirements\":[{\"id\":\"r1\",\"status\":\"satisfied\",\"evidence\":\"提梁倒扣自清鸣\",\"reason\":\"四句七言，符合七绝。\"},{\"id\":\"r2\",\"status\":\"satisfied\",\"evidence\":\"\",\"reason\":\"标题为“旧饭盒”，含“饭盒”二字。\"},{\"id\":\"r3\",\"status\":\"satisfied\",\"evidence\":\"提梁倒扣自清鸣\",\"reason\":\"正文无“饭”“盒”二字。\"},{\"id\":\"r4\",\"status\":\"satisfied\",\"evidence\":\"提梁倒扣自清鸣\",\"reason\":\"“提梁”“圆沿”“边棱”写形，“清鸣”“脆声”写声，“盛冷热”“晓出昏归”写用，“磕处”写痕，四项均有正文落点。\"}],\"allusion\":{\"source_id\":null,\"anchors\":[],\"supported\":false,\"relation\":\"无可核典源\",\"compression\":\"无\",\"redundancy\":\"无\"},\"scores\":{\"expression\":3,\"progression\":3,\"diction\":3,\"allusion\":0},\"problem\":\"与c14e69b01e8ba近似，但独立看形声用痕齐备，推进成立。\",\"suggestion\":\"保留。\",\"decision\":\"keep\",\"parallelism\":\"not_applicable\"}]}",
+    "usage": {
+      "prompt_tokens": 4323,
+      "completion_tokens": 2290,
+      "total_tokens": 6613,
+      "prompt_tokens_details": {
+        "cached_tokens": 640
+      },
+      "prompt_cache_hit_tokens": 640,
+      "prompt_cache_miss_tokens": 3683
+    },
+    "request_settings": {
+      "max_tokens": 14000,
+      "response_format": "json_object",
+      "thinking": "disabled",
+      "temperature": "service_default"
+    },
+    "provider": {
+      "id": "5d44c226-dd09-4aed-91aa-d8e7daf0c130",
+      "model": "deepseek-flash",
+      "created": 1795798162,
+      "started_utc": "2026-11-27T16:49:21.220981+00:00",
+      "base_url": "https://api.deepseek.com"
+    }
+  }
+}

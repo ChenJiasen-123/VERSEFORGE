@@ -12,18 +12,20 @@ import paths  # noqa: E402
 
 ROOT = paths.WORK
 SRC = paths.WORK / 'lines_v9'
+if not SRC.is_dir():
+    SRC = paths.ROOT / 'assets' / 'line_takes' / 'qiuye_v9'
 FF = paths.FFMPEG
 SR = 24000
 
-LINES = ['孤灯照壁夜初凉', '细雨侵阶湿旧常', '雁去衡阳无寄字', '书来蓟北有余霜',
-         '经年别梦迷烟水', '几度秋声到草堂', '欲寄寒衣裁又止', '灯前细字不成杭']
-TEMPO = 0.68
-GAPS = [1200, 1400, 1050, 1500, 1600, 1350, 1250, 2000]
-GAP_SCALE = 2.38
-HEAD_S = 2.5
-TARGET_DB = [-22.8, -24.6, -20.6, -23.2, -25.6, -24.2, -21.9, -26.0]
-ROOM_TONE_DB = -58.0
-PEAK_DB = -2.0
+CONFIG = paths.poem_config()
+LINES = CONFIG['lines']
+TEMPO = CONFIG['tempo']
+GAPS = CONFIG['gap_ms']
+GAP_SCALE = CONFIG['gap_scale']
+HEAD_S = CONFIG['head_silence_s']
+TARGET_DB = CONFIG['target_db']
+ROOM_TONE_DB = CONFIG['room_tone_db']
+PEAK_DB = CONFIG['peak_db']
 
 
 def rms_db(x):
@@ -54,10 +56,10 @@ def main():
     out.mkdir(parents=True, exist_ok=True)
 
     segs = []
-    for i in range(8):
+    for i in range(len(LINES)):
         dst = out / f'{i}.wav'
         subprocess.run([FF, '-y', '-i', str(SRC / f'{i}.wav'), '-filter:a', f'atempo={TEMPO}',
-                        '-ar', str(SR), '-ac', '1', '-c:a', 'pcm_s16le', str(dst)], capture_output=True)
+                        '-ar', str(SR), '-ac', '1', '-c:a', 'pcm_s16le', str(dst)], capture_output=True,check=True)
         w, sr = torchaudio.load(str(dst))
         y = w.mean(0).numpy().astype(np.float32)
         segs.append(y * (10 ** ((TARGET_DB[i] - rms_db(y[y != 0])) / 20)))

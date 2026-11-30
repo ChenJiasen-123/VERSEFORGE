@@ -1,5 +1,6 @@
 """Path resolution: everything is relative to the package root, overridable by env vars."""
 import os
+import json
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -17,3 +18,8 @@ TIMELINE = env_path('VERSE_TIMELINE', ROOT / 'stage' / 'face_timeline.json')
 COSYVOICE_DIR = env_path('COSYVOICE_DIR', ROOT / 'vendor' / 'CosyVoice')
 WORK = env_path('VERSE_WORK', ROOT / 'work')
 FFMPEG = os.environ.get('FFMPEG', 'ffmpeg')
+POEM_CONFIG = env_path('VERSE_POEM_CONFIG', ROOT / 'configs' / 'poem_qiuye.json')
+
+
+def poem_config():
+    return json.loads(POEM_CONFIG.read_text(encoding='utf-8-sig'))

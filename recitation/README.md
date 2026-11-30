@@ -3,7 +3,17 @@
 一条从**诗稿**到**舞台音频 + 面部动作**的可复现流水线：克隆指定音色念诗，按朗诵技法设计节奏与力度，
 导出机器人可播放的 16 kHz 音频，并生成和音频时间轴对齐的表情指令流。
 
-当前产物：七律《秋夜有寄》61.9 秒舞台版，音色来自一段 10 秒参考录音，表情由 32 路头部舵机驱动。
+当前产物：七律《秋夜有寄》舞台版，音色命名为 **xiamu**。原始参考、筛选片段、逐句入选音频与参数均已归档；当前合成实际使用 `prompts/line0_prompt_16k.wav`（2.8 秒、16 kHz、单声道的干净合成参考），并非直接使用整段原始录音。
+
+完整入口见 [xiamu 复现与机器人使用说明](docs/xiamu.md)。模型权重约 3.79 GiB，按 `configs/xiamu-model.lock.json` 下载并校验，不直接提交到普通 Git。
+
+从仓库根目录检查素材和在机器人上直接播放（无需 SDK）：
+
+```bash
+python3 recitation/scripts/check_assets.py
+python3 recitation/scripts/play_robot.py --dry-run
+python3 recitation/scripts/play_robot.py
+```
 
 ---
 
@@ -74,7 +84,7 @@ python scripts/face_director2.py --seconds 62 --gaze-yaw 0.03
 
 ## 两个可移植的接口
 
-- **音频**：`audio/秋夜有寄-舞台版-16k.wav` 是 16 kHz 单声道 PCM，机器人 `audio_play` 直接可用。
+- **音频**：`audio/秋夜有寄-舞台版-16k.wav` 是 16 kHz 单声道 PCM，可通过 `play_robot.py` 调用 ALSA `aplay` 直接播放，不使用 SDK。
 - **表情**：任何时刻都是一帧 32 维归一化数组（0–1）。模拟器走 HTTP `/api/control`，
   真机走 `servo_command.positions`，同一组数值两边行为一致。
 
@@ -91,4 +101,4 @@ python scripts/face_director2.py --seconds 62 --gaze-yaw 0.03
 
 - 合成引擎 [CosyVoice](https://github.com/FunAudioLLM/CosyVoice)（Apache-2.0），权重遵循其原始许可。
 - `docs/朗诵技巧笔记.md` 为公开教学资料的整理，正文标注了来源链接。
-- `audio/` 中的音频由本流水线生成；音色参考来自投稿者授权的视频片段，仅用于本项目演示。
+- `audio/` 中的音频由本流水线生成；音色原始来源记录在 `sources/xiamu/provenance.json`。录音素材与模型源码的许可分别适用，模型开源许可不替代录音素材的权利。

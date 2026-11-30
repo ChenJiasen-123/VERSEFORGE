@@ -15,6 +15,7 @@ Usage:
 """
 import argparse
 import csv
+import hashlib
 import json
 import math
 import random
@@ -56,6 +57,14 @@ def envelope(path, fps):
     Cached next to the audio: importing torchaudio costs a couple of seconds, which
     otherwise shows up as a dead face at the start of the performance.
     """
+    digest=hashlib.sha256(Path(path).read_bytes()).hexdigest()
+    bundled=paths.ROOT/'stage'/'envelopes'/f'{digest}-{fps:g}.json'
+    if bundled.is_file():
+        record=json.loads(bundled.read_text(encoding='utf-8'))
+        values=record.get('values')
+        if (record.get('audio_sha256')==digest and record.get('fps')==fps and
+            isinstance(values,list) and values and all(type(v) in (int,float) and 0<=v<=1 for v in values)):
+            return values
     cache = Path(str(path) + f'.env{fps:.0f}.json')
     if cache.exists() and cache.stat().st_mtime >= Path(path).stat().st_mtime:
         return json.loads(cache.read_text(encoding='utf-8'))

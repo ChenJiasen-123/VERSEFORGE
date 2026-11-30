@@ -26,13 +26,13 @@ MODEL = str(paths.MODEL_DIR)
 PROMPT = str(paths.PROMPT)
 OUT = ROOT / 'lines_v9'
 OUT.mkdir(parents=True, exist_ok=True)
-FF = r'C:\Users\Copernicus\AppData\Local\Microsoft\WinGet\Packages\Gyan.FFmpeg_Microsoft.Winget.Source_8wekyb3d8bbwe\ffmpeg-9.0-full_build\bin\ffmpeg.exe'
+FF = paths.FFMPEG
 
-LINES = ['孤灯照壁夜初凉', '细雨侵阶湿旧常', '雁去衡阳无寄字', '书来蓟北有余霜',
-         '经年别梦迷烟水', '几度秋声到草堂', '欲寄寒衣裁又止', '灯前细字不成杭']
-INSTRUCT = '低沉、克制，像深夜独坐时低声自语'
-TARGET = [3.00, 3.05, 2.65, 2.95, 3.35, 2.95, 2.60, 3.25]
-GAPS = [1200, 1400, 1050, 1500, 1600, 1350, 1250, 2000]
+CONFIG = paths.poem_config()
+LINES = CONFIG['lines']
+INSTRUCT = CONFIG['instruct']
+TARGET = CONFIG['target_seconds']
+GAPS = CONFIG['gap_ms']
 SEEDS = [1234, 7, 99, 2024, 5555, 42]
 MAX_GAP_MS, MIN_S, MAX_S = 160, 2.0, 4.2
 FADE_MS, HEAD_MS, TAIL_MS = 15, 35, 100

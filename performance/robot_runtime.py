@@ -268,12 +268,20 @@ class RosHalTransport:
         simulator = any("simulator" in name.lower() or "mock" in name.lower() for name in nodes)
         fresh = sorted({e["msg_type"] for e in self.events if e["received_at"] >= since})
         subscribers = self.publisher.get_subscription_count()
-        ready = gateway and not simulator and subscribers > 0 and "head_status" in fresh
+        # Legacy gateways can play audio while silently ignoring servo_command.
+        forwarders = self.node.get_publishers_info_by_topic('/head_node/servo_command')
+        face_forwarder = any('hal_gateway' in info.node_name or 'hal_unified_gateway' in info.node_name
+                             for info in forwarders)
+        ready = gateway and not simulator and subscribers > 0 and "head_status" in fresh and face_forwarder
         return {"ready": ready, "mode": "live_ros2", "gateway_discovered": gateway,
                 "simulator_discovered": simulator, "command_subscribers": subscribers,
+                "face_command_forwarder": face_forwarder,
                 "fresh_event_types": fresh, "actions": actions, "expressions": expressions,
                 "physical_execution_verified": False,
-                "reason": "ready for command dispatch" if ready else "need real HAL gateway, command subscriber, and fresh head_status; isolated simulator is not a robot"}
+                "reason": "ready for command dispatch" if ready else (
+                    "gateway has no servo_command forwarder; use the verified native comparison transport or upgrade gateway"
+                    if gateway and not face_forwarder else
+                    "need real HAL gateway, command subscriber, and fresh head_status; isolated simulator is not a robot")}
 
     def close(self):
         self.node.destroy_node()

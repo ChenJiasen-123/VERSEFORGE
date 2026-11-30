@@ -250,7 +250,7 @@ def planning_context(project_path):
             "body_choreography": copy.deepcopy(project.get("body_choreography", {}))}
 
 
-def plan_project(project_path, client, output, *, max_attempts=1, overwrite=False):
+def plan_project(project_path, client, output, *, max_attempts=1, overwrite=False, sanitize=False):
     """API call creates editable sidecars, then the usual compiler builds them."""
     from .program_planner import propose_plan
     project_path = Path(project_path).resolve()
@@ -272,7 +272,7 @@ def plan_project(project_path, client, output, *, max_attempts=1, overwrite=Fals
     out.mkdir(parents=True, exist_ok=True)
     write_json(out / "context.json", context)
     try:
-        plan = propose_plan(context, Capture(), max_attempts=max_attempts)
+        plan = propose_plan(context, Capture(), max_attempts=max_attempts, sanitize=sanitize)
     except Exception as error:
         # Keep invalid model outputs for diagnosis.
         write_json(out / "plan-failure.json", {"status": "invalid", "error": str(error),

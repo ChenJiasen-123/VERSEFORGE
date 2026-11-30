@@ -1,5 +1,6 @@
 """One-command non-blocking robot performance pipeline with real-time status.txt."""
 import argparse
+from datetime import datetime
 import json
 from pathlib import Path
 import sys
@@ -21,11 +22,15 @@ def main(argv=None):
     parser = argparse.ArgumentParser(
         description="端到端自动流水线（无交互卡顿）：诗稿 → 音频/时间轴 → API 编排(自动重试) → 打包预览 → 模拟或实机播放，并实时写入 status.txt"
     )
-    parser.add_argument("--work-dir", required=True, type=Path, help="工作目录（保存 status.txt、音频、中间配置与报告）")
-    parser.add_argument("--poem", type=Path, help="诗稿 JSON；省略时默认读取 <work-dir>/creation/poem.json")
+    parser.add_argument("--work-dir", type=Path, help="工作目录（保存 status.txt、诗稿、音频与报告）；传 --topic 时可省略，默认自动建 var/robot-live-<时间>")
+    parser.add_argument("--topic", help="新主题：传入后自动从头创作新诗 → 合成朗诵音频 → API 编排 → 打包 → 模拟/实机播放")
+    parser.add_argument("--max-lines", type=int, default=8, help="新诗句数（gushi 默认 8 句五言；modern 默认可用 12 等）")
+    parser.add_argument("--extra-requirements", default="", help="创作附加要求（可选）")
+    parser.add_argument("--aesthetic", action="store_true", help="现代诗/近体诗创作时启用审美审读修订")
+    parser.add_argument("--poem", type=Path, help="已有诗稿 JSON；省略时默认读取 <work-dir>/creation/poem.json")
     parser.add_argument("--audio-dir", type=Path, help="已有或待生成的音频目录；省略时默认 <work-dir>/audio")
     parser.add_argument("--program-out", type=Path, help="节目包输出目录；默认 var/programs/<work-dir名>")
-    parser.add_argument("--genre", default="gushi", help="朗诵规划体裁（默认 gushi）")
+    parser.add_argument("--genre", default="gushi", help="体裁：gushi（默认五言古风）/ modern / qijue / wujue / wulv / qilv")
     parser.add_argument("--sdk-root", type=Path, default=DEFAULT_LOCAL_SDK)
     parser.add_argument("--body-profile", type=Path, default=DEFAULT_BODY_PROFILE)
     parser.add_argument("--env-file", type=Path, default=DEFAULT_ENV_FILE)
@@ -50,12 +55,21 @@ def main(argv=None):
     parser.add_argument("--fast", action="store_true", help="simulate 模式下快速完成")
     parser.add_argument("--dry-run-live", action="store_true", help="live 模式下仅生成零网络 SSH 执行计划")
     args = parser.parse_args(argv)
+    if not args.work_dir:
+        if not args.topic:
+            parser.error("必须传入 --work-dir 或 --topic")
+        stamp = datetime.now().strftime("%Y%m%d-%H%M%S")
+        args.work_dir = Path("var") / f"robot-live-{stamp}"
 
     status_path = args.work_dir.resolve() / "status.txt"
     print(f"实时状态文档：{status_path}", flush=True)
     try:
         result = run_live_pipeline(
             work_dir=args.work_dir,
+            topic=args.topic,
+            max_lines=args.max_lines,
+            extra_requirements=args.extra_requirements,
+            aesthetic=args.aesthetic,
             poem_path=args.poem,
             audio_dir=args.audio_dir,
             program_out=args.program_out,

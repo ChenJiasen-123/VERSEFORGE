@@ -225,6 +225,78 @@ class NonBlockingWorkflowTests(unittest.TestCase):
             self.assertIn("status: failed", text)
             self.assertIn("FileNotFoundError", text)
 
+    def test_topic_from_scratch_creates_gushi_poem_json(self):
+        from performance.live_pipeline import _create_poem_from_topic
+
+        class StubPoemClient:
+            def complete(self, system, user, **kwargs):
+                return {
+                    "content": json.dumps({
+                        "poem": {
+                            "title": "雪霁过旧街",
+                            "lines": [
+                                "宿雪明檐瓦", "寒风净石阶", "早烟生旧肆", "孤影入深街",
+                                "竹折声犹静", "梅开色渐佳", "忽闻钟磬远", "步履自舒怀",
+                            ],
+                        }
+                    }, ensure_ascii=False)
+                }
+
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp) / "creation" / "poem.json"
+            created = _create_poem_from_topic(
+                topic="冬日雪后独自穿过老街",
+                genre="gushi",
+                max_lines=8,
+                extra_requirements="",
+                aesthetic=False,
+                out_path=out,
+                client=StubPoemClient(),
+            )
+            data = json.loads(created.read_text(encoding="utf-8"))
+            self.assertEqual(data["title"], "雪霁过旧街")
+            self.assertEqual(len(data["lines"]), 8)
+
+    def test_sanitize_clamps_excess_amplitude_and_velocity(self):
+        over_speed = _valid_body_plan(30.0)
+        # Exceed both ±0.05 amplitude and 0.2/s velocity on left_4
+        over_speed["body_program"]["clips"][0]["prepare"]["left_4"] = 0.58
+        over_speed["body_program"]["clips"][0]["peak"]["left_4"] = 0.42
+        over_speed["body_program"]["clips"][0]["stroke_s"] = 0.5
+
+        class OverClient:
+            def complete(self, system, user, **kwargs):
+                return {"content": json.dumps(over_speed, ensure_ascii=False)}
+
+        profile = {
+            "id": "test-safe-profile",
+            "channels": BODY_CHANNELS,
+            "neutral": [0.5] * 10,
+            "limits": [[0.35, 0.65]] * 10,
+            "max_velocity_per_s": 0.2,
+            "reviewed_for_hardware": False,
+            "actions": {},
+        }
+        context = {
+            "title": "渔火满江",
+            "duration_s": 30.0,
+            "anchors": {
+                "program.start": 0.0, "line.1.start": 2.0, "line.2.start": 10.0,
+                "line.3.start": 18.0, "poem.end": 26.0, "audio.end": 30.0,
+            },
+            "body_profile": profile,
+            "preset_names": ["neutral", "happy"],
+            "existing_face_timeline": {"duration": 30.0, "lines": ["一", "二", "三"], "onsets": [2.0, 10.0, 18.0], "cues": []},
+            "body_required": True,
+        }
+        # Strict mode rejects it
+        with self.assertRaisesRegex(ValueError, "velocity"):
+            propose_plan(context, OverClient(), max_attempts=1, sanitize=False)
+        # Sanitize mode deterministically clamps into safe kinematic bounds and passes strict validation
+        sanitized = propose_plan(context, OverClient(), max_attempts=1, sanitize=True)
+        self.assertEqual(len(sanitized["body_program"]["clips"]), 3)
+        self.assertEqual(len(sanitized["face_cues"]), 2)
+
 
 if __name__ == "__main__":
     unittest.main()

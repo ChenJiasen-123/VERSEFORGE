@@ -7,10 +7,17 @@
 为避免多代理交接、反复源码核查或人工确认阻塞流程，优先使用统一流水线入口 `run_live_pipeline.py`，单条命令直通 `诗稿 → 音频/时间轴 → API 表情与上肢编排（自动重试）→ 节目包校验与预览 → 模拟或实机播放`，并在 `<work-dir>/status.txt` 原子更新实时进度：
 
 ```powershell
-# 1) 端到端编排、打包并离线模拟（自动复用 <work-dir>/creation/poem.json 与 <work-dir>/audio）
+# 0) 从头开始用新主题跑完整流程（写新诗 → 合成音频 → API 编排 → 打包 → 离线模拟）
+python run_live_pipeline.py --topic "冬日雪后独自穿过老街" --genre gushi --mode simulate --fast
+
+#    若要直接上实机（同样一条命令从新主题直通实机播放，实时写入 status.txt）：
+$env:VF_ROBOT_SSH_PASSWORD = "<仅内存传入的SSH密码>"
+python run_live_pipeline.py --topic "冬日雪后独自穿过老街" --genre gushi --mode live --host 192.168.65.123 --dds-profile /data/program/b1/environment/fastdds_eth1.xml --password-env VF_ROBOT_SSH_PASSWORD
+
+# 1) 接续已有目录（自动复用 <work-dir>/creation/poem.json 与 <work-dir>/audio）
 python run_live_pipeline.py --work-dir var/robot-live-20261130 --mode simulate --fast
 
-# 2) 端到端直通实机播放（免交互输入密码；未标定硬件自动受 ±0.05 中性安全包络约束）
+# 2) 接续已有目录直通实机播放（免交互输入密码；未标定硬件自动受 ±0.05 中性安全包络约束）
 $env:VF_ROBOT_SSH_PASSWORD = "<仅内存传入的SSH密码>"
 python run_live_pipeline.py --work-dir var/robot-live-20261130 --mode live --host 192.168.65.123 --dds-profile /data/program/b1/environment/fastdds_eth1.xml --password-env VF_ROBOT_SSH_PASSWORD
 ```

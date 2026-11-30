@@ -186,7 +186,202 @@ def _face_cues(cues, anchors, duration, preset_names):
     return result
 
 
-def propose_plan(context: dict, client, *, max_attempts: int = 1) -> dict:
+def _to_vector(raw_pos, profile):
+    neutral = list(profile["neutral"])
+    channels = profile["channels"]
+    if isinstance(raw_pos, list) and len(raw_pos) == len(channels):
+        return [float(v) if isinstance(v, (int, float)) and not isinstance(v, bool) and math.isfinite(v) else neutral[i]
+                for i, v in enumerate(raw_pos)]
+    vec = list(neutral)
+    if isinstance(raw_pos, dict):
+        for name, val in raw_pos.items():
+            if name in channels and isinstance(val, (int, float)) and not isinstance(val, bool) and math.isfinite(val):
+                vec[channels.index(name)] = float(val)
+    return vec
+
+
+def _scale_positions_to_amplitude(vectors, profile, max_amp):
+    neutral = profile["neutral"]
+    max_dev = 0.0
+    for vec in vectors:
+        for i, val in enumerate(vec):
+            if i != 4:
+                max_dev = max(max_dev, abs(val - neutral[i]))
+    if max_dev <= max_amp + 1e-9 or max_dev <= 0.0:
+        return vectors
+    ratio = max_amp / max_dev
+    return [
+        [neutral[i] if i == 4 else neutral[i] + (val - neutral[i]) * ratio for i, val in enumerate(vec)]
+        for vec in vectors
+    ]
+
+
+def _sanitize_body_positions(raw_pos, profile, max_amp, prev, dt):
+    neutral = list(profile["neutral"])
+    limits = profile["limits"]
+    channels = profile["channels"]
+    raw_vel = profile["max_velocity_per_s"]
+    max_vels = [float(v) * 0.98 for v in raw_vel] if isinstance(raw_vel, list) else [float(raw_vel) * 0.98] * len(channels)
+    vec = _to_vector(raw_pos, profile)
+
+    out = []
+    for i, val in enumerate(vec):
+        if i == 4:  # lock neck_yaw to neutral
+            out.append(neutral[4])
+            continue
+        low = max(limits[i][0], neutral[i] - max_amp)
+        high = min(limits[i][1], neutral[i] + max_amp)
+        clamped = min(high, max(low, val))
+        if prev is not None and dt > 0:
+            max_step = max_vels[i] * dt
+            delta = clamped - prev[i]
+            if abs(delta) > max_step:
+                clamped = prev[i] + math.copysign(max_step, delta)
+                clamped = min(high, max(low, clamped))
+        out.append(round(clamped, 6))
+    return out
+
+
+def _sanitize_plan(plan: dict, anchors: dict, duration: float, profile: dict, policy: dict, preset_names: list[str]) -> dict:
+    """Deterministically clamp LLM choreography to safe kinematic bounds without altering artistic intent."""
+    cleaned = copy.deepcopy(plan)
+    body = cleaned.get("body_program")
+    if isinstance(body, dict) and isinstance(body.get("clips"), list):
+        body["neck_owner"] = "body"
+        min_phase = float(policy["min_phase_s"])
+        max_amp = float(policy["max_amplitude"])
+        max_phrases = int(policy["max_phrases"])
+        resolved_clips = []
+        for clip in body["clips"]:
+            if not isinstance(clip, dict) or clip.get("kind") not in ("pose", "gesture", "action"):
+                continue
+            try:
+                t = resolve_body_time(clip["at"], anchors)
+            except Exception:
+                continue
+            resolved_clips.append((float(t), clip))
+        resolved_clips.sort(key=lambda pair: pair[0])
+
+        kept = []
+        cursor = 0.0
+        prev_pos = list(profile["neutral"])
+        for t, clip in resolved_clips:
+            if len(kept) >= max_phrases:
+                break
+            start = max(t, cursor + (0.02 if kept else 0.0))
+            kind = clip["kind"]
+            if kind == "gesture":
+                p_s = max(min_phase, float(clip.get("prepare_s", min_phase)))
+                s_s = max(min_phase, float(clip.get("stroke_s", min_phase)))
+                h_s = max(min_phase, float(clip.get("hold_s", min_phase)))
+                r_s = max(min_phase, float(clip.get("retract_s", min_phase)))
+                total = p_s + s_s + h_s + r_s
+                if start + total > duration - 0.02:
+                    avail = duration - 0.02 - start
+                    if avail < 4 * min_phase:
+                        continue
+                    scale = avail / total
+                    p_s = max(min_phase, round(p_s * scale, 4))
+                    s_s = max(min_phase, round(s_s * scale, 4))
+                    h_s = max(min_phase, round(h_s * scale, 4))
+                    r_s = max(min_phase, round(avail - p_s - s_s - h_s, 4))
+                    if start + p_s + s_s + h_s + r_s > duration - 0.01:
+                        continue
+                raw_prep, raw_peak, raw_retr = _scale_positions_to_amplitude(
+                    [_to_vector(clip.get("prepare"), profile),
+                     _to_vector(clip.get("peak"), profile),
+                     _to_vector(clip.get("retract"), profile)],
+                    profile, max_amp,
+                )
+                prep = _sanitize_body_positions(raw_prep, profile, max_amp, prev_pos, p_s)
+                peak = _sanitize_body_positions(raw_peak, profile, max_amp, prep, s_s)
+                retr = _sanitize_body_positions(raw_retr, profile, max_amp, peak, r_s)
+                new_clip = {
+                    "id": str(clip.get("id") or f"clip-{len(kept) + 1}"),
+                    "kind": "gesture",
+                    "at": round(start, 4),
+                    "prepare_s": p_s,
+                    "stroke_s": s_s,
+                    "hold_s": h_s,
+                    "retract_s": r_s,
+                    "prepare": prep,
+                    "peak": peak,
+                    "retract": retr,
+                }
+                kept.append(new_clip)
+                cursor = start + p_s + s_s + h_s + r_s
+                prev_pos = retr
+            elif kind == "pose":
+                d_s = max(min_phase, float(clip.get("duration_s", min_phase)))
+                if start + d_s > duration - 0.02:
+                    continue
+                pos = _sanitize_body_positions(clip.get("positions"), profile, max_amp, prev_pos, d_s)
+                new_clip = {
+                    "id": str(clip.get("id") or f"pose-{len(kept) + 1}"),
+                    "kind": "pose",
+                    "at": round(start, 4),
+                    "duration_s": d_s,
+                    "positions": pos,
+                }
+                kept.append(new_clip)
+                cursor = start + d_s
+                prev_pos = pos
+            elif kind == "action":
+                name = clip.get("action_name")
+                action = (profile.get("actions") or {}).get(name)
+                if not action or not action.get("neck_safe"):
+                    continue
+                d_s = float(action.get("duration_s", 0))
+                if start + d_s > duration - 0.02:
+                    continue
+                kept.append({"id": str(clip.get("id") or f"act-{len(kept) + 1}"),
+                             "kind": "action", "at": round(start, 4), "action_name": name})
+                cursor = start + d_s
+                prev_pos = action.get("final_positions")
+        body["clips"] = kept
+
+    if "face_cues" in cleaned and isinstance(cleaned["face_cues"], list) and preset_names:
+        valid_presets = set(preset_names)
+        default_preset = preset_names[0]
+        raw_cues = []
+        for cue in cleaned["face_cues"]:
+            if not isinstance(cue, dict):
+                continue
+            try:
+                t = resolve_body_time(cue["at"], anchors) if "at" in cue else float(cue["t"])
+            except Exception:
+                continue
+            t = min(max(0.0, float(t)), max(0.0, duration - 0.05))
+            name = cue.get("name") if cue.get("name") in valid_presets else default_preset
+            dur = float(cue.get("duration", 1.0))
+            intensity = min(1.0, max(0.0, float(cue.get("intensity", 0.35))))
+            raw_cues.append({
+                "kind": "preset",
+                "name": name,
+                "t": round(t, 4),
+                "duration": dur,
+                "intensity": round(intensity, 4),
+                "note": str(cue.get("note", ""))[:1000],
+            })
+        raw_cues.sort(key=lambda c: c["t"])
+        if raw_cues:
+            raw_cues[0]["t"] = 0.0
+            fixed = []
+            prev_t = -1.0
+            for cue in raw_cues:
+                t = cue["t"] if cue["t"] > prev_t else round(prev_t + 0.05, 4)
+                if t >= duration - 0.03:
+                    continue
+                max_dur = max(0.02, round(duration - t - 0.01, 4))
+                cue["t"] = t
+                cue["duration"] = min(max(0.02, cue["duration"]), max_dur)
+                fixed.append(cue)
+                prev_t = t
+            cleaned["face_cues"] = fixed
+    return cleaned
+
+
+def propose_plan(context: dict, client, *, max_attempts: int = 1, sanitize: bool = False) -> dict:
     """Generate and validate a choreography plan with optional bounded retries.
 
     Context keys: poem/title, duration_s, anchors, body_profile, preset_names,
@@ -237,6 +432,8 @@ def propose_plan(context: dict, client, *, max_attempts: int = 1) -> dict:
             _keys(plan, {"body_program", "face_cues"}, "planner response")
             if "body_program" not in plan:
                 raise ValueError("planner response requires body_program")
+            if sanitize:
+                plan = _sanitize_plan(plan, anchors, duration, profile, policy, presets)
             _body_shape(plan["body_program"])
             clips = plan["body_program"]["clips"]
             compiled = compile_body_program(plan["body_program"], anchors, duration, profile)

@@ -89,6 +89,10 @@ class ParamikoRunner:
         self.client.load_system_host_keys()
         if known_hosts is not None:
             self.client.load_host_keys(str(Path(known_hosts).expanduser()))
+        else:
+            default_known_hosts = Path.home() / '.ssh' / 'known_hosts'
+            if default_known_hosts.is_file():
+                self.client.load_host_keys(str(default_known_hosts))
         self.client.set_missing_host_key_policy(paramiko.RejectPolicy())
         try:
             self.client.connect(hostname=config.host, port=config.port, username=config.user,

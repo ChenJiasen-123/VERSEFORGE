@@ -70,7 +70,7 @@ function render(t){
   const line=core.lineAt(timeline.face.onsets,timeline.face.line_end,t);
   if(line.index!==lastLine){lineButtons.forEach((button,i)=>{button.classList.toggle('active',i===line.index);button.setAttribute('aria-current',i===line.index?'true':'false');});$('line-counter').textContent=line.index<0?'共 '+lineButtons.length+' 句':String(line.index+1).padStart(2,'0')+' / '+String(lineButtons.length).padStart(2,'0');$('lyric-state').textContent=line.index<0?(t<timeline.face.onsets[0]?'开场留白':'结束留白'):'当前诗句';if(line.index>=0&&$('follow').checked&&window.innerWidth<780){const list=$('poem-lines'),button=lineButtons[line.index];list.scrollLeft=button.offsetLeft-list.offsetLeft-(list.clientWidth-button.clientWidth)/2;}lastLine=line.index;}
   let cueIndex=0;timeline.face.cues.forEach((cue,i)=>{if(cue.t<=t)cueIndex=i;});const cue=timeline.face.cues[cueIndex];
-  $('face-cue').textContent=cue.kind==='preset'?cue.name:(cue.note||'自定义表情');
+  $('face-cue').textContent=cue?(cue.kind==='preset'?cue.name:(cue.note||'自定义表情')):'逐帧表情轨';
   faceButtons.forEach((button,i)=>button.classList.toggle('active',i===cueIndex));
   bodyButtons.forEach((button,i)=>button.classList.toggle('active',sampleEventActive(program.body.events[i],t)));
   if($('channel-details')?.open||document.querySelector('.channel-details').open){const tick=Math.floor(t*10);if(channelTick!==tick){updateChannels(face.positions,body.positions);channelTick=tick;}}

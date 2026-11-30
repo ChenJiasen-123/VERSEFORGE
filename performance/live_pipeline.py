@@ -11,6 +11,7 @@ import getpass
 import json
 import os
 from pathlib import Path
+import re
 import subprocess
 import sys
 
@@ -91,6 +92,109 @@ def write_pipeline_status(work_dir: Path, state: dict) -> Path:
     return status_path
 
 
+def _extract_json_object(text: str) -> dict:
+    raw = (text or "").strip()
+    if raw.startswith("```"):
+        raw = re.sub(r"^```(?:json)?\s*|\s*```$", "", raw, flags=re.IGNORECASE | re.DOTALL).strip()
+    start = raw.find("{")
+    end = raw.rfind("}")
+    if start < 0 or end <= start:
+        raise ValueError("Poem creation response did not contain a JSON object")
+    return json.loads(raw[start:end + 1])
+
+
+def _create_poem_from_topic(
+    *,
+    topic: str,
+    genre: str,
+    max_lines: int,
+    extra_requirements: str,
+    aesthetic: bool,
+    out_path: Path,
+    client,
+    max_attempts: int = 3,
+) -> Path:
+    """Create a brand-new poem from a topic and save it to out_path as poem.json."""
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    if genre == "gushi":
+        system = (
+            "你是一位古典诗人。请严格按给定主题创作一首全新的五言古风（古体诗，非近体律诗），"
+            "不强制固定平仄、粘对和对仗，偶句尽量自然押韵，不为押韵损害语意。"
+            "正文适合机器人朗诵，读音自然清晰，不拼接旧作或名句。"
+            "只返回合法 JSON：{\"poem\":{\"title\":\"标题\",\"lines\":[\"每句五个汉字\", ...]}}，不要输出任何额外解释。"
+        )
+        line_count = max_lines if max_lines > 0 else 8
+        feedback = ""
+        last_error = None
+        for attempt in range(1, max(1, max_attempts) + 1):
+            user = (
+                f"主题：{topic}\n"
+                f"体裁：五言古风，共 {line_count} 句，每句五个汉字，另拟标题。\n"
+                + (f"附加要求：{extra_requirements}\n" if extra_requirements else "")
+                + (f"上一次未通过校验：{feedback}\n请修正后重新返回 JSON。" if feedback else "")
+            )
+            try:
+                resp = client.complete(system, user, timeout=90, max_tokens=2048, thinking="disabled")
+                parsed = _extract_json_object(resp.get("content", ""))
+                poem = parsed.get("poem", parsed)
+                title = (poem.get("title") or "").strip()
+                lines = [str(line).strip() for line in (poem.get("lines") or []) if str(line).strip()]
+                if not title or len(lines) != line_count:
+                    raise ValueError(f"需要标题且正文严格为 {line_count} 句，当前 {len(lines)} 句")
+                if any(len(re.findall(r"[\u4e00-\u9fff]", line)) != 5 for line in lines):
+                    raise ValueError("五言古风每句须严格为五个汉字")
+                payload = {
+                    "poem": {"title": title, "lines": lines},
+                    "title": title,
+                    "lines": lines,
+                    "display_lines": lines,
+                    "topic": topic,
+                    "genre": "gushi",
+                    "created_at_utc": _utc_now(),
+                }
+                write_json(out_path, payload)
+                return out_path
+            except (ValueError, KeyError, TypeError, TimeoutError, OSError, RuntimeError) as exc:
+                last_error = exc
+                feedback = str(exc)
+                if attempt >= max_attempts:
+                    raise
+        raise last_error
+
+    from poetry_agent.core import Task, compose
+    task_kwargs = {
+        "topic": topic,
+        "genre": genre,
+        "max_lines": max_lines,
+        "extra_requirements": extra_requirements,
+    }
+    if genre == "wujue":
+        task_kwargs["wujue_pattern"] = "zeqi_shouru"
+    elif genre == "wulv":
+        task_kwargs["lushi_pattern"] = "zeqi_shoubuping"
+    elif genre == "qilv":
+        task_kwargs["lushi_pattern"] = "pingqi_shouru"
+    task = Task(**task_kwargs)
+    result = compose(task, client, aesthetic=aesthetic)
+    poem_obj = result.get("poem") or {}
+    title = (poem_obj.get("title") or topic).strip()
+    lines = [str(line).strip() for line in (poem_obj.get("lines") or []) if str(line).strip()]
+    if not lines:
+        raise RuntimeError(f"Poem composition failed to produce lines (status={result.get('status')})")
+    payload = {
+        "poem": {"title": title, "lines": lines},
+        "title": title,
+        "lines": lines,
+        "display_lines": lines,
+        "topic": topic,
+        "genre": genre,
+        "compose_status": result.get("status"),
+        "created_at_utc": _utc_now(),
+    }
+    write_json(out_path, payload)
+    return out_path
+
+
 def _ensure_audio(poem_path: Path, audio_dir: Path, *, genre: str = "gushi") -> tuple[Path, Path]:
     wav_path = audio_dir / "robot_16k.wav"
     timeline_path = audio_dir / "face_timeline.json"
@@ -145,6 +249,10 @@ def _build_project_file(
 def run_live_pipeline(
     *,
     work_dir: Path,
+    topic: str | None = None,
+    max_lines: int = 8,
+    extra_requirements: str = "",
+    aesthetic: bool = False,
     poem_path: Path | None = None,
     audio_dir: Path | None = None,
     program_out: Path | None = None,
@@ -218,13 +326,32 @@ def run_live_pipeline(
             state["completed_stages"].append(stage)
         write_pipeline_status(work_dir, state)
 
+    def _make_client():
+        if client_factory is not None:
+            return client_factory()
+        from poetry_agent.client import DeepSeekClient, load_env
+        load_env(Path(env_file))
+        return DeepSeekClient(model=model)
+
     write_pipeline_status(work_dir, state)
     password_runner = None
     try:
-        # 1. Poem verification
+        # 1. Poem creation or verification
         mark("poem", "running")
+        if topic and (overwrite or not resolved_poem.is_file()):
+            mark("poem", "running", f"composing topic={topic}")
+            _create_poem_from_topic(
+                topic=topic,
+                genre=genre,
+                max_lines=max_lines,
+                extra_requirements=extra_requirements,
+                aesthetic=aesthetic,
+                out_path=resolved_poem,
+                client=_make_client(),
+                max_attempts=1 + max(0, plan_retries),
+            )
         if not resolved_poem.is_file():
-            raise FileNotFoundError(f"Poem JSON not found: {resolved_poem}")
+            raise FileNotFoundError(f"Poem JSON not found: {resolved_poem}（可传 --topic 从头创作新诗）")
         raw_poem = read_json(resolved_poem)
         poem_obj = raw_poem.get("poem", raw_poem)
         title = poem_obj.get("title")
@@ -236,6 +363,9 @@ def run_live_pipeline(
 
         # 2. Audio & face_timeline
         mark("audio", "running")
+        if topic and overwrite and audio_dir.exists():
+            import shutil
+            shutil.rmtree(audio_dir)
         wav_path, timeline_path = _ensure_audio(resolved_poem, audio_dir, genre=genre)
         timeline = read_json(timeline_path)
         state["audio_path"] = str(wav_path)
@@ -261,12 +391,7 @@ def run_live_pipeline(
                 body_profile_path=Path(body_profile),
                 reviewed_for_hardware=False,
             )
-            if client_factory is not None:
-                client = client_factory()
-            else:
-                from poetry_agent.client import DeepSeekClient, load_env
-                load_env(Path(env_file))
-                client = DeepSeekClient(model=model)
+            client = _make_client()
             plan_out = program_out.with_name(program_out.name + "-plan")
             planned_project = plan_project(
                 project_path,
@@ -274,6 +399,7 @@ def run_live_pipeline(
                 plan_out,
                 max_attempts=1 + max(0, plan_retries),
                 overwrite=True,
+                sanitize=True,
             )
             mark("plan", "done", str(plan_out.name))
 

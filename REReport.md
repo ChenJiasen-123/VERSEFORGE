@@ -646,3 +646,12 @@ Prompt 含有依赖参考材料的说法“前文”，无法独立使用
 - 已用测试验证：67 个 RPE 测试、3 个原子写测试。
 - 真实 API 单次结果：compact-03 跑到第 2 代，**尚无 A/B/C 结论**。
 - 可复现结论：**仍没有**。C 是否在 clean validation 上稳定超过 B，必须等 compact-03 演化完成后的 A/B/C 对照（`repetitions=2`）才能回答。
+
+---
+
+## 17. 停跑（2026-11-30T02:45Z，用户指令）
+
+- 用户明确要求停止，且不再运行 `live-haizi-compact*`。`live-haizi-compact-03` 进程已被手动终止。
+- 终止时进度（真实 API，`state.json` + `ledger.jsonl` 为准）：**第 4/50 代**，**870 次调用 / 2,925,495 token**，无 checkpoint（`checkpoint_every=5`，未到第 5 代），状态字段停在 `running`（进程被外部杀死，未走收尾逻辑）。
+- 自动推进已在 `.pi/goal-state.json` 关闭（`enabled: false`）。
+- 因此本轮没有任何 A/B/C 对照结论：compact-03 未跑到 benchmark 阶段。目标中的「C 稳定超过 B」依旧**未验证**。

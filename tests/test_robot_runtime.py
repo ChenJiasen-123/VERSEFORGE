@@ -209,7 +209,8 @@ class RobotRuntimeTests(unittest.TestCase):
     def test_preflight_recognizes_documented_real_gateway_node(self):
         tx = object.__new__(RosHalTransport)
         tx.events = []
-        tx.node = SimpleNamespace(get_node_names=lambda: ["hal_unified_gateway_node", "head_node"])
+        tx.node = SimpleNamespace(get_node_names=lambda: ["hal_unified_gateway_node", "head_node"],
+                                 get_publishers_info_by_topic=lambda _: [SimpleNamespace(node_name='hal_unified_gateway_node')])
         tx.publisher = SimpleNamespace(get_subscription_count=lambda: 1)
         tx.call = lambda *a, **kw: {"str_results": []}
         import time
@@ -218,6 +219,11 @@ class RobotRuntimeTests(unittest.TestCase):
         # The connected robot's live graph uses this shorter deployed name.
         tx.node.get_node_names = lambda: ["hal_unified_gateway", "head_node"]
         self.assertTrue(tx.preflight()["ready"])
+        tx.node.get_publishers_info_by_topic = lambda _: []
+        legacy = tx.preflight()
+        self.assertFalse(legacy['ready'])
+        self.assertFalse(legacy['face_command_forwarder'])
+        self.assertIn('servo_command forwarder', legacy['reason'])
         tx.node.get_node_names = lambda: ["hal_unified_gateway_node", "face_simulator"]
         self.assertFalse(tx.preflight()["ready"])
 

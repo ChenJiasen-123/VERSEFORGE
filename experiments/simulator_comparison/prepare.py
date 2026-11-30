@@ -63,12 +63,12 @@ def main():
         for channel, value in face.items():
             target[channel] = value
         if face:
-            movements.extend([(start + 2.5, target), (start + 5., neutral[:])])
+            movements.extend([(start + 3., target), (start + 5.5, neutral[:])])
         if body:
-            pose(start + 2.5, body, f'test-{index:02d}-move')
-            pose(start + 5., {}, f'test-{index:02d}-return')
-        segments.append({'id': index, 'name': name, 'start_s': start, 'move_s': start + 2.5,
-                         'hold_s': start + 3.5, 'return_s': start + 5., 'end_s': start + 7.,
+            pose(start + 3., body, f'test-{index:02d}-move')
+            pose(start + 5.5, {}, f'test-{index:02d}-return')
+        segments.append({'id': index, 'name': name, 'start_s': start, 'move_s': start + 3.,
+                         'hold_s': start + 4., 'return_s': start + 5.5, 'end_s': start + 7.,
                          'face_targets': face, 'body_targets': body})
     combined = 8. + len(tests) * 7.
     labels.extend([{'at': combined, 'text': '二十二，声音表情动作联动。'},
@@ -96,7 +96,8 @@ try {
 '''
     script = WORK / 'synthesize.ps1'
     script.write_text(powershell, encoding='utf-8-sig')
-    subprocess.run(['powershell.exe', '-NoProfile', '-File', str(script), str(WORK)], check=True)
+    if not all((WORK / f'speech-{i:02d}.wav').is_file() for i in range(len(labels))):
+        subprocess.run(['powershell.exe', '-NoProfile', '-File', str(script), str(WORK)], check=True)
     samples = array.array('h', [0]) * int(duration * 16000)
     def mix(at, values):
         start = round(at * 16000)
@@ -104,7 +105,7 @@ try {
             samples[start+i] = max(-32768, min(32767, samples[start+i] + value))
     for i, label in enumerate(labels):
         pcm, meta = wav_data(WORK / f'speech-{i:02d}.wav')
-        if i and i <= len(tests) and meta['duration_s'] > 2.3:
+        if i and i <= len(tests) and meta['duration_s'] > 2.8:
             raise ValueError(f'Label overlaps movement: {label}')
         mix(label['at'], array.array('h', pcm))
     for t in [7., *[s['move_s'] for s in segments], combined + 3.]:

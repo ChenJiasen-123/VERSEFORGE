@@ -1,0 +1,277 @@
+[
+  {
+    "id": "01-overview",
+    "title": "全流程总览",
+    "subtitle": "离线提示词优化、在线创作与时间轴节目执行",
+    "source": "01-overview.mmd",
+    "summary": "从双GA提示词优化、在线创作到时间轴节目制作和机器人执行；通用调试端支持每次新节目的本地排演与执行跟随。",
+    "existing": [
+      "创作台、现代诗和古典诗词流程",
+      "双 GA 提示词搜索",
+      "recitation 音频及表情导演"
+    ],
+    "new": [
+      "以时间轴组织的节目项目、三轨编译和封装",
+      "原生10通道上肢编排、预览、IP部署和SDK播放器"
+    ],
+    "limits": [
+      "机器人不在现场，不能把软件通过当作实机通过",
+      "新节目默认优先复用已存在的音频和表情素材"
+    ],
+    "references": [
+      "poetry_agent/studio.py",
+      "experiments/reverse_prompt_engineering/optimizer.py",
+      "experiments/reverse_prompt_engineering/expansion_ga.py",
+      "performance/program.py",
+      "performance/robot_runtime.py"
+    ],
+    "legend": {
+      "existing": "蓝：已有并复用",
+      "new": "黄：本轮新增实现",
+      "core": "绿：时间轴核心或封存产物",
+      "limits": "灰虚线：边界与待实机验证"
+    }
+  },
+  {
+    "id": "02-dual-ga",
+    "title": "离线双 GA 提示词优化",
+    "subtitle": "两条搜索各自闭环；优化 Prompt，不训练模型权重",
+    "source": "02-dual-ga.mmd",
+    "summary": "风格与扩写分别优化：风格直接控制成诗，扩写通过固定写诗器后的作品来评估。",
+    "existing": [
+      "初始化、生成、诊断、变异、交叉、分群选择、精英确认",
+      "留出对照、缓存、预算与断点记录"
+    ],
+    "new": [],
+    "limits": [
+      "两条冠军 Prompt 组合后的工作台效果需要另行评估",
+      "同家族模型评审不能代替人类盲评",
+      "不得把优化称为参数训练"
+    ],
+    "references": [
+      "experiments/reverse_prompt_engineering/optimizer.py",
+      "experiments/reverse_prompt_engineering/expansion_ga.py",
+      "experiments/reverse_prompt_engineering/mutator.py",
+      "experiments/reverse_prompt_engineering/benchmark.py"
+    ],
+    "legend": {
+      "existing": "蓝：已有并复用",
+      "new": "黄：本轮新增实现",
+      "core": "绿：时间轴核心或封存产物",
+      "limits": "灰虚线：边界与待实机验证"
+    }
+  },
+  {
+    "id": "03-modern",
+    "title": "现代诗在线创作",
+    "subtitle": "默认扩写 + v6 风格；候选选择与必要修订",
+    "source": "03-modern.mmd",
+    "summary": "现代诗在线使用已经导出的 Prompt，不在每次创作时重跑遗传算法。",
+    "existing": [
+      "题目解析、三向扩写、v6风格生成",
+      "两候选、要求证据核对、双向比较、修订和可选编辑"
+    ],
+    "new": [],
+    "limits": [
+      "网页默认两候选；关闭扩写则单候选",
+      "关闭自动打磨不取消硬要求修复",
+      "风格诊断不等于文学质量认证"
+    ],
+    "references": [
+      "web_server.py:61",
+      "poetry_agent/studio.py:236",
+      "poetry_agent/studio.py:337",
+      "poetry_agent/candidates.py"
+    ],
+    "legend": {
+      "existing": "蓝：已有并复用",
+      "new": "黄：本轮新增实现",
+      "core": "绿：时间轴核心或封存产物",
+      "limits": "灰虚线：边界与待实机验证"
+    }
+  },
+  {
+    "id": "04-classical",
+    "title": "古典诗词创作与终审",
+    "subtitle": "先筛构思与表现方式，再演化诗稿，最后独立审查",
+    "source": "04-classical.mmd",
+    "summary": "古典分支是构思和诗稿本身的多代演化，与现代诗离线 Prompt GA 是不同层面的搜索。",
+    "existing": [
+      "MethodsEvolution 构思与手法筛选",
+      "诗稿演化算子、谱系、全档案审读",
+      "独立终审与限轮修订"
+    ],
+    "new": [],
+    "limits": [
+      "五律/七律若缺终稿独立对仗复核，适配器返回未完成",
+      "格律检查通过不等于完整音义或文学认证"
+    ],
+    "references": [
+      "poetry_agent/classical_workflow.py",
+      "classical_agent.py",
+      "classical_concept_agent.py",
+      "classical_methods_agent.py",
+      "classical_submission.py",
+      "poetry_agent/classical_revision_loop.py"
+    ],
+    "legend": {
+      "existing": "蓝：已有并复用",
+      "new": "黄：本轮新增实现",
+      "core": "绿：时间轴核心或封存产物",
+      "limits": "灰虚线：边界与待实机验证"
+    }
+  },
+  {
+    "id": "05-timeline-program",
+    "title": "以时间轴为核心制作节目",
+    "subtitle": "优先导入现成音频与表情；API只提事件，不改素材",
+    "source": "05-timeline-program.mmd",
+    "summary": "节目时间轴统合既有素材及新增身体事件；API提案后必须走同一个确定性校验和编译器。",
+    "existing": [
+      "现成WAV、表情cue格式和上游face_director2"
+    ],
+    "new": [
+      "项目编排、可选一次API提案、原生10路编译",
+      "封存节目包、加载校验、三轨本地预览"
+    ],
+    "limits": [
+      "API编排是显式付费入口，离线build不发API",
+      "节目编译不自动重合成音频",
+      "预览是播放检查，不能代替硬件运动验证"
+    ],
+    "references": [
+      "run_program.py",
+      "performance/program.py",
+      "performance/program_planner.py",
+      "performance/preview_server.py",
+      "recitation/scripts/face_director2.py"
+    ],
+    "legend": {
+      "existing": "蓝：已有并复用",
+      "new": "黄：本轮新增实现",
+      "core": "绿：时间轴核心或封存产物",
+      "limits": "灰虚线：边界与待实机验证"
+    }
+  },
+  {
+    "id": "06-body-authoring",
+    "title": "原生10通道上肢节目编排",
+    "subtitle": "不把14自由度原型直接映射到SDK硬件",
+    "source": "06-body-authoring.mmd",
+    "summary": "上肢使用本机 HAL SDK 定义的十通道顺序，支持姿态、完整四相手势与已声明的命名动作。",
+    "existing": [],
+    "new": [
+      "原生10路配置与片段编排",
+      "锚点解析、时序/范围/速度检查、插值字段",
+      "运行时硬件复核与颈部控制冲突阻断"
+    ],
+    "limits": [
+      "SDK顺序为left_1..4, neck_yaw, waist, right_1..4",
+      "默认示例profile未经过实机复核，不能伪称标定完成",
+      "命名动作后接姿态需要已知动作终姿"
+    ],
+    "references": [
+      "performance/body_program.py",
+      "performance/robot_runtime.py",
+      "examples/body-profile-sdk.json",
+      "C:/Users/Linza/Documents/sdk(2)(1)/sdk/hal_gateway_dispatch/app/app.js"
+    ],
+    "legend": {
+      "existing": "蓝：已有并复用",
+      "new": "黄：本轮新增实现",
+      "core": "绿：时间轴核心或封存产物",
+      "limits": "灰虚线：边界与待实机验证"
+    }
+  },
+  {
+    "id": "07-robot-execution",
+    "title": "输入IP、部署与机器人端执行",
+    "subtitle": "只读检查与实际播放分离；三轨共享机器人本地软件时钟",
+    "source": "07-robot-execution.mmd",
+    "summary": "连接入口可换IP，实际帧与PCM流在机器人端运行，避免每帧跨SSH网络调度。",
+    "existing": [
+      "HAL SDK的ROS2消息与服务定义"
+    ],
+    "new": [
+      "可变IP连接、只读预检、内容寻址部署和独占播放",
+      "机器人本地时间轴调度、SDK三路输出、状态对账和停止收尾"
+    ],
+    "limits": [
+      "ready指软件检查可下发，不代表电机或物理同步已验证",
+      "严格使用当次UUID动作ID，旧END不确认新节目",
+      "机器人离线时仅能进行本地模拟和部署命令预演"
+    ],
+    "references": [
+      "run_robot.py",
+      "performance/robot_connection.py",
+      "performance/robot_runtime.py"
+    ],
+    "legend": {
+      "existing": "蓝：已有并复用",
+      "new": "黄：本轮新增实现",
+      "core": "绿：时间轴核心或封存产物",
+      "limits": "灰虚线：边界与待实机验证"
+    }
+  },
+  {
+    "id": "08-ga-evaluation",
+    "title": "GA评估、合格率与留出证据",
+    "subtitle": "格式和原创性先过门槛；风格分与文学判断保留边界",
+    "source": "08-ga-evaluation.mmd",
+    "summary": "优化不是单一风格总分竞赛：先保证整体合格率，再比较合格诗稿的平均风格。",
+    "existing": [
+      "合格门槛、确定性诊断、匿名Judge与不确定性权重",
+      "精英确认、对称比较、留出测试及配对报告"
+    ],
+    "new": [],
+    "limits": [
+      "留出题与留出参考不参与候选变异",
+      "代理诗核与反模式指标不能理解完整诗义",
+      "同家族模型Judge和小样本实验有偏差"
+    ],
+    "references": [
+      "experiments/reverse_prompt_engineering/evaluator.py:157",
+      "experiments/reverse_prompt_engineering/evaluator.py:295",
+      "experiments/reverse_prompt_engineering/metrics.py",
+      "experiments/reverse_prompt_engineering/benchmark.py"
+    ],
+    "legend": {
+      "existing": "蓝：已有并复用",
+      "new": "黄：本轮新增实现",
+      "core": "绿：时间轴核心或封存产物",
+      "limits": "灰虚线：边界与待实机验证"
+    }
+  },
+  {
+    "id": "09-debug-console",
+    "title": "通用三轨展示与实时调试",
+    "subtitle": "每次新节目都可载入；本地排演与机器人执行跟随",
+    "source": "09-debug-console.mmd",
+    "summary": "界面不绑定示例。按节目哈希选择内容；本地用音频时钟排演，执行时读取同一会话的实时遥测。",
+    "existing": [
+      "已编译节目包与既有SDK面部绘制"
+    ],
+    "new": [
+      "节目库、刷新与切换",
+      "本地三轨排演与机器人遥测跟随",
+      "实时执行日志、状态、过期检测与错误显示"
+    ],
+    "limits": [
+      "画面显示节目目标；HAL回执单独呈现，不能等同实测关节位置",
+      "dry_run与live_ros2明确区分；遥测新鲜不代表物理动作已验证"
+    ],
+    "references": [
+      "performance/preview_server.py",
+      "performance/preview_web/app.js",
+      "performance/robot_runtime.py",
+      "performance/robot_connection.py",
+      "run_robot.py"
+    ],
+    "legend": {
+      "existing": "蓝：已有并复用",
+      "new": "黄：本轮新增实现",
+      "core": "绿：时间轴核心或封存产物",
+      "limits": "灰虚线：边界与待实机验证"
+    }
+  }
+]

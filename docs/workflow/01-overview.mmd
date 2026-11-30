@@ -1,0 +1,50 @@
+---
+config:
+  theme: base
+  themeVariables:
+    fontFamily: 'Microsoft YaHei, Arial, sans-serif'
+    fontSize: '18px'
+    primaryColor: '#eaf2fc'
+    primaryTextColor: '#18324f'
+    primaryBorderColor: '#80a2c9'
+    lineColor: '#6c7f93'
+  flowchart:
+    curve: basis
+    nodeSpacing: 28
+    rankSpacing: 38
+---
+flowchart LR
+    subgraph CREATION["① 诗歌创作与优化"]
+      direction TB
+      GA["离线双 GA<br/>扩写 / 风格提示词优化"] -. 冠军提示词 .-> CREATE["输入题目与要求<br/>现代诗 / 古典诗词创作"]
+      CREATE --> POEM["最终诗稿<br/>或导入现成节目素材"]
+    end
+    subgraph AUTHORING["② 时间轴节目制作"]
+      direction TB
+      PROJECT["时间轴节目项目<br/>诗稿、素材与硬件配置"] --> PLAN["人工编排 / API 提案<br/>优先复用音频与表情"]
+      PLAN --> COMPILE["三轨编译与校验<br/>音频 + 表情 + 原生10路上肢"]
+      COMPILE --> PACKAGE["统一节目包<br/>源素材、执行轨、哈希"]
+    end
+    subgraph EXECUTION["③ 部署与机器人执行"]
+      direction TB
+      DEPLOY["输入最新 IP<br/>SSH上传 / ROS2与HAL预检"] --> PLAYER["机器人本地统一时钟<br/>三轨 SDK 调度"]
+      PLAYER --> SDK["HAL SDK<br/>音频流 / 面部帧 / 上肢动作"]
+      SDK --> STATUS["执行进度与回执<br/>停止、故障与收尾"]
+    end
+    subgraph DEBUG["④ 通用调试展示端"]
+      direction TB
+      LIBRARY["节目列表与切换<br/>每次新增节目均可载入"] --> PREVIEW["本地排演 / 机器人跟随<br/>三轨时间轴同步展示"]
+      PREVIEW --> LIMIT["区分目标轨、下发与回执<br/>物理动作仍需实机验证"]
+    end
+    CREATION --> AUTHORING --> EXECUTION
+    AUTHORING -. 节目包 .-> DEBUG
+    EXECUTION -. 实时遥测 .-> DEBUG
+    class CREATE,GA,POEM existing
+    class PROJECT,PACKAGE core
+    class PLAN,COMPILE,DEPLOY,PLAYER,SDK,STATUS,LIBRARY,PREVIEW added
+    class LIMIT boundary
+
+classDef existing fill:#eaf2fc,stroke:#80a2c9,color:#18324f
+classDef added fill:#fff1d9,stroke:#ca9845,color:#6d4b13
+classDef core fill:#dff0e7,stroke:#4b9475,stroke-width:3px,color:#174f38
+classDef boundary fill:#f2f3f5,stroke:#a1a8b0,stroke-dasharray:5 4,color:#505966

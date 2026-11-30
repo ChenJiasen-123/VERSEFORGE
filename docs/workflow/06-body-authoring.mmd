@@ -1,0 +1,40 @@
+---
+config:
+  theme: base
+  themeVariables:
+    fontFamily: 'Microsoft YaHei, Arial, sans-serif'
+    fontSize: '18px'
+    primaryColor: '#eaf2fc'
+    primaryTextColor: '#18324f'
+    primaryBorderColor: '#80a2c9'
+    lineColor: '#6c7f93'
+  flowchart:
+    curve: basis
+    nodeSpacing: 28
+    rankSpacing: 38
+---
+flowchart TD
+    INPUT["身体节目 clips<br/>事件ID与锚点/秒数"] --> PROFILE["读取原生10路配置<br/>中性姿态、范围、速度、动作表"]
+    PROFILE --> TYPE{"片段类型"}
+    TYPE -->|pose| POSE["完整10维姿态<br/>或通道名局部指定"]
+    TYPE -->|gesture| GESTURE["四相手势<br/>起势→落点→保持→收势"]
+    TYPE -->|action| ACTION["SDK命名动作<br/>配置中已有名称与时长"]
+    POSE --> RESOLVE["解析锚点和相对偏移<br/>按起点排列事件"]
+    GESTURE --> RESOLVE
+    ACTION --> RESOLVE
+    RESOLVE --> TIME["检查越界与重叠<br/>同一身体控制流顺序执行"]
+    TIME --> SPACE["检查原生通道与位置范围<br/>按实际插值时长复核速度"]
+    SPACE --> HAL["生成SDK插值字段<br/>smooth_step × step_gap_ms"]
+    HAL --> NECK["共同颈部仲裁<br/>身体事件启用时固定面部颈部帧"]
+    NECK --> COMPILED["上肢执行轨<br/>pose事件 / 命名action事件"]
+    COMPILED --> LIVE["实发前再次检查<br/>硬件配置已复核、动作确实存在"]
+    LIVE --> LIMIT["联合播放颈部须一致<br/>命名动作须声明并核对neck_safe"]
+    PROFILE -. 限定 .-> NOMAP["离线示例不是实机标定<br/>14自由度不隐式转换为10路"]
+    class INPUT,PROFILE,POSE,GESTURE,ACTION,RESOLVE,TIME,SPACE,HAL,NECK,COMPILED,LIVE,LIMIT added
+    class NOMAP boundary
+    class COMPILED core
+
+classDef existing fill:#eaf2fc,stroke:#80a2c9,color:#18324f
+classDef added fill:#fff1d9,stroke:#ca9845,color:#6d4b13
+classDef core fill:#dff0e7,stroke:#4b9475,stroke-width:3px,color:#174f38
+classDef boundary fill:#f2f3f5,stroke:#a1a8b0,stroke-dasharray:5 4,color:#505966

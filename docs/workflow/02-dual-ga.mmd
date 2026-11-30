@@ -1,0 +1,41 @@
+---
+config:
+  theme: base
+  themeVariables:
+    fontFamily: 'Microsoft YaHei, Arial, sans-serif'
+    fontSize: '18px'
+    primaryColor: '#eaf2fc'
+    primaryTextColor: '#18324f'
+    primaryBorderColor: '#80a2c9'
+    lineColor: '#6c7f93'
+  flowchart:
+    curve: basis
+    nodeSpacing: 28
+    rankSpacing: 38
+---
+flowchart TD
+    DATA["诗人语料与题目划分<br/>优化集 / 留出集严格分开"] --> S0["风格 Prompt 初始种群<br/>反推候选 / 已有种子"]
+    DATA --> E0["扩写 Prompt 初始种群<br/>构思切口、发话位置与转折"]
+    S0 --> S1["候选 Prompt × 优化题<br/>生成现代诗"]
+    S1 --> S2["按作品评估 Prompt<br/>合格率优先，其次合格风格"]
+    S2 --> S3["差异诊断 → 定向变异<br/>精英语义交叉"]
+    S3 --> S4["父子代选择与相似度分群<br/>精英重复确认 / 预算与停机"]
+    S4 -->|继续迭代| S1
+    S4 --> SO["导出风格冠军 Prompt"]
+    E0 --> E1["候选扩写 Prompt<br/>把优化题转成构思支点"]
+    E1 --> E2["固定归档写诗 Prompt<br/>根据支点生成诗稿"]
+    E2 --> E3["以成诗结果评估扩写<br/>不是只给构思文字打分"]
+    E3 --> E4["诊断、变异与语义交叉<br/>分群选择及重复确认"]
+    E4 -->|继续迭代| E1
+    E4 --> EO["导出扩写冠军 Prompt"]
+    SO --> HOLD["独立留出测试<br/>基线 / 一次反推 / GA 比较"]
+    EO --> HOLD
+    HOLD --> FILES["冻结 Prompt 与对照报告<br/>供创作台读取"]
+    FILES -. 限定 .-> NOTE["留出结果不回流变异<br/>没有模型参数微调"]
+    class DATA,S0,E0,S1,S2,S3,S4,SO,E1,E2,E3,E4,EO,HOLD,FILES existing
+    class NOTE boundary
+
+classDef existing fill:#eaf2fc,stroke:#80a2c9,color:#18324f
+classDef added fill:#fff1d9,stroke:#ca9845,color:#6d4b13
+classDef core fill:#dff0e7,stroke:#4b9475,stroke-width:3px,color:#174f38
+classDef boundary fill:#f2f3f5,stroke:#a1a8b0,stroke-dasharray:5 4,color:#505966

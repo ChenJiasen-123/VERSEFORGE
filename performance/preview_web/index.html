@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="zh-CN">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>VERSEFORGE · 三轨排演</title><link rel="stylesheet" href="/style.css"></head>
+<body>
+<svg class="symbols" aria-hidden="true"><defs>
+<symbol id="i-play" viewBox="0 0 24 24"><path d="m8 5 11 7-11 7Z" fill="currentColor" stroke="none"/></symbol>
+<symbol id="i-pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" stroke-width="3"/></symbol>
+<symbol id="i-prev" viewBox="0 0 24 24"><path d="M6 5v14m12-14L8 12l10 7Z"/></symbol>
+<symbol id="i-next" viewBox="0 0 24 24"><path d="M18 5v14M6 5l10 7-10 7Z"/></symbol>
+<symbol id="i-loop" viewBox="0 0 24 24"><path d="M19 8a7 7 0 0 0-12-2L4 9m0-5v5h5m-4 7a7 7 0 0 0 12 2l3-3m0 5v-5h-5"/></symbol>
+<symbol id="i-volume" viewBox="0 0 24 24"><path d="M10 5 5 9H2v6h3l5 4Zm4 3a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14"/></symbol>
+<symbol id="i-expand" viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></symbol>
+</defs></svg>
+<header class="topbar"><a class="brand" href="/" aria-label="三轨排演首页"><span class="brand-mark">V</span><strong>VERSEFORGE</strong><span class="brand-divider"></span><span>三轨排演</span></a><div class="local-status" id="connection-status"><i></i><span id="connection-label">本地预览</span><span class="status-note" id="connection-note">未连接机器人</span></div></header>
+<main>
+  <section class="program-browser" aria-label="节目与展示模式">
+    <label class="program-select-label" for="program-select">节目<select id="program-select" disabled aria-label="选择已登记节目"><option>正在读取节目列表…</option></select></label>
+    <button id="refresh-programs" class="quiet" type="button">刷新列表</button><span id="program-list-note" class="program-list-note" role="status"></span>
+    <label class="mode-select-label" for="view-mode">展示模式<select id="view-mode"><option value="local">本地预览</option><option value="robot">机器人跟随 · 只读</option></select></label>
+    <span class="browser-hint" id="mode-hint">本机音频驱动目标画面，不连接机器人。</span>
+  </section>
+  <section id="runtime-panel" class="runtime-panel" aria-label="机器人执行遥测" hidden>
+    <div class="runtime-header"><h2>执行遥测 <span id="runtime-mode" class="runtime-badge">等待会话</span></h2><span id="runtime-status" role="status">尚未收到执行数据</span></div>
+    <div class="runtime-stats"><div><span>软件进度</span><strong id="runtime-progress">—</strong></div><div><span>声音块 · 已下发</span><strong id="runtime-audio">0</strong></div><div><span>面部帧 · 已下发</span><strong id="runtime-face">0</strong></div><div><span>上肢事件 · 已下发</span><strong id="runtime-body">0</strong></div><div><span>最近 SDK 回执</span><strong id="runtime-ack">尚无</strong></div></div>
+    <p class="runtime-session" id="runtime-session">等待会话与节目 ID。</p>
+    <p class="runtime-error" id="runtime-error" role="alert" hidden></p>
+    <p class="target-notice"><strong>下方是节目目标采样，不是传感器实测。</strong>按最新软件进度最多外推 1 秒，过期即停驻。本机不自动播放音频，不能据此判断与机器人扬声器精确同步。</p>
+    <details class="runtime-feedback"><summary>独立查看 SDK 反馈与诊断 <span id="runtime-feedback-count">0 条</span></summary><pre id="runtime-feedback">尚无反馈；下发计数不代表实际动作已完成。</pre></details>
+  </section>
+  <div class="title-row"><div><h1 id="program-title">载入节目中…</h1><p id="program-subtitle">声音、面部与上肢，在同一条时间轴上排演。</p></div><button id="fullscreen" class="quiet"><svg><use href="#i-expand"/></svg>专注展示</button></div>
+  <div id="load-error" class="error" role="alert" hidden><strong>节目未能载入</strong><span id="load-error-text"></span><button id="retry">重新载入</button></div>
+  <section class="transport" aria-label="播放控制">
+    <div class="transport-buttons"><button id="previous" class="icon" aria-label="上一句" disabled><svg><use href="#i-prev"/></svg></button><button id="play" class="play-button" aria-label="播放节目" disabled><svg><use id="play-icon" href="#i-play"/></svg><span id="play-label">播放节目</span></button><button id="next" class="icon" aria-label="下一句" disabled><svg><use href="#i-next"/></svg></button></div>
+    <div class="time-display"><output id="time-current">00:00.00</output><span>/</span><span id="time-total">--:--.--</span></div>
+    <div class="transport-options"><button id="loop" class="quiet" aria-pressed="false" disabled><svg><use href="#i-loop"/></svg>循环当前句</button><label class="speed-label" for="speed">速度<select id="speed" disabled><option value="0.5">0.5×</option><option value="0.75">0.75×</option><option value="1" selected>1×</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option></select></label><button id="mute" class="icon" aria-label="静音" aria-pressed="false" disabled><svg><use href="#i-volume"/></svg></button></div>
+    <span id="playback-state" class="playback-state" role="status">正在读取节目</span>
+  </section>
+  <div class="rehearsal-layout">
+    <aside class="poem-panel"><div class="panel-title"><h2>诗稿</h2><span id="line-counter">—</span></div><ol id="poem-lines" aria-label="点击诗句定位"></ol><div class="poem-foot"><span id="lyric-state">开场留白</span><span id="poem-control-hint">点击诗句定位播放</span></div></aside>
+    <section class="stage-panel face-panel" aria-label="面部同步预览"><div class="panel-title"><h2><i class="track-dot face-dot"></i>面部表情</h2><span id="face-cue">自然</span></div><div class="face-stage"><svg id="face" viewBox="0 0 600 600" role="img" aria-labelledby="face-title face-desc">
+          <title id="face-title">机器人面部模拟</title><desc id="face-desc">按 SDK 的眉毛、眼球、眼睑、嘴唇、下颌及脖子舵机语义驱动的示意面部。左右以机器人自身为准。</desc>
+          <defs>
+            <linearGradient id="shell" x1="0" x2="1" y1="0" y2="1"><stop stop-color="#e6ece8"/><stop offset=".45" stop-color="#bdc9c6"/><stop offset="1" stop-color="#788f8c"/></linearGradient>
+            <linearGradient id="faceplate" x1="0" x2="1" y1="0" y2=".9"><stop stop-color="#eaf0ed"/><stop offset=".6" stop-color="#d0dbd6"/><stop offset="1" stop-color="#a9bbb5"/></linearGradient>
+            <linearGradient id="neck" x1="0" x2="1"><stop stop-color="#344944"/><stop offset=".5" stop-color="#718d83"/><stop offset="1" stop-color="#293c39"/></linearGradient>
+            <radialGradient id="iris"><stop stop-color="#263d37"/><stop offset=".6" stop-color="#5a9b83"/><stop offset="1" stop-color="#223e33"/></radialGradient>
+            <radialGradient id="halo"><stop stop-color="#61c2a2" stop-opacity=".1"/><stop offset="1" stop-color="#61c2a2" stop-opacity="0"/></radialGradient>
+            <clipPath id="eye-clip-r"><path id="clip-r"/></clipPath><clipPath id="eye-clip-l"><path id="clip-l"/></clipPath>
+          </defs>
+          <ellipse cx="300" cy="300" rx="275" ry="275" fill="url(#halo)"/>
+          <ellipse cx="300" cy="560" rx="136" ry="15" fill="#060e10" opacity=".5"/>
+          <path d="M151 576 Q170 526 260 520 L340 520 Q430 526 449 576" fill="#2c413d" stroke="#678578" stroke-width="1.5"/>
+          <path d="M266 463 L334 463 L345 535 Q300 556 255 535Z" fill="url(#neck)" stroke="#68887d"/>
+          <path d="M270 497h60m-62 12h64m-65 12h66" fill="none" stroke="#1c302b" stroke-width="3"/>
+          <g id="head">
+            <g fill="#4f6760" stroke="#829b90" stroke-width="2"><rect x="115" y="255" width="33" height="100" rx="15"/><rect x="452" y="255" width="33" height="100" rx="15"/></g>
+            <path d="M144 267 Q126 123 200 91 Q300 50 400 91 Q474 123 456 267 L444 380 Q426 465 351 490 Q300 514 249 490 Q174 465 156 380Z" fill="url(#shell)" stroke="#849c91" stroke-width="2"/>
+            <path d="M160 256 Q145 144 212 111 Q300 82 388 111 Q455 144 440 256 L427 377 Q409 448 345 475 Q300 495 255 475 Q191 448 173 377Z" fill="url(#faceplate)" stroke="#9aada4" stroke-width="1.5"/>
+            <path d="M165 224 L173 362 L207 388 M435 224 L427 362 L393 388 M207 119 Q300 95 393 119" fill="none" stroke="#8da79b" stroke-width="1.5" opacity=".55"/>
+            <path d="M269 111h62l-10 27h-42Z" fill="#8ea59a" opacity=".35"/>
+            <path id="brow-r" fill="none" stroke="#4b6258" stroke-width="12" stroke-linecap="round"/>
+            <path id="brow-l" fill="none" stroke="#4b6258" stroke-width="12" stroke-linecap="round"/>
+            <g id="eyes-r"><path id="socket-r" fill="#677f72" stroke="#8ca193" stroke-width="4"/><g clip-path="url(#eye-clip-r)"><rect x="178" y="234" width="100" height="70" fill="#eff5ed"/><g id="iris-r"><circle r="20" fill="url(#iris)" stroke="#203a2d" stroke-width="2"/><circle r="9" fill="#132a22"/><circle cx="-6" cy="-6" r="4" fill="#f9fff9" opacity=".85"/></g></g><path id="lid-r" fill="none" stroke="#789384" stroke-width="3"/></g>
+            <g id="eyes-l"><path id="socket-l" fill="#677f72" stroke="#8ca193" stroke-width="4"/><g clip-path="url(#eye-clip-l)"><rect x="322" y="234" width="100" height="70" fill="#eff5ed"/><g id="iris-l"><circle r="20" fill="url(#iris)" stroke="#203a2d" stroke-width="2"/><circle r="9" fill="#132a22"/><circle cx="-6" cy="-6" r="4" fill="#f9fff9" opacity=".85"/></g></g><path id="lid-l" fill="none" stroke="#789384" stroke-width="3"/></g>
+            <path d="M290 267 L278 327 Q277 338 290 340 M310 267 L322 327 Q323 338 310 340" fill="none" stroke="#91a89b" stroke-width="3"/>
+            <path d="M281 338 Q300 350 319 338" fill="none" stroke="#6e8a79" stroke-width="3"/><path d="M294 292v32" stroke="#f0f5ec" stroke-width="5" opacity=".4"/>
+            <path id="jaw-seam" fill="none" stroke="#8fa89a" stroke-width="1.5"/>
+            <path id="mouth" fill="#283a34" stroke="#5f7e6b" stroke-width="4" stroke-linejoin="round"/>
+            <path id="upper-lip" fill="none" stroke="#8caa91" stroke-width="6" stroke-linecap="round"/>
+            <path id="lower-lip" fill="none" stroke="#a0b7a2" stroke-width="7" stroke-linecap="round"/>
+            <path id="chin" fill="none" stroke="#f2f5ed" stroke-width="3" opacity=".35"/>
+            <g id="control-points" fill="#183c31" stroke="#70efc1" stroke-width="1.5"></g>
+            <circle cx="159" cy="295" r="3" fill="#708e7c"/><circle cx="441" cy="295" r="3" fill="#708e7c"/>
+          </g>
+        </svg><span class="stage-side-label">正面 · 机器人自身左右</span><span class="frame-indicator" id="frame-indicator">0 / 0 帧</span></div><div class="stage-footer"><span>复用 HAL 面部绘制与上游导演帧</span><label><input type="checkbox" id="show-points">显示控制点</label></div></section>
+    <section class="stage-panel body-panel" aria-label="上肢同步预览"><div class="panel-title"><h2><i class="track-dot body-dot"></i>上肢动作</h2><span id="body-phase">中性姿态</span></div>
+      <div class="body-stage"><svg id="body-model" viewBox="0 0 600 500" role="img" aria-labelledby="body-model-title"><title id="body-model-title">由原生十通道数据驱动的双臂及腰部动作示意</title>
+      <ellipse cx="300" cy="465" rx="145" ry="12" class="body-shadow"/>
+      <g id="torso"><path d="M254 147Q300 132 346 147L370 310 344 366H256L230 310Z" class="torso-shell"/><path d="M266 174H334L344 282H256Z" class="torso-inset"/><path d="M283 294h34m-40 14h46" class="torso-detail"/><path d="M260 369H340L351 411H249Z" class="waist-shell"/><path d="M274 410v43m52-43v43" class="body-strut"/><rect x="263" y="76" width="74" height="65" rx="24" class="head-shell"/><path d="M280 105h8m24 0h8" class="torso-detail"/>
+      <g id="arm-right-root"><circle r="18" class="joint"/><g id="arm-right-upper"><path d="M0 20V111" class="arm-link"/><path d="M0 30V96" class="arm-detail"/><g transform="translate(0 128)"><circle r="14" class="joint"/><g id="arm-right-lower"><path d="M0 17V91" class="forearm-link"/><g transform="translate(0 108)" id="hand-right"><rect x="-13" y="-4" width="26" height="35" rx="8" class="hand-shell"/><path d="M-6 11v13m6-13v15m6-15v13" class="finger-lines"/></g></g></g></g></g>
+      <g id="arm-left-root"><circle r="18" class="joint"/><g id="arm-left-upper"><path d="M0 20V111" class="arm-link"/><path d="M0 30V96" class="arm-detail"/><g transform="translate(0 128)"><circle r="14" class="joint"/><g id="arm-left-lower"><path d="M0 17V91" class="forearm-link"/><g transform="translate(0 108)" id="hand-left"><rect x="-13" y="-4" width="26" height="35" rx="8" class="hand-shell"/><path d="M-6 11v13m6-13v15m6-15v13" class="finger-lines"/></g></g></g></g></g>
+      </g><text x="173" y="59" class="body-label">机器人右臂</text><text x="367" y="59" class="body-label">机器人左臂</text></svg>
+      <div class="amplitude"><label for="amplitude">动作观察倍率</label><select id="amplitude"><option value="1" selected>原始 1×</option><option value="4">放大 4×</option></select></div><span id="unknown-action" class="unknown-action" hidden>原生动作内部轨迹未知，仅显示最后已知姿态</span></div>
+      <div class="stage-footer"><span id="body-event-name">等待动作片段</span><span id="body-fraction">—</span></div>
+    </section>
+  </div>
+  <section class="timeline-panel" aria-label="三轨节目时间轴"><div class="timeline-heading"><h2>节目时间轴</h2><div class="timeline-tools"><label><input id="follow" type="checkbox" checked>跟随播放</label><span><span id="keyboard-hint">空格播放 · 左右键移动 1 秒</span></span></div></div>
+    <div class="timeline-board" id="timeline-board"><div class="timeline-label ruler-label">时间</div><div class="ruler" id="ruler"></div>
+    <div class="timeline-label"><i class="track-dot audio-dot"></i><strong>声音</strong><small>真实朗诵音频</small></div><div class="track audio-track" id="audio-track" aria-label="声音轨"><svg id="waveform" viewBox="0 0 1000 60" preserveAspectRatio="none" aria-hidden="true"></svg></div>
+    <div class="timeline-label"><i class="track-dot face-dot"></i><strong>表情</strong><small>已有时间轴</small></div><div class="track face-track" id="face-track" aria-label="表情轨"></div>
+    <div class="timeline-label"><i class="track-dot body-dot"></i><strong>上肢</strong><small>起势、落点、保持、收势</small></div><div class="track body-track" id="body-track" aria-label="上肢轨"></div>
+    <div id="playhead" class="playhead" aria-hidden="true"><span></span></div><div class="seek-row"><label class="sr-only" for="seek">节目播放位置（秒）</label><input id="seek" type="range" min="0" max="1" step="0.01" value="0" disabled aria-valuetext="0 秒"></div></div>
+    <div class="timeline-caption"><span id="selected-event">拖动时间轴，查看任意时刻的三轨目标状态。</span><span id="loop-note" hidden></span></div>
+  </section>
+  <details class="channel-details"><summary>查看节目目标通道数据 <span>面部 32 通道 · 身体 10 通道</span></summary><div class="data-columns"><section><h3>面部</h3><div id="face-channels" class="channel-grid"></div></section><section><h3>身体</h3><div id="body-channels" class="channel-grid body-channel-grid"></div></section></div></details>
+  <footer><p>面部复用 SDK 示意模型；上肢由归一化通道驱动，是动作示意，不代表实际机械角度或碰撞结果。放大倍率仅改变显示，不改变节目数据。</p><span id="verification-note">节目文件校验中…</span></footer>
+</main>
+<audio id="audio" preload="metadata"></audio>
+<script src="/timeline-core.js"></script><script src="/face-renderer.js"></script><script src="/app.js"></script>
+</body></html>

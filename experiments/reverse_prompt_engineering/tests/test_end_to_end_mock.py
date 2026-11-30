@@ -47,7 +47,7 @@ class EndToEndMockTests(unittest.TestCase):
             self.assertEqual(best["evaluation_count"], 2 * len(cfg["topics"]["optimization"]))
             run_dir = Path(cfg["experiment"]["output_root"]) / "e2e"
             for name in (
-                "state.json", "run.json", "report.md", "initial_population.json",
+                "state.json", "run.json", "status.txt", "report.md", "initial_population.json",
                 "final_population.json", "final_prompt.json", "final_prompt.txt",
                 "benchmark/benchmark.json", "benchmark/benchmark.md",
                 "ledger.jsonl", "cache.jsonl", "events.jsonl", "population/gen_001.json",
@@ -55,6 +55,7 @@ class EndToEndMockTests(unittest.TestCase):
                 "checkpoints/gen_001/leaderboard.md",
             ):
                 self.assertTrue((run_dir / name).exists(), name)
+            self.assertIn("status: completed", (run_dir / "status.txt").read_text(encoding="utf-8"))
             self.assertIn("MOCK", (run_dir / "report.md").read_text(encoding="utf-8"))
             benchmark = json.loads((run_dir / "benchmark" / "benchmark.json").read_text(encoding="utf-8"))
             self.assertEqual(set(benchmark["groups"]), {"A", "B", "C"})

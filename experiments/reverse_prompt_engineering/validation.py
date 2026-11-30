@@ -31,6 +31,30 @@ _HARDCODED_POEM_QUOTA_RE = re.compile(
     r"(?:全诗|整首诗?|总行数|总节数|全文)(?:控制在|限定在|保持在|共|分|约|为)?\s*\d+\s*(?:[—–―~～至到-]\s*\d+\s*)?[行节]"
 )
 
+# “前文”“上述”这类词本身不代表依赖外部材料：写诗指令里“结尾承接前文的动作”
+# 指的是这首诗自己的前半部分。只有与“参考/作品/示例/素材/上面/以上/所给”等外部
+# 材料词同处一个短窗口时，才判定为依赖参考材料。
+_CONTEXT_DEPENDENT_PHRASES = ("前文", "上文", "上述")
+_EXTERNAL_MATERIAL_MARKERS = (
+    "参考", "作品", "诗", "示例", "例文", "材料", "素材", "原文", "原作",
+    "上面", "以上", "所给", "给出", "阅读", "语料",
+)
+_CONTEXT_WINDOW_CHARS = 12
+
+
+def _dependency_context_hit(prompt: str, phrase: str) -> str | None:
+    """Return the external-material marker that makes `phrase` a dependency, if any."""
+    start = prompt.find(phrase)
+    while start != -1:
+        left = max(0, start - _CONTEXT_WINDOW_CHARS)
+        right = min(len(prompt), start + len(phrase) + _CONTEXT_WINDOW_CHARS)
+        window = prompt[left:right]
+        for marker in _EXTERNAL_MATERIAL_MARKERS:
+            if marker in window.replace(phrase, ""):
+                return marker
+        start = prompt.find(phrase, start + 1)
+    return None
+
 
 def validate_prompt(prompt, *, rules, references, target_name, target_aliases=None,
                     min_chars=None, max_chars=None) -> dict:
@@ -53,6 +77,13 @@ def validate_prompt(prompt, *, rules, references, target_name, target_aliases=No
             errors.append(f"Prompt 出现目标诗人姓名或别名“{name}”；风格指令不得依赖姓名触发模仿")
 
     for phrase in rules.get("forbidden_dependency_phrases") or []:
+        if phrase in _CONTEXT_DEPENDENT_PHRASES:
+            marker = _dependency_context_hit(prompt, phrase)
+            if marker is not None:
+                errors.append(
+                    f"Prompt 含有依赖参考材料的说法“{phrase}”（与“{marker}”同现），无法独立使用"
+                )
+            continue
         if phrase in prompt:
             errors.append(f"Prompt 含有依赖参考材料的说法“{phrase}”，无法独立使用")
 

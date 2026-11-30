@@ -11,8 +11,8 @@ import face_director2
 
 class RecitationAssetTests(unittest.TestCase):
     def test_packaged_voice_assets_match_recorded_bytes(self):
-        lock=json.loads((ROOT/'recitation/configs/xiamu-assets.lock.json').read_text(encoding='utf-8'))
-        self.assertEqual(verify(ROOT/'recitation',lock['files']),[])
+        lock=json.loads((ROOT/'recitation/configs/assets.lock.json').read_text(encoding='utf-8'))
+        self.assertEqual(verify(ROOT/'recitation',lock['runtime']),[])
 
     def test_audio_envelope_is_content_bound_and_needs_no_torch(self):
         with tempfile.TemporaryDirectory() as d:

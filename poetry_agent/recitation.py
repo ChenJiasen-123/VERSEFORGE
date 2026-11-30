@@ -1,4 +1,8 @@
-"""Text-preserving delivery plans and SAPI SSML; no robot motion commands."""
+"""Legacy text-preserving SSML planning utility, not the active audio renderer.
+
+The only supported synthesis voice lives in recitation/configs/voice.json;
+use recitation/scripts/synthesize.py for native IndexTTS audio.
+"""
 import json
 import copy
 import re

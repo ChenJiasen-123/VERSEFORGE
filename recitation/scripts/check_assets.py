@@ -1,36 +1,36 @@
-"""Dependency-free integrity check; optional separate model/runtime checks."""
-import argparse,hashlib,importlib.util,json,platform,shutil
+"""Check packaged runtime audio; optionally check full teaching audio and models."""
+import argparse
+import json
 from pathlib import Path
-import paths
+from common import ROOT, asset_path, digest, read_json
 
 
-def verify(root,files):
-    errors=[]
+def verify(root, files):
+    root = Path(root).resolve()
+    errors = []
     for row in files:
-        p=(root/row['path']).resolve()
-        if not p.is_relative_to(root.resolve()) or not p.is_file():
-            errors.append({'path':row['path'],'error':'missing_or_outside_root'});continue
-        h=hashlib.sha256()
-        with p.open('rb') as f:
-            for block in iter(lambda:f.read(8*1024*1024),b''):h.update(block)
-        if h.hexdigest()!=row['sha256']:errors.append({'path':row['path'],'error':'hash_mismatch'})
+        path = (root / row['path']).resolve()
+        if not path.is_relative_to(root) or not path.is_file():
+            errors.append({'path': row['path'], 'error': 'missing_or_outside_root'})
+        elif digest(path) != row['sha256']:
+            errors.append({'path': row['path'], 'error': 'hash_mismatch'})
     return errors
 
 
 def main():
-    p=argparse.ArgumentParser();p.add_argument('--models',action='store_true');p.add_argument('--runtime',action='store_true')
-    a=p.parse_args();lock=json.loads((paths.ROOT/'configs/xiamu-assets.lock.json').read_text(encoding='utf-8'))
-    errors=verify(paths.ROOT,lock['files'])
-    result={'voice':'xiamu','asset_files':len(lock['files']),'asset_errors':errors,'machine':platform.machine()}
-    if a.models:
-        model=json.loads((paths.ROOT/'configs/xiamu-model.lock.json').read_text(encoding='utf-8'))
-        result['model_errors']=verify(paths.MODEL_DIR,model['model']['files'])
-        errors+=result['model_errors']
-    if a.runtime:
-        result['runtime']={x:bool(importlib.util.find_spec(x)) for x in ('torch','torchaudio','numpy','soundfile','modelscope')}
-        result['runtime'].update(ffmpeg=bool(shutil.which(paths.FFMPEG)),engine=(paths.COSYVOICE_DIR/'cosyvoice/cli/cosyvoice.py').is_file())
-        if not all(result['runtime'].values()):errors.append({'error':'synthesis_runtime_incomplete'})
-    result['ok']=not errors;print(json.dumps(result,ensure_ascii=False,indent=2))
-    raise SystemExit(0 if result['ok'] else 1)
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--teaching', action='store_true', help='Requires git lfs pull')
+    parser.add_argument('--models', action='store_true')
+    args = parser.parse_args()
+    lock = read_json(ROOT / 'configs/assets.lock.json')
+    files = lock['runtime'] + (lock['teaching'] if args.teaching else [])
+    errors = verify(ROOT, files)
+    if args.models:
+        errors.extend(verify(asset_path('models/IndexTTS-2.5'), read_json(ROOT / 'runtime/model.lock.json')['files']))
+    print(json.dumps({'files_checked': len(files), 'errors': errors}, ensure_ascii=False))
+    if errors:
+        raise SystemExit(1)
 
-if __name__=='__main__':main()
+
+if __name__ == '__main__':
+    main()

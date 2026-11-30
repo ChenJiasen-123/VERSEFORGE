@@ -1,6 +1,6 @@
 # 诗词创作 Agent
 
-Python 3.11+，标准库运行，调用 DeepSeek API。当前聚焦文本审美、创作、改稿与格律；按用户最新选择，不推进参数训练或朗读开发。
+文本 Agent 使用 Python 3.11+ 和 DeepSeek API，负责审美、创作、改稿与格律。独立朗读模块使用 Python 3.10／3.11 与 IndexTTS-2.5，固定采用已认可的夏木音色；调用、部署、起承转合及音高范围说明见[朗读完整教程](recitation/docs/tutorial.md)。
 
 直接看：[六篇真实 API 作品](WORKS.md)。研究依据：[审美基础](research/aesthetic-foundation.md)、[逐篇目录](research/reading-catalog.md)。候选不等于比赛定稿，也没有已验证的整体质量提升结论。
 
@@ -77,7 +77,7 @@ constraints_passed 只表示已实现条件未发现失败，不认证文学质�
 
 五绝、七绝的 prosody 与词的 ci_evidence 分别保留有限检查结果；外层格律状态仍待核。具名语境复核另存文件，不能把原稿的复核结论直接转给修订稿。作品集中的忆江南已有[限定读法的复核记录](runs/ci-rain-town-context-report.json)，不将它代替原始自动报告。
 
-`.env`及`runs/`在忽略列表内。历史独立朗读工具与训练准备脚本保留，但不属于当前阶段工作，也未完成参数训练。旧 `--speak` 仅打印模拟文本，不连接机器人。
+`.env`等密钥文件不入库。朗读统一使用 [recitation](recitation/README.md) 的原生生成入口，模型权重、运行缓存和新试音不入普通 Git；完整教学音频通过 Git LFS 保存。旧 `--speak` 仍只打印模拟文本，不连接机器人。
 
 ## 验证与研究工具
 

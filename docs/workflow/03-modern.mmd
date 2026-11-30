@@ -1,0 +1,40 @@
+---
+config:
+  theme: base
+  themeVariables:
+    fontFamily: 'Microsoft YaHei, Arial, sans-serif'
+    fontSize: '18px'
+    primaryColor: '#eaf2fc'
+    primaryTextColor: '#18324f'
+    primaryBorderColor: '#80a2c9'
+    lineColor: '#6c7f93'
+  flowchart:
+    curve: basis
+    nodeSpacing: 28
+    rankSpacing: 38
+---
+flowchart TD
+    INPUT["完整样题、偏好与上一稿"] --> PARSE["解析体裁与限制<br/>区分硬要求、举例、可选项"]
+    PARSE --> EXP{"开启扩写？"}
+    EXP -->|默认开启| ANCHOR["读取扩写冠军 Prompt<br/>生成3个构思支点"]
+    EXP -->|关闭| ONE["原题直出<br/>单候选"]
+    ANCHOR --> TWO["默认取2个方向<br/>顺序生成独立候选"]
+    STYLE["读取现有风格冠军 Prompt<br/>v6诗核 / 可切通用风格"] --> WRITE["生成诗稿<br/>保留原题和硬要求"]
+    TWO --> WRITE
+    ONE --> WRITE
+    WRITE --> CHECK["确定性硬条件检查<br/>逐项要求证据核对与风格诊断"]
+    CHECK --> SELECT["先硬条件与符合度<br/>再按风格诊断排序"]
+    SELECT --> CLOSE{"同档且风格差≤4？"}
+    CLOSE -->|是| COMPARE["模型正反序比较<br/>分歧或失败保留已有选择"]
+    CLOSE -->|否| CHOSEN["初选稿"]
+    COMPARE --> CHOSEN
+    CHOSEN --> REVIEW["再次核对原题要求"]
+    REVIEW --> REPAIR["有冲突：最多一次修订<br/>采纳后重新核对"]
+    REPAIR --> EDITOR["可选独立审校打磨<br/>网页默认关闭"]
+    EDITOR --> SAVE["保存终稿、候选与检查记录<br/>待复核不包装成文学认证"]
+    class INPUT,PARSE,ANCHOR,ONE,TWO,STYLE,WRITE,CHECK,SELECT,COMPARE,CHOSEN,REVIEW,REPAIR,EDITOR,SAVE existing
+
+classDef existing fill:#eaf2fc,stroke:#80a2c9,color:#18324f
+classDef added fill:#fff1d9,stroke:#ca9845,color:#6d4b13
+classDef core fill:#dff0e7,stroke:#4b9475,stroke-width:3px,color:#174f38
+classDef boundary fill:#f2f3f5,stroke:#a1a8b0,stroke-dasharray:5 4,color:#505966

@@ -1,0 +1,130 @@
+【正在修正：闭嘴效果与上肢编排提示词】
+时间：2026-11-30T08:36:57.639072+08:00
+根因：参考照片原本张嘴，仅正向jaw形变不会合拢照片口缝；通道SVG原有固定上下唇间距。两处均已加入中性闭合，Node4项闭合/张开/顺序/回退断言通过，待浏览器视觉验收。
+上肢：upper_limb代理修改planner策略与测试，取消固定1..3个手势，改按时长分段、左右/双臂/肘腕层次；保持未校准幅度、速度与颈部约束。program.py已传递body_choreography配置。
+
+【最新验收完成：通用三轨调试页面 + 实机外观参考 + 9张流程图】
+验收时间：2026-11-30T06:02:37.783084+08:00
+页面：http://127.0.0.1:8766/（通用节目库，默认只是一个示例；10秒刷新新节目，可切换版本）
+桌面启动：启动三轨机器人调试.cmd；桌面直达：三轨机器人调试.url。
+图集：C:/Users/Linza/Desktop/VERSEFORGE流程展示/打开流程展示.html；9张PNG/SVG/Mermaid/Excalidraw齐全。
+表情：使用用户视频原始照片纹理，32路参数网格驱动；保留SDK通道示意切换。非标定仿真，不是实机视频重放。
+实时跟随：simulate完整61.873625秒已在浏览器实时验证；自动按节目hash切换，结束1857面部帧、12身体事件、619音频块，本机音频暂停。
+边界：首次过期会话停在最新19.5秒/586帧；缺包明确提示并冻结旧画面；终态停驻；390px窄屏无横向溢出；console错误0。
+修复：首次过期会话错误停0秒、缺包恢复和连接恢复提示残留。
+测试：87项相关Python + 13项Node通过；原前端与程序构建功能沿用。浏览器报告 var/development/preview-browser-check.json。
+硬件限制：机器人不在现场；未实机执行，未验证物理同步、标定或碰撞。真实SDK播放仍要求人工复核硬件profile。
+用户操作：本地预览点击播放；检查执行链路时 python run_robot.py simulate --program var/programs/qiuye-api-v2 后切“机器人跟随”。现场用 python run_robot.py play --host 最新IP --program 节目包。
+文档：PROGRAM_WORKFLOW.md 已补通用页面、节目库、遥测、模拟与限制。
+定时任务automation-9已触发，本次推进已完成，将删除该单次任务避免重复触发。
+没有新增付费调用、没有连接设备、没有提交推送。
+
+【定时接续：2026-11-30 05:56 Asia/Shanghai】
+用户已要求五小时后启动推进；Codex任务 automation-9 已创建，单次。
+最新：通用节目库/切换、遥测流与前端跟随代码已由agents完成，尚需主代理重启8766并做浏览器集成验收。
+表情外观：已查看11.17秒实机视频，仿生皮肤人脸+白机身。robot_connection agent正实现参考照片纹理参数驱动renderer，恢复先看其日志。
+图集：桌面VERSEFORGE流程展示共9张，PNG/SVG/Mermaid/Excalidraw已导出；01与09分组图的Excalidraw为单图元素，其余可逐元素编辑。后续补检查09图显示及图集页。
+待补：PROGRAM_WORKFLOW通用页面使用说明、完整相关测试、实时simulate浏览器跟随验收、面部视频参考外观验收。
+注意：原8766仍旧后端进程PID42172，重启前核实命令行是本项目run_preview.py再停止；8767为桌面图集静态服务器。
+
+【正在开发：通用三轨调试端】
+用户最新要求：每次新节目均能切换展示，机器人执行时本地同步看到进度。
+当前分工：robot_connection=节目库/API；robot_runtime=实时遥测与SSH流；upper_limb=通用前端；root=架构图、集成验收。
+进度以各 var/development/agents/*.txt 追加记录为准。
+
+【最新状态：软件开发与离线验收完成】
+更新时间：2026-11-29T23:51:50+08:00
+完成：时间轴节目包、API编排、原生10通道上肢编排、SSH可变IP部署、机器人SDK统一播放器、停止/故障恢复和执行日志。
+真实API：本地.env，deepseek-flash；最终方案4196 tokens，3个四相片段→12身体事件；复用现有音频和面部导演。
+最终节目：var/programs/qiuye-api-v2；61.873625秒、1857面部帧、12身体事件、619音频块。
+验证：85项相关测试全部通过（0失败/0跳过）；独立部署目录运行成功；未连接真实机器人。
+待现场：实际ROS2/HAL环境、头部/身体通道与中性初姿校准、硬件动作和音频延迟验证。
+操作说明：PROGRAM_WORKFLOW.md
+预览：var/programs/qiuye-api-v2-preview.html
+恢复入口：python run_program.py verify --program var/programs/qiuye-api-v2
+设备入口：python run_robot.py check --host 最新IP
+播放入口：python run_robot.py play --host 最新IP --program var/programs/qiuye-api-v2
+停止入口：python run_robot.py stop --host 最新IP
+首轮API方案因颈部冲突已拒绝，不使用 var/programs/qiuye-api-v1；以v2为准。
+API凭据未写入源码、日志或节目包；代码未进行提交或推送。
+
+以下保留阶段记录（早期“待完成”以此最新状态为准）：
+
+VERSEFORGE 开发进度与恢复入口
+更新时间：2026-11-29（Asia/Shanghai；每次进展追加）
+
+当前目标
+完成流程图黄色模块：上肢节目编排、SDK上肢执行轨、机器人检查/上传/加载、统一播放器、音频/面部/身体SDK下发。
+最新补充：节目编排需调用API，使用本地未加入Git的配置，实际跑通API编排→校验打包→离线播放。
+机器人不在现场：只验证软件与模拟网关，不声称实机通过。
+
+已确认的架构
+1. 时间轴是主数据；绑定实际音频、句起点和事件偏移。
+2. 复用 recitation 现有音频、face_timeline.json、face_director2.py。
+3. 上肢用SDK原生10通道，禁止未经核对的14→10自动转换。
+4. 本地打包，经SSH上传，机器人端ROS2/HAL SDK统一调度。
+5. 所有凭据仅从本地.env读取，严禁写入日志或提交。
+
+agent 分工与状态
+[主agent] performance/program.py、run_program.py、节目包/预览/API入口整合、文档及总验收。
+  已完成：带SHA256的可移植节目包、时间轴锚点解析、复用原导演离线渲染、音频包络、HTML本地预览。
+  已编译：var/programs/qiuye-sdk-v1，61.873625秒，1857面部帧、5身体事件；模拟播放619音频块成功。
+  已完成：加载时重编译身体轨验证、正文身份校验、中段面部掉帧检查。
+  待完成：接入API编排CLI、使用本地API实测、整理文档、最终集成验收。
+
+[upper_limb] 上肢编排与独立审查，现追加API编排模块。
+  已完成：performance/body_program.py；原生姿态、动作名、起势/落点/保持/收势；锚点与速度/范围/冲突校验。
+  文件：examples/body-program-qiuye.json、examples/body-profile-sdk.json。
+  测试：12项上肢测试通过，8项真实音频/原导演集成测试通过。
+  当前：performance/program_planner.py + tests/test_program_planner.py 开发中。
+
+[robot_runtime] 机器人SDK播放器。
+  已完成：performance/robot_runtime.py；ROS2预检、统一时钟、音频/面部/身体指令、停止/异常恢复、日志。
+  测试：14项通过；完整示例离线播放通过。
+  当前修复：每次播放使用独立action_id，过滤旧状态/无关FAIL；stdout断开不阻止保存报告。
+  新发现：真实网关节点名为hal_unified_gateway_node，预检须准确识别。
+
+[robot_connection] 可变IP连接与部署。
+  已完成：performance/robot_connection.py、run_robot.py、connect-robot.ps1。
+  已完成：check/upload/play/stop，SSH引号、防路径穿越、独立版本部署、文件哈希回执、最小运行时。
+  测试：8项通过；远端安装脚本在本地沙箱执行、独立运行时导入/加载通过。
+  当前：独立审查runtime的SDK字段、预检、状态闭环与停止。
+
+待收敛的重要问题
+- 身体10通道中的neck_yaw与面部帧28通道可能共享执行器；冻结面部值也仍在写入，不能仅凭冻结宣称排他。需要保守拒绝冲突或可证明的通道归属。
+- 真实节点名hal_unified_gateway_node必须加入预检。
+- API编排结果必须走确定性校验；不得直接下发未经验证的模型输出。
+- 硬件校准样例reviewed_for_hardware=false；实机确认前不可声称校准已完成。
+- 原型performance/旧14维路径保留，新的真机入口只使用编译后的原生节目包。
+
+恢复时先执行
+  git status --short
+  python run_program.py verify --program var/programs/qiuye-sdk-v1
+  python -m unittest discover -s tests -p test_body_program.py
+  python -m unittest discover -s tests -p test_program*.py
+  python -m unittest discover -s tests -p test_robot*.py
+然后查看 var/development/agents/ 中每个agent的最新状态，继续上述未完成项。
+
+已知操作限制
+- 不连接目前不在身边的机器人，不擅自发出实机动作。
+- 不重新编写表情算法；保持上游导演渲染逻辑，已将其提取为可调用iter_frames。
+- 无用户要求不提交/推送，不覆盖.env，不输出密钥。
+
+[2026-11-29T23:43:33+08:00] API编排入口已整合：run_program.py plan --live；现有音频/表情保留，模型只输出编排事件，确定性校验后打包。runtime审计修复已到20项测试通过；下一步实际本地API单次调用与端到端复核。
+
+[2026-11-29T23:44:44+08:00] 真实API首轮成功：deepseek-flash，1次请求6814 tokens，保留原音频/原表情，输出10clips/34身体事件。但首轮在最后neck-neutral审查规则落地前启动，额外审查发现身体neck_yaw变化，故不作为可用交付。已追加编译期共享颈部冲突拒绝；下一轮采用已测13项的规划器规则（1..3clip、至少完整四相动作、neck保持neutral）重新编排。凭据未输出。
+
+[2026-11-29T23:46:07+08:00] 第二轮真实API编排与打包成功：deepseek-flash，4196 tokens，3个四相上肢clip→12身体事件；保留已有音频与已有表情时间轴。交付候选 var/programs/qiuye-api-v2，61.873625秒、1857面部帧。离线统一播放器成功：12身体事件、619音频块，cleanup_errors=[]。74项相关测试全部通过。仍未实机验证。剩余：最终部署沙箱复核、用户操作文档、源文件/密钥忽略检查。
+
+[2026-11-29T23:47:45+08:00] 最终API节目部署沙箱复核成功：11个节目/运行时文件，空performance/__init__，无创作引擎或.env依赖；在独立目录运行机器人播放器退出0，1857面部帧/12身体事件/619音频块。可变IP check/upload/play/stop完整dry-run计划生成于 var/programs/qiuye-api-v2-connection-plan.json。操作文档 PROGRAM_WORKFLOW.md 已写入。预览JS语法通过、机器人模块Python3.10语法兼容；本地.env/api.txt/var运行记录仍受Git忽略。
+
+[2026-11-29T23:51:50+08:00] 交付收尾完成。85项相关测试全部通过。最终参考PROGRAM_WORKFLOW.md与v2节目包。
+
+[2026-11-30T00:09:39+08:00] 新增用户任务：三轨同步网页排演+详细流程展示图集。预览后端6测试通过、采样13Node测试通过；前端面部复用SDK SVG与draw；动作示意、三轨时间轴、音频主时钟、诗句联动、循环/倍速/拖动已编写，下一步浏览器验收。机器人agent正在按真实代码编写总图及模块/双GA细图。
+
+[2026-11-30T00:13:29+08:00] 三轨界面已启动http://127.0.0.1:8766/，浏览器实际验证播放、暂停、定位19.5秒同步面部586帧/上肢保持、4倍观察和当前句循环。已复用SDK面部绘制，动作示意不代表物理角度。总图与7张模块/GA细图源在docs/workflow，桌面展示页已建立，正在渲染PNG/SVG/可编辑图源。
+
+[2026-11-30T00:15:44+08:00] 浏览器排演功能验收：播放暂停、19.5秒seek三轨同步、句循环、0.75倍速、4倍动作观察、专注展示通过，console无错误，窄屏无横向溢出。图集渲染中修正Mermaid渲染ID必须字母开头及SVG br闭合，使用同一离线渲染器逐图导出。
+
+[2026-11-30T09:51:29.454325+08:00] 闭嘴浏览器验收通过：t=0合拢、t=10随真实导演帧张开、回退t=0闭合；通道图mouth opacity=0。
+上肢策略v2及配置链路完成，相关Python93项、Node17项通过。正在单次真实API请求生成qiuye-api-v3，不自动重试；人工8短语样例保持独立标记。

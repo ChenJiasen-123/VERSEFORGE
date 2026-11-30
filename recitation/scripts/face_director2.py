@@ -124,42 +124,20 @@ def base_at(keys, t):
     return keys[-1][1]['_vec']
 
 
-def main():
-    ap = argparse.ArgumentParser()
-    ap.add_argument('--server', default='http://127.0.0.1:8091')
-    ap.add_argument('--timeline', default=str(TIMELINE))
-    ap.add_argument('--audio', default=str(AUDIO))
-    ap.add_argument('--seconds', type=float, default=0)
-    ap.add_argument('--gaze-yaw', type=float, default=0.0, help='-1..1 归一化；正数=向一侧')
-    ap.add_argument('--gaze-pitch', type=float, default=0.0, help='-1..1 归一化；正数=向上')
-    ap.add_argument('--no-jaw', action='store_true')
-    ap.add_argument('--dry-run', action='store_true')
-    ap.add_argument('--record', default='')
-    a = ap.parse_args()
-
-    timeline = json.loads(Path(a.timeline).read_text(encoding='utf-8'))
-    client = Client(a.server)
-    timeline = load_vecs(timeline, client)
+def iter_frames(timeline, env, *, target_gaze_yaw=0.0, target_gaze_pitch=0.0, seconds=0.0):
+    """Render the upstream director unchanged on a deterministic 30fps clock."""
     keys = [(c['t'], c) for c in timeline['cues']]
-    total = a.seconds or timeline['duration']
-
-    env = [] if a.no_jaw else envelope(a.audio, FPS)
-
+    total = seconds or timeline['duration']
     rng = random.Random(20261129)
     next_blink, blink_t = 2.0, None
     next_saccade, saccade = 1.0, [0.0, 0.0]
     jaw_now, gaze_yaw, gaze_pitch = 0.0, 0.0, 0.0
-    rows = []
-    t0 = time.monotonic()
 
-    while True:
-        t = time.monotonic() - t0
-        if t > total:
-            break
-
+    for step in range(int(total * FPS) + 1):
+        t = step / FPS
         # 注视：目标 + 极慢漂移；一阶滞后让眼睛先到、脖子后到
-        tgt_yaw = max(-1, min(1, a.gaze_yaw + 0.02 * math.sin(2 * math.pi * 0.07 * t)))
-        tgt_pitch = max(-1, min(1, a.gaze_pitch + 0.015 * math.sin(2 * math.pi * 0.05 * t + 1.1)))
+        tgt_yaw = max(-1, min(1, target_gaze_yaw + 0.02 * math.sin(2 * math.pi * 0.07 * t)))
+        tgt_pitch = max(-1, min(1, target_gaze_pitch + 0.015 * math.sin(2 * math.pi * 0.05 * t + 1.1)))
         gaze_yaw += (tgt_yaw - gaze_yaw) * 0.25
         gaze_pitch += (tgt_pitch - gaze_pitch) * 0.20
 
@@ -204,13 +182,7 @@ def main():
 
             frame.append(max(0.0, min(1.0, v)))
 
-        if not a.dry_run:
-            try:
-                client.frame(frame)
-            except Exception as e:
-                print(f'[warn] {t:.2f}s: {e}')
-        if a.record:
-            rows.append([round(t, 3)] + [round(v, 4) for v in frame])
+        yield t, frame
 
         if blink_t is not None:
             blink_t += 1 / FPS
@@ -223,7 +195,40 @@ def main():
             saccade = [rng.uniform(-0.03, 0.03), rng.uniform(-0.018, 0.018)]
             next_saccade = t + rng.uniform(1.6, 3.8)
 
-        time.sleep(max(0.0, (1 / FPS) - ((time.monotonic() - t0) - t)))
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument('--server', default='http://127.0.0.1:8091')
+    ap.add_argument('--timeline', default=str(TIMELINE))
+    ap.add_argument('--audio', default=str(AUDIO))
+    ap.add_argument('--seconds', type=float, default=0)
+    ap.add_argument('--gaze-yaw', type=float, default=0.0, help='-1..1 归一化；正数=向一侧')
+    ap.add_argument('--gaze-pitch', type=float, default=0.0, help='-1..1 归一化；正数=向上')
+    ap.add_argument('--no-jaw', action='store_true')
+    ap.add_argument('--dry-run', action='store_true')
+    ap.add_argument('--record', default='')
+    a = ap.parse_args()
+
+    timeline = json.loads(Path(a.timeline).read_text(encoding='utf-8'))
+    client = Client(a.server)
+    timeline = load_vecs(timeline, client)
+    total = a.seconds or timeline['duration']
+
+    env = [] if a.no_jaw else envelope(a.audio, FPS)
+
+    rows = []
+    t0 = time.monotonic()
+    for t, frame in iter_frames(timeline, env, target_gaze_yaw=a.gaze_yaw,
+                                target_gaze_pitch=a.gaze_pitch, seconds=total):
+        time.sleep(max(0.0, t - (time.monotonic() - t0)))
+        if not a.dry_run:
+            try:
+                client.frame(frame)
+            except Exception as e:
+                print(f'[warn] {t:.2f}s: {e}')
+        if a.record:
+            rows.append([round(t, 3)] + [round(v, 4) for v in frame])
 
     if a.record and rows:
         with open(a.record, 'w', newline='', encoding='utf-8') as f:

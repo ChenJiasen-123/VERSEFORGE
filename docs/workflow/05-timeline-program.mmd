@@ -1,0 +1,42 @@
+---
+config:
+  theme: base
+  themeVariables:
+    fontFamily: 'Microsoft YaHei, Arial, sans-serif'
+    fontSize: '18px'
+    primaryColor: '#eaf2fc'
+    primaryTextColor: '#18324f'
+    primaryBorderColor: '#80a2c9'
+    lineColor: '#6c7f93'
+  flowchart:
+    curve: basis
+    nodeSpacing: 28
+    rankSpacing: 38
+---
+flowchart TD
+    INPUT["节目项目 JSON<br/>诗稿、音频、表情时间轴、SDK配置"] --> ANCHOR["读取实际音频与已有时间轴<br/>节目起止、句起点等锚点"]
+    ANCHOR --> MODE{"编排来源"}
+    MODE -->|已有文件| EXIST["沿用既有表情 cues<br/>读取人工身体节目"]
+    MODE -->|显式 live| API["一次 API 编排请求<br/>诗意上下文 + 锚点 + 原生10路限制"]
+    API --> JSON["严格校验模型 JSON<br/>不合法保留失败记录，不自动重试"]
+    JSON --> INPUTS["保存可编辑编排 sidecar<br/>默认保留已有表情，不重写导演"]
+    EXIST --> BUILD["确定性编译节目"]
+    INPUTS --> BUILD
+    BUILD --> AUDIO["声音轨：复制原音频<br/>测量PCM包络与哈希"]
+    BUILD --> FACE["面部轨：复用上游导演<br/>30fps连续帧"]
+    BUILD --> BODY["上肢轨：原生10路编译<br/>锚点→四相动作或命名脚本"]
+    AUDIO --> LOCK["统一检查与封装<br/>版本、正文、哈希、时序、通道冲突"]
+    FACE --> LOCK
+    BODY --> LOCK
+    LOCK --> PACKAGE["封存节目包<br/>源素材、执行轨、manifest"]
+    PACKAGE --> LOAD["加载时重新校验<br/>哈希、来源与执行轨一致性"]
+    LOAD --> PREVIEW["本地三轨预览<br/>音频波形、面部、身体、同步游标"]
+    LOAD --> SEND["交付机器人端播放器"]
+    class INPUT,ANCHOR,MODE,API,JSON,INPUTS,BUILD,BODY,LOCK,PACKAGE,LOAD,PREVIEW,SEND added
+    class EXIST,AUDIO,FACE existing
+    class PACKAGE core
+
+classDef existing fill:#eaf2fc,stroke:#80a2c9,color:#18324f
+classDef added fill:#fff1d9,stroke:#ca9845,color:#6d4b13
+classDef core fill:#dff0e7,stroke:#4b9475,stroke-width:3px,color:#174f38
+classDef boundary fill:#f2f3f5,stroke:#a1a8b0,stroke-dasharray:5 4,color:#505966

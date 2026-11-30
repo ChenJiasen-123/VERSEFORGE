@@ -1,0 +1,179 @@
+{
+  "reproduced": [
+    {
+      "feature": "第一人称贴近具体“你”或亲人的呼告姿态",
+      "generated_evidence": "opt-05“你那边的夜晚有多深，我这里量不准”；opt-03“你父亲也曾在这条水里泡大”",
+      "reference_evidence": "参考11“姐姐，今夜我在德令哈”；参考5“我爱过的这糊涂的四姐妹啊”",
+      "claim_type": "observation",
+      "confidence": "high"
+    },
+    {
+      "feature": "行末几乎不落标点、靠换行转折",
+      "generated_evidence": "opt-01、opt-04 各行行末无句号，仅靠换行推进",
+      "reference_evidence": "参考作品整体 line_end_punct_rate 中位数 0.0",
+      "claim_type": "observation",
+      "confidence": "high"
+    },
+    {
+      "feature": "土地、黑夜、水、火等原初元素词进入",
+      "generated_evidence": "opt-01“喉咙深处有火在烧 有河在流”；opt-03“桥墩把黑夜砸进江心”",
+      "reference_evidence": "参考 primal_per_100 中位数 8.18，参考4“黑夜从大地上升起”",
+      "claim_type": "observation",
+      "confidence": "medium"
+    },
+    {
+      "feature": "本体直接命名句（X是Y）局部出现",
+      "generated_evidence": "opt-03“水是第二层皮肤”；opt-05“窗户是纸糊的月亮”",
+      "reference_evidence": "参考13“人类和植物一样幸福”；参考2“太阳是我的名字”",
+      "claim_type": "observation",
+      "confidence": "medium"
+    }
+  ],
+  "missing": [
+    {
+      "feature": "赤诚灼热的生命情感与具象蓄势后的直白心声",
+      "generated_evidence": "opt-02 赤诚情感词 0.00/百字；opt-01 0.37、opt-04 0.50、opt-05 0.51，均低于参考 p10 0.81",
+      "reference_evidence": "参考11“今夜我不关心人类，我只想你”；参考6“你不能说我一无所有”",
+      "claim_type": "observation",
+      "confidence": "high"
+    },
+    {
+      "feature": "连绵长句与陡峭短行交错的呼吸气口",
+      "generated_evidence": "opt-03 行长 CV 0.13、opt-05 0.11、opt-02 0.17，均低于参考 p10 0.22；短行稀少",
+      "reference_evidence": "参考 line_length_cv 中位数 0.338，参考9“熟了”“回家来”式陡峭短行",
+      "claim_type": "observation",
+      "confidence": "high"
+    },
+    {
+      "feature": "纵向尺度推进至黑夜、大地、时间的命运纵深",
+      "generated_evidence": "opt-02 原初元素 6.50、opt-04 4.48、opt-06 4.44，均低于参考 p10 7.28；多停在走廊、操场、理发店琐务",
+      "reference_evidence": "参考3“明月如镜高悬草原映照千年岁月”；参考2“最后我被黄昏的众神抬入不朽的太阳”",
+      "claim_type": "observation",
+      "confidence": "high"
+    },
+    {
+      "feature": "复沓回环携入更深时间/命运尺度的变奏",
+      "generated_evidence": "opt-01 至 opt-06 repetition 均为 0，无跨节回返变奏",
+      "reference_evidence": "参考3“我的琴声呜咽 泪水全无”三次回返；参考2“和所有以梦为马的诗人一样”反复推进",
+      "claim_type": "observation",
+      "confidence": "high"
+    },
+    {
+      "feature": "陡峭的本体论判断与省略句法",
+      "generated_evidence": "opt-02“我铲起一锹湿泥甩进推车”等多为散文式完整交代句",
+      "reference_evidence": "参考14“生存无须洞察／大地自己呈现”；参考2“此火为大”",
+      "claim_type": "observation",
+      "confidence": "medium"
+    }
+  ],
+  "extraneous": [
+    {
+      "feature": "逐行空格劈成两截的碎电报体",
+      "generated_evidence": "opt-04 行内空格率 0.87、opt-01 0.79，远超参考 p90 0.43",
+      "claim_type": "observation",
+      "confidence": "high"
+    },
+    {
+      "feature": "明喻收尾封死余响",
+      "generated_evidence": "opt-02 末行“空得像一只摊开的手”；opt-03 末行“像父亲当年，轻轻推你一把”；opt-06 明喻 2.22/百字",
+      "reference_evidence": "参考诗末行零明喻，simile_per_100 中位数 0.0",
+      "claim_type": "observation",
+      "confidence": "high"
+    },
+    {
+      "feature": "有物无情的冷硬身体词壳清点",
+      "generated_evidence": "opt-02 身体触感词 5.28/百字、opt-03 6.55、opt-06 5.56，均超参考 p90 3.76，而情感词近零",
+      "reference_evidence": "参考 body_per_100 中位数 2.60",
+      "claim_type": "observation",
+      "confidence": "high"
+    },
+    {
+      "feature": "结尾千篇一律弯腰/轻动作冷收尾",
+      "generated_evidence": "opt-06“我弯腰替他们掖被角”；opt-01“你转身走进病房”；opt-02“黄昏时操场平了”",
+      "claim_type": "observation",
+      "confidence": "medium"
+    }
+  ],
+  "prompt_issues": [
+    {
+      "quote": "仅在呼吸陡折处偶留行内空格，切忌逐行用空格劈成两截",
+      "issue_type": "template_inducing",
+      "explanation": "禁令只否定“逐行”，未给出空格密度上限，模型把“偶留”读成每行必留，opt-01/opt-04 空格率反冲到 0.79/0.87，恰成被禁的碎电报体。",
+      "claim_type": "interpretation",
+      "confidence": "high"
+    },
+    {
+      "quote": "结尾既可落回一件带体温的具体轻动作留白，也可在最炽热的呼唤、祈愿或本体判断处陡然截断",
+      "issue_type": "template_inducing",
+      "explanation": "“双轨”实为二选一，模型几乎全选“轻动作留白”，且反复落到弯腰、转身、放回、掖被角，形成单一冷收尾模板，炽热截断轨从未被采用。",
+      "claim_type": "interpretation",
+      "confidence": "high"
+    },
+    {
+      "quote": "删去“因为、所以”等因果解释与“像”字明喻",
+      "issue_type": "over_specific",
+      "explanation": "一刀切禁“像”字，但参考诗 simile_per_100 中位数 0.0 并非绝对零，且真正病灶是明喻收尾与明喻过密；禁令未区分位置，模型转而用“像”收尾（opt-02/03），禁令失效。",
+      "claim_type": "interpretation",
+      "confidence": "medium"
+    },
+    {
+      "quote": "多用土地、天象、亲缘、动作等质朴根本词，禁止堆砌冰冷器官零件词",
+      "issue_type": "conflicting",
+      "explanation": "“多用根本词”与“禁器官词”并列，但未给情感直陈词配额，模型以身体触感词（骨头、喉头、脚踝）充当“根本词”，情感词反而清零，与总纲“赤诚体温”冲突。",
+      "claim_type": "interpretation",
+      "confidence": "high"
+    },
+    {
+      "quote": "单节保持三至五行紧凑呼吸",
+      "issue_type": "over_specific",
+      "explanation": "硬性节行配额与“奔涌跨行长句”自相矛盾，且 opt-01 第3节 7 行直接触发格式违规；配额压死了长句蓄势的空间。",
+      "claim_type": "interpretation",
+      "confidence": "high"
+    },
+    {
+      "quote": "核心词句跨节回返时须携入更深的时间或命运尺度，禁止多节句首同词顶格克隆",
+      "issue_type": "ineffective",
+      "explanation": "只禁“同词顶格克隆”，未要求建立可辨识的回返锚句，六首生成诗 repetition 全为 0，复沓维度整体缺席。",
+      "claim_type": "interpretation",
+      "confidence": "high"
+    }
+  ],
+  "topic_overreliance": {
+    "assessment": "题目现场实物被忠实抓取，但诗停留在题目场景的琐务层（售货机、铲泥、摆渡、理发、写信），未从实物牵出亲缘与一生境遇再推向原初尺度，导致 mythic_register 与 progression 双双垫底。",
+    "evidence": "opt-02 困于“铲起一锹湿泥”“把最后一车泥推到坡下”；opt-04 困于“价目表 三块五角”；原初元素词多首低于参考 p10 7.28。",
+    "claim_type": "interpretation",
+    "confidence": "high"
+  },
+  "summary": "当前生成诗已复现呼告姿态、行末无标点、局部本体命名与原初词，但核心瓶颈是“有物无情＋呼吸平直”：赤诚情感词多首低于参考下界甚至清零，行长变异系数普遍 0.11—0.17 远低于参考 0.34，复沓回返全为 0，纵向尺度停在题目琐务。病因在 Prompt：空格禁令只否“逐行”未设密度上限，反诱发 0.79/0.87 的碎电报体；“双轨收束”退化为单一弯腰冷收尾模板；“禁器官词”与“多用根本词”并列却无情感直陈配额，模型以骨头喉头充数；“单节三至五行”硬配额既压死长句又直接造成格式违规。",
+  "actionable_suggestions": [
+    "把空格条款改为密度约束：删去“偶留行内空格”的模糊表述，改为“全诗行内空格不超过两三处，且只用于长句内部的气口停顿；多数诗行须一气贯通”，直接压掉 opt-01/opt-04 的 0.79/0.87 碎断。",
+    "把“双轨收束”改为默认炽热截断：删去“轻动作留白”与“炽热截断”的并列二选一，改为“结尾优先落在不加掩饰的呼唤、祈愿或本体判断上陡然截断；轻动作收尾至多偶用，且不得以明喻封口”，破除弯腰/转身/放回模板与 simile_ending。",
+    "给情感直陈设正向配额而非只禁器官词：将“禁止堆砌冰冷器官零件词”改为“每节至少让一处悲喜、思念或生存叩问以第一人称直白说出，身体词只作蓄势不作替代”，把赤诚情感词从 0.00—0.51 拉回参考 3.48 量级。",
+    "删去“单节保持三至五行”硬配额，改为“节可长可短，靠跨行长句蓄势、以三五字短行陡折”，同时释放行长变异系数（现 0.11—0.17 需回到 0.34 附近）并消除 opt-01 的节行格式违规。",
+    "把“禁止多节句首同词顶格克隆”升级为正向回返要求：改为“设一句核心词句在全诗回返两三次，每次回返须携入更深的时间或命运尺度”，扭转 repetition 全为 0 的复沓缺席。"
+  ],
+  "analysis_model": "deepseek-flash",
+  "analysis_meta": {
+    "usage": {
+      "completion_tokens": 2602,
+      "prompt_cache_hit_tokens": 3584,
+      "prompt_cache_miss_tokens": 5381,
+      "prompt_tokens": 8965,
+      "prompt_tokens_details": {
+        "cached_tokens": 3584
+      },
+      "total_tokens": 11567
+    },
+    "cache_hit": true,
+    "request_settings": {
+      "max_tokens": 4000,
+      "response_format": "json_object",
+      "temperature": 0.2,
+      "thinking": "disabled"
+    },
+    "model": "deepseek-flash",
+    "attempt": 1
+  },
+  "fallback": false,
+  "mock": false
+}

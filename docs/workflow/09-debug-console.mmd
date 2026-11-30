@@ -1,0 +1,47 @@
+---
+config:
+  theme: base
+  themeVariables:
+    fontFamily: 'Microsoft YaHei, Arial, sans-serif'
+    fontSize: '18px'
+    primaryColor: '#eaf2fc'
+    primaryTextColor: '#18324f'
+    primaryBorderColor: '#80a2c9'
+    lineColor: '#6c7f93'
+  flowchart:
+    curve: basis
+    nodeSpacing: 28
+    rankSpacing: 38
+---
+flowchart LR
+    subgraph INPUT["每次节目制作"]
+      direction TB
+      BUILD["API / 人工编排并校验"] --> PACKAGE["生成任意新节目包<br/>manifest唯一哈希"]
+      PACKAGE --> LIST["扫描节目库 / 刷新列表<br/>选择并冻结验证后的快照"]
+    end
+    subgraph LOCAL["本地排演模式"]
+      direction TB
+      AUDIO["浏览器真实音频时钟"] --> SAMPLE["按当前时间采样<br/>面部32路 / 上肢10路"]
+      SAMPLE --> CONTROL["播放、暂停、拖动、速度<br/>逐句与循环调试"]
+    end
+    subgraph ROBOT["机器人执行或离线调度"]
+      direction TB
+      RUN["play 最新IP / simulate 本机"] --> EVENTS["started / progress / finished<br/>elapsed、计数、目标与错误"]
+      EVENTS --> JOURNAL["SSH逐行接收 / 本地实时写入<br/>遥测JSONL日志"]
+    end
+    subgraph FOLLOW["机器人跟随模式"]
+      direction TB
+      POLL["按游标获取新增遥测<br/>匹配session与节目哈希"] --> VIEW["同一三轨视图跟随执行时间<br/>下发计数、HAL回执、故障"]
+      VIEW --> BOUNDARY["断连或过期停止推进<br/>目标画面不冒充传感器实测"]
+    end
+    INPUT --> LOCAL
+    INPUT --> ROBOT
+    ROBOT --> FOLLOW
+    class BUILD,LIST,AUDIO,SAMPLE,CONTROL,RUN,EVENTS,JOURNAL,POLL,VIEW added
+    class PACKAGE core
+    class BOUNDARY boundary
+
+classDef existing fill:#eaf2fc,stroke:#80a2c9,color:#18324f
+classDef added fill:#fff1d9,stroke:#ca9845,color:#6d4b13
+classDef core fill:#dff0e7,stroke:#4b9475,stroke-width:3px,color:#174f38
+classDef boundary fill:#f2f3f5,stroke:#a1a8b0,stroke-dasharray:5 4,color:#505966

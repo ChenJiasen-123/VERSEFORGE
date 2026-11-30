@@ -1,0 +1,45 @@
+---
+config:
+  theme: base
+  themeVariables:
+    fontFamily: 'Microsoft YaHei, Arial, sans-serif'
+    fontSize: '18px'
+    primaryColor: '#eaf2fc'
+    primaryTextColor: '#18324f'
+    primaryBorderColor: '#80a2c9'
+    lineColor: '#6c7f93'
+  flowchart:
+    curve: basis
+    nodeSpacing: 28
+    rankSpacing: 38
+---
+flowchart TD
+    IP["最新IP、SSH用户与端口<br/>ROS域、SDK路径、DDS配置"] --> CHECK["本地SDK检查<br/>构建最小运行时与内容哈希发布包"]
+    CHECK --> UPLOAD["SSH/SCP上传<br/>远端验证路径、资产哈希与版本"]
+    UPLOAD --> ENV["加载ROS2与SDK类型包<br/>不安装或猜测机器人系统依赖"]
+    ENV --> PROBE["只读HAL预检<br/>真实网关、命令订阅者、fresh头部状态<br/>查询动作与表情列表"]
+    PROBE --> READY{"硬件配置与节目均可执行？"}
+    READY -->|否| FAIL["明确失败原因<br/>不下发节目动作"]
+    READY -->|是| LOCK["独占播放锁<br/>清本次停止标记、加载节目包"]
+    LOCK --> START["关闭头部自主下发并核回执<br/>音频START含非空预缓冲"]
+    START --> CLOCK["合并精确事件截止时间<br/>面部帧 / 身体事件 / 音频补给"]
+    CLOCK --> AUDIO["audio_play<br/>PCM PROCESSING流"]
+    CLOCK --> FACE["servo_command<br/>32路已有表情导演帧"]
+    CLOCK --> BODY["servo_action<br/>原生10路姿态 / 命名动作"]
+    AUDIO --> END["音频排空后END<br/>等待当前会话身体END回执"]
+    FACE --> END
+    BODY --> END
+    END --> REPORT["恢复头部自主控制、冲刷发布<br/>JSON报告与JSONL进度"]
+    STOP["停止文件 / 终止信号 / 故障"] --> CLEAN["音频INTERRUPT + 身体STOP<br/>恢复头部控制并保存错误"]
+    CLOCK -->|异常| CLEAN
+    END -->|回执缺失| CLEAN
+    CLEAN --> REPORT
+    REPORT --> LIMIT["下发 / 未确认 / 停止 / 失败<br/>均不冒充物理同步验证"]
+    class IP,CHECK,UPLOAD,ENV,PROBE,LOCK,START,CLOCK,AUDIO,FACE,BODY,END,REPORT,STOP,CLEAN added
+    class FAIL,LIMIT boundary
+    class CLOCK core
+
+classDef existing fill:#eaf2fc,stroke:#80a2c9,color:#18324f
+classDef added fill:#fff1d9,stroke:#ca9845,color:#6d4b13
+classDef core fill:#dff0e7,stroke:#4b9475,stroke-width:3px,color:#174f38
+classDef boundary fill:#f2f3f5,stroke:#a1a8b0,stroke-dasharray:5 4,color:#505966

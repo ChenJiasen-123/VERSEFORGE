@@ -381,13 +381,15 @@ class RobotDeployer:
         script = environment_script(self.config, deployment['release'], arguments)
         return self._invoke(script, dry_run=dry_run, timeout=60)
 
-    def play(self, deployment: dict, *, dry_run: bool = False) -> dict:
+    def play(self, deployment: dict, *, dry_run: bool = False, allow_unreviewed_safe: bool = False) -> dict:
         root = self.config.remote_root.rstrip('/')
         stop = root + '/controls/playback.stop'
         run_id = deployment['release'] + '-' + uuid4().hex[:12]
         arguments = ['play', '--program', 'package', '--stop-file', stop,
                      '--report', root + '/logs/' + run_id + '.report.json',
                      '--events', root + '/logs/' + run_id + '.events.jsonl']
+        if allow_unreviewed_safe:
+            arguments.append('--allow-unreviewed-safe')
         play = environment_script(self.config, deployment['release'], arguments)
         # Lock covers marker reset and playback so two callers cannot clear a running stop request.
         inner = 'set -e\n' + shlex.join(['python3', '-c',

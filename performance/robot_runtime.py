@@ -313,8 +313,27 @@ class DryRunTransport:
         pass
 
 
+SAFE_UNREVIEWED_MAX_AMPLITUDE = 0.05
+
+
+def _verify_unreviewed_body_safe_bounds(body):
+    profile = body.get("profile") or {}
+    neutral = profile.get("neutral") or [0.5] * 10
+    if len(neutral) != 10:
+        raise ValueError("unreviewed safe mode requires a 10-channel neutral baseline")
+    for event in body.get("events", []):
+        if event["kind"] == "pose":
+            for idx, (target, base) in enumerate(zip(event["positions"], neutral)):
+                if abs(target - base) > SAFE_UNREVIEWED_MAX_AMPLITUDE + 1e-6:
+                    raise ValueError(
+                        f"unreviewed safe mode rejects body channel {BODY_CHANNELS[idx]} "
+                        f"offset > {SAFE_UNREVIEWED_MAX_AMPLITUDE} from neutral"
+                    )
+
+
 def play_program(program, transport, *, clock=time.monotonic, sleep=time.sleep,
-                 stop_requested=lambda: False, emit=lambda event: None, realtime=True):
+                 stop_requested=lambda: False, emit=lambda event: None, realtime=True,
+                 allow_unreviewed_safe=False):
     """Dispatch one validated package; always interrupt on failure and restore head control."""
     pcm, rate, duration = validate_runtime_program(program)
     body = program.get("body") or {"events": []}
@@ -343,11 +362,19 @@ def play_program(program, transport, *, clock=time.monotonic, sleep=time.sleep,
     preflight = transport.preflight()
     if not preflight.get("ready"):
         raise RuntimeError("robot preflight failed: " + preflight.get("reason", "not ready"))
-    if transport.is_live and faces and not program.get("hardware", {}).get("reviewed_for_hardware", False):
-        raise ValueError("face playback requires a reviewed hardware head-channel profile")
+    head_reviewed = bool(program.get("hardware", {}).get("reviewed_for_hardware", False))
+    body_reviewed = bool(body.get("profile", {}).get("reviewed_for_hardware", False))
+    hardware_review_mode = "reviewed"
+    if transport.is_live and faces and not head_reviewed:
+        if not allow_unreviewed_safe:
+            raise ValueError("face playback requires a reviewed hardware head-channel profile")
+        hardware_review_mode = "unreviewed_safe_bounds"
     if transport.is_live and body_events:
-        if not body.get("profile", {}).get("reviewed_for_hardware", False):
-            raise ValueError("body playback requires an explicitly calibrated hardware profile")
+        if not body_reviewed:
+            if not allow_unreviewed_safe:
+                raise ValueError("body playback requires an explicitly calibrated hardware profile")
+            _verify_unreviewed_body_safe_bounds(body)
+            hardware_review_mode = "unreviewed_safe_bounds"
         if body.get("neck_owner") != "body":
             raise ValueError("live body playback requires body neck ownership; neutral is still a neck command")
         unknown = {e["action_name"] for e in body_events if e["kind"] == "action"} - set(preflight.get("actions", []))
@@ -376,6 +403,7 @@ def play_program(program, transport, *, clock=time.monotonic, sleep=time.sleep,
     cleanup_errors = []
     sent = {"face": 0, "body": 0, "audio_chunks": 0}
     report = {"status": "failed", "mode": "live_ros2" if transport.is_live else "dry_run",
+              "hardware_review_mode": hardware_review_mode,
               "physical_execution_verified": False, "session_id": session_id, "duration_s": duration,
               "program_id": program_id, "program_manifest_sha256": program_id,
               "preflight": preflight, "counts": sent, "timing_basis": "robot-local monotonic software clock; DAC latency unmeasured"}
@@ -503,6 +531,8 @@ def main(argv=None):
     parser.add_argument("--dds-profile", type=Path)
     parser.add_argument("--dry-run", action="store_true")
     parser.add_argument("--realtime", action="store_true", help="use wall-clock pacing even for dry-run telemetry")
+    parser.add_argument("--allow-unreviewed-safe", action="store_true",
+                        help="allow live playback on unreviewed profiles strictly within +-0.05 neutral safe bounds")
     parser.add_argument("--telemetry", type=Path, help="append local debug JSONL events immediately")
     parser.add_argument("--stop-file", type=Path)
     parser.add_argument("--report", type=Path)
@@ -561,7 +591,8 @@ def main(argv=None):
             code = 0 if result["ready"] else 2
         else:
             result = play_program(program, transport, realtime=not args.dry_run or args.realtime,
-                                  stop_requested=lambda: stopping[0] or bool(args.stop_file and args.stop_file.exists()), emit=emit)
+                                  stop_requested=lambda: stopping[0] or bool(args.stop_file and args.stop_file.exists()),
+                                  emit=emit, allow_unreviewed_safe=args.allow_unreviewed_safe)
             code = 0 if result["status"] == "dispatched" else 2
     except (Exception, KeyboardInterrupt) as error:
         result = {"status": "failed", "error": str(error), "physical_execution_verified": False}

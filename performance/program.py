@@ -250,28 +250,34 @@ def planning_context(project_path):
             "body_choreography": copy.deepcopy(project.get("body_choreography", {}))}
 
 
-def plan_project(project_path, client, output):
-    """One API call creates editable sidecars, then the usual compiler builds them."""
+def plan_project(project_path, client, output, *, max_attempts=1, overwrite=False):
+    """API call creates editable sidecars, then the usual compiler builds them."""
     from .program_planner import propose_plan
     project_path = Path(project_path).resolve()
     out = Path(output).resolve()
     if out.exists() and any(out.iterdir()):
-        raise ValueError("Plan output directory must be empty")
+        if not overwrite:
+            raise ValueError("Plan output directory must be empty")
+        shutil.rmtree(out)
     context = planning_context(project_path)
     captured = {}
+    calls = [0]
     class Capture:
         def complete(self, *args, **kwargs):
+            calls[0] += 1
             response = client.complete(*args, **kwargs)
+            captured.clear()
             captured.update(response)
             return response
     out.mkdir(parents=True, exist_ok=True)
     write_json(out / "context.json", context)
     try:
-        plan = propose_plan(context, Capture())
+        plan = propose_plan(context, Capture(), max_attempts=max_attempts)
     except Exception as error:
-        # Keep invalid model outputs for diagnosis. No retries or partial package.
+        # Keep invalid model outputs for diagnosis.
         write_json(out / "plan-failure.json", {"status": "invalid", "error": str(error),
-                    "model_content": captured.get("content"), "usage": captured.get("usage", {})})
+                    "api_calls": calls[0], "model_content": captured.get("content"),
+                    "usage": captured.get("usage", {})})
         raise
     project = read_json(project_path)
     for name in ("poem", "audio", "face_timeline", "sdk_root", "body_profile"):
@@ -287,12 +293,12 @@ def plan_project(project_path, client, output):
     metadata = captured.get("response_metadata", {})
     write_json(out / "api-plan.json", {"status": "validated", "model": getattr(client, "model", "unknown"),
         "usage": captured.get("usage", {}), "response": {k: metadata[k] for k in ("id", "model", "created", "started_utc") if k in metadata},
-        "api_calls": 1, "plan": plan, "reused_existing_face_timeline": "face_cues" not in plan})
+        "api_calls": calls[0], "plan": plan, "reused_existing_face_timeline": "face_cues" not in plan})
     write_json(out / "project.json", project)
     return out / "project.json"
 
 
-def build_program(project_path, output):
+def build_program(project_path, output, *, overwrite=False):
     """Compile a project around existing audio/timeline/director, without network."""
     from .body_program import compile_body_program
     project_path = Path(project_path).resolve()
@@ -304,7 +310,9 @@ def build_program(project_path, output):
         return (base / value).resolve()
     out = Path(output).resolve()
     if out.exists() and any(out.iterdir()):
-        raise ValueError("Output directory must be empty; existing programs are immutable")
+        if not overwrite:
+            raise ValueError("Output directory must be empty; existing programs are immutable")
+        shutil.rmtree(out)
     poem = read_json(source(project["poem"]))
     poem = poem.get("poem", poem)
     lines = poem.get("display_lines", poem.get("lines"))

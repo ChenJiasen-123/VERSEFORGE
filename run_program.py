@@ -13,13 +13,16 @@ def main(argv=None):
     build = commands.add_parser("build", help="复用已有音频、表情导演，编译上肢事件并打包")
     build.add_argument("--project", required=True, type=Path)
     build.add_argument("--out", required=True, type=Path)
+    build.add_argument("--overwrite", action="store_true", help="目标目录非空时覆盖重建")
     plan = commands.add_parser("plan", help="调用本地配置的API编排节目，通过校验后打包")
     plan.add_argument("--project", required=True, type=Path)
     plan.add_argument("--out", required=True, type=Path, help="新的节目包目录")
     plan.add_argument("--plan-out", type=Path, help="编排输入输出记录；默认在节目包目录旁")
     plan.add_argument("--env-file", type=Path, default=Path(__file__).resolve().parent / ".env")
     plan.add_argument("--model", help="默认沿用本地.env的模型")
-    plan.add_argument("--live", action="store_true", required=True, help="明确执行一次付费API请求")
+    plan.add_argument("--retries", type=int, default=0, help="编排超时或校验失败时的自动重试次数（0..4）")
+    plan.add_argument("--overwrite", action="store_true", help="目标目录非空时覆盖重建")
+    plan.add_argument("--live", action="store_true", required=True, help="明确执行付费API请求")
     for command in ("verify", "preview"):
         sub = commands.add_parser(command)
         sub.add_argument("--program", required=True, type=Path)
@@ -29,15 +32,16 @@ def main(argv=None):
             from poetry_agent.client import DeepSeekClient, load_env
             planning = args.plan_out or args.out.with_name(args.out.name + "-plan")
             package_path, planning_path = args.out.resolve(), planning.resolve()
-            if args.out.exists() and any(args.out.iterdir()):
+            if not args.overwrite and args.out.exists() and any(args.out.iterdir()):
                 raise ValueError("Output directory must be empty before a paid planning request")
             if planning_path.is_relative_to(package_path):
                 raise ValueError("Planning records must be stored outside the sealed program directory")
             load_env(args.env_file)
-            project = plan_project(args.project, DeepSeekClient(model=args.model), planning)
-            program = build_program(project, args.out)
+            project = plan_project(args.project, DeepSeekClient(model=args.model), planning,
+                                   max_attempts=1 + max(0, args.retries), overwrite=args.overwrite)
+            program = build_program(project, args.out, overwrite=args.overwrite)
         elif args.command == "build":
-            program = build_program(args.project, args.out)
+            program = build_program(args.project, args.out, overwrite=args.overwrite)
         else:
             program = load_program(args.program)
         folder = Path(program["directory"])

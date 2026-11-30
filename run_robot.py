@@ -2,6 +2,7 @@
 import argparse
 import getpass
 import json
+import os
 from pathlib import Path
 import subprocess
 import sys
@@ -21,6 +22,9 @@ def main(argv=None):
     parser.add_argument('--port', type=int, default=22)
     parser.add_argument('--identity', type=Path, help='SSH 私钥路径；不在配置中保存密码')
     parser.add_argument('--password-stdin', action='store_true', help='仅从标准输入读一行SSH密码，内存认证，不存文件或日志')
+    parser.add_argument('--password-env', help='可选环境变量名（仅内存读取SSH密码，不落盘、不打印，避免交互卡顿）')
+    parser.add_argument('--allow-unreviewed-safe', action='store_true',
+                        help='允许未人工标注 calibrated 的配置在 ±0.05 中性安全包络内直接实机播放')
     parser.add_argument('--program', type=Path, help='run_program.py 导出的节目包目录')
     parser.add_argument('--local-sdk', type=Path, default=DEFAULT_LOCAL_SDK)
     parser.add_argument('--remote-sdk', default=DEFAULT_REMOTE_SDK)
@@ -53,8 +57,13 @@ def main(argv=None):
             str(args.identity) if args.identity else None, args.remote_sdk,
             args.remote_root, args.domain_id, args.dds_profile)
         # Dry-run never reads credentials or opens an SSH connection.
-        if args.password_stdin and not args.dry_run:
-            password = getpass.getpass('SSH password: ') if sys.stdin.isatty() else sys.stdin.readline().rstrip('\r\n')
+        if not args.dry_run and (args.password_stdin or args.password_env):
+            if args.password_env:
+                password = os.environ.get(args.password_env, '')
+                if not password:
+                    raise ValueError(f'环境变量 {args.password_env} 未设置或为空')
+            else:
+                password = getpass.getpass('SSH password: ') if sys.stdin.isatty() else sys.stdin.readline().rstrip('\r\n')
             password_runner = ParamikoRunner(config, password)
             del password
         deployer = RobotDeployer(config, telemetry=args.telemetry,
@@ -68,7 +77,8 @@ def main(argv=None):
             if args.command in ('check', 'play'):
                 reports.append(deployer.check(deployment, program=args.program is not None, dry_run=args.dry_run))
             if args.command == 'play':
-                reports.append(deployer.play(deployment, dry_run=args.dry_run))
+                reports.append(deployer.play(deployment, dry_run=args.dry_run,
+                                             allow_unreviewed_safe=args.allow_unreviewed_safe))
         print(json.dumps({'operation': args.command, 'host': host, 'dry_run': args.dry_run,
                           'steps': reports}, ensure_ascii=False, indent=2))
         return 0

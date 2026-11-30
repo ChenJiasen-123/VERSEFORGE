@@ -607,3 +607,42 @@ Prompt 含有依赖参考材料的说法“前文”，无法独立使用
 
 - 没有新的 A/B/C 留出集结论；compact-03 才刚过第 0 代。
 - 「稳定超过 B」依旧**未证明**。旧 v3 长跑的 C>B>C>A 结论属于 v1/v2 口径，不能当作当前口径的结论。
+
+---
+
+## 16. 长跑崩溃根因（WinError 5）与重续（2026-11-30）
+
+### 16.1 证据：compact-03 死于原子写，不是模型或代码逻辑
+
+`runs/live-haizi-compact-03.err.log`：
+
+```
+错误：[WinError 5] 拒绝访问。: '...\live-haizi-compact-03\tmp4s6g2opa' -> '...\live-haizi-compact-03\state.json'
+```
+
+`state.json` / `live_progress.md` / `status.txt` 每步都要整体重写，走 `os.replace`。Windows 上杀毒、索引服务或编辑器短暂占用目标文件时 `os.replace` 会返回 WinError 5/32，**一次瞬时占用就让整场实验崩掉**。同一台机器上 `git add` 也遇到过同类拒绝访问（`.git/objects` 写入失败一次、重试即成功），确认是环境层面的间歇性句柄占用，不是本项目逻辑缺陷。
+
+### 16.2 修复（已提交 `fe011a4`）
+
+- `poetry_agent/style/corpus.py::replace_with_retry`：12 次尝试，50ms 倍增退避、上限 1s；只重试 WinError 5/32/33 与 `PermissionError`，其它 `OSError` 立刻抛出。
+- `experiments/reverse_prompt_engineering/store.py`：`live_progress.md`、`status.txt` 也改走该助手。
+- 测试：`tests/test_atomic_write_retry.py`（重试后成功 / 非瞬时错误立即抛 / `write` 能扛住一次共享冲突），RPE 套件 **67 个通过**；项目级 553 个测试中 5 个报错均为环境问题（Python 3.14 移除 `audioop`、`tests.test_revision_scope` 缺依赖），与本次改动无关。
+
+### 16.3 重续结果（真实 API）
+
+`--resume --run-id live-haizi-compact-03` 于 `02:28Z` 重启，截至 `02:39Z`：
+
+- 状态 `running`，已到 **第 2/50 代**，**349 次真实调用 / 1,163,257 token**，无新的 WinError。
+- 第 0 代完成，第 1 代精英 `g01-x01-11b11eb5` 适应度 **55.79**（此前同口径 v6 单跑最优约在 51—57 区间）。
+- 初始候选合法性 5/5（408—554 字），说明 §15.3 的「前文」误判修复在真实运行中生效。
+
+### 16.4 新观察：resume 没有吃到生成缓存
+
+断点重续后 `cache_hit` 全部为 0，第 0 代被**重新生成并重新评审**一遍（约 130 次多余调用，约 450k token）。这与「续跑应命中 cache.jsonl」的预期不符，原因未查明（可能是 cache key 里含运行期随机量）。已记录待查，本轮不改代码。
+
+### 16.5 当前结论状态（不夸大）
+
+- 已实现：依赖校验修复、原子写重试、compact 受控配置。
+- 已用测试验证：67 个 RPE 测试、3 个原子写测试。
+- 真实 API 单次结果：compact-03 跑到第 2 代，**尚无 A/B/C 结论**。
+- 可复现结论：**仍没有**。C 是否在 clean validation 上稳定超过 B，必须等 compact-03 演化完成后的 A/B/C 对照（`repetitions=2`）才能回答。

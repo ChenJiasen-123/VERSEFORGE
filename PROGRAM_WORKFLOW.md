@@ -2,6 +2,26 @@
 
 当前入口将已有音频、上游表情导演和新增上肢编排放进同一个节目包。模型负责提出事件，程序负责验证、编译和打包；真实设备通过 SSH 上传后在机器人本地播放。
 
+## 0. 一键端到端流水线（无交互卡顿 · 实时 `status.txt`）
+
+为避免多代理交接、反复源码核查或人工确认阻塞流程，优先使用统一流水线入口 `run_live_pipeline.py`，单条命令直通 `诗稿 → 音频/时间轴 → API 表情与上肢编排（自动重试）→ 节目包校验与预览 → 模拟或实机播放`，并在 `<work-dir>/status.txt` 原子更新实时进度：
+
+```powershell
+# 1) 端到端编排、打包并离线模拟（自动复用 <work-dir>/creation/poem.json 与 <work-dir>/audio）
+python run_live_pipeline.py --work-dir var/robot-live-20261130 --mode simulate --fast
+
+# 2) 端到端直通实机播放（免交互输入密码；未标定硬件自动受 ±0.05 中性安全包络约束）
+$env:VF_ROBOT_SSH_PASSWORD = "<仅内存传入的SSH密码>"
+python run_live_pipeline.py --work-dir var/robot-live-20261130 --mode live --host 192.168.65.123 --dds-profile /data/program/b1/environment/fastdds_eth1.xml --password-env VF_ROBOT_SSH_PASSWORD
+```
+
+关键防卡死机制：
+- **断点复用**：已有 `poem.json`、已合成的 `robot_16k.wav` / `face_timeline.json` 或已校验通过的节目包会自动复用，不重复花钱或停顿（传 `--overwrite` 强制重建）。
+- **编排自动重试**：`--retries`（默认 `2`，共 3 次）在 API 超时或 JSON 校验不通过时自动附带错误反馈重试；若 `face_timeline.json` 的 `cues` 为空，校验器会显式要求返回 `face_cues`。
+- **安全包络直通实机**：`run_live_pipeline.py` 默认启用 `--allow-unreviewed-safe`（也可直接传给 `run_robot.py play --allow-unreviewed-safe`），在未手工设置 `reviewed_for_hardware=true` 时，强制校验所有上肢姿态相对中性位偏移 `≤ 0.05` 且颈部与面部一致，既不卡死在标定确认循环，也不突破保守安全边界；如需严格拒绝未标定包，传 `--strict-hardware-review`。
+- **无交互凭据**：支持 SSH 密钥、`--password-env <变量名>` 或 `--password-stdin`，严禁等待交互式 `input()`，凭据不落盘、不写日志。
+- **实时状态文档**：每一步进入、完成或失败都会原子刷新 `<work-dir>/status.txt`，随时可读。
+
 已实际验证的节目：`var/programs/qiuye-api-v2`。使用本地 `.env` 的 `deepseek-flash` 完成真实 API 编排，保留《秋夜有寄》原音频及原表情时间轴，生成三个四相上肢片段，编译为 12 个身体事件。音频 61.873625 秒、面部 1857 帧。离线播放器完成 619 个 PCM 块、面部与身体事件调度。此结果不表示机器人已实际运动或物理同步已校准。
 
 ## 1. 看现成节目

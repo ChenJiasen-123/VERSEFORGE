@@ -186,16 +186,19 @@ def _face_cues(cues, anchors, duration, preset_names):
     return result
 
 
-def propose_plan(context: dict, client) -> dict:
-    """Generate and validate one plan; API errors propagate without retry or writes.
+def propose_plan(context: dict, client, *, max_attempts: int = 1) -> dict:
+    """Generate and validate a choreography plan with optional bounded retries.
 
     Context keys: poem/title, duration_s, anchors, body_profile, preset_names,
     existing_face_timeline. Returned optional face_cues are complete replacement
     preset cues with resolved ``t``. Absence preserves the existing expression
-    timeline. Calibration and audio/source identity always stay caller-owned.
+    timeline (unless existing_face_timeline has no cues, in which case face_cues
+    is required). Calibration and audio/source identity always stay caller-owned.
     """
     if not isinstance(context, dict):
         raise ValueError("planner context must be an object")
+    if type(max_attempts) is not int or max_attempts < 1 or max_attempts > 5:
+        raise ValueError("max_attempts must be an integer in [1, 5]")
     duration = _number(context.get("duration_s"), "program duration", .02, 180)
     anchors = context.get("anchors")
     if not isinstance(anchors, dict) or not anchors:
@@ -212,32 +215,50 @@ def propose_plan(context: dict, client) -> dict:
     presets = context.get("preset_names", [])
     if not isinstance(presets, list) or any(not isinstance(p, str) or not p for p in presets):
         raise ValueError("preset_names must be a list of nonempty strings")
-    payload = {key: copy.deepcopy(context[key]) for key in (
+    existing_tl = context.get("existing_face_timeline")
+    face_cues_required = isinstance(existing_tl, dict) and not (existing_tl.get("cues") or [])
+    base_payload = {key: copy.deepcopy(context[key]) for key in (
         "poem", "title", "existing_face_timeline", "existing_body_program", "user_context") if key in context}
-    payload.update(duration_s=duration, anchors=copy.deepcopy(anchors), body_profile=profile,
-                   preset_names=presets, body_required=body_required, body_choreography=policy)
-    user = json.dumps(payload, ensure_ascii=False, allow_nan=False)
-    response = client.complete(SYSTEM, user, timeout=90, max_tokens=8192, thinking="disabled")
-    if not isinstance(response, dict):
-        raise ValueError("planner client returned an invalid response")
-    plan = _strict_json(response.get("content"))
-    _keys(plan, {"body_program", "face_cues"}, "planner response")
-    if "body_program" not in plan:
-        raise ValueError("planner response requires body_program")
-    _body_shape(plan["body_program"])
-    clips = plan["body_program"]["clips"]
-    compiled = compile_body_program(plan["body_program"], anchors, duration, profile)
-    if body_required:
-        _validate_body_choreography(clips, compiled, profile, policy)
-    for event in compiled["events"]:
-        if event["kind"] == "pose":
-            if event["positions"][4] != profile["neutral"][4]:
-                raise ValueError("API body plan must preserve neutral neck_yaw")
-            if any(abs(a - b) > policy["max_amplitude"] + 1e-8 for a, b in zip(event["positions"], profile["neutral"])):
-                raise ValueError(f"body gesture amplitude must be within {policy['max_amplitude']} of neutral")
-        elif not profile["actions"][event["action_name"]].get("neck_safe", False):
-            raise ValueError("API named actions must be configured neck_safe")
-    result = {"body_program": copy.deepcopy(plan["body_program"])}
-    if "face_cues" in plan:
-        result["face_cues"] = _face_cues(plan["face_cues"], anchors, duration, set(presets))
-    return result
+    base_payload.update(duration_s=duration, anchors=copy.deepcopy(anchors), body_profile=profile,
+                        preset_names=presets, body_required=body_required, body_choreography=policy,
+                        face_cues_required=face_cues_required)
+    last_error = None
+    feedback = None
+    for attempt in range(1, max_attempts + 1):
+        payload = copy.deepcopy(base_payload)
+        if feedback:
+            payload["_retry_feedback"] = feedback
+        user = json.dumps(payload, ensure_ascii=False, allow_nan=False)
+        try:
+            response = client.complete(SYSTEM, user, timeout=90, max_tokens=8192, thinking="disabled")
+            if not isinstance(response, dict):
+                raise ValueError("planner client returned an invalid response")
+            plan = _strict_json(response.get("content"))
+            _keys(plan, {"body_program", "face_cues"}, "planner response")
+            if "body_program" not in plan:
+                raise ValueError("planner response requires body_program")
+            _body_shape(plan["body_program"])
+            clips = plan["body_program"]["clips"]
+            compiled = compile_body_program(plan["body_program"], anchors, duration, profile)
+            if body_required:
+                _validate_body_choreography(clips, compiled, profile, policy)
+            for event in compiled["events"]:
+                if event["kind"] == "pose":
+                    if event["positions"][4] != profile["neutral"][4]:
+                        raise ValueError("API body plan must preserve neutral neck_yaw")
+                    if any(abs(a - b) > policy["max_amplitude"] + 1e-8 for a, b in zip(event["positions"], profile["neutral"])):
+                        raise ValueError(f"body gesture amplitude must be within {policy['max_amplitude']} of neutral")
+                elif not profile["actions"][event["action_name"]].get("neck_safe", False):
+                    raise ValueError("API named actions must be configured neck_safe")
+            if face_cues_required and "face_cues" not in plan:
+                raise ValueError("existing_face_timeline has no cues; face_cues starting at t=0 is required")
+            result = {"body_program": copy.deepcopy(plan["body_program"])}
+            if "face_cues" in plan:
+                result["face_cues"] = _face_cues(plan["face_cues"], anchors, duration, set(presets))
+            return result
+        except (ValueError, KeyError, TypeError, TimeoutError, OSError, RuntimeError) as exc:
+            last_error = exc
+            if attempt >= max_attempts:
+                raise
+            feedback = f"上一次输出未通过校验或请求失败（第 {attempt}/{max_attempts} 次）：{exc}。请严格修正后重新返回合法 JSON。"
+    raise last_error

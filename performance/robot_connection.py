@@ -11,6 +11,7 @@ import re
 import shlex
 import subprocess
 import sys
+import time
 from typing import Callable
 from uuid import uuid4
 
@@ -67,6 +68,154 @@ class RobotConnection:
             args += ['-i', str(Path(self.identity).expanduser())]
         target = f'{self.user}@{self.host}'
         return args + ['--', target, shlex.join(['bash', '-lc', script])]
+
+
+class ParamikoRunner:
+    """Optional in-memory password authentication, with strict known_hosts checks.
+
+    It implements the small run/Popen subset used by RobotDeployer and reuses
+    one authenticated SSH connection. Passwords are never stored on this object.
+    """
+
+    def __init__(self, config: RobotConnection, password: str, *, known_hosts: Path | None = None):
+        try:
+            import paramiko
+        except ImportError as error:
+            raise RuntimeError('password-stdin requires paramiko') from error
+        if not isinstance(password, str) or not password or '\x00' in password:
+            raise ValueError('SSH password input is empty or invalid')
+        self.config = config
+        self.client = paramiko.SSHClient()
+        self.client.load_system_host_keys()
+        if known_hosts is not None:
+            self.client.load_host_keys(str(Path(known_hosts).expanduser()))
+        self.client.set_missing_host_key_policy(paramiko.RejectPolicy())
+        try:
+            self.client.connect(hostname=config.host, port=config.port, username=config.user,
+                password=password, key_filename=config.identity, look_for_keys=False, allow_agent=False,
+                timeout=8, auth_timeout=12, banner_timeout=12)
+        except Exception as error:
+            self.client.close()
+            raise RuntimeError('SSH connection or authentication failed: ' + str(error)) from error
+
+    def _command(self, command):
+        if not isinstance(command, list) or command[:-1] != self.config.ssh('')[:-1]:
+            raise ValueError('Runner accepts only this robot connection commands')
+        return command[-1]
+
+    def __call__(self, command, *, input=None, capture_output=False, text=False, timeout=None,
+                 check=False, **kwargs):
+        if kwargs:
+            raise TypeError('Unsupported ParamikoRunner subprocess options')
+        remote = self._command(command)
+        stdin, stdout, stderr = self.client.exec_command(remote, timeout=timeout, get_pty=False)
+        channel = stdout.channel
+        if input is not None:
+            stdin.write(input.encode('utf-8') if isinstance(input, str) else input)
+            stdin.flush()
+        channel.shutdown_write()
+        output, errors = [], []
+        deadline = None if timeout is None else time.monotonic() + timeout
+        try:
+            while True:
+                while channel.recv_ready():
+                    output.append(channel.recv(65536))
+                while channel.recv_stderr_ready():
+                    errors.append(channel.recv_stderr(65536))
+                if channel.exit_status_ready() and not channel.recv_ready() and not channel.recv_stderr_ready():
+                    break
+                if deadline is not None and time.monotonic() > deadline:
+                    raise subprocess.TimeoutExpired(command, timeout)
+                time.sleep(.01)
+            code = channel.recv_exit_status()
+            out, err = b''.join(output), b''.join(errors)
+        finally:
+            stdin.close(); stdout.close(); stderr.close(); channel.close()
+        if not capture_output:
+            if out:
+                sys.stdout.write(out.decode('utf-8', errors='replace'))
+            if err:
+                sys.stderr.write(err.decode('utf-8', errors='replace'))
+        if text:
+            out, err = out.decode('utf-8', errors='replace'), err.decode('utf-8', errors='replace')
+        result = subprocess.CompletedProcess(command, code, out if capture_output else None,
+                                             err if capture_output else None)
+        if check and code:
+            raise subprocess.CalledProcessError(code, command, output=result.stdout, stderr=result.stderr)
+        return result
+
+    def popen(self, command, **kwargs):
+        allowed = {'stdout', 'stderr', 'text', 'encoding', 'errors', 'bufsize'}
+        if set(kwargs) - allowed:
+            raise TypeError('Unsupported ParamikoRunner Popen options')
+        channel = self.client.get_transport().open_session(timeout=10)
+        channel.set_combine_stderr(True)
+        channel.exec_command(self._command(command))
+        channel.shutdown_write()
+        return _ParamikoProcess(self, channel)
+
+    def close(self):
+        self.client.close()
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *_):
+        self.close()
+
+
+class _ParamikoProcess:
+    def __init__(self, runner, channel):
+        self.runner, self.channel = runner, channel
+        self.stdout = _ParamikoLines(channel)
+
+    def poll(self):
+        return self.channel.recv_exit_status() if self.channel.exit_status_ready() else None
+
+    def wait(self, timeout=None):
+        deadline = None if timeout is None else time.monotonic() + timeout
+        while not self.channel.exit_status_ready():
+            if deadline is not None and time.monotonic() > deadline:
+                raise subprocess.TimeoutExpired('paramiko remote playback', timeout)
+            time.sleep(.01)
+        return self.channel.recv_exit_status()
+
+    def terminate(self):
+        # Only Popen is used for a player. Request its existing cooperative stop;
+        # closing an SSH channel alone does not prove a remote process stopped.
+        root = self.runner.config.remote_root.rstrip('/')
+        script = shlex.join(['python3', '-c', 'from pathlib import Path; import sys; '
+                             'p=Path(sys.argv[1]); '
+                             'assert all(not q.is_symlink() for q in [p,*p.parents]), "symlink stop path"; '
+                             'p.parent.mkdir(parents=True,exist_ok=True); p.touch()',
+                             root + '/controls/playback.stop'])
+        self.runner(self.runner.config.ssh(script), capture_output=True, timeout=10, check=True)
+
+    def kill(self):
+        self.channel.close()
+
+
+class _ParamikoLines:
+    def __init__(self, channel):
+        self.channel = channel
+
+    def __iter__(self):
+        pending = b''
+        while True:
+            if self.channel.recv_ready():
+                pending += self.channel.recv(65536)
+                while b'\n' in pending:
+                    line, pending = pending.split(b'\n', 1)
+                    yield line.decode('utf-8', errors='replace') + '\n'
+            elif self.channel.exit_status_ready():
+                break
+            else:
+                time.sleep(.01)
+        if pending:
+            yield pending.decode('utf-8', errors='replace')
+
+    def close(self):
+        self.channel.close()
 
 
 def inspect_local_sdk(root: Path) -> dict:

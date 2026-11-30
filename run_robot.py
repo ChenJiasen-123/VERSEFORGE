@@ -8,7 +8,7 @@ import sys
 from performance.robot_connection import (
     DEFAULT_LOCAL_SDK, DEFAULT_REMOTE_ROOT, DEFAULT_REMOTE_SDK,
     DEFAULT_TELEMETRY,
-    RobotConnection, RobotDeployer, build_deployment, inspect_local_sdk,
+    ParamikoRunner, RobotConnection, RobotDeployer, build_deployment, inspect_local_sdk,
 )
 
 
@@ -19,6 +19,7 @@ def main(argv=None):
     parser.add_argument('--user', default='robot')
     parser.add_argument('--port', type=int, default=22)
     parser.add_argument('--identity', type=Path, help='SSH 私钥路径；不在配置中保存密码')
+    parser.add_argument('--password-stdin', action='store_true', help='仅从标准输入读一行SSH密码，内存认证，不存文件或日志')
     parser.add_argument('--program', type=Path, help='run_program.py 导出的节目包目录')
     parser.add_argument('--local-sdk', type=Path, default=DEFAULT_LOCAL_SDK)
     parser.add_argument('--remote-sdk', default=DEFAULT_REMOTE_SDK)
@@ -45,11 +46,18 @@ def main(argv=None):
         if not sys.stdin.isatty():
             parser.error('非交互运行需要 --host')
         host = input('机器人最新 IP：').strip()
+    password_runner = None
     try:
         config = RobotConnection(host, args.user, args.port,
             str(args.identity) if args.identity else None, args.remote_sdk,
             args.remote_root, args.domain_id, args.dds_profile)
-        deployer = RobotDeployer(config, telemetry=args.telemetry)
+        # Dry-run never reads credentials or opens an SSH connection.
+        if args.password_stdin and not args.dry_run:
+            password = sys.stdin.readline().rstrip('\r\n')
+            password_runner = ParamikoRunner(config, password)
+            del password
+        deployer = RobotDeployer(config, telemetry=args.telemetry,
+            **({'run': password_runner, 'popen': password_runner.popen} if password_runner else {}))
         if args.command == 'stop':
             reports = [deployer.stop(dry_run=args.dry_run)]
         else:
@@ -67,6 +75,9 @@ def main(argv=None):
         print(json.dumps({'status': 'failed', 'operation': args.command,
                           'error': str(error)}, ensure_ascii=False), file=sys.stderr)
         return 2
+    finally:
+        if password_runner:
+            password_runner.close()
 
 
 if __name__ == '__main__':

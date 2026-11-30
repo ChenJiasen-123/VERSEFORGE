@@ -7,12 +7,13 @@ import shlex
 import subprocess
 import sys
 import tempfile
+import types
 import unittest
 from unittest.mock import patch
 
 from performance.robot_connection import (
     REMOTE_INSTALL, RobotConnection, RobotDeployer, build_deployment,
-    environment_script, inspect_local_sdk,
+    ParamikoRunner, environment_script, inspect_local_sdk,
 )
 
 
@@ -197,6 +198,86 @@ class RobotConnectionTests(unittest.TestCase):
             self.assertNotIn('DO_NOT_UPLOAD', json.dumps(deployment))
             self.assertEqual({row['path'] for row in deployment['files'] if row['path'].startswith('package/')},
                              {'package/program_manifest.json', 'package/poem.json'})
+
+    def test_paramiko_password_only_in_memory_and_known_hosts_required(self):
+        class Reject:
+            pass
+        class Channel:
+            def __init__(self):
+                self.out = [b'{"status":"ok"}\n']
+            def shutdown_write(self):
+                pass
+            def recv_ready(self):
+                return bool(self.out)
+            def recv(self, size):
+                return self.out.pop(0)
+            def recv_stderr_ready(self):
+                return False
+            def exit_status_ready(self):
+                return True
+            def recv_exit_status(self):
+                return 0
+            def close(self):
+                pass
+        class Stream:
+            def __init__(self, channel):
+                self.channel = channel
+                self.written = []
+            def write(self, value):
+                self.written.append(value)
+            def flush(self):
+                pass
+            def close(self):
+                pass
+        class Client:
+            def __init__(self):
+                self.loaded = False
+                self.closed = False
+            def load_system_host_keys(self):
+                self.loaded = True
+            def load_host_keys(self, path):
+                self.hosts = path
+            def set_missing_host_key_policy(self, policy):
+                self.policy = policy
+            def connect(self, **kwargs):
+                self.connected = kwargs
+            def exec_command(self, command, **kwargs):
+                self.remote = command
+                channel = Channel()
+                self.input = Stream(channel)
+                return self.input, Stream(channel), Stream(channel)
+            def close(self):
+                self.closed = True
+        client = Client()
+        fake = types.SimpleNamespace(SSHClient=lambda: client, RejectPolicy=Reject)
+        config = RobotConnection('192.0.2.1')
+        with patch.dict(sys.modules, {'paramiko': fake}):
+            with ParamikoRunner(config, 'test-only-credential') as runner:
+                self.assertTrue(client.loaded)
+                self.assertIsInstance(client.policy, Reject)
+                self.assertFalse(client.connected['allow_agent'])
+                self.assertEqual(client.connected['password'], 'test-only-credential')
+                self.assertNotIn('password', runner.__dict__)
+                command = config.ssh('printf read-only')
+                result = runner(command, input=b'payload', capture_output=True, check=True)
+                self.assertEqual(result.stdout, b'{"status":"ok"}\n')
+                self.assertEqual(client.input.written, [b'payload'])
+                self.assertNotIn('test-only-credential', client.remote)
+                self.assertNotIn('test-only-credential', repr(command))
+                with self.assertRaises(ValueError):
+                    runner(['ssh', 'other-host', 'unexpected'])
+            self.assertTrue(client.closed)
+
+    def test_password_stdin_dry_run_never_reads_or_authenticates(self):
+        import run_robot
+        class ForbiddenInput:
+            def readline(self):
+                raise AssertionError('dry-run read a password')
+        with patch.object(sys, 'stdin', ForbiddenInput()), patch('run_robot.ParamikoRunner') as runner:
+            with patch('sys.stdout', io.StringIO()):
+                code = run_robot.main(['check', '--host', '192.0.2.1', '--dry-run', '--password-stdin'])
+            self.assertEqual(code, 0)
+            runner.assert_not_called()
 
 
 if __name__ == '__main__':

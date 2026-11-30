@@ -6,7 +6,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from uuid import uuid4
 
-from poetry_agent.style.corpus import write as atomic_write
+from poetry_agent.style.corpus import replace_with_retry, write as atomic_write
 from .config import config_digest, public_config
 
 
@@ -201,7 +201,7 @@ def _write_run_progress(run_dir: Path, block: str) -> Path:
     content = f"{title}\n\n> 本文件只记录此运行目录的进度。\n\n{block}\n"
     tmp = path.with_suffix(".md.tmp")
     tmp.write_text(content, encoding="utf-8")
-    tmp.replace(path)
+    replace_with_retry(tmp, path)
     return path
 
 
@@ -356,7 +356,7 @@ def _write_run_status(run_dir: Path, content: str) -> Path:
     path = run_dir / "status.txt"
     tmp = path.with_suffix(".txt.tmp")
     tmp.write_text(content, encoding="utf-8")
-    tmp.replace(path)
+    replace_with_retry(tmp, path)
     return path
 
 

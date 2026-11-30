@@ -263,6 +263,8 @@ experiments/reverse_prompt_engineering/runs/<run_id>/
 ```
 run.json                    运行元数据、完整配置、语料选择、题目、模式、警告
 state.json                  当前状态、种群、全部评估摘要、最终 Prompt
+status.txt                  实时纯文本状态文档（每步原子更新：阶段/代数/API与Token消耗/领先候选/榜单/异常原因）
+live_progress.md            live 模式实时 Markdown 进度榜单（含领先 Prompt 正文）
 events.jsonl                追加式事件流
 ledger.jsonl                每次 API 调用/缓存命中的调用与 token 记录（不含密钥）
 cache.jsonl                 请求与响应缓存，用于审计和断点续跑

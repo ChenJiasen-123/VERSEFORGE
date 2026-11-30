@@ -102,11 +102,11 @@ def main():
         if abs(tempo - 1.0) > 0.10:
             tempo = max(0.82, min(1.2, tempo))
             subprocess.run([FF, '-y', '-i', str(OUT / f'{i}_raw.wav'), '-filter:a', f'atempo={tempo:.3f}',
-                            '-ar', str(sr), '-ac', '1', '-c:a', 'pcm_s16le', str(dst)], capture_output=True)
+                            '-ar', str(sr), '-ac', '1', '-c:a', 'pcm_s16le', str(dst)], capture_output=True, check=True)
         else:
             tempo = 1.0
             subprocess.run([FF, '-y', '-i', str(OUT / f'{i}_raw.wav'), '-ar', str(sr), '-ac', '1',
-                            '-c:a', 'pcm_s16le', str(dst)], capture_output=True)
+                            '-c:a', 'pcm_s16le', str(dst)], capture_output=True, check=True)
         y, _ = torchaudio.load(str(dst))
         y = y.mean(0).numpy().astype(np.float32)
         parts.append(y)

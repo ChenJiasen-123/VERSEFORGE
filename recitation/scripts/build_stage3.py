@@ -54,10 +54,10 @@ def main():
     out.mkdir(parents=True, exist_ok=True)
 
     segs = []
-    for i in range(8):
+    for i in range(len(LINES)):
         dst = out / f'{i}.wav'
         subprocess.run([FF, '-y', '-i', str(SRC / f'{i}.wav'), '-filter:a', f'atempo={TEMPO}',
-                        '-ar', str(SR), '-ac', '1', '-c:a', 'pcm_s16le', str(dst)], capture_output=True)
+                        '-ar', str(SR), '-ac', '1', '-c:a', 'pcm_s16le', str(dst)], capture_output=True, check=True)
         w, sr = torchaudio.load(str(dst))
         y = w.mean(0).numpy().astype(np.float32)
         segs.append(y * (10 ** ((TARGET_DB[i] - rms_db(y[y != 0])) / 20)))
@@ -81,7 +81,7 @@ def main():
 
     if not a.no_breath:
         breath = make_breath() * (10 ** (a.breath_db / 20))
-        for idx in (0, 4, 6):
+        for idx in (i for i in (0, 4, 6) if i < len(LINES)):
             start = int((onsets[idx] - 0.55) * SR)
             if start < 0:
                 continue
@@ -95,7 +95,7 @@ def main():
         w.writeframes(pcm.tobytes())
 
     # 复核：吸气段电平 vs 语音
-    for idx in (0, 4, 6):
+    for idx in (i for i in (0, 4, 6) if i < len(LINES)):
         seg = full[int((onsets[idx] - 0.7) * SR):int(onsets[idx] * SR)]
         print(f'inhale before line {idx + 1}: {rms_db(seg):.1f} dB')
     print('speech ~', round(float(rms_db(full[int(onsets[0] * SR):int((onsets[0] + 3) * SR)])), 1))

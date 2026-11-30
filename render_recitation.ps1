@@ -1,4 +1,4 @@
-param([Parameter(Mandatory=$true)][string]$Folder)
+param([Parameter(Mandatory=$true)][string]$Folder, [ValidateSet(0,16000,24000)][int]$SampleRate=0)
 $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName System.Speech
 $outputFolder = (Resolve-Path -LiteralPath $Folder).Path
@@ -9,7 +9,12 @@ try {
     $speaker.Volume = 85
     foreach ($xml in Get-ChildItem -LiteralPath $outputFolder -Filter '*.ssml') {
         $wavePath = [System.IO.Path]::ChangeExtension($xml.FullName, '.source.wav')
-        $speaker.SetOutputToWaveFile($wavePath)
+        if ($SampleRate -gt 0) {
+            $format = New-Object System.Speech.AudioFormat.SpeechAudioFormatInfo($SampleRate, [System.Speech.AudioFormat.AudioBitsPerSample]::Sixteen, [System.Speech.AudioFormat.AudioChannel]::Mono)
+            $speaker.SetOutputToWaveFile($wavePath, $format)
+        } else {
+            $speaker.SetOutputToWaveFile($wavePath)
+        }
         $speaker.SpeakSsml([System.IO.File]::ReadAllText($xml.FullName))
         $speaker.SetOutputToNull()
         Write-Output $wavePath

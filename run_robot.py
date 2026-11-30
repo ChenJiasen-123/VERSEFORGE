@@ -1,5 +1,6 @@
 """Connect/check/upload/play an existing program using a changeable robot IP."""
 import argparse
+import getpass
 import json
 from pathlib import Path
 import subprocess
@@ -53,7 +54,7 @@ def main(argv=None):
             args.remote_root, args.domain_id, args.dds_profile)
         # Dry-run never reads credentials or opens an SSH connection.
         if args.password_stdin and not args.dry_run:
-            password = sys.stdin.readline().rstrip('\r\n')
+            password = getpass.getpass('SSH password: ') if sys.stdin.isatty() else sys.stdin.readline().rstrip('\r\n')
             password_runner = ParamikoRunner(config, password)
             del password
         deployer = RobotDeployer(config, telemetry=args.telemetry,

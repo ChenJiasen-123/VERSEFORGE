@@ -264,7 +264,7 @@ class RosHalTransport:
             if fresh_head and self.publisher.get_subscription_count():
                 break
         nodes = self.node.get_node_names()
-        gateway = any(name == "hal_unified_gateway_node" or "hal_gateway" in name for name in nodes)
+        gateway = any(name in ("hal_unified_gateway_node", "hal_unified_gateway") or "hal_gateway" in name for name in nodes)
         simulator = any("simulator" in name.lower() or "mock" in name.lower() for name in nodes)
         fresh = sorted({e["msg_type"] for e in self.events if e["received_at"] >= since})
         subscribers = self.publisher.get_subscription_count()

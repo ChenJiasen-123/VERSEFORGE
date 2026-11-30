@@ -215,6 +215,9 @@ class RobotRuntimeTests(unittest.TestCase):
         import time
         tx.poll = lambda timeout: tx.events.append({"msg_type": "head_status", "received_at": time.monotonic()})
         self.assertTrue(tx.preflight()["ready"])
+        # The connected robot's live graph uses this shorter deployed name.
+        tx.node.get_node_names = lambda: ["hal_unified_gateway", "head_node"]
+        self.assertTrue(tx.preflight()["ready"])
         tx.node.get_node_names = lambda: ["hal_unified_gateway_node", "face_simulator"]
         self.assertFalse(tx.preflight()["ready"])
 

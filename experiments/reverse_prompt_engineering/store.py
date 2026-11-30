@@ -31,8 +31,8 @@ def _fmt(v, digits=2):
     return str(v)
 
 
-def _render_live_block(run_dir: Path, state: dict) -> str:
-    ledger = run_dir / "ledger.jsonl"
+def _read_ledger_totals(run_dir: Path) -> tuple[int, int, int]:
+    ledger = Path(run_dir) / "ledger.jsonl"
     calls = tokens = hits = 0
     if ledger.exists():
         for line in ledger.read_text(encoding="utf-8").splitlines():
@@ -47,15 +47,83 @@ def _render_live_block(run_dir: Path, state: dict) -> str:
             else:
                 calls += 1
                 tokens += int(row.get("total_tokens") or 0)
+    return calls, tokens, hits
+
+
+def _format_local_time(iso_utc: str | None = None) -> str:
+    if iso_utc:
+        try:
+            dt = datetime.fromisoformat(iso_utc)
+            if dt.tzinfo is None:
+                dt = dt.replace(tzinfo=timezone.utc)
+            return dt.astimezone().strftime("%Y-%m-%d %H:%M:%S %z")
+        except ValueError:
+            pass
+    return datetime.now().astimezone().strftime("%Y-%m-%d %H:%M:%S %z")
+
+
+def _describe_stage(state: dict, config: dict | None = None) -> str:
+    if state.get("stage"):
+        gen = state.get("generation", 0)
+        max_gen = state.get("max_generations")
+        if max_gen:
+            return f"{state['stage']}（第 {gen}/{max_gen} 代）"
+        return f"{state['stage']}（第 {gen} 代）"
+
+    status = state.get("status") or "unknown"
+    max_gen = (config or {}).get("population", {}).get("generations")
+    pop_size = (config or {}).get("population", {}).get("size")
     pending = state.get("pending_generation")
-    init_cands = (state.get("initialization") or {}).get("candidates", [])
+    init_info = state.get("initialization") or {}
+    init_cands = init_info.get("candidates") or []
+    init_expected = init_info.get("expected") or pop_size or len(init_cands)
     init_eval_done = sum(1 for c in init_cands if c.get("evaluation") is not None)
+    confirmation = state.get("confirmation")
+    benchmark = state.get("benchmark")
+
+    if status == "failed":
+        return f"运行失败（停止于第 {state.get('generation', 0)} 代）"
+    if status == "interrupted":
+        return f"运行已中断（停止于第 {state.get('generation', 0)} 代，可 --resume 续跑）"
+    if status == "budget_exhausted":
+        return f"优化因预算耗尽停止（第 {state.get('generation', 0)} 代）"
+    if status == "benchmark_budget_exhausted":
+        return f"Phase 7 留出集盲测因预算耗尽停止（已完成至第 {state.get('generation', 0)} 代）"
+    if isinstance(benchmark, dict) and benchmark.get("status") == "running" and not benchmark.get("completed"):
+        return "Phase 7 留出集 A/B/C 盲测进行中"
+    if isinstance(confirmation, dict) and not confirmation.get("completed") and confirmation.get("shortlist"):
+        done_rows = sum(1 for r in (confirmation.get("rows") or []) if r.get("completed"))
+        return f"候选确认重评中（已完成 {done_rows}/{len(confirmation['shortlist'])}）"
     if pending:
-        stage = f"第 {pending.get('generation')} 代演化中（已完成子代 {len(pending.get('children', []))} 个）"
-    elif state.get("status") == "running" and not state.get("population"):
-        stage = f"Phase 1 初始化与首轮评估中（已生成候选 {len(init_cands)} 个，已评 {init_eval_done} 个）"
-    else:
-        stage = f"已完成至第 {state.get('generation', 0)} 代（状态：`{state.get('status')}`）"
+        gen = pending.get("generation")
+        gen_label = f"{gen}/{max_gen}" if max_gen else str(gen)
+        child_total = pop_size or len(state.get("population") or [])
+        child_done = len(pending.get("children") or [])
+        child_label = f"{child_done}/{child_total}" if child_total else str(child_done)
+        return f"第 {gen_label} 代演化中（已完成子代 {child_label} 个）"
+    if status == "running" and not state.get("population"):
+        return f"Phase 1 初始化与首轮评估中（已生成候选 {len(init_cands)}/{init_expected}，已评 {init_eval_done}/{init_expected}）"
+    gen = state.get("generation", 0)
+    gen_label = f"{gen}/{max_gen}" if max_gen else str(gen)
+    return f"已完成至第 {gen_label} 代（状态：{status}）"
+
+
+def _load_run_config(run_dir: Path, config: dict | None = None) -> dict:
+    if config:
+        return config
+    run_meta = Path(run_dir) / "run.json"
+    if run_meta.exists():
+        try:
+            return json.loads(run_meta.read_text(encoding="utf-8")).get("config") or {}
+        except (OSError, ValueError):
+            return {}
+    return {}
+
+
+def _render_live_block(run_dir: Path, state: dict) -> str:
+    calls, tokens, hits = _read_ledger_totals(run_dir)
+    stage = _describe_stage(state, _load_run_config(run_dir))
+    init_cands = (state.get("initialization") or {}).get("candidates", [])
 
     lines = [
         LIVE_START,
@@ -137,6 +205,169 @@ def _write_run_progress(run_dir: Path, block: str) -> Path:
     return path
 
 
+def _render_status_text(run_dir: Path, state: dict, *, config: dict | None = None) -> str:
+    """Render a compact, plain-text real-time status document for one run."""
+    run_dir = Path(run_dir)
+    cfg = _load_run_config(run_dir, config)
+    calls, tokens, hits = _read_ledger_totals(run_dir)
+    now_utc = state.get("updated_at") or utc_now()
+    stage = _describe_stage(state, cfg)
+
+    mode = state.get("mode") or ("mock" if state.get("is_mock") else "live")
+    status = state.get("status")
+    if not status:
+        status = "completed" if state.get("stage") == "completed" else "running"
+
+    pop_cfg = cfg.get("population") or {}
+    budget_cfg = cfg.get("budget") or state.get("budget") or {}
+    max_gen = state.get("max_generations") or pop_cfg.get("generations")
+    patience = pop_cfg.get("patience")
+    max_calls = budget_cfg.get("max_api_calls")
+    max_tokens = budget_cfg.get("max_total_tokens")
+
+    history = state.get("fitness_history") or state.get("history") or []
+    stale = history[-1].get("stale_generations") if history else None
+
+    gen_text = f"{state.get('generation', 0)} / {max_gen}" if max_gen else str(state.get("generation", 0))
+    if patience:
+        gen_text += f" (stale: {stale if stale is not None else 0} / {patience})"
+    calls_text = f"{calls} / {max_calls}" if max_calls else str(calls)
+    calls_text += f" (cache_hits: {hits})"
+    tokens_text = f"{tokens:,} / {int(max_tokens):,}" if max_tokens else f"{tokens:,}"
+
+    if state.get("population_summary") is not None:
+        models_text = "Step-2 expansion GA (gen=deepseek-flash | judge=deepseek-chat)"
+    else:
+        gen_model = state.get("generation_model") or "deepseek-flash"
+        judge_model = state.get("judge_model") or "deepseek-chat"
+        models_text = f"gen={gen_model} | judge={judge_model}"
+
+    ranked_rows: list[dict] = []
+    if state.get("population_summary"):
+        for c in state["population_summary"]:
+            ranked_rows.append({
+                "id": c.get("id"),
+                "origin": c.get("origin"),
+                "eligible_rate": c.get("eligible_rate"),
+                "eligible_style": c.get("eligible_style"),
+                "fitness": c.get("fitness"),
+                "evals": c.get("evals") or 0,
+                "chars": c.get("chars") or len(c.get("prompt") or ""),
+            })
+    else:
+        init_cands = (state.get("initialization") or {}).get("candidates", [])
+        pop = state.get("population") or [c for c in init_cands if c.get("evaluation") is not None]
+        if pop:
+            from .optimizer import Optimizer
+            for c in sorted(pop, key=Optimizer.rank_key, reverse=True):
+                ranked_rows.append({
+                    "id": c.get("id"),
+                    "origin": c.get("origin"),
+                    "eligible_rate": c.get("eligible_rate"),
+                    "eligible_style": c.get("eligible_style"),
+                    "fitness": c.get("fitness"),
+                    "evals": c.get("evaluation_count") or 0,
+                    "chars": len(c.get("prompt") or ""),
+                })
+
+    lines = [
+        "RPE-GA LIVE STATUS",
+        "==================",
+        f"run_id: {state.get('run_id') or run_dir.name}",
+        f"mode: {mode}",
+        f"status: {status}",
+        f"stage: {stage}",
+        f"updated_at_local: {_format_local_time(now_utc)}",
+        f"updated_at_utc: {now_utc}",
+    ]
+    if state.get("created_at"):
+        lines.append(f"created_at_utc: {state['created_at']}")
+    lines.extend([
+        f"models: {models_text}",
+        f"generation: {gen_text}",
+        f"api_calls: {calls_text}",
+        f"tokens: {tokens_text}",
+    ])
+
+    if ranked_rows:
+        top = ranked_rows[0]
+        lines.append(
+            f"best_candidate: {top['id']} | origin={top['origin']} | "
+            f"eligible_rate={_fmt(top['eligible_rate'])} | eligible_style={_fmt(top['eligible_style'])} | "
+            f"fitness={_fmt(top['fitness'])} | evals={top['evals']} | chars={top['chars']}"
+        )
+    else:
+        lines.append("best_candidate: none")
+
+    if ranked_rows:
+        lines.extend(["", "[Leaderboard Top 5]"])
+        for idx, c in enumerate(ranked_rows[:5], 1):
+            lines.append(
+                f"#{idx}  {c['id']}  origin={c['origin']}  elig={_fmt(c['eligible_rate'])}  "
+                f"style={_fmt(c['eligible_style'])}  fit={_fmt(c['fitness'])}  "
+                f"evals={c['evals']}  chars={c['chars']}"
+            )
+
+    if history:
+        lines.extend(["", "[Recent Generations]"])
+        for h in history[-10:]:
+            leader = h.get("leader_id") or h.get("leader") or "—"
+            best_fit = h.get("best") if "best" in h else h.get("fitness")
+            stale_str = f"  stale={h.get('stale_generations')}" if "stale_generations" in h else ""
+            lines.append(
+                f"gen {h.get('generation')}: leader={leader}  elig={_fmt(h.get('eligible_rate'))}  "
+                f"style={_fmt(h.get('eligible_style'))}  fit={_fmt(best_fit)}{stale_str}"
+            )
+
+    bench = state.get("benchmark")
+    if isinstance(bench, dict):
+        if bench.get("completed") and bench.get("qualified_comparison"):
+            qc = bench["qualified_comparison"]
+            ranks_str = " > ".join(" = ".join(tier) for tier in qc.get("ranks", []))
+            pairs = qc.get("paired_C_minus_baseline", {})
+            lines.extend([
+                "",
+                "[Benchmark A/B/C]",
+                f"ranks: {ranks_str}",
+                f"C_vs_A: {pairs.get('A', {}).get('wins')}/{pairs.get('A', {}).get('ties')}/{pairs.get('A', {}).get('losses')} (mean_delta={_fmt(pairs.get('A', {}).get('mean_style_delta'))})",
+                f"C_vs_B: {pairs.get('B', {}).get('wins')}/{pairs.get('B', {}).get('ties')}/{pairs.get('B', {}).get('losses')} (mean_delta={_fmt(pairs.get('B', {}).get('mean_style_delta'))})",
+            ])
+        elif bench.get("status") == "running":
+            lines.extend(["", "[Benchmark A/B/C]", "status: running"])
+        elif bench.get("reason"):
+            lines.extend(["", "[Benchmark A/B/C]", f"status: skipped ({bench['reason']})"])
+
+    error_lines = []
+    if state.get("last_error"):
+        error_lines.append(str(state["last_error"]))
+    if isinstance(state.get("budget_exhausted"), dict) and state["budget_exhausted"].get("message"):
+        error_lines.append(str(state["budget_exhausted"]["message"]))
+    if isinstance(bench, dict) and bench.get("error"):
+        error_lines.append(f"benchmark: {bench['error']}")
+    if error_lines:
+        lines.extend(["", "[Last Error]", *error_lines])
+
+    return "\n".join(lines) + "\n"
+
+
+def _write_run_status(run_dir: Path, content: str) -> Path:
+    """Atomically persist one run's plain-text real-time status file beside state.json."""
+    run_dir = Path(run_dir)
+    path = run_dir / "status.txt"
+    tmp = path.with_suffix(".txt.tmp")
+    tmp.write_text(content, encoding="utf-8")
+    tmp.replace(path)
+    return path
+
+
+def refresh_run_status(run_dir: Path) -> Path:
+    """Re-render status.txt for an existing run directory from disk state.json + ledger.jsonl."""
+    run_dir = Path(run_dir)
+    state_path = run_dir / "state.json"
+    state = json.loads(state_path.read_text(encoding="utf-8")) if state_path.exists() else {"run_id": run_dir.name}
+    return _write_run_status(run_dir, _render_status_text(run_dir, state))
+
+
 class ExperimentStore:
     def __init__(self, run_dir, *, config, selection, topics, mode, resume=False):
         self.path = Path(run_dir)
@@ -205,10 +436,10 @@ class ExperimentStore:
         return self.state_path.exists()
 
     def _sync_ea_report(self, state: dict) -> None:
-        if self.is_mock:
-            return
         try:
-            _write_run_progress(self.path, _render_live_block(self.path, state))
+            _write_run_status(self.path, _render_status_text(self.path, state, config=self.config))
+            if not self.is_mock:
+                _write_run_progress(self.path, _render_live_block(self.path, state))
         except OSError:
             pass
 

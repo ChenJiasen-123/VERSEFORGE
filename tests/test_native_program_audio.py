@@ -67,6 +67,18 @@ class NativeProgramAudioTests(unittest.TestCase):
                 _ensure_audio(out / "poem.json", out)
             self.assertEqual(Path(run.call_args.args[0][1]).name, "produce_program_audio.py")
 
+    def test_pipeline_rejects_known_legacy_voice_cache(self):
+        from performance.live_pipeline import _ensure_audio
+        with tempfile.TemporaryDirectory() as folder:
+            out = Path(folder)
+            (out / "robot_16k.wav").touch()
+            (out / "face_timeline.json").write_text("{}")
+            (out / "audio_report.json").write_text(json.dumps({"voice": "Microsoft Huihui Desktop"}))
+            with patch("performance.live_pipeline.subprocess.run") as run:
+                with self.assertRaisesRegex(ValueError, "legacy voice"):
+                    _ensure_audio(out / "poem.json", out)
+            run.assert_not_called()
+
 
 if __name__ == "__main__":
     unittest.main()

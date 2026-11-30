@@ -199,6 +199,9 @@ def _ensure_audio(poem_path: Path, audio_dir: Path, *, genre: str = "gushi") -> 
     wav_path = audio_dir / "robot_16k.wav"
     timeline_path = audio_dir / "face_timeline.json"
     if wav_path.is_file() and timeline_path.is_file():
+        report_path = audio_dir / "audio_report.json"
+        if report_path.is_file() and read_json(report_path).get("voice") != "xiamu-poetry":
+            raise ValueError("Cached audio uses a legacy voice; choose a new audio directory for native xiamu synthesis")
         return wav_path, timeline_path
     script = REPO_ROOT / "recitation" / "scripts" / "produce_program_audio.py"
     if not script.is_file():

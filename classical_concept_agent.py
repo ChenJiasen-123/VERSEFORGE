@@ -142,6 +142,8 @@ def restrict_fit(candidate, fit):
 class ConceptEvolution(IndividualEvolution):
     concept_system = PLANS
     concept_offspring_system = OFFSPRING
+    def _validate_concept_plan(self,value):
+        return validate_plan(value,self.sources)
     def _contract(self):
         saved = self.store.load('content-contract.json')
         if saved is None:
@@ -168,7 +170,7 @@ class ConceptEvolution(IndividualEvolution):
         def parse_initial(v):
             rows=v.get('plans')
             if not isinstance(rows,list) or len(rows)!=3:raise ValueError('three initial concepts required')
-            return [validate_plan(p,self.sources) for p in rows]
+            return [self._validate_concept_plan(p) for p in rows]
         plans = self.client.json('concept-seeds', self.concept_system, payload, parse_initial)
         population = [{'id':f'cg00-i{i}','generation':0,'parents':[],'operator':'initial','plan':p} for i,p in enumerate(plans)]
         population = self._concept_read('concept-read-00',population,dimensions)
@@ -182,7 +184,7 @@ class ConceptEvolution(IndividualEvolution):
                 rows=v.get('children'); expected={o['id'] for o in operations}
                 if not isinstance(rows,list) or len(rows)!=len(expected) or {r.get('id') for r in rows}!=expected:
                     raise ValueError('offspring must match operations')
-                return {r['id']:validate_plan(r['plan'],self.sources) for r in rows}
+                return {r['id']:self._validate_concept_plan(r['plan']) for r in rows}
             children=self.client.json(f'concept-offspring-{generation:02d}',self.concept_offspring_system,
                 {**payload,'parents':population,'operations':operations},parse_children,max_tokens=10000)
             children=[{**o,'generation':generation,'plan':children[o['id']]} for o in operations]

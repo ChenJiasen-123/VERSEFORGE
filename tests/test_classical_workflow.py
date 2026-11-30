@@ -63,6 +63,18 @@ class ClassicalWorkflowTests(unittest.TestCase):
         self.assertIsNone(result['poem'])
         self.assertEqual(result['delivery_status'],'parallelism_review_missing')
 
+    def test_final_lushi_review_is_exposed_in_web_result(self):
+        self.task=Task('七律',genre='qilv',lushi_pattern='ze_rhyme')
+        meter={'parallelism_status':'pass','parallelism_review':{'status':'pass','fixture':'final'},
+               'basic_target_check':{'status':'pass'},'body_sha256':'fixture'}
+        final={'status':'ready_to_submit','poem':POEM,
+               'verified_submission':{'reviews':{'meter_review':meter,'content_review':{}}}}
+        with patch('classical_agent.run_raw',side_effect=self.raw_result),patch(
+                'classical_submission.finalize_classical',return_value=final):
+            result=self.invoke()
+        self.assertEqual(result['checks']['parallelism_status'],'pass')
+        self.assertEqual(result['checks']['final_parallelism_review'],meter['parallelism_review'])
+
     def test_studio_routes_classical_task_after_interpretation(self):
         fixture=Client([brief(genre='qijue',pattern='ze_rhyme',requirements=[])])
         with patch('poetry_agent.classical_workflow.run_classical_workflow',return_value={'poem':None}) as route:

@@ -27,7 +27,18 @@ def submission_gate(poem, *, content_review, technique_review, reading_review, m
             try:validate_expression(expression,poem)
             except (ValueError,KeyError,TypeError):issues.append('content:invalid_expression_review')
             if expression.get('status')!='pass':issues.append('content:expression_not_passed')
+    if isinstance(meter_review,dict) and meter_review.get('genre') in ('wulv','qilv'):
+        parallelism=meter_review.get('parallelism_review')
+        if not isinstance(parallelism,dict) or parallelism.get('body_sha256')!=expected:
+            issues.append('meter:missing_or_stale_parallelism_review')
+        else:
+            from .parallelism_review import validate_parallelism
+            try:validate_parallelism(parallelism,poem)
+            except (ValueError,KeyError,TypeError):issues.append('meter:invalid_parallelism_review')
+            if parallelism.get('status')!='pass':issues.append('meter:parallelism_not_passed')
     if isinstance(reading_review, dict) and reading_review.get('body_sha256') == expected:
+        if 'context_title' in reading_review and reading_review['context_title']!=poem.get('title',''):
+            issues.append('reading:stale_title_context')
         positions = {(i,j,c) for i,line in enumerate(poem['lines'],1)
                      for j,c in enumerate(re.findall(r'[\u4e00-\u9fff]',line),1)}
         decisions = reading_review.get('decisions', [])

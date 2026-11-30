@@ -52,9 +52,9 @@ def run_classical_workflow(prompt, task, brief, client, *, progress=lambda _:Non
     if final.get('status') != 'ready_to_submit' or not final.get('poem'):
         return {**common,'status':'incomplete','message':'本次自动复核尚未全部通过，未提供成稿。内部记录已保存。',
                 'runtime_budget':client.summary(),'delivery_status':final.get('status')}
-    if task.genre in ('wulv','qilv'):
-        # The current delivery reviewer has no fresh, body-bound parallelism
-        # verdict. An earlier generation's verdict cannot certify a rewritten poem.
+    final_meter=((final.get('verified_submission') or {}).get('reviews') or {}).get('meter_review') or {}
+    if task.genre in ('wulv','qilv') and final_meter.get('parallelism_status')!='pass':
+        # Final submission_gate also validates the fresh evidence and body hash.
         return {**common,'status':'incomplete','message':'律诗终稿尚缺独立对仗复核，未提供成稿。',
                 'runtime_budget':client.summary(),'delivery_status':'parallelism_review_missing'}
     reviews = (final.get('verified_submission') or {}).get('reviews') or {}
@@ -68,5 +68,6 @@ def run_classical_workflow(prompt, task, brief, client, *, progress=lambda _:Non
                       'final_meter':{'report':meter['basic_target_check'],
                           'body_sha256':meter['body_sha256'],'contextual_readings_reviewed':True,
                           'overall_meter_certified':False} if meter else None,
-                      'parallelism_status':'unknown' if task.genre in ('wulv','qilv') else 'not_required_by_this_workflow'},
+                      'parallelism_status':final_meter.get('parallelism_status','unknown') if task.genre in ('wulv','qilv') else 'not_required_by_this_workflow',
+                      'final_parallelism_review':final_meter.get('parallelism_review')},
             'style_engine':{'mode':'classical_methods','note':'构思与表现手法筛选 → 多代诗稿演化 → 独立终审'}}

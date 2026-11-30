@@ -3,6 +3,25 @@ import json
 
 EXAMPLES = (
     {
+        'work':'李商隐《锦瑟》',
+        'source':'https://zh.wikisource.org/w/index.php?title=錦瑟&oldid=7910045',
+        'lines':['錦瑟無端五十絃','一絃一柱思華年','莊生曉夢迷蝴蝶','望帝春心託杜鵑',
+                 '滄海月明珠有淚','藍田日暖玉生煙','此情可待成追憶','只是當時已惘然'],
+        'mechanism':'中间两联让梦蝶、杜鹃、珠泪、玉烟共同参与追忆与惘然。各典和意象带入不同的感受关系，又由首尾的华年、此情、当时相接；不逐一把它们译成同一句悲伤。全诗主题存在多种解释，这里只分析正文的组织，不宣布某一生平事件就是唯一谜底。',
+        'what_is_compressed':'典故与旧有意象带入梦与自我、春心与啼声、珠与泪、玉与烟等关联，省去故事介绍和逐项心理说明。多个典故可以互相生发，形成一首诗的主体，而不必为每个典另配一行白话注释。',
+        'near_miss':'依次列出四个古人名字再用一句我很惆怅收尾，只增加出处数量；把每典固定翻译成一个情绪词，也会损失它们在全篇中相互作用的意味。',
+        'do_not_template':'学习多典怎样共同组织经验，不复写梦蝶加杜鹃加珠泪玉烟的组合；典雅不等于必须晦涩，凝练也不等于只能用名词。',
+    },
+    {
+        'work':'李商隐《夜雨寄北》',
+        'source':'https://zh.wikisource.org/w/index.php?title=夜雨寄北&oldid=1566402',
+        'lines':['君問歸期未有期','巴山夜雨漲秋池','何當共剪西窗燭','卻話巴山夜雨時'],
+        'mechanism':'归期的询问落在当下不能归去；后两句设想未来相聚，届时再谈此刻夜雨。当下因成为未来谈话的内容而获得另一层温度，未来也因尚未实现而保留距离。重现巴山夜雨不是信息重复，而是同一经验在两个时间位置中的变化。',
+        'what_is_compressed':'问、未、何当、却话这些普通词与时态关系承担思念、期待和不确定，省去逐项说我孤独、我盼相聚的解释。不靠典故数量，也不靠更换生僻词获得凝练。',
+        'near_miss':'前两句写雨、后两句写晴并声称虚实结合，若时间与人的关系没有改变，只是景色轮换。将未来设想当成已经团聚也会误读。',
+        'do_not_template':'不把何当共剪与夜雨回忆套入所有题目，不替原诗确定唯一收信人身份；学习时间组织和复沓的作用。',
+    },
+    {
         'work':'李贺《李凭箜篌引》',
         'source':'https://zh.wikisource.org/w/index.php?title=李憑箜篌引&oldid=2330933',
         'lines':['吳絲蜀桐張高秋','空山凝雲頹不流','江娥啼竹素女愁','李憑中國彈箜篌',
@@ -58,6 +77,17 @@ EXAMPLES = (
 # not receive its author's intended explanation as evidence for its success.
 ORIGINAL_EXAMPLES = (
     {
+        'work':'《榕城送友之鲲岛》助手教学对照',
+        'origin':'助手原创，不是API产出；已作本稿文本与56字音义复核，尚无用户审美认可，不作为诗艺上限',
+        'source':'project:research/fuzhou-qilv-teaching-01/provenance.json',
+        'lines':['榕阴送客海云平','负笈东溟趁晓晴','鲲岛青灯参旧说','闽江短烛候新声',
+                 '嘤鸣不必同栖树','丽泽何曾限一城','异日归来休笑我','重开旧卷待君评'],
+        'mechanism':'两地灯下的一参一候，使友人的求学与此方的期待相联；末联打开旧卷，请归来的友人评说，将期待落实到具体的共同学习。典故在两地与末联之间承担连接，而不是点到典名就结束。',
+        'what_is_compressed':'嘤鸣取《伐木》友声相求，丽泽取《兑》朋友讲习：两典分别承载相知相应与学友相益，免去两段直白说明，把篇幅留给当下分隔、候新声与未来评卷。原典未规定同树同城，故是顺承与拓展，不能因用了不必、何曾就称反用。设想对方回来做事，也不自动等于对面落笔。',
+        'near_miss':'若只写两盏灯很美、各加一个典名，再以功成名就收尾，便失去两地学习彼此相接的关系。为显学问而写丽泽资人胜一堂，也没有让典故生成自然句法。',
+        'do_not_template':'学习两个典各自承载什么、怎样通过当下动作相接；不照搬这首送别诗，不把同栖树、一城、旧卷待评套给其他题。此例的形式复核不等于用户认可或客观诗艺认证。',
+    },
+    {
         'work':'《雨夜共灯》原创教学示范',
         'origin':'助手原创，不是API产出，也不是古人作品',
         'source':'project:research/complete-poem-examples-01/original-teaching-v3/reviewed-poem.txt',
@@ -70,13 +100,15 @@ ORIGINAL_EXAMPLES = (
 )
 
 
-def instruction(role, *, compact=False):
+def instruction(role, *, compact=False, include_original_verses=False):
     if role not in ('writer','reader'):
         raise ValueError('unknown example role')
-    purpose = ('把完整作品中的关系迁移到新题，不能抄句、改写古诗冒充新作。'
+    purpose = ('把完整作品中的关系迁移到新题；允许有根据地化用典语，不整篇或整联换词套写冒充新作。'
                if role == 'writer' else
                '用范例校准手法识别；范例不是当前作品的证据，也不是要求当前作品照做的清单。')
-    examples = EXAMPLES + ORIGINAL_EXAMPLES if role == 'writer' else EXAMPLES
+    originals=ORIGINAL_EXAMPLES if include_original_verses else tuple(
+        {k:v for k,v in example.items() if k!='lines'} for example in ORIGINAL_EXAMPLES)
+    examples = EXAMPLES + originals if role == 'writer' else EXAMPLES
     if compact:
         examples = [{k:e[k] for k in ('work','origin','source','lines','mechanism','what_is_compressed') if k in e}
                     for e in examples]
@@ -86,6 +118,8 @@ def instruction(role, *, compact=False):
         '除原题另有明确要求，不以欠缺对仗为表达不成立的依据，也不新增提交条件。')
     calibration+='末句的新细节应深化前文的愿望、关系或感知；若引入新的怀念、人物关系或价值判断，核对它与前文如何相接。留白可不交代身份，但不能靠赏析补出一段诗中尚无根据的故事。'
     if role=='writer':
+        if not include_original_verses:
+            calibration+='\n助手教学诗仅提供组织机制、压缩作用与近似错误，完整诗句不进入写作提示。当前正文须独立形成，不能把机制分析还原为旧诗换词。古人完整诗例保留用于理解手法。'
         calibration+='\n用户认可的《秋夜有寄》截图摘句：雁去衡陽無寄字；欲寄寒衣裁又止；燈前細字不成行。'
         calibration+='这里可学习消息、裁衣与写字共同组织“想寄达而未能完成”的牵挂；不复制灯雨寒衣，不把受阻结尾套给每题。'
         calibration+='此为用户提供作品片段，生成来源未核，不能冒称古人原诗或已完成新的格律、读音审查。'

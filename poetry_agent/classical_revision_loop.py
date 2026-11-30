@@ -2,6 +2,7 @@
 import copy
 import time
 from .classical_delivery import submission_gate
+from .context_review import body_hash
 
 
 def revision_target(issues,reviews=None):
@@ -14,6 +15,8 @@ def revision_target(issues,reviews=None):
         return 'rebuild_expression'
     if any(i.startswith('reading:') for i in issues):
         return 'resolve_readings_or_rephrase'
+    if any('parallelism' in i for i in issues):
+        return 'repair_parallelism'
     return 'repair_meter'
 
 
@@ -27,7 +30,7 @@ def run_revision_loop(initial_poem, *, review, revise, max_rounds=4,
     """
     if type(max_rounds) is not int or max_rounds<1 or budget_seconds<=0:
         raise ValueError('invalid revision budget')
-    started=clock();poem=copy.deepcopy(initial_poem);fallback=None;history=[]
+    started=clock();poem=copy.deepcopy(initial_poem);fallback=None;history=[];attempts=[];stop_reason=None
     for number in range(max_rounds):
         if clock()-started>=budget_seconds:break
         try:
@@ -46,11 +49,23 @@ def run_revision_loop(initial_poem, *, review, revise, max_rounds=4,
         save({'history':history,'verified_fallback':fallback})
         if number+1==max_rounds or clock()-started>=budget_seconds:break
         try:
-            poem=revise(copy.deepcopy(poem),target=revision_target(gate['issues'],gate.get('review_feedback')),
+            target=revision_target(gate['issues'],gate.get('review_feedback'))
+            proposed=revise(copy.deepcopy(poem),target=target,
                         feedback=copy.deepcopy(gate),remaining_seconds=max(0,budget_seconds-(clock()-started)))
+            changed=body_hash(proposed['lines'])!=body_hash(poem['lines'])
+            attempts.append({'after_round':number,'target':target,'body_changed':changed,
+                'before_body_sha256':body_hash(poem['lines']),'after_body_sha256':body_hash(proposed['lines'])})
+            # A second sample of a reader is not evidence that a failed body was
+            # repaired. A genuinely incomplete review may be retried unchanged.
+            if not changed and gate['issues']!=['review:incomplete']:
+                stop_reason='revision_returned_unchanged_failed_body'
+                break
+            poem=proposed
         except (ValueError,KeyError,TypeError,RuntimeError):break
     result={'status':'ready_to_submit' if fallback else 'system_failure_no_verified_submission',
             'poem':fallback['poem'] if fallback else None,'verified_submission':fallback,
-            'history':history,'elapsed_seconds':clock()-started}
+            'history':history,'revision_attempts':attempts,
+            'changed_body_revisions':sum(a['body_changed'] for a in attempts),
+            'stop_reason':stop_reason,'elapsed_seconds':clock()-started}
     save(result)
     return result

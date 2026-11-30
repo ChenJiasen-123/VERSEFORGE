@@ -165,12 +165,14 @@ class KernelClient:
     def complete(self,system,user,**kw):
         if self.action is None:raise ValueError('missing kernel action identity')
         payload=json.loads(user);passages=None
+        inner=payload.get('original_input',payload)
+        whole_reader=isinstance(inner,dict) and inner.get('review_protocol')=='classical-whole-poem-v1'
         system=TASK_SEMANTICS+system
         if self.action.startswith('write-') and self.creation_poetics is not None:
             system=self.creation_poetics+'\n'+system
         elif self.action.startswith(('initial-plans','reviewed-plans','concept-seeds','concept-offspring','write-')):
             system=self.poetics+'\n'+system
-        elif self.action.startswith('read-'):
+        elif whole_reader or self.action.startswith('read-'):
             system=READER_CALIBRATION+system+EVIDENCE_POLICY+SEMANTIC_SCHEMA
             payload,passages=reader_request(payload)
         effort={'reasoning_effort':kw['reasoning_effort']} if kw.get('reasoning_effort') is not None else {}
@@ -292,6 +294,10 @@ def run_raw(prompt,directory,client,*,hint='auto',library=None,config=None,progr
         choice,sources=select_sources(prompt,library,api);store.save('source-selection.json',choice)
         topic={'id':'raw-'+digest(prompt)[:12],'prompt':prompt,'requirements':brief['requirements'] or [prompt],
             'task':asdict(task),'source_ids':choice['source_ids'],'allusion_required':choice['allusion_required']}
+        if getattr(evolution_class,'covered_regular_forms',False):
+            from poetry_agent.qijue_policy import unrestricted_regular_policy
+            policy=unrestricted_regular_policy(prompt,task.genre)
+            if policy:topic['meter_policy']=policy
         store.save('effective-topic.json',topic)
         if topic['allusion_required'] and not sources:
             result={'status':'needs_review','poem':None,'message':'已核典源库没有找到适用材料，未强行拼贴。','budget':api.summary(),'protocol':VERSION,'effective_topic':topic}
@@ -316,7 +322,7 @@ def run_raw(prompt,directory,client,*,hint='auto',library=None,config=None,progr
                 body_key=digest([re.sub(r'[\s，。！？、；：,.!?;:]+','',line) for line in candidate['poem']['lines']])
                 if body_key in seen:continue
                 seen.add(body_key)
-                mechanical=known_checks(candidate['poem'],task)
+                mechanical=known_checks(candidate['poem'],task,meter_policy=topic.get('meter_policy'))
                 attempt={'candidate_id':candidate['id'],'check':None,'known_hard_issues':mechanical['hard_issues'],'bare_diction':None}
                 attempts.append(attempt)
                 if mechanical['hard_issues']:continue

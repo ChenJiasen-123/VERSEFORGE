@@ -12,6 +12,9 @@ DIMENSIONS=[{'id':'d1','quote':'搬书','role':'书在人之间传递','replacem
 PLAN={k:'书在人之间递过，小店的搬迁成为共同劳动。'+k for k in
       ('experience','movement','perspective','allusion_load','omit','present_detail','risk')}
 PLAN['source_id']=None
+PLAN['method_layout']={'expression_center':'共同搬书中的关系',
+    'opportunities':[{'method':'对面落笔','fit':'从接书者感知出发','gain':'让共同劳动中的关系可感'}],
+    'selected':[],'choice_reason':'先以递书动作承载关系，手法作为可用路径不强配'}
 
 
 class MemoryStore:

@@ -28,6 +28,18 @@ class RevisionLoopTests(unittest.TestCase):
         self.assertEqual(revision_target(['reading:incomplete_or_duplicate_positions']),
                          'resolve_readings_or_rephrase')
 
+    def test_title_change_does_not_reroll_review_of_unchanged_failed_body(self):
+        calls=[]
+        def review(poem):calls.append(poem);return {}
+        with patch('poetry_agent.classical_revision_loop.submission_gate',return_value={
+                'status':'internal_revision_required','issues':['technique:not_passed']}):
+            result=run_revision_loop({'title':'旧','lines':['旧稿']},review=review,
+                revise=lambda p,**kw:{'title':'新标题','lines':p['lines']},max_rounds=4)
+        self.assertEqual(len(calls),1)
+        self.assertEqual(result['changed_body_revisions'],0)
+        self.assertEqual(result['stop_reason'],'revision_returned_unchanged_failed_body')
+        self.assertIsNone(result['poem'])
+
     def test_deadline_stops_before_request(self):
         ticks=iter([0,20,20]);calls=[]
         r=run_revision_loop({'lines':['诗']},review=lambda p:calls.append(p),revise=None,

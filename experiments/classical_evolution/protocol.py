@@ -73,7 +73,18 @@ def validate_plan(value, source_ids):
     for key in PLAN_FIELDS:
         if key != 'source_id' and (not isinstance(value[key], str) or not value[key].strip() or len(value[key]) > 1200):
             raise ValueError('invalid expression-plan field')
-    return {k: value[k] for k in PLAN_FIELDS}
+    result={k: value[k] for k in PLAN_FIELDS}
+    if 'method_layout' in value:
+        from poetry_agent.method_layout import validate_layout
+        result['method_layout']=validate_layout(value['method_layout'],source_ids)
+    if 'source_ids' in value:
+        ids=value['source_ids']
+        if (not isinstance(ids,list) or any(not isinstance(s,str) or s not in source_ids for s in ids)
+            or len(ids)!=len(set(ids)) or (ids and value['source_id']!=ids[0])
+            or (not ids and value['source_id'] is not None)):
+            raise ValueError('invalid multiple source plan')
+        result['source_ids']=ids
+    return result
 
 
 def validate_plans(obj, source_ids):

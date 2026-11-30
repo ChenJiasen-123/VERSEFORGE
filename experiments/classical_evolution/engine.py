@@ -30,10 +30,19 @@ def task_target(task):
     return pair[0]
 
 
-def known_checks(poem, task):
+def known_checks(poem, task, *, meter_policy=None):
     issues = check(Poem(**poem), task)
+    content_issues=[s for s in issues if not s.startswith(('按所选基本谱','所选基本谱的韵脚','按所选词谱','所选词韵','所选词谱'))]
     pair = _metrical_target_and_report(poem, task)
-    return {'hard_issues':issues, 'meter':pair[1] if pair else None}
+    if task.genre in ('qijue','qilv') and meter_policy and meter_policy.get('mode')=='regular_'+task.genre:
+        from poetry_agent.qijue_forms import provisional_forms
+        from poetry_agent.rhyme_data import historical_lexicon
+        regular=provisional_forms(poem,historical_lexicon(),allowed_profiles=meter_policy['allowed_profiles'],genre=task.genre)
+        issues=[s for s in issues if not s.startswith(('按所选基本谱','所选基本谱的韵脚'))]
+        if regular['status']=='failed':
+            issues.append('当前资料下未匹配已覆盖的允许格式；须进一步核音或调整，不等于所有其他变格均非法')
+        return {'hard_issues':issues,'content_issues':content_issues,'meter':regular,'original_hint_meter':pair[1] if pair else None}
+    return {'hard_issues':issues,'content_issues':content_issues,'meter':pair[1] if pair else None}
 
 
 def gates(candidate, topic):
@@ -51,6 +60,8 @@ def gates(candidate, topic):
     return {'known_hard_clear':bool(candidate.get('poem')) and not known.get('hard_issues') and meter.get('status')!='failed',
             'requirements_confirmed':req_ok, 'allusion_goal_met':allusion_ok,
             'reader_complete':bool(reader), 'parallelism_confirmed':parallel_ok,
+            'technique_confirmed':('technique_review' not in candidate or
+                (candidate.get('technique_review') or {}).get('status')=='pass'),
             'readability_floor_met':readable,
             'meter_status':meter.get('status','unknown')}
 
@@ -58,7 +69,7 @@ def gates(candidate, topic):
 def eligible(candidate, topic):
     g = gates(candidate, topic)
     return all(g[k] for k in ('known_hard_clear','requirements_confirmed','allusion_goal_met',
-                              'reader_complete','parallelism_confirmed','readability_floor_met'))
+                              'reader_complete','parallelism_confirmed','readability_floor_met','technique_confirmed'))
 
 
 def rank_key(candidate, topic):
@@ -82,7 +93,8 @@ def genome(candidate):
 
 
 def blind_payload(topic, candidates, sources):
-    return {'original_prompt':topic['prompt'], 'genre':topic['task']['genre'],
+    return {'review_protocol':'classical-whole-poem-v1',
+            'original_prompt':topic['prompt'], 'genre':topic['task']['genre'],
             'requirements':{f'r{i+1}':r for i,r in enumerate(topic['requirements'])},
             'allusion_required':bool(topic.get('allusion_required')),
             'sources':sources,
@@ -91,6 +103,21 @@ def blind_payload(topic, candidates, sources):
 
 class ClassicalEvolution:
     writer_system = WRITER_SYSTEM
+    writer_call_settings = {'thinking':'enabled'}
+    def _validate_written_plan(self,value):
+        return validate_plan(value,self.sources)
+
+    def _writer_prompt(self):
+        return self.writer_system
+
+    def _parse_written_response(self,value,plan):
+        p=self._validate_written_plan(value['plan'])
+        poem=asdict(Poem.parse(dumps(value['poem'])))
+        change=value['change']
+        if not isinstance(change,dict) or any(not isinstance(change.get(k),str) or not change[k].strip()
+            for k in ('problem_addressed','preserved','changed','tradeoff')):
+            raise ValueError('missing mutation rationale')
+        return {'plan':p,'poem':poem,'change':change}
     def __init__(self, topic, sources, client, directory, *, config=None, progress=lambda _:None):
         self.topic, self.sources = topic, sources
         self.config = {**DEFAULT_CONFIG, **(config or {})}
@@ -126,14 +153,22 @@ class ClassicalEvolution:
         data={'original_prompt':self.topic['prompt'], 'requirements':self.topic['requirements'],
               'task':asdict(self.task), 'metrical_target':self.target, 'sources':self.sources,
               'expression_plan':plan, 'operator':operator, 'problem_to_address':problem}
+        if self.topic.get('meter_policy',{}).get('mode')=='regular_'+self.task.genre:
+            from poetry_agent.qijue_forms import writing_target
+            data['metrical_target']=writing_target(self.target,genre=self.task.genre,
+                allowed_profiles=self.topic['meter_policy']['allowed_profiles'])
         if operator=='crossover':
             data['parent_concepts']=[{'id':p['id'],'plan':p['plan'],
                 'problem':(p.get('review') or {}).get('problem')} for p in parents]
             data['crossover_instruction']='重组表达对象与视角、典源关系，写成新的完整作品。不要拼接父稿诗句。'
         elif parents:
             p=parents[0]
-            feedback=metrical_revision_feedback(p['poem'],self.task)
-            if feedback:
+            regular_mode=self.topic.get('meter_policy',{}).get('mode')=='regular_'+self.task.genre
+            if regular_mode:
+                from poetry_agent.qijue_forms import compact_provisional_feedback
+                feedback=compact_provisional_feedback(p['checks']['meter'])
+            else:feedback=metrical_revision_feedback(p['poem'],self.task)
+            if feedback and not regular_mode:
                 # Preserve full sourced evidence in candidate checkpoints; the writer
                 # receives a compact projection instead of two copies of the lexicon.
                 feedback={k:feedback[k] for k in ('status','rule_source','line_targets',
@@ -145,18 +180,11 @@ class ClassicalEvolution:
             data['parent']={'poem':p['poem'],'review':p.get('review'),
                 'checks':{'hard_issues':p['checks']['hard_issues'],'meter_status':p['checks']['meter']['status']},
                 'metrical_feedback':feedback}
-        def validate(value):
-            p=validate_plan(value['plan'],self.sources)
-            poem=asdict(Poem.parse(dumps(value['poem'])))
-            change=value['change']
-            if not isinstance(change,dict) or any(not isinstance(change.get(k),str) or not change[k].strip()
-                for k in ('problem_addressed','preserved','changed','tradeoff')):
-                raise ValueError('missing mutation rationale')
-            return {'plan':p,'poem':poem,'change':change}
-        obj=self.client.json(action,self.writer_system,data,validate,thinking='enabled',
+        def validate(value):return self._parse_written_response(value,plan)
+        obj=self.client.json(action,self._writer_prompt(),data,validate,**self.writer_call_settings,
                              max_tokens=self.config['generation_tokens'])
         return {'id':ident,'generation':generation,'parent_ids':[p['id'] for p in parents],
-                'operator':operator,**obj,'checks':known_checks(obj['poem'],self.task)}
+                'operator':operator,**obj,'checks':known_checks(obj['poem'],self.task,meter_policy=self.topic.get('meter_policy'))}
 
     def _read(self, action, pool):
         # IDs must not reveal generation, parenthood or the baseline arm.

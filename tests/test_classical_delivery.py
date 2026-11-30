@@ -28,6 +28,9 @@ class DeliveryTests(unittest.TestCase):
     def test_modified_poem_invalidates_all_old_reviews(self):
         self.poem['lines']=['山前']
         self.assertIsNone(self.gate()['poem'])
+    def test_changed_title_invalidates_a_title_bound_reading(self):
+        self.reading['context_title']='旧题'
+        self.assertIn('reading:stale_title_context',self.gate()['issues'])
     def test_unverified_source_cannot_be_submitted(self):
         r=copy.deepcopy(self.reading);r['decisions'][0]['source_verified']=False
         self.assertIsNone(self.gate(reading=r)['poem'])

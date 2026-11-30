@@ -9,6 +9,39 @@ from tests.test_classical_concepts import MemoryStore, PLAN
 
 
 class MethodPlanTests(unittest.TestCase):
+    def test_multiple_sources_can_use_given_references_without_mutating_raw_report(self):
+        self.sources['other']={'text':'次典原文。'}
+        plan={**self.plan,'source_ids':['juexian','other']}
+        row={**self.row,'source_evidence_id':'juexian:s1','source_quote':'',
+            'source_checks':[{'source_id':sid,'source_evidence_id':sid+':s1',
+                'status':'supported','role':'各典分担关系'} for sid in ('juexian','other')]}
+        raw=copy.deepcopy(row)
+        result=validate_method_plans({'reviews':[row]},[{'id':'a','plan':plan}],self.sources)['a']
+        self.assertEqual(result['source_checks'][1]['source_quote'],'次典原文。')
+        self.assertEqual(row,raw)
+        row['source_checks'][0]['source_evidence_id']='other:s1'
+        with self.assertRaises(ValueError):
+            validate_method_plans({'reviews':[row]},[{'id':'a','plan':plan}],self.sources)
+
+    def test_layout_quote_is_checked_at_the_actual_nested_string(self):
+        self.row.update(plan_field='method_layout.opportunities.0.gain',
+            plan_quote=self.plan['method_layout']['opportunities'][0]['gain'])
+        self.assertEqual(validate_method_plans({'reviews':[self.row]},self.candidates,self.sources)['a']['status'],'supported')
+        self.row['plan_field']='method_layout.opportunities.7.gain'
+        with self.assertRaises(ValueError):validate_method_plans({'reviews':[self.row]},self.candidates,self.sources)
+
+    def test_multi_source_plan_survives_validation_and_requires_each_source_review(self):
+        from experiments.classical_evolution.protocol import validate_plan
+        self.sources['other']={'text':'次典原文'}
+        plan=validate_plan({**self.plan,'source_ids':['juexian','other']},self.sources)
+        self.assertEqual(plan['source_ids'],['juexian','other'])
+        candidates=[{'id':'a','plan':plan}]
+        with self.assertRaises(ValueError):validate_method_plans({'reviews':[self.row]},candidates,self.sources)
+        self.row['source_checks']=[{'source_id':sid,'source_quote':text,'status':'supported','role':'分担背景与关系'}
+            for sid,text in [('juexian','伯牙破琴絕弦'),('other','次典原文')]]
+        self.assertEqual(validate_method_plans({'reviews':[self.row]},candidates,self.sources)['a']['status'],'supported')
+        with self.assertRaises(ValueError):validate_plan({**plan,'source_ids':['other','juexian']},self.sources)
+
     def setUp(self):
         self.plan = {**PLAN,'source_id':'juexian'}
         self.candidates = [{'id':'a','plan':self.plan}]

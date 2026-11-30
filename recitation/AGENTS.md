@@ -7,3 +7,4 @@
 - Full teaching audio is explicitly requested and belongs in Git LFS under `teaching/`. Keep runtime references small and available without LFS. Models, vendor trees, environments, caches and trial audio remain ignored.
 - Preserve unrelated text-Agent work. Do not commit credentials. Do not operate or deploy to the robot as part of recitation maintenance.
 - Verify asset hashes, approved-take replay, affected unit tests and a real native synthesis when changing the runtime. Document the actual platform tested.
+- The user no longer uses web interfaces. Keep CLI and Python model calls; do not add frontend assets, HTTP servers or web-service deployment templates unless requested.

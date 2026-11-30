@@ -9,7 +9,6 @@ from poetry_agent.core import Task
 from poetry_agent.runtime_budget import BudgetedClient
 from poetry_agent.studio import run_studio
 from tests.test_studio import Client,brief
-from web_server import Studio
 
 POEM={'title':'fixture','lines':['测试内部诗稿']}
 
@@ -63,7 +62,7 @@ class ClassicalWorkflowTests(unittest.TestCase):
         self.assertIsNone(result['poem'])
         self.assertEqual(result['delivery_status'],'parallelism_review_missing')
 
-    def test_final_lushi_review_is_exposed_in_web_result(self):
+    def test_final_lushi_review_is_exposed_in_workflow_result(self):
         self.task=Task('七律',genre='qilv',lushi_pattern='ze_rhyme')
         meter={'parallelism_status':'pass','parallelism_review':{'status':'pass','fixture':'final'},
                'basic_target_check':{'status':'pass'},'body_sha256':'fixture'}
@@ -82,13 +81,5 @@ class ClassicalWorkflowTests(unittest.TestCase):
         self.assertEqual(route.call_args.args[1].genre,'qijue')
         self.assertIsInstance(route.call_args.args[3],BudgetedClient)
         self.assertEqual(len(fixture.requests),1)
-
-    def test_web_default_worker_requests_method_evolution(self):
-        with patch('web_server.run_studio',return_value={'status':'incomplete','poem':None}) as runner:
-            studio=Studio(self.directory/'web.sqlite',runner=runner)
-            self.addCleanup(studio.pool.shutdown,wait=True)
-            studio.work('fixture-id',{'prompt':'古诗','genre':'qijue','preference':''})
-        self.assertEqual(runner.call_args.kwargs['classical_mode'],'methods_evolution')
-
 
 if __name__=='__main__':unittest.main()

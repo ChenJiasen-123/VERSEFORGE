@@ -20,7 +20,7 @@
 | `teaching/provenance.json` | 来源链接、截取位置、时长与校验值 |
 | `runtime/model.lock.json` | 引擎提交和 17 个模型文件的大小与 SHA-256 |
 | `runtime/cpu.uv.lock` | 实际 CPU 环境的依赖锁 |
-| `scripts/` | 安装、下载、合成、音高核查及可选 HTTP 服务 |
+| `scripts/` | 安装、下载、合成、音高核查及 Python 模型调用 |
 | `work/`、`models/`、`vendor/` | 本机产物、权重和上游代码，不提交 Git |
 
 仓库中不再保留旧 CosyVoice 音色、候选声线和失败试音作为使用入口。根目录文本 Agent 与朗读环境分开管理：诗稿创作继续调用 DeepSeek，声学生成在本地运行，不使用 DeepSeek 密钥。
@@ -104,7 +104,7 @@ python3 recitation/scripts/fetch_models.py
 python3 recitation/scripts/check_assets.py --models
 ```
 
-用运行服务的同一系统用户安装环境、下载权重和生成音频，避免缓存权限不一致。先保持 CPU 作为核对基线。
+用同一系统用户安装环境、下载权重和生成音频，避免缓存权限不一致。先保持 CPU 作为核对基线。
 
 若机器已具备兼容的 NVIDIA 驱动，可选择上游 CUDA 依赖锁：
 
@@ -137,7 +137,7 @@ python recitation/scripts/synthesize.py --output-dir recitation/work/jianggan-ne
 python recitation/scripts/synthesize.py --fresh --output-dir recitation/work/jianggan-fresh
 ```
 
-首次模型加载是额外开销。此前 CPU 单句生成约数十秒到两分多钟，负载和参考长度会影响耗时。CLI 一次加载模型处理整首；HTTP 模式则常驻一份模型。
+首次模型加载是额外开销。此前 CPU 单句生成约数十秒到两分多钟，负载和参考长度会影响耗时。CLI 一次加载模型处理整首；自己的 Python 程序可复用同一个 `NativeReciter` 实例。
 
 ## 模型调用中每个参数负责什么
 
@@ -267,40 +267,6 @@ print(result["output"])
 ```
 
 模型实例复用可减少重复加载。一次只执行一个生成任务，避免共享随机状态和缓存被并发请求影响。
-
-## 部署为 HTTP 服务
-
-本机启动：
-
-```bash
-python recitation/scripts/serve.py --host 127.0.0.1 --port 8768
-```
-
-模型加载完成后才开始监听。`GET /health` 返回固定音色、模型和忙碌状态。服务只加载一个模型；正在生成时，新的生成请求返回 HTTP 429。
-
-```bash
-curl http://127.0.0.1:8768/health
-curl --max-time 1200 -H "Content-Type: application/json" \
-  -d '{"text":"榕阴系缆送行舟。\n此去扶桑万里秋。\n莫向江天嗟远别。\n他年归棹及春流。"}' \
-  http://127.0.0.1:8768/synthesize
-```
-
-四行纯文本默认依次选择起、承、转、合的音区和表达参考。需要保留发音标注和逐句参数时，发送 `lines` 数组，字段与方案中的生成字段一致；不接受外部说话者路径或 `approved_audio` 覆盖。接口最多 12 行，单行生成输入最多 240 字符，请求体最多 16 KiB。
-
-成功响应包含 `audio_url`。从同一服务地址下载这个 WAV，即可交给网页音频控件或后续播放程序。
-
-需要局域网访问时，先在服务环境设置 `VERSE_TTS_TOKEN`，再绑定 `0.0.0.0`。生成和下载请求增加 `Authorization: Bearer <token>`；不要把 token 写入仓库或 URL。无 token 的外部绑定会被启动参数检查拒绝。
-
-常驻 Linux 服务可参考 `deployment/verseforge-recitation.service`。将目录改为实际路径，使用有权读取模型、写入 `recitation/work` 的专用用户；如需 token，放入 `/etc/verseforge/recitation.env`。这一份 unit 仅绑定本机地址，远程访问可使用 SSH 转发或自行配置反向代理。
-
-```bash
-sudo cp recitation/deployment/verseforge-recitation.service /etc/systemd/system/
-sudo systemctl daemon-reload
-sudo systemctl enable --now verseforge-recitation
-journalctl -u verseforge-recitation -f
-```
-
-部署脚本不会自动连接机器人，也不会驱动表情或舵机。可选旧播放辅助程序仍保留，使用时需要为新音频另行提供相匹配的面部时间轴。
 
 ## 教学音频与短参考
 

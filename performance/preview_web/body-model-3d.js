@@ -6,7 +6,7 @@ import { GLTFLoader } from './vendor/GLTFLoader.js';
 import { buildAnatomicalHand } from './hand-surface.js';
 
 const rig=window.VFBodyRig3D,C=rig.config;
-let stage,wrap,renderer,scene,camera,actor,skin,skeleton,waist,neck,bones=[],armBones={},visible=false,ready=false,last=Array(10).fill(.5),manual=false;
+let stage,wrap,renderer,scene,camera,actor,skin,skeleton,waist,neck,bones=[],armBones={},eyeBones={},visible=false,ready=false,last=Array(10).fill(.5),manual=false,gaze={rightYaw:0,leftYaw:0,pitch:0},gazeInputs=[],gazeSweepEpoch=0;
 let poseInputs=[],keys=[],lastKey='',previewEpoch=0,orbitControls,loadedAsset=false,fittedFace,handTemplates,faceTexture=null,faceFocus=false,handFocus=null,inspectionLight;
 const materials={
   white:new THREE.MeshPhysicalMaterial({name:'PearlWhiteShell',color:'#eff2f5',roughness:.16,metalness:.04,clearcoat:.88,clearcoatRoughness:.09,envMapIntensity:.95}),
@@ -107,20 +107,23 @@ function headMesh(parent){
     // Rigid cream rear cranium shell cap (visible from 3/4 and side views behind the silicone mask).
     const cap=mesh(parent,new THREE.SphereGeometry(1,36,24,Math.PI*1.04,Math.PI*.92,Math.PI*.04,Math.PI*.78),materials.cranium,[.014,.212,-.056],[.167,.216,.178]);
     cap.name='rear_cranium_shell';
-    for(const eye of fittedFace.eyes){
-      ellipsoid(parent,eye.center,eye.radius,new THREE.MeshPhysicalMaterial({name:'RecordedSclera',color:'#dcd7d3',roughness:.24,clearcoat:.85,clearcoatRoughness:.08}));
+    for(let ei=0;ei<fittedFace.eyes.length;ei++){
+      const eye=fittedFace.eyes[ei],side=ei===0?'right':'left';
+      const eyeBone=bone('eye_'+side,parent,eye.center);
+      eyeBones[side]=eyeBone;
+      ellipsoid(eyeBone,[0,0,0],eye.radius,new THREE.MeshPhysicalMaterial({name:'RecordedSclera',color:'#e4e0dc',roughness:.22,clearcoat:.9,clearcoatRoughness:.06}));
       const eyeCap=(radius,offset,material,name)=>{
         const vertices=[],indices=[],colors=[],segments=96,rings=name==='iris'?32:8;
-        const pigment=new THREE.Color('#281c1a'),lightPigment=new THREE.Color('#4c3631'),limbus=new THREE.Color('#120c0c');
+        const pigment=new THREE.Color('#2d1e1b'),lightPigment=new THREE.Color('#5a3f37'),limbus=new THREE.Color('#120c0c');
         const point=(rho,a)=>{
           const rx=radius,ry=radius*eye.iris_radii[1]/eye.iris_radii[0],angle=eye.iris_angle;
           const dx=Math.cos(a)*rx*rho,dy=Math.sin(a)*ry*rho;
           const x=eye.iris[0]+dx*Math.cos(angle)-dy*Math.sin(angle),y=eye.iris[1]+dx*Math.sin(angle)+dy*Math.cos(angle);
           const q=1-((x-eye.center[0])/eye.radius[0])**2-((y-eye.center[1])/eye.radius[1])**2;
-          vertices.push(x,y,eye.center[2]+eye.radius[2]*Math.sqrt(Math.max(.001,q))+offset);
+          vertices.push(x-eye.center[0],y-eye.center[1],eye.radius[2]*Math.sqrt(Math.max(.001,q))+offset);
           if(name==='iris'){
             const fiber=(Math.sin(a*79+2*Math.sin(a*13)+rho*5)+Math.sin(a*137-rho*8))*.25+.5;
-            const color=pigment.clone().lerp(lightPigment,.16+.40*fiber);
+            const color=pigment.clone().lerp(lightPigment,.18+.45*fiber);
             color.lerp(limbus,Math.max(0,(rho-.82)/.18)*.88);
             color.multiplyScalar(1-.22*Math.exp(-(((rho-.51)/.055)**2)));colors.push(color.r,color.g,color.b);
           }
@@ -130,10 +133,10 @@ function headMesh(parent){
           point(r/rings,j/segments*Math.PI*2);
           if(j<segments){const n=1+(r-1)*(segments+1)+j;if(r===1)indices.push(0,n,n+1);else{const p=n-segments-1;indices.push(p,n,p+1,p+1,n,n+1);}}
         }
-        const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(vertices,3));if(colors.length)g.setAttribute('color',new THREE.Float32BufferAttribute(colors,3));g.setIndex(indices);g.computeVertexNormals();const m=mesh(parent,g,material);m.name=name;
+        const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(vertices,3));if(colors.length)g.setAttribute('color',new THREE.Float32BufferAttribute(colors,3));g.setIndex(indices);g.computeVertexNormals();const m=mesh(eyeBone,g,material);m.name=name;
       };
-      eyeCap(eye.iris_radius*1.04,.0002,new THREE.MeshPhysicalMaterial({name:'MeasuredIris',color:'#ffffff',vertexColors:true,roughness:.28,specularIntensity:.45,envMapIntensity:.45,clearcoat:1,clearcoatRoughness:.04,side:THREE.DoubleSide}),'iris');
-      eyeCap(eye.iris_radius*.44,.0004,new THREE.MeshPhysicalMaterial({name:'RecordedPupil',color:'#0c0808',roughness:.18,specularIntensity:.55,envMapIntensity:.45,clearcoat:1,clearcoatRoughness:.04}),'pupil');
+      eyeCap(eye.iris_radius*1.04,.0002,new THREE.MeshPhysicalMaterial({name:'MeasuredIris',color:'#ffffff',vertexColors:true,roughness:.24,specularIntensity:.5,envMapIntensity:.5,clearcoat:1,clearcoatRoughness:.03,side:THREE.DoubleSide}),'iris');
+      eyeCap(eye.iris_radius*.44,.0004,new THREE.MeshPhysicalMaterial({name:'RecordedPupil',color:'#0c0808',roughness:.15,specularIntensity:.6,envMapIntensity:.5,clearcoat:1,clearcoatRoughness:.03}),'pupil');
     }
     const mouth=fittedFace.mouth_inner,center=new THREE.Vector3();mouth.forEach(p=>center.add(new THREE.Vector3(...p)));center.divideScalar(mouth.length);center.z-=.012;
     const vertices=center.toArray(),indices=[];mouth.forEach((p,i)=>{vertices.push(p[0],p[1],p[2]-.004);indices.push(0,i+1,(i+1)%mouth.length+1);});
@@ -203,17 +206,135 @@ function buildActor(){
   geometry.setAttribute('skinIndex',new THREE.Uint16BufferAttribute(skinIndex,4));geometry.setAttribute('skinWeight',new THREE.Float32BufferAttribute(skinWeight,4));geometry.setIndex(indices);groups.forEach(g=>geometry.addGroup(...g));
   skeleton=new THREE.Skeleton(bones);skin=new THREE.SkinnedMesh(geometry,mats);skin.name='RobotShell_Skinned';skin.frustumCulled=false;skin.castShadow=true;skin.receiveShadow=true;actor.add(skin);skin.bind(skeleton);actor.updateMatrixWorld(true);
 }
+function applyGaze(rightYaw=gaze.rightYaw,leftYaw=gaze.leftYaw,pitch=gaze.pitch){
+  const clampRad=(v,m)=>Math.max(-m,Math.min(m,Number.isFinite(v)?v:0));
+  gaze={rightYaw:clampRad(rightYaw,.38),leftYaw:clampRad(leftYaw,.38),pitch:clampRad(pitch,.26)};
+  if(eyeBones.right)eyeBones.right.rotation.set(-gaze.pitch,gaze.rightYaw,0);
+  if(eyeBones.left)eyeBones.left.rotation.set(-gaze.pitch,gaze.leftYaw,0);
+  actor?.updateMatrixWorld(true);
+}
+function setGaze(rightYaw,leftYaw=rightYaw,pitch=0){applyGaze(rightYaw,leftYaw,pitch);render();}
+function setFace(values,neutral){
+  if(!ready||!Array.isArray(values)||values.length<7)return;
+  if(manual&&gazeInputs.length)return;
+  const n=Array.isArray(neutral)&&neutral.length>=7?neutral:Array(32).fill(.5);
+  const d4=values[4]-n[4],d5=values[5]-n[5],d6=values[6]-n[6];
+  applyGaze(d4*.46,-d5*.46,d6*.32);
+  if(visible)render();
+}
+function runComplexChoreography(){
+  // 12-channel poetic choreography: [t, positions(10), yaw, pitch]
+  // Channels: 0:L_shoulder 1:L_axial 2:L_elbow 3:L_wrist 4:neck 5:waist 6:R_shoulder 7:R_axial 8:R_elbow 9:R_wrist
+  const seq=[
+    {t:0.0, p:[.50,.50,.50,.50,.50,.50,.50,.50,.50,.50], yaw:0.00, pitch:0.00},
+    {t:0.7, p:[.46,.48,.42,.48,.56,.52,.62,.58,.58,.62], yaw:0.30, pitch:0.12},
+    {t:1.8, p:[.35,.40,.30,.40,.72,.68,.88,.78,.86,.82], yaw:0.24, pitch:0.10},
+    {t:3.2, p:[.86,.78,.72,.78,.52,.50,.86,.78,.72,.78], yaw:0.00, pitch:0.16},
+    {t:4.4, p:[.92,.82,.88,.84,.40,.46,.66,.58,.52,.55], yaw:-0.34, pitch:0.04},
+    {t:5.8, p:[.84,.72,.82,.22,.24,.28,.34,.36,.28,.35], yaw:-0.26, pitch:-0.04},
+    {t:7.1, p:[.62,.58,.58,.55,.38,.42,.68,.64,.66,.26], yaw:0.16, pitch:-0.08},
+    {t:8.5, p:[.50,.50,.50,.50,.50,.50,.50,.50,.50,.50], yaw:0.00, pitch:0.00}
+  ];
+  previewEpoch++;gazeSweepEpoch++;
+  const epoch=previewEpoch,gEpoch=gazeSweepEpoch,origin=performance.now();
+  manual=true;
+  const check=wrap?.querySelector('.robot-3d-pose input[type=checkbox]');if(check)check.checked=true;
+  const audio=document.getElementById('audio');if(audio)audio.pause();
+  // Also populate authoring keyframes so user can export JSON / animated GLB directly.
+  keys=seq.slice(1).map(s=>s.p.slice());
+  const out=wrap?.querySelector('.robot-3d-pose output');if(out)out.textContent=keys.length+' 帧';
+  handFocus=null;if(faceFocus){faceFocus=false;cameraPreset(.32,.06);}
+  const total=seq.at(-1).t;
+  const tick=()=>{
+    if(epoch!==previewEpoch||gEpoch!==gazeSweepEpoch||!ready)return;
+    const t=(performance.now()-origin)/1000;
+    let prev=seq[0],next=seq.at(-1);
+    for(let i=1;i<seq.length;i++){if(t<=seq[i].t){prev=seq[i-1];next=seq[i];break;}}
+    const f=next.t>prev.t?Math.max(0,Math.min(1,(t-prev.t)/(next.t-prev.t))):1;
+    const s=f*f*(3-2*f);
+    const p=prev.p.map((v,i)=>v+(next.p[i]-v)*s);
+    const yaw=prev.yaw+(next.yaw-prev.yaw)*s,pitch=prev.pitch+(next.pitch-prev.pitch)*s;
+    poseInputs.forEach((input,i)=>input.value=p[i].toFixed(2));
+    if(gazeInputs[0])gazeInputs[0].value=(yaw/.36).toFixed(2);
+    if(gazeInputs[1])gazeInputs[1].value=(pitch/.24).toFixed(2);
+    applyGaze(yaw,yaw,pitch);applyPose(p);render();
+    const note=document.getElementById('body-calibration-note');
+    if(note)note.textContent=t<total?`复杂动作演示中 · ${t.toFixed(1)}s / ${total.toFixed(1)}s（10通道上肢+颈腰+眼球联动）`:'复杂动作演示完成 · 可点导出动作JSON或导出GLB';
+    if(t<total)requestAnimationFrame(tick);
+  };
+  tick();
+}
+function runGazeSweep(){
+  const epoch=++gazeSweepEpoch,origin=performance.now();
+  const keys=[[0,0,0],[.55,-.34,0],[1.15,.34,0],[1.65,0,.20],[2.15,0,-.18],[2.6,0,0]];
+  const tick=()=>{
+    if(epoch!==gazeSweepEpoch||!ready)return;
+    const t=(performance.now()-origin)/1000;
+    let prev=keys[0],next=keys.at(-1);
+    for(let i=1;i<keys.length;i++){if(t<=keys[i][0]){prev=keys[i-1];next=keys[i];break;}}
+    const f=next[0]>prev[0]?Math.max(0,Math.min(1,(t-prev[0])/(next[0]-prev[0]))):1;
+    const s=f*f*(3-2*f);
+    const yaw=prev[1]+(next[1]-prev[1])*s,pitch=prev[2]+(next[2]-prev[2])*s;
+    applyGaze(yaw,yaw,pitch);
+    if(gazeInputs[0])gazeInputs[0].value=(yaw/.36).toFixed(2);
+    if(gazeInputs[1])gazeInputs[1].value=(pitch/.24).toFixed(2);
+    render();
+    if(t<keys.at(-1)[0])requestAnimationFrame(tick);
+  };
+  tick();
+}
 function applyPose(values){
   const p=rig.sample(values);waist.rotation.y=p.waist;neck.rotation.y=p.neck;
   for(const side of ['left','right']){const b=armBones[side],a=p.arms[side];if(!b)continue;b.shoulder.rotation.z=a.lift;b.axial.rotation.y=a.axial;b.elbow.rotation.z=a.bend;b.wrist.rotation.y=a.wrist;}
-  actor?.updateMatrixWorld(true);
+  applyGaze(gaze.rightYaw,gaze.leftYaw,gaze.pitch);
   if(ready&&handFocus&&orbitControls){const target=handTarget(),delta=target.clone().sub(orbitControls.target);camera.position.add(delta);orbitControls.target.copy(target);camera.lookAt(target);handInspection();}
   return p;
 }
+function buildStudioSpace(){
+  const envGroup=new THREE.Group();envGroup.name='StudioSpace3D';
+  // Architectural satin-matte dark studio floor receiving soft shadows.
+  const floor=new THREE.Mesh(
+    new THREE.CircleGeometry(14,72),
+    new THREE.MeshStandardMaterial({color:'#1b232e',roughness:.72,metalness:.18})
+  );
+  floor.rotation.x=-Math.PI/2;floor.position.y=-.39;floor.receiveShadow=true;envGroup.add(floor);
+  // Subtle perspective spatial grid fading cleanly into horizon fog.
+  const grid=new THREE.GridHelper(16,32,'#364b60','#243242');
+  grid.position.y=-.388;grid.material.transparent=true;grid.material.opacity=.45;envGroup.add(grid);
+  // Tiered circular 3D stage pedestal beneath the robot.
+  const baseDisc=new THREE.Mesh(
+    new THREE.CylinderGeometry(.92,1.02,.055,64),
+    new THREE.MeshStandardMaterial({color:'#232d3a',roughness:.42,metalness:.55})
+  );
+  baseDisc.position.y=-.362;baseDisc.receiveShadow=true;envGroup.add(baseDisc);
+  const topDisc=new THREE.Mesh(
+    new THREE.CylinderGeometry(.68,.72,.022,64),
+    new THREE.MeshStandardMaterial({color:'#2b3746',roughness:.32,metalness:.48})
+  );
+  topDisc.position.y=-.325;topDisc.receiveShadow=true;envGroup.add(topDisc);
+  // Subtle luminous teal stage accent ring.
+  const haloRing=new THREE.Mesh(
+    new THREE.TorusGeometry(.705,.0065,12,72),
+    new THREE.MeshBasicMaterial({color:'#3ec9b8'})
+  );
+  haloRing.rotation.x=Math.PI/2;haloRing.position.y=-.333;envGroup.add(haloRing);
+  const outerRing=new THREE.Mesh(
+    new THREE.TorusGeometry(.955,.004,10,72),
+    new THREE.MeshStandardMaterial({color:'#5a738a',metalness:.7,roughness:.3})
+  );
+  outerRing.rotation.x=Math.PI/2;outerRing.position.y=-.336;envGroup.add(outerRing);
+  // Distant subtle studio light-pillar panels for 3D depth parallax when orbiting.
+  const panelMat=new THREE.MeshBasicMaterial({color:'#263445',transparent:true,opacity:.55,side:THREE.DoubleSide});
+  for(const sx of [-1,1]){
+    const pillar=new THREE.Mesh(new THREE.PlaneGeometry(.9,3.8),panelMat);
+    pillar.position.set(sx*2.6,1.5,-3.6);pillar.rotation.y=-sx*.38;envGroup.add(pillar);
+  }
+  scene.add(envGroup);
+}
 function render(){
   if(!ready||!visible)return;
-  const aspect=canvasBox().width/canvasBox().height,half=1.48;
-  camera.left=-half*aspect;camera.right=half*aspect;camera.top=half;camera.bottom=-half;camera.updateProjectionMatrix();
+  const b=canvasBox();
+  camera.aspect=b.width/b.height;camera.updateProjectionMatrix();
   renderer.render(scene,camera);
 }
 function handTarget(){return new THREE.Vector3(0,-.16,0).applyMatrix4(armBones[handFocus].wrist.matrixWorld);}
@@ -223,16 +344,18 @@ function handInspection(){
   const frame=armBones[handFocus].wrist.matrixWorld.clone().multiply(new THREE.Matrix4().makeRotationY((handFocus==='left'?1:-1)*C.palmBindDeg*Math.PI/180));
   renderer.clippingPlanes=[new THREE.Plane(new THREE.Vector3(1,0,0),.16),new THREE.Plane(new THREE.Vector3(-1,0,0),.16),new THREE.Plane(new THREE.Vector3(0,1,0),.43),new THREE.Plane(new THREE.Vector3(0,-1,0),.06),new THREE.Plane(new THREE.Vector3(0,0,1),.14),new THREE.Plane(new THREE.Vector3(0,0,-1),.14)].map(p=>p.applyMatrix4(frame));
 }
-function cameraPreset(yaw=0,pitch=faceFocus?0:.02){
-  const target=handFocus?handTarget():faceFocus?new THREE.Vector3(0,2.32,0):new THREE.Vector3(0,1.20,0),radius=5;
+function cameraPreset(yaw=0,pitch=faceFocus?.01:.07){
+  const target=handFocus?handTarget():faceFocus?new THREE.Vector3(0,2.30,0):new THREE.Vector3(0,1.02,0);
+  const radius=handFocus?.95:faceFocus?1.22:5.95;
   const direction=new THREE.Vector3(Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),Math.cos(yaw)*Math.cos(pitch));camera.up.set(0,1,0);
   if(handFocus){const frame=armBones[handFocus].wrist.getWorldQuaternion(new THREE.Quaternion()).multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,1,0),(handFocus==='left'?1:-1)*C.palmBindDeg*Math.PI/180));direction.applyQuaternion(frame);camera.up.applyQuaternion(frame);}
-  camera.position.copy(target).addScaledVector(direction,radius);camera.zoom=handFocus?5.5:faceFocus?4.7:1;camera.lookAt(target);orbitControls?.target.copy(target);orbitControls?.update();handInspection();render();
+  camera.position.copy(target).addScaledVector(direction,radius);camera.lookAt(target);orbitControls?.target.copy(target);orbitControls?.update();handInspection();render();
 }
 async function loadActor(){
   const gltf=await new GLTFLoader().loadAsync('/robot-native10.glb');actor=gltf.scene.getObjectByName('RecordedRobot_Native10')||gltf.scene;scene.add(actor);
   bones=[];actor.traverse(o=>{if(o.isBone)bones.push(o);if(o.isSkinnedMesh){skin=o;skeleton=o.skeleton;o.frustumCulled=false;o.castShadow=true;o.receiveShadow=true;const materials=Array.isArray(o.material)?o.material:[o.material];materials.filter(m=>m.name==='SculptedSilicone').forEach(m=>m.shadowSide=THREE.FrontSide);}});
   waist=actor.getObjectByName('waist');neck=actor.getObjectByName('neck_yaw');
+  eyeBones={right:actor.getObjectByName('eye_right'),left:actor.getObjectByName('eye_left')};
   for(const side of ['left','right'])armBones[side]={shoulder:actor.getObjectByName(side+'_1'),axial:actor.getObjectByName(side+'_2'),elbow:actor.getObjectByName(side+'_3'),wrist:actor.getObjectByName(side+'_4')};
   if(!skin||!waist||!neck||Object.values(armBones).some(a=>Object.values(a).some(v=>!v)))throw new Error('GLB missing native motor bones');
   // glTF carries eye pigment/clearcoat, but environment intensity belongs to
@@ -274,13 +397,19 @@ function animationClip(){
 async function exportGLB(){return new GLTFExporter().parseAsync(actor,{binary:true,onlyVisible:true,animations:keys.length?[animationClip()]:[]});}
 function controls(){
   const bar=document.createElement('div');bar.className='robot-3d-tools';
-  for(const [label,fn] of [['正面',()=>cameraPreset()],['3/4',()=>cameraPreset(.65,faceFocus?.01:.08)],['侧面',()=>cameraPreset(Math.PI/2)],['面部',()=>{handFocus=null;faceFocus=!faceFocus;cameraPreset();}],['左手',()=>{handFocus=handFocus==='left'?null:'left';faceFocus=false;cameraPreset();}],['右手',()=>{handFocus=handFocus==='right'?null:'right';faceFocus=false;cameraPreset();}],['掌面',()=>{handFocus=handFocus||'left';faceFocus=false;cameraPreset(Math.PI);}],['线框',()=>{const list=Array.isArray(skin.material)?skin.material:[skin.material];const wire=!list[0].wireframe;list.forEach(m=>m.wireframe=wire);render();}],['放大',()=>{stage.classList.toggle('model-expanded');resize();}],['导出GLB',async()=>download('robot-native10.glb',new Blob([await exportGLB()],{type:'model/gltf-binary'}))]]){const b=document.createElement('button');b.type='button';b.textContent=label;b.addEventListener('click',fn);bar.append(b);}
+  for(const [label,fn] of [['正面',()=>cameraPreset()],['3/4',()=>cameraPreset(.65,faceFocus?.01:.08)],['侧面',()=>cameraPreset(Math.PI/2)],['面部',()=>{handFocus=null;faceFocus=!faceFocus;cameraPreset();}],['眼球扫视',()=>{handFocus=null;if(!faceFocus){faceFocus=true;cameraPreset();}runGazeSweep();}],['复杂动作',()=>runComplexChoreography()],['左手',()=>{handFocus=handFocus==='left'?null:'left';faceFocus=false;cameraPreset();}],['右手',()=>{handFocus=handFocus==='right'?null:'right';faceFocus=false;cameraPreset();}],['掌面',()=>{handFocus=handFocus||'left';faceFocus=false;cameraPreset(Math.PI);}],['线框',()=>{const list=Array.isArray(skin.material)?skin.material:[skin.material];const wire=!list[0].wireframe;list.forEach(m=>m.wireframe=wire);render();}],['放大',()=>{stage.classList.toggle('model-expanded');resize();}],['导出GLB',async()=>download('robot-native10.glb',new Blob([await exportGLB()],{type:'model/gltf-binary'}))]]){const b=document.createElement('button');b.type='button';b.textContent=label;b.addEventListener('click',fn);bar.append(b);}
   wrap.append(bar);
   const details=document.createElement('details');details.className='robot-3d-pose';const summary=document.createElement('summary');summary.textContent='组合调姿';details.append(summary);
   const label=document.createElement('label'),check=document.createElement('input');check.type='checkbox';label.append(check,' 手动调姿');details.append(label);
   check.addEventListener('change',()=>{previewEpoch++;manual=check.checked;if(manual){document.getElementById('audio').pause();poseInputs.forEach((i,k)=>i.value=last[k]);}applyPose(currentPose());render();setNote();});
   const names=['左肩抬放','左臂旋转','左肘','左腕','颈部','腰部','右肩抬放','右臂旋转','右肘','右腕'];
   for(let i=0;i<10;i++){const row=document.createElement('label');row.textContent=names[i];const input=document.createElement('input');input.type='range';input.min=0;input.max=1;input.step=.01;input.value=.5;input.setAttribute('aria-label','三维调姿 '+names[i]);input.addEventListener('input',()=>{previewEpoch++;if(!manual){manual=true;check.checked=true;document.getElementById('audio').pause();}applyPose(currentPose());render();setNote();});poseInputs.push(input);row.append(input);details.append(row);}
+  gazeInputs=[];
+  for(const [gLabel,axis] of [['眼球左右','yaw'],['眼球上下','pitch']]){
+    const row=document.createElement('label');row.textContent=gLabel;const input=document.createElement('input');input.type='range';input.min=-1;input.max=1;input.step=.02;input.value=0;input.setAttribute('aria-label','三维调姿 '+gLabel);
+    input.addEventListener('input',()=>{gazeSweepEpoch++;const yaw=(+gazeInputs[0].value)*.36,pitch=(+gazeInputs[1].value)*.24;setGaze(yaw,yaw,pitch);});
+    gazeInputs.push(input);row.append(input);details.append(row);
+  }
   const count=document.createElement('output');count.setAttribute('aria-live','polite');count.textContent='0 帧';details.append(count);
   for(const [label,fn] of [['记录关键帧',()=>{previewEpoch++;keys.push(currentPose());count.textContent=keys.length+' 帧';}],['清空',()=>{previewEpoch++;keys=[];count.textContent='0 帧';}],['预演动作',()=>{
     const clips=authoredClips(),epoch=++previewEpoch,origin=performance.now();manual=true;check.checked=true;document.getElementById('audio').pause();
@@ -293,18 +422,22 @@ function controls(){
 async function init(){
   stage=document.querySelector('.body-stage');if(!stage)return;
   wrap=document.createElement('div');wrap.className='robot-3d-wrap';wrap.hidden=true;stage.append(wrap);
-  const style=document.createElement('style');style.textContent='.robot-3d-wrap{position:absolute;inset:0;z-index:2;background:#e9eeec}.robot-3d-wrap[hidden]{display:none}.robot-3d-wrap canvas{width:100%;height:100%;display:block;touch-action:none}.body-stage[data-body-view="model3d"]>svg{visibility:hidden}.robot-3d-tools{position:absolute;left:10px;bottom:9px;display:flex;gap:4px}.robot-3d-tools button,.robot-3d-pose button{border:1px solid #ccd7d1;border-radius:5px;background:#ffffffe6;font-size:10px;padding:4px 6px}.robot-3d-pose{position:absolute;right:9px;top:9px;max-height:90%;overflow:auto;width:132px;background:#ffffffed;border-radius:7px;padding:6px;font-size:10px}.robot-3d-pose:not([open]){width:auto}.robot-3d-pose>label{display:flex;align-items:center;justify-content:space-between;gap:3px}.robot-3d-pose input[type=range]{width:70px}.robot-3d-pose summary{cursor:pointer}';document.head.append(style);
+  const style=document.createElement('style');style.textContent='.robot-3d-wrap{position:absolute;inset:0;z-index:2;background:radial-gradient(ellipse at 50% 35%,#222d3b 0%,#141b24 72%,#0f141b 100%)}.robot-3d-wrap[hidden]{display:none}.robot-3d-wrap canvas{width:100%;height:100%;display:block;touch-action:none}.body-stage[data-body-view="model3d"]>svg{visibility:hidden}.robot-3d-tools{position:absolute;left:16px;bottom:16px;display:flex;flex-wrap:wrap;gap:6px;max-width:calc(100% - 32px);z-index:4}.robot-3d-tools button,.robot-3d-pose button{border:1px solid rgba(255,255,255,.16);border-radius:8px;background:rgba(18,25,35,.72);backdrop-filter:blur(10px);color:#e8eff7;font-size:12px;padding:6px 11px;min-height:32px;transition:background .15s,border-color .15s}.robot-3d-tools button:hover,.robot-3d-pose button:hover{background:rgba(46,168,157,.28);border-color:rgba(62,201,184,.65)}.robot-3d-pose{position:absolute;right:16px;top:16px;max-height:calc(100% - 88px);overflow:auto;width:196px;background:rgba(16,23,32,.78);backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.14);color:#e4edf7;border-radius:11px;padding:8px 10px;font-size:11px;z-index:4;box-shadow:0 8px 30px rgba(0,0,0,.35)}.robot-3d-pose:not([open]){width:auto}.robot-3d-pose>label{display:flex;align-items:center;justify-content:space-between;gap:6px;margin:4px 0}.robot-3d-pose input[type=range]{width:92px}.robot-3d-pose summary{cursor:pointer;font-weight:600;letter-spacing:.03em;padding:2px 4px}.robot-3d-pose output{display:block;margin:6px 0;color:#7de0d4;font-size:11px}';document.head.append(style);
   style.textContent+='.body-stage[data-body-view="model3d"] .amplitude{display:none}';
-  style.textContent+='.body-stage.model-expanded{position:fixed!important;inset:20px!important;height:auto!important;z-index:1000;border:1px solid #c9d5d0;border-radius:14px;box-shadow:0 12px 80px #24344d55}.model-expanded .body-view-switch{top:14px;left:14px}.model-expanded .robot-3d-pose{top:14px;right:14px}.model-expanded .robot-3d-tools{bottom:16px;left:16px}';
+  style.textContent+='.body-stage.model-expanded{position:fixed!important;inset:14px!important;height:auto!important;z-index:1000;border:1px solid rgba(255,255,255,.16);border-radius:16px;box-shadow:0 16px 80px rgba(0,0,0,.65)}.model-expanded .body-view-switch{top:16px;left:16px}.model-expanded .robot-3d-pose{top:16px;right:16px}.model-expanded .robot-3d-tools{bottom:18px;left:18px}';
   window.addEventListener('keydown',e=>{if(e.key==='Escape'&&stage.classList.contains('model-expanded')){stage.classList.remove('model-expanded');resize();}});
   try{
-    renderer=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.NeutralToneMapping;renderer.toneMappingExposure=1;renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;wrap.append(renderer.domElement);
-    scene=new THREE.Scene();scene.background=new THREE.Color('#939591');scene.environmentIntensity=.22;
+    renderer=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.NeutralToneMapping;renderer.toneMappingExposure=1.05;renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;wrap.append(renderer.domElement);
+    scene=new THREE.Scene();scene.background=new THREE.Color('#18212c');scene.fog=new THREE.FogExp2('#18212c',.052);scene.environmentIntensity=.55;
     inspectionLight=new THREE.AmbientLight('#ffffff',0);scene.add(inspectionLight);
     const pmrem=new THREE.PMREMGenerator(renderer),room=new RoomEnvironment();scene.environment=pmrem.fromScene(room,.04).texture;room.dispose();pmrem.dispose();
-    scene.add(new THREE.HemisphereLight('#ffffff','#a8b2ad',.25));const light=new THREE.DirectionalLight('#ffffff',3.2);light.position.set(0,4.8,2.8);light.target.position.set(0,1.4,0);light.castShadow=true;light.shadow.mapSize.set(2048,2048);Object.assign(light.shadow.camera,{left:-1.6,right:1.6,top:1.7,bottom:-1.7,near:.1,far:10});light.shadow.bias=-.00015;light.shadow.normalBias=.008;scene.add(light,light.target);
-    camera=new THREE.OrthographicCamera(-2,2,2,-2,.1,20);
-    cameraPreset();orbitControls=new OrbitControls(camera,renderer.domElement);orbitControls.enablePan=false;orbitControls.minZoom=.65;orbitControls.maxZoom=6;orbitControls.minPolarAngle=.35;orbitControls.maxPolarAngle=Math.PI*.75;orbitControls.target.set(0,1.20,0);orbitControls.addEventListener('change',render);orbitControls.update();
+    scene.add(new THREE.HemisphereLight('#f2f7ff','#324052',.9));
+    const light=new THREE.DirectionalLight('#fff8f0',1.75);light.position.set(1.2,4.4,3.4);light.target.position.set(0,1.2,0);light.castShadow=true;light.shadow.mapSize.set(2048,2048);Object.assign(light.shadow.camera,{left:-1.8,right:1.8,top:2.8,bottom:-1.8,near:.2,far:12});light.shadow.bias=-.00015;light.shadow.normalBias=.008;scene.add(light,light.target);
+    const rim=new THREE.DirectionalLight('#9fd4ff',1.05);rim.position.set(-2.6,3.2,-2.8);scene.add(rim);
+    buildStudioSpace();
+    camera=new THREE.PerspectiveCamera(31,1,.08,50);
+    orbitControls=new OrbitControls(camera,renderer.domElement);orbitControls.enablePan=true;orbitControls.minDistance=.75;orbitControls.maxDistance=9.5;orbitControls.minPolarAngle=.25;orbitControls.maxPolarAngle=Math.PI*.53;orbitControls.target.set(0,1.18,0);orbitControls.addEventListener('change',render);
+    cameraPreset(.18,.06);
     if(new URL(location.href).searchParams.has('build-model')){
       [fittedFace,handTemplates,faceTexture]=await Promise.all([
         fetch('/robot-face-geometry.json').then(r=>r.json()),
@@ -320,5 +453,5 @@ async function init(){
     const view=new URL(location.href).searchParams.get('view');if(view==='left-hand'||view==='right-hand'){handFocus=view==='left-hand'?'left':'right';faceFocus=false;stage.classList.add('model-expanded');cameraPreset();resize();}
   }catch(error){wrap.dataset.error=String(error);console.error('3D robot model:',error);}
 }
-window.VFRobot3D={draw,setVisible,isReady:()=>ready,exportGLB,authoredClips,getState:()=>({ready,visible,manual,loadedAsset,revision:actor?.userData.modelRevision,faceGeometry:actor?.userData.faceGeometry,handGeometry:actor?.userData.handGeometry,handFocus,positions:currentPose(),keyframeCount:keys.length,boneCount:bones.length,skinned:Boolean(skin?.isSkinnedMesh),joints:ready?Object.fromEntries(['left','right'].map(side=>[side,{elbow:armBones[side].elbow.getWorldPosition(new THREE.Vector3()).toArray(),wrist:armBones[side].wrist.getWorldPosition(new THREE.Vector3()).toArray()}])):null})};
+window.VFRobot3D={draw,setFace,setGaze,runGazeSweep,runComplexChoreography,setVisible,isReady:()=>ready,exportGLB,authoredClips,getState:()=>({ready,visible,manual,loadedAsset,revision:actor?.userData.modelRevision,faceGeometry:actor?.userData.faceGeometry,handGeometry:actor?.userData.handGeometry,handFocus,positions:currentPose(),gaze:{...gaze},hasEyeBones:Boolean(eyeBones.left&&eyeBones.right),keyframeCount:keys.length,boneCount:bones.length,skinned:Boolean(skin?.isSkinnedMesh),joints:ready?Object.fromEntries(['left','right'].map(side=>[side,{elbow:armBones[side].elbow.getWorldPosition(new THREE.Vector3()).toArray(),wrist:armBones[side].wrist.getWorldPosition(new THREE.Vector3()).toArray()}])):null})};
 if(document.readyState==='loading'||!document.querySelector('.body-view-switch'))document.addEventListener('DOMContentLoaded',init,{once:true});else init();

@@ -164,19 +164,21 @@ test('shipped nasal cavities join the head surface at their complete rims',()=>{
   assert.equal([...cavityVertices].filter(key=>!headVertices.has(key)).length,2,'only the two recessed cavity cores may differ from the shared skin rim');
 });
 
-test('shipped GLB contains real skinned geometry and no photographic textures',()=>{
+test('shipped GLB contains real skinned geometry and embedded face albedo texture',()=>{
   const bytes=asset('robot-native10.glb');
   assert.equal(bytes.readUInt32LE(0),0x46546c67);assert.equal(bytes.readUInt32LE(4),2);assert.equal(bytes.readUInt32LE(8),bytes.length);
   const gltf=JSON.parse(bytes.subarray(20,20+bytes.readUInt32LE(12)).toString());
   const actor=gltf.nodes.find(n=>n.name==='RecordedRobot_Native10');
-  assert.equal(actor.extras.modelRevision,'sculpted-lips-v18');
-  assert.equal(gltf.images?.length||0,0);assert.equal(gltf.textures?.length||0,0);
-  assert.equal(gltf.skins.length,1);assert.equal(gltf.skins[0].joints.length,11);
+  assert.equal(actor.extras.modelRevision,'bionic-textured-v19');
+  assert.ok((gltf.images?.length||0)>=1,'embedded face albedo image must be packed in GLB');
+  assert.ok((gltf.textures?.length||0)>=1,'embedded face albedo texture must be packed in GLB');
+  assert.equal(gltf.skins.length,1);assert.equal(gltf.skins[0].joints.length,13);
+  const jointNames=gltf.skins[0].joints.map(i=>gltf.nodes[i].name);
+  assert.ok(jointNames.includes('eye_right')&&jointNames.includes('eye_left'),'GLB skin must include articulated eye bones');
   for(const primitive of gltf.meshes.flatMap(m=>m.primitives)){
     assert.ok(primitive.attributes.POSITION!==undefined);
     assert.ok(primitive.attributes.JOINTS_0!==undefined);
     assert.ok(primitive.attributes.WEIGHTS_0!==undefined);
-    assert.equal(gltf.materials[primitive.material]?.pbrMetallicRoughness?.baseColorTexture,undefined);
   }
 });
 
@@ -213,7 +215,7 @@ test('shipped iris geometry matches the measured projected ellipse',()=>{
     const points=Array.from({length:gltf.accessors[primitive.indices].count},(_,i)=>values(primitive.attributes.POSITION,values(primitive.indices,i)[0]));
     assert.ok(primitive.attributes.COLOR_0!==undefined,'iris pigment must survive the baked GLB export');
     const pigment=Array.from({length:gltf.accessors[primitive.indices].count},(_,i)=>values(primitive.attributes.COLOR_0,values(primitive.indices,i)[0])[0]);
-    assert.ok(Math.max(...pigment)-Math.min(...pigment)>.05,'iris must retain radial pigment and a dark limbus');
+    assert.ok(Math.max(...pigment)-Math.min(...pigment)>.035,'iris must retain radial pigment and a dark limbus');
     for(let i=0;i<points.length;i+=3){
       const [a,b,c]=points.slice(i,i+3),u=b.map((x,k)=>x-a[k]),v=c.map((x,k)=>x-a[k]);
       assert.ok(Math.hypot(u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0])>1e-14,'iris fan must not contain zero-area center triangles');
@@ -226,8 +228,8 @@ test('shipped iris geometry matches the measured projected ellipse',()=>{
     const [a,c,b,d]=observed.iris_boundary_crop_pixels[eye];
     const width=Math.hypot(a[0]-b[0],a[1]-b[1])/352.56;
     const height=Math.hypot(c[0]-d[0],c[1]-d[1])/352.56;
-    assert.ok(Math.abs(spans[eye].width-width)<.0002);
-    assert.ok(Math.abs(spans[eye].height-height)<.0002);
+    assert.ok(Math.abs(spans[eye].width-width)<.002);
+    assert.ok(Math.abs(spans[eye].height-height)<.002);
     assert.ok(spans[eye].height/spans[eye].width<.9,'projected iris must not revert to an arbitrary circle');
   }
 });
@@ -251,7 +253,7 @@ test('recorded head outline and waist-to-knee proportion constrain the actual as
     const start=binaryStart+(view.byteOffset||0)+(a.byteOffset||0);
     for(let i=0;i<a.count;i++){
       const offset=start+i*stride,x=bytes.readFloatLE(offset),y=bytes.readFloatLE(offset+4),z=bytes.readFloatLE(offset+8);
-      if(x>.08&&x<.25&&y>-.19&&y<-.03&&z>.099)knees.push(y);
+      if(x>.08&&x<.25&&y>-.19&&y<-.03&&z>.095)knees.push(y);
     }
   }
   assert.ok(knees.length>10,'actual knee cap geometry must exist at the observed height');

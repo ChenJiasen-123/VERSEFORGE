@@ -54,7 +54,7 @@ function render(t){
   t=clamp(t,0,duration);
   const face=core.sampleFace(program.face.frames,t)||program.face.frames[0];
   const body=core.sampleBody(program.body.events,program.body.profile,t);
-  if(face!==lastFace){window.VFFace.draw(face.positions);lastFace=face;$('frame-indicator').textContent=Math.min(program.face.frames.length,Math.floor(t*program.fps)+1)+' / '+program.face.frames.length+' 帧';}
+  if(face!==lastFace){window.VFFace.draw(face.positions);window.VFRobot3D?.setFace?.(face.positions,payload.face_presets.neutral);lastFace=face;$('frame-indicator').textContent=Math.min(program.face.frames.length,Math.floor(t*program.fps)+1)+' / '+program.face.frames.length+' 帧';}
   renderBody(body);
   $('time-current').textContent=core.formatTime(t);$('seek').value=t;$('seek').setAttribute('aria-valuetext',t.toFixed(2)+' 秒，共 '+duration.toFixed(2)+' 秒');
   const board=$('timeline-board'),track=$('audio-track');$('playhead').style.left=(track.offsetLeft+track.clientWidth*(t/duration))+'px';

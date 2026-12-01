@@ -1,0 +1,170 @@
+{
+  "reproduced": [
+    {
+      "feature": "第一人称亲缘直陈与亏欠感",
+      "generated_evidence": "opt-06「我欠他们一个不会停摆的钟」；opt-03「我欠这条江一个交代，欠妻子一个天亮前回去的承诺」",
+      "reference_evidence": "参考作品11「姐姐，今夜我不关心人类，我只想你」；参考作品6「你无力偿还」",
+      "claim_type": "observation",
+      "confidence": "high"
+    },
+    {
+      "feature": "日常具象与大地/黑夜尺度相撞",
+      "generated_evidence": "opt-01「照着大地上一小块没有人坐的椅子」；opt-04「让整片黑夜都看见这把椅子还没凉」",
+      "reference_evidence": "参考作品4「黑夜从大地上升起」；参考作品5「风后面是风」",
+      "claim_type": "observation",
+      "confidence": "medium"
+    },
+    {
+      "feature": "核心词根跨节回返",
+      "generated_evidence": "opt-02「我认得那道线」「那只凉鞋我认得」；opt-05「撕着信纸的边角／撕着我喊你吃饭」",
+      "reference_evidence": "参考作品3「我的琴声呜咽 泪水全无」三次回返",
+      "claim_type": "observation",
+      "confidence": "medium"
+    }
+  ],
+  "missing": [
+    {
+      "feature": "无标点断行与行末无标点的呼吸",
+      "generated_evidence": "opt-01/02/04 行末标点率 1.00；opt-03 0.92；opt-06 0.53",
+      "reference_evidence": "参考中位数 line_end_punct_rate 0.00，unpunctuated_break_rate 中位 1.00",
+      "claim_type": "observation",
+      "confidence": "high"
+    },
+    {
+      "feature": "奔涌长句与陡峭短行的悬殊落差",
+      "generated_evidence": "opt-03 行长变异系数 0.07；opt-05 0.09；opt-06 0.09；opt-01 0.16",
+      "reference_evidence": "参考 line_length_cv 中位 0.338，p10 0.224",
+      "claim_type": "observation",
+      "confidence": "high"
+    },
+    {
+      "feature": "赤诚生命情感词密度",
+      "generated_evidence": "opt-01/03/04/05 vital_affect 0.00/百字；opt-02 0.38",
+      "reference_evidence": "参考 vital_affect 中位 3.48，p10 0.81",
+      "claim_type": "observation",
+      "confidence": "high"
+    },
+    {
+      "feature": "原初元素词（大地/黑夜/太阳/水）的纵向纵深",
+      "generated_evidence": "opt-06 2.63；opt-01 4.63；opt-02 4.96；opt-04 5.19",
+      "reference_evidence": "参考 primal 中位 8.18，p10 7.28",
+      "claim_type": "observation",
+      "confidence": "high"
+    },
+    {
+      "feature": "本体直接命名的陡峭判断句",
+      "generated_evidence": "opt-01「白得像一口不肯合上的眼」；opt-03「桥上的灯像一把撒出去的铜钉」；opt-04「像一盏忘了吹的灯」",
+      "reference_evidence": "参考 simile 中位 0.00；参考作品2「太阳是我的名字／太阳是我的一生」",
+      "claim_type": "observation",
+      "confidence": "high"
+    },
+    {
+      "feature": "呼告式回环（改变语境重新称重）",
+      "generated_evidence": "opt-02「我认得」仅同义复述，未换尺度；opt-06 无跨节呼告",
+      "reference_evidence": "参考作品5「四姐妹」在怀念/爱/绝望语境中反复重称",
+      "claim_type": "interpretation",
+      "confidence": "medium"
+    }
+  ],
+  "extraneous": [
+    {
+      "feature": "冷硬身体/器物词壳清点",
+      "generated_evidence": "opt-01 body 6.02/百字（超参考 p90 3.76）且 vital_affect 0.00；opt-05 body 5.22 且 vital_affect 0.00",
+      "claim_type": "observation",
+      "confidence": "high"
+    },
+    {
+      "feature": "千篇一律的弯腰/摸冷物收尾",
+      "generated_evidence": "opt-02「我的手掌贴在干裂的跑道上，还带着昨夜守堤的凉」；opt-04「把最后一块热毛巾捂在胸口」；opt-06「指腹上全是他们年轻时留下的温度」",
+      "claim_type": "observation",
+      "confidence": "high"
+    },
+    {
+      "feature": "解释性连词与散文交代句",
+      "generated_evidence": "opt-02「我们铲着铲着就铲出了去年埋下的界石」；opt-03「那一个个不睡的人都欠着生活什么」",
+      "claim_type": "observation",
+      "confidence": "medium"
+    },
+    {
+      "feature": "每行切成两截的碎电报体",
+      "generated_evidence": "opt-05「火舌舔着铁皮／我说不出别的话」；opt-06「秒针卡住／像一根鱼刺横在喉咙」",
+      "claim_type": "observation",
+      "confidence": "medium"
+    }
+  ],
+  "prompt_issues": [
+    {
+      "quote": "多数行须一气贯通，仅偶留克制的一处行内停顿，绝不逐行劈成两截的碎电报体",
+      "issue_type": "conflicting",
+      "explanation": "禁令针对行内空格，但生成诗把「一气贯通」误解为每行一个完整散文句并加行末标点，反而压死了参考诗的无标点断行与长短落差；未约束行末标点，导致 line_end_punct_rate 全线 1.00。",
+      "claim_type": "interpretation",
+      "confidence": "high"
+    },
+    {
+      "quote": "末行须让说话者的体温或亏欠显形；冷收尾仅在紧邻一句直白心声之后才允许",
+      "issue_type": "template_inducing",
+      "explanation": "「体温显形」被机械执行为「手掌/指腹贴冷物」的固定收尾模板，opt-02/04/06 三首同构，形成新的套路化冷收尾。",
+      "claim_type": "interpretation",
+      "confidence": "high"
+    },
+    {
+      "quote": "在具体物象蓄势之后，必须至少一处用第一人称把亏欠、偏爱或祈求直接说破",
+      "issue_type": "over_specific",
+      "explanation": "「必须至少一处」被写成显式「我欠……」句式（opt-03/04/06），直陈变成配额打卡，反而稀释了情感；且未同时要求 vital_affect 基础词，导致直陈词密度仍为 0。",
+      "claim_type": "interpretation",
+      "confidence": "high"
+    },
+    {
+      "quote": "禁止以「像」字明喻收束任何一节或全诗末行",
+      "issue_type": "ineffective",
+      "explanation": "禁令只限「收束」，生成诗把「像」明喻挪到节中密集使用（opt-01/03/04），simile 密度仍远超参考中位 0.00；禁令范围过窄。",
+      "claim_type": "observation",
+      "confidence": "high"
+    },
+    {
+      "quote": "核心词根或呼告跨节回返时，改变其所处的语境与承受的分量……严禁节首填空模板与同一称呼连续顶格领起",
+      "issue_type": "vague",
+      "explanation": "「改变语境与分量」不可操作，生成诗只做同义复述（opt-02「我认得」），未实现参考作品5 那种跨尺度重称；禁令只防顶格克隆，未给出回环的正向范例。",
+      "claim_type": "interpretation",
+      "confidence": "medium"
+    }
+  ],
+  "topic_overreliance": {
+    "assessment": "题目多为「深夜/亲人/旧物/守夜」的抒情现场，生成诗高度依赖「我+亲缘+冷物+亏欠」的固定叙事骨架，六首中四首以摸冷物收尾，主题被同一情感模板吞并，缺少参考诗中从现场向大地/时间/命运纵深的真正跳接。",
+    "evidence": "opt-01/02/04/06 均以手掌或指腹触冷物收束；vital_affect 四首为 0.00；primal 四首低于参考 p10。",
+    "claim_type": "interpretation",
+    "confidence": "high"
+  },
+  "summary": "当前生成诗已复现「第一人称亲缘直陈+日常物象+大地黑夜尺度」的骨架，但被 Prompt 的配额化条款拖成散文分行：行末标点率 1.00、行长变异系数 0.07–0.16、vital_affect 近乎清零、primal 低于参考下界，且「体温显形」被机械执行为摸冷物收尾模板。核心瓶颈不是缺情感词，而是 Prompt 把「直陈」写成「我欠……」打卡、把「一气贯通」误读为散文句加标点、把「禁止像字收束」窄化为节中滥用明喻，导致赤诚心声被冷硬词壳与固定收尾架空。",
+  "actionable_suggestions": [
+    "删除「末行须让说话者的体温或亏欠显形；冷收尾仅在紧邻一句直白心声之后才允许」，改为「末行可直陈、可呼告、可留白，禁止以手掌/指腹触摸冷物的动作收束」，切断摸冷物模板。",
+    "把「必须至少一处用第一人称把亏欠、偏爱或祈求直接说破」改为「允许并鼓励在物象蓄势后直接说出亏欠、偏爱或祈求，用『我』字句而非解释性连词过渡」，去掉「必须至少一处」的配额，同时补入「太阳/大地/黑夜/水/麦子」等原初词根作为可选锚点。",
+    "将「多数行须一气贯通，仅偶留克制的一处行内停顿」替换为「行末一般不加标点，让句子跨行奔涌；长短行须有悬殊落差，禁止每行一个完整散文句」，直接约束行末标点与行长变异。",
+    "把「禁止以『像』字明喻收束任何一节或全诗末行」扩为「全诗尽量不用『像』字明喻，需要比喻时改用直接命名或物象并置」，堵住节中滥用明喻的漏洞。",
+    "将「核心词根或呼告跨节回返时，改变其所处的语境与承受的分量」精炼为「同一呼告或词根回返时，须换到更大的尺度（如从屋内到大地、从今夜到多年）重新说出，不得同义复述」，并删去与「严禁节首填空模板」重复的冗余表述。"
+  ],
+  "analysis_model": "deepseek-flash",
+  "analysis_meta": {
+    "usage": {
+      "completion_tokens": 2435,
+      "prompt_cache_hit_tokens": 3584,
+      "prompt_cache_miss_tokens": 5898,
+      "prompt_tokens": 9482,
+      "prompt_tokens_details": {
+        "cached_tokens": 3584
+      },
+      "total_tokens": 11917
+    },
+    "cache_hit": true,
+    "request_settings": {
+      "max_tokens": 4000,
+      "response_format": "json_object",
+      "temperature": 0.2,
+      "thinking": "disabled"
+    },
+    "model": "deepseek-flash",
+    "attempt": 1
+  },
+  "fallback": false,
+  "mock": false
+}

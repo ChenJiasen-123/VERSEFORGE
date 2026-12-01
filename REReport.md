@@ -562,3 +562,96 @@ python experiments/reverse_prompt_engineering/run.py --mode live --authorize-spe
   - **A（直接点名模仿）**：合格率 `0.70`（14/20），合格风格分 `55.02`，全样本风格分 `53.57`，文学质量 `49.50`，综合适应度 `46.35`。
 - **配对统计检验**：总序 **C > B > A**；同题双方均合格时 **C vs B 为 8 胜 0 平 0 负**（均差 `+6.63`），**C vs A 为 8 胜 0 平 1 负**（均差 `+7.88`）；全 10 题双侧精确置换检验 $p_{\text{C vs B}} = 0.0098$、$p_{\text{C vs A}} = 0.0039$。
 - 完整诊断、谱系与盲测数据详见仓库根目录 [`EAReport.md`](EAReport.md)。
+
+---
+
+## 15. 402 解除、依赖校验修复与 compact 长跑重启（2026-11-30）
+
+### 15.1 新证据：余额恢复
+
+- `2026-11-30T02:01:41Z` 只读余额预检 `check_deepseek_balance.py` 返回 `status=available`、`is_available=true`（证据：[`runs/_preflight/balance-20261130.json`](experiments/reverse_prompt_engineering/runs/_preflight/balance-20261130.json)）。**HTTP 402 阻塞解除。**
+
+### 15.2 compact-01 不可直接续跑（已证伪的假设）
+
+尝试 `--resume --run-id live-haizi-compact-01` 被代码主动拒绝：`断点续跑配置与首次运行不一致（除 budget 外）`。逐项对比旧 run.json 与当前 `config.yaml` 有 44 处差异：`rubric_version v1 → v5`、`judge_model None → deepseek-chat`、13 维风格权重全改、`prompt_length_free 900 → 520` 等。
+
+结论：**compact-01 的 5 代产物是旧评分口径下的结果，混入 v6 评分会污染可比性**。因此不修补旧断点，改为在新口径下重开受控运行。
+
+### 15.3 新发现的真实 Bug：`前文` 误判导致初始种群全废
+
+`live-haizi-compact-02` 首次启动后，5 个初始候选 **全部** `valid=false`，唯一错误是：
+
+```
+Prompt 含有依赖参考材料的说法“前文”，无法独立使用
+```
+
+但候选原文是「结尾承接**前文**的动作或物象自然落地」——这里的「前文」指这首诗自己的前半部分，Prompt 完全可独立使用。**这是校验器把词表硬匹配当成语义判断的假阳性**，会让每一代初始化候选全废，等于让长跑空转烧钱。
+
+修复（`validation.py` + `config.py` + 新测试）：
+
+- `前文`/`上文`/`上述` 改为**上下文判定**：只有在 ±12 字窗口内与 `参考/作品/诗/示例/材料/素材/原文/上面/以上/所给/给出/阅读/语料` 同现时才算依赖外部材料。
+- 无歧义词仍硬禁：`参考作品`、`所给作品`、`上面这些`、`原作`、`旧作` 等。
+- 新增回归测试 `tests/test_dependency_guard.py`（4 例：诗内指代放行、`上述动作` 放行、`参考前文的示例` 仍然拦截、四条硬禁词仍然拦截）。
+- RPE-GA 全量测试：**62 个通过**。
+
+被废掉的那次运行原样保留为 `runs/live-haizi-compact-02-guardbug/`（第 0 代 15 次调用 / 67,950 token，无可回收产物）。
+
+### 15.4 当前运行：`live-haizi-compact-03`
+
+- 配置：[`config.compact.yaml`](experiments/reverse_prompt_engineering/config.compact.yaml)，基于 v6 口径（`rubric rpe-poetry-zh-v5`、评审 `deepseek-chat`、独立生成模型 `deepseek-flash`）并满足 compact 硬要求：`max_prompt_chars=1000`、`confirmation_top_k=5`、`checkpoint_every=5`、`population.size=5`、`generations=50`、`patience=10`、`min_improvement=0.25`、Prompt 长度惩罚 `free=520 / +3.0 per 100 chars / cap 8.0`、题目约束优先（`form_penalty=30`、`topic_penalty_scale=15`）、A/B/C 对照 `repetitions=2`。
+- 预估（`--mode estimate`，未调用 API）：7,232 次调用 / 34.7M—43.8M token 上界。
+- 启动后（`2026-11-30T02:15:30Z`）：初始种群 **5/5 全部合法**（408—554 字），首轮评估进行中，59 次调用 / 194,218 token。
+- 后台进程以 `Start-Process -WindowStyle Hidden` 常驻，日志 `runs/live-haizi-compact-03.log`，实时榜单 `runs/live-haizi-compact-03/live_progress.md`。
+
+### 15.5 仍未实现的事
+
+- 没有新的 A/B/C 留出集结论；compact-03 才刚过第 0 代。
+- 「稳定超过 B」依旧**未证明**。旧 v3 长跑的 C>B>C>A 结论属于 v1/v2 口径，不能当作当前口径的结论。
+
+---
+
+## 16. 长跑崩溃根因（WinError 5）与重续（2026-11-30）
+
+### 16.1 证据：compact-03 死于原子写，不是模型或代码逻辑
+
+`runs/live-haizi-compact-03.err.log`：
+
+```
+错误：[WinError 5] 拒绝访问。: '...\live-haizi-compact-03\tmp4s6g2opa' -> '...\live-haizi-compact-03\state.json'
+```
+
+`state.json` / `live_progress.md` / `status.txt` 每步都要整体重写，走 `os.replace`。Windows 上杀毒、索引服务或编辑器短暂占用目标文件时 `os.replace` 会返回 WinError 5/32，**一次瞬时占用就让整场实验崩掉**。同一台机器上 `git add` 也遇到过同类拒绝访问（`.git/objects` 写入失败一次、重试即成功），确认是环境层面的间歇性句柄占用，不是本项目逻辑缺陷。
+
+### 16.2 修复（已提交 `fe011a4`）
+
+- `poetry_agent/style/corpus.py::replace_with_retry`：12 次尝试，50ms 倍增退避、上限 1s；只重试 WinError 5/32/33 与 `PermissionError`，其它 `OSError` 立刻抛出。
+- `experiments/reverse_prompt_engineering/store.py`：`live_progress.md`、`status.txt` 也改走该助手。
+- 测试：`tests/test_atomic_write_retry.py`（重试后成功 / 非瞬时错误立即抛 / `write` 能扛住一次共享冲突），RPE 套件 **67 个通过**；项目级 553 个测试中 5 个报错均为环境问题（Python 3.14 移除 `audioop`、`tests.test_revision_scope` 缺依赖），与本次改动无关。
+
+### 16.3 重续结果（真实 API）
+
+`--resume --run-id live-haizi-compact-03` 于 `02:28Z` 重启，截至 `02:39Z`：
+
+- 状态 `running`，已到 **第 2/50 代**，**349 次真实调用 / 1,163,257 token**，无新的 WinError。
+- 第 0 代完成，第 1 代精英 `g01-x01-11b11eb5` 适应度 **55.79**（此前同口径 v6 单跑最优约在 51—57 区间）。
+- 初始候选合法性 5/5（408—554 字），说明 §15.3 的「前文」误判修复在真实运行中生效。
+
+### 16.4 新观察：resume 没有吃到生成缓存
+
+断点重续后 `cache_hit` 全部为 0，第 0 代被**重新生成并重新评审**一遍（约 130 次多余调用，约 450k token）。这与「续跑应命中 cache.jsonl」的预期不符，原因未查明（可能是 cache key 里含运行期随机量）。已记录待查，本轮不改代码。
+
+### 16.5 当前结论状态（不夸大）
+
+- 已实现：依赖校验修复、原子写重试、compact 受控配置。
+- 已用测试验证：67 个 RPE 测试、3 个原子写测试。
+- 真实 API 单次结果：compact-03 跑到第 2 代，**尚无 A/B/C 结论**。
+- 可复现结论：**仍没有**。C 是否在 clean validation 上稳定超过 B，必须等 compact-03 演化完成后的 A/B/C 对照（`repetitions=2`）才能回答。
+
+---
+
+## 17. 停跑（2026-11-30T02:45Z，用户指令）
+
+- 用户明确要求停止，且不再运行 `live-haizi-compact*`。`live-haizi-compact-03` 进程已被手动终止。
+- 终止时进度（真实 API，`state.json` + `ledger.jsonl` 为准）：**第 4/50 代**，**870 次调用 / 2,925,495 token**，无 checkpoint（`checkpoint_every=5`，未到第 5 代），状态字段停在 `running`（进程被外部杀死，未走收尾逻辑）。
+- 自动推进已在 `.pi/goal-state.json` 关闭（`enabled: false`）。
+- 因此本轮没有任何 A/B/C 对照结论：compact-03 未跑到 benchmark 阶段。目标中的「C 稳定超过 B」依旧**未验证**。

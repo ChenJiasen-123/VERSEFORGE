@@ -1,0 +1,41 @@
+---
+config:
+  theme: base
+  themeVariables:
+    fontFamily: 'Microsoft YaHei, Arial, sans-serif'
+    fontSize: '18px'
+    primaryColor: '#eaf2fc'
+    primaryTextColor: '#18324f'
+    primaryBorderColor: '#80a2c9'
+    lineColor: '#6c7f93'
+  flowchart:
+    curve: basis
+    nodeSpacing: 28
+    rankSpacing: 38
+---
+flowchart TD
+    INPUT["原题、体裁与偏好"] --> PARSE["解析要求与基本谱<br/>选择有依据的典源"]
+    PARSE --> CONCEPT["构思候选<br/>体验、推进、视角、典故作用"]
+    CONCEPT --> METHOD["独立表现手法筛查<br/>不成立的构思不直接写诗"]
+    METHOD --> WRITE["按构思写作初始诗稿种群"]
+    WRITE --> READ["硬条件与整诗审读<br/>表达、推进、措辞、用典和对仗"]
+    READ --> OP["按问题选择演化算子<br/>局部保留 / 表达重建 / 声律重构"]
+    OP --> CHILD["生成子代<br/>保留谱系及修改理由"]
+    CHILD --> SELECT["父子代评估与选择<br/>预算限制内多代迭代"]
+    SELECT -->|继续演化| READ
+    SELECT --> ARCHIVE["全代档案重新审读<br/>选择可进入终审的诗稿"]
+    ARCHIVE --> FINAL["独立终审<br/>题意、措辞、表达、用典、读音、格律"]
+    FINAL --> GATE{"终稿检查通过？"}
+    GATE -->|有缺陷且有预算| REVISE["定向修订完整作品<br/>新正文全量重新核对"]
+    REVISE --> FINAL
+    GATE -->|通过| LUSHI{"律诗缺独立终稿对仗复核？"}
+    LUSHI -->|否| OUT["返回作品与正文绑定证据"]
+    LUSHI -->|是| INCOMPLETE["返回未完成<br/>保留内部稿与审计记录"]
+    GATE -->|预算耗尽且无通过稿| INCOMPLETE
+    class INPUT,PARSE,CONCEPT,METHOD,WRITE,READ,OP,CHILD,SELECT,ARCHIVE,FINAL,REVISE,OUT existing
+    class INCOMPLETE boundary
+
+classDef existing fill:#eaf2fc,stroke:#80a2c9,color:#18324f
+classDef added fill:#fff1d9,stroke:#ca9845,color:#6d4b13
+classDef core fill:#dff0e7,stroke:#4b9475,stroke-width:3px,color:#174f38
+classDef boundary fill:#f2f3f5,stroke:#a1a8b0,stroke-dasharray:5 4,color:#505966

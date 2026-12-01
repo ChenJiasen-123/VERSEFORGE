@@ -215,62 +215,76 @@ def run_experiment(config, mode, *, project_root=PROJECT_ROOT, run_id=None, resu
             "MOCK 运行：作品、评分、差异分析与适应度均为规则模拟，不是真实 API 结果。"
         )
     state["limitations"] = list(dict.fromkeys(state.get("limitations", [])))
-    if state.get("status") not in ("optimization_completed", "completed", "benchmark_budget_exhausted"):
-        store.update_status(state, "running")
-        optimizer = Optimizer(
-            config=config, selection=selection, topics=topics,
-            llm=llm, store=store, judge_llm=judge_llm,
-        )
-        state = optimizer.run(state)
+    try:
+        if state.get("status") not in ("optimization_completed", "completed", "benchmark_budget_exhausted"):
+            state.pop("last_error", None)
+            store.update_status(state, "running")
+            optimizer = Optimizer(
+                config=config, selection=selection, topics=topics,
+                llm=llm, store=store, judge_llm=judge_llm,
+            )
+            state = optimizer.run(state)
+            if state.get("status") == "budget_exhausted":
+                state["llm_summary"] = llm.budget.summary()
+                store.save_state(state)
+                write_reports(state, config, selection, store, benchmark=None)
+                return state
         if state.get("status") == "budget_exhausted":
             state["llm_summary"] = llm.budget.summary()
             store.save_state(state)
             write_reports(state, config, selection, store, benchmark=None)
             return state
-    if state.get("status") == "budget_exhausted":
+
+        benchmark = None
+        existing_benchmark = store.path / "benchmark" / "benchmark.json"
+        if skip_benchmark or not config["benchmark"]["enabled"]:
+            state["benchmark"] = {"completed": False, "reason": "skipped_by_configuration_or_cli"}
+        elif existing_benchmark.exists():
+            benchmark = json.loads(existing_benchmark.read_text(encoding="utf-8"))
+            state["benchmark"] = {
+                "completed": True,
+                "qualified_comparison": benchmark.get("qualified_comparison"),
+                "ranking_by_style_score": benchmark.get("ranking_by_style_score"),
+                "comparison": benchmark.get("comparison"),
+                "usage_total": benchmark.get("usage_total"),
+                "details_path": "benchmark/benchmark.json",
+            }
+        elif state.get("final_prompt"):
+            state["benchmark"] = {"completed": False, "status": "running"}
+            store.save_state(state)
+            try:
+                benchmark = run_benchmark(
+                    config=config, selection=selection, test_topics=topics["test"],
+                    best_prompt=state["final_prompt"]["prompt"], llm=llm, judge_llm=judge_llm,
+                    store=store, state=state,
+                )
+                state["benchmark"]["completed"] = True
+            except BudgetExhausted as exc:
+                state["benchmark"] = {"completed": False, "error": str(exc)}
+                state["status"] = "benchmark_budget_exhausted"
+                state["limitations"].append("对照实验因预算耗尽未完成。")
+        else:
+            state["benchmark"] = {"completed": False, "reason": "no_final_prompt"}
+
         state["llm_summary"] = llm.budget.summary()
-        store.save_state(state)
-        write_reports(state, config, selection, store, benchmark=None)
+        state["ledger_path"] = "ledger.jsonl"
+        state["cache_path"] = "cache.jsonl"
+        if state.get("status") not in ("benchmark_budget_exhausted",):
+            state["status"] = "completed"
+        store.update_status(state, state["status"])
+        write_reports(state, config, selection, store, benchmark=benchmark)
+        store.append_event({"event": "run_finished", "status": state["status"], "usage": state["llm_summary"]})
         return state
-
-    benchmark = None
-    existing_benchmark = store.path / "benchmark" / "benchmark.json"
-    if skip_benchmark or not config["benchmark"]["enabled"]:
-        state["benchmark"] = {"completed": False, "reason": "skipped_by_configuration_or_cli"}
-    elif existing_benchmark.exists():
-        benchmark = json.loads(existing_benchmark.read_text(encoding="utf-8"))
-        state["benchmark"] = {
-            "completed": True,
-            "qualified_comparison": benchmark.get("qualified_comparison"),
-            "ranking_by_style_score": benchmark.get("ranking_by_style_score"),
-            "comparison": benchmark.get("comparison"),
-            "usage_total": benchmark.get("usage_total"),
-            "details_path": "benchmark/benchmark.json",
-        }
-    elif state.get("final_prompt"):
-        try:
-            benchmark = run_benchmark(
-                config=config, selection=selection, test_topics=topics["test"],
-                best_prompt=state["final_prompt"]["prompt"], llm=llm, judge_llm=judge_llm,
-                store=store, state=state,
-            )
-            state["benchmark"]["completed"] = True
-        except BudgetExhausted as exc:
-            state["benchmark"] = {"completed": False, "error": str(exc)}
-            state["status"] = "benchmark_budget_exhausted"
-            state["limitations"].append("对照实验因预算耗尽未完成。")
-    else:
-        state["benchmark"] = {"completed": False, "reason": "no_final_prompt"}
-
-    state["llm_summary"] = llm.budget.summary()
-    state["ledger_path"] = "ledger.jsonl"
-    state["cache_path"] = "cache.jsonl"
-    if state.get("status") not in ("benchmark_budget_exhausted",):
-        state["status"] = "completed"
-    store.update_status(state, state["status"])
-    write_reports(state, config, selection, store, benchmark=benchmark)
-    store.append_event({"event": "run_finished", "status": state["status"], "usage": state["llm_summary"]})
-    return state
+    except KeyboardInterrupt:
+        state["llm_summary"] = llm.budget.summary()
+        store.update_status(state, "interrupted", last_error="KeyboardInterrupt")
+        store.append_event({"event": "run_interrupted", "usage": state["llm_summary"]})
+        raise
+    except Exception as exc:
+        state["llm_summary"] = llm.budget.summary()
+        store.update_status(state, "failed", last_error=f"{type(exc).__name__}: {exc}")
+        store.append_event({"event": "run_failed", "error": f"{type(exc).__name__}: {exc}", "usage": state["llm_summary"]})
+        raise
 
 
 def main(argv=None):
@@ -327,13 +341,16 @@ def main(argv=None):
         if args.resume and not args.run_id:
             print("错误：--resume 需要同时指定 --run-id。", file=sys.stderr)
             return 1
+        resolved_run_id = args.run_id or default_run_id(config, args.mode)
+        resolved_run_dir = _resolve_run_dir(config, PROJECT_ROOT, resolved_run_id)
+        print(f"实时状态文档：{resolved_run_dir / 'status.txt'}", flush=True)
         state = run_experiment(
-            config, args.mode, project_root=PROJECT_ROOT, run_id=args.run_id,
+            config, args.mode, project_root=PROJECT_ROOT, run_id=resolved_run_id,
             resume=args.resume, authorized=args.authorize_spend,
             skip_benchmark=args.skip_benchmark,
         )
         print(f"运行目录：{state['run_id']}（{args.mode}）")
-        print(f"状态：{state.get('status')}")
+        print(f"状态：{state.get('status')}（实时状态文档：{resolved_run_dir / 'status.txt'}）")
         if state.get("final_prompt"):
             print("\n最优 Style Prompt：\n" + state["final_prompt"]["prompt"])
             print(f"\n合格率：{state['final_prompt'].get('eligible_rate')}；"

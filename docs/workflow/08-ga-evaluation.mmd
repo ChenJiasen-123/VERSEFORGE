@@ -1,0 +1,41 @@
+---
+config:
+  theme: base
+  themeVariables:
+    fontFamily: 'Microsoft YaHei, Arial, sans-serif'
+    fontSize: '18px'
+    primaryColor: '#eaf2fc'
+    primaryTextColor: '#18324f'
+    primaryBorderColor: '#80a2c9'
+    lineColor: '#6c7f93'
+  flowchart:
+    curve: basis
+    nodeSpacing: 28
+    rankSpacing: 38
+---
+flowchart TD
+    POEM["Prompt × 优化题生成诗稿<br/>记录所有尝试与失败"] --> FORM["格式与题目约束检查"]
+    POEM --> COPY["防复制检查<br/>训练参考 / 留出参考分别核对"]
+    POEM --> DET["确定性风格诊断<br/>语料分位带、词面与结构特征<br/>反模式及诗核代理"]
+    POEM --> JUDGE["匿名模型评审<br/>风格维度、题意、原创性、文学底线<br/>记录不确定性"]
+    FORM --> ELIG["逐首合格门槛<br/>格式通过、未复制、题意/原创/质量达标"]
+    COPY --> ELIG
+    JUDGE --> ELIG
+    DET --> STYLE["风格诊断与模型风格加权<br/>高不确定维度降权"]
+    JUDGE --> STYLE
+    ELIG --> RATE["主排序第1项<br/>全部尝试中的合格率"]
+    STYLE --> MEAN["主排序第2项<br/>仅合格作品平均风格分"]
+    ELIG --> MEAN
+    RATE --> RANK["候选Prompt排名<br/>不能用一首高分掩盖大量失败"]
+    MEAN --> RANK
+    RANK --> CONFIRM["精英增加重复评估<br/>接近时正反序成对比较"]
+    CONFIRM --> HOLD["冻结候选后独立留出测试<br/>同题比较基线与GA"]
+    HOLD --> REPORT["报告合格率、风格与配对差异<br/>保留失败、成本与配置"]
+    REPORT --> LIMIT["诊断指标会被优化利用<br/>没有人类盲评就不宣称审美提升"]
+    class POEM,FORM,COPY,DET,JUDGE,ELIG,STYLE,RATE,MEAN,RANK,CONFIRM,HOLD,REPORT existing
+    class LIMIT boundary
+
+classDef existing fill:#eaf2fc,stroke:#80a2c9,color:#18324f
+classDef added fill:#fff1d9,stroke:#ca9845,color:#6d4b13
+classDef core fill:#dff0e7,stroke:#4b9475,stroke-width:3px,color:#174f38
+classDef boundary fill:#f2f3f5,stroke:#a1a8b0,stroke-dasharray:5 4,color:#505966

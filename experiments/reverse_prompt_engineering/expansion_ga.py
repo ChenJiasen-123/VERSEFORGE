@@ -667,10 +667,16 @@ def _rank_key(cand: dict):
 
 
 def _sync_ea_report_live(run_dir: Path, state: dict, is_mock: bool) -> None:
-    if is_mock:
-        return
     try:
-        from experiments.reverse_prompt_engineering.store import _write_run_progress
+        from experiments.reverse_prompt_engineering.store import (
+            _render_status_text,
+            _write_run_progress,
+            _write_run_status,
+        )
+
+        _write_run_status(run_dir, _render_status_text(run_dir, state))
+        if is_mock:
+            return
 
         ledger = run_dir / "ledger.jsonl"
         calls = tokens = hits = 0
@@ -809,8 +815,11 @@ def run_expansion_experiment(
         payload = {
             "run_id": run_id,
             "mode": mode,
+            "status": "completed" if stage == "completed" else "running",
             "stage": stage,
             "generation": gen,
+            "max_generations": generations,
+            "budget": cfg["budget"],
             "history": history,
             "population_summary": pop_sum,
             "updated_at": utc_now(),
@@ -1206,10 +1215,31 @@ def main(argv=None):
     parser.add_argument("--bench-reps", type=int, default=2)
     parser.add_argument("--resume", action="store_true")
     args = parser.parse_args(argv)
-    res = run_expansion_experiment(
-        run_id=args.run_id, mode=args.mode, pop_size=args.pop_size,
-        generations=args.generations, bench_reps=args.bench_reps, resume=args.resume,
-    )
+    run_dir = PROJECT_ROOT / "experiments/reverse_prompt_engineering/runs" / args.run_id
+    print(f"实时状态文档：{run_dir / 'status.txt'}", flush=True)
+    try:
+        res = run_expansion_experiment(
+            run_id=args.run_id, mode=args.mode, pop_size=args.pop_size,
+            generations=args.generations, bench_reps=args.bench_reps, resume=args.resume,
+        )
+    except KeyboardInterrupt:
+        from experiments.reverse_prompt_engineering.store import _render_status_text, _write_run_status
+        state_path = run_dir / "state.json"
+        if state_path.exists():
+            payload = json.loads(state_path.read_text(encoding="utf-8"))
+            payload.update({"status": "interrupted", "last_error": "KeyboardInterrupt", "updated_at": utc_now()})
+            atomic_write(state_path, payload)
+            _write_run_status(run_dir, _render_status_text(run_dir, payload))
+        raise
+    except Exception as exc:
+        from experiments.reverse_prompt_engineering.store import _render_status_text, _write_run_status
+        state_path = run_dir / "state.json"
+        if state_path.exists():
+            payload = json.loads(state_path.read_text(encoding="utf-8"))
+            payload.update({"status": "failed", "last_error": f"{type(exc).__name__}: {exc}", "updated_at": utc_now()})
+            atomic_write(state_path, payload)
+            _write_run_status(run_dir, _render_status_text(run_dir, payload))
+        raise
     print(json.dumps({
         "run_id": res["run_id"],
         "champion_id": res["champion"]["id"],

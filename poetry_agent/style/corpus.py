@@ -3,10 +3,39 @@ import hashlib
 import json
 import os
 import tempfile
+import time
 import unicodedata
 from pathlib import Path
 
 VERSION = "1.0"
+
+# Windows 上 os.replace 会被杀毒软件/索引服务/编辑器短暂占着句柄打断，报
+# WinError 5（拒绝访问）或 32（共享冲突）。长跑必须重试，否则一次瞬时占用
+# 就会让整场实验崩掉。
+_REPLACE_RETRY_WINERRORS = {5, 32, 33}
+_REPLACE_ATTEMPTS = 12
+_REPLACE_DELAY = 0.05
+_REPLACE_MAX_DELAY = 1.0
+
+
+def _is_transient_replace_error(exc: OSError) -> bool:
+    if getattr(exc, "winerror", None) in _REPLACE_RETRY_WINERRORS:
+        return True
+    return isinstance(exc, PermissionError)
+
+
+def replace_with_retry(source, target, attempts: int = _REPLACE_ATTEMPTS) -> None:
+    """`os.replace` with bounded backoff for transient Windows sharing errors."""
+    delay = _REPLACE_DELAY
+    for attempt in range(1, attempts + 1):
+        try:
+            os.replace(source, target)
+            return
+        except OSError as exc:
+            if attempt == attempts or not _is_transient_replace_error(exc):
+                raise
+            time.sleep(delay)
+            delay = min(delay * 2, _REPLACE_MAX_DELAY)
 
 
 def digest(value):
@@ -25,7 +54,7 @@ def write(path, value):
         name = temp.name
     try:
         Path(name).write_text(json.dumps(value, ensure_ascii=False, indent=2, allow_nan=False) + "\n", encoding="utf-8")
-        os.replace(name, path)
+        replace_with_retry(name, path)
     finally:
         Path(name).unlink(missing_ok=True)
 

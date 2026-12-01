@@ -25,6 +25,8 @@ def main(argv=None):
     parser.add_argument('--password-env', help='可选环境变量名（仅内存读取SSH密码，不落盘、不打印，避免交互卡顿）')
     parser.add_argument('--allow-unreviewed-safe', action='store_true',
                         help='允许未人工标注 calibrated 的配置在 ±0.05 中性安全包络内直接实机播放')
+    parser.add_argument('--transport', choices=['auto', 'native', 'gateway'], default='auto',
+                        help='实机动作与表情传输通道：auto（自动优先原生直发）/ native / gateway')
     parser.add_argument('--program', type=Path, help='run_program.py 导出的节目包目录')
     parser.add_argument('--local-sdk', type=Path, default=DEFAULT_LOCAL_SDK)
     parser.add_argument('--remote-sdk', default=DEFAULT_REMOTE_SDK)
@@ -75,10 +77,12 @@ def main(argv=None):
             deployment = build_deployment(args.program)
             reports = [{'local_sdk': sdk}, deployer.upload(deployment, dry_run=args.dry_run)]
             if args.command in ('check', 'play'):
-                reports.append(deployer.check(deployment, program=args.program is not None, dry_run=args.dry_run))
+                reports.append(deployer.check(deployment, program=args.program is not None,
+                                              dry_run=args.dry_run, transport=args.transport))
             if args.command == 'play':
                 reports.append(deployer.play(deployment, dry_run=args.dry_run,
-                                             allow_unreviewed_safe=args.allow_unreviewed_safe))
+                                             allow_unreviewed_safe=args.allow_unreviewed_safe,
+                                             transport=args.transport))
         print(json.dumps({'operation': args.command, 'host': host, 'dry_run': args.dry_run,
                           'steps': reports}, ensure_ascii=False, indent=2))
         return 0

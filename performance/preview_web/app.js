@@ -29,18 +29,9 @@ function seek(t){
 }
 async function togglePlay(){if(!program||mode!=='local'||loading)return;if(!audio.paused){audio.pause();return;}if(audio.ended||audio.currentTime>=duration-.01)seek(loopRange?.start||0);try{await audio.play();}catch(error){showError('音频无法播放：'+error.message+'。可重新载入后再试。');}}
 function renderBody(sample){
-  const p=sample.positions,n=program.body.profile.neutral;
-  const d=i=>(p[i]-n[i])*amplitude;
-  // Normalized semantic displacement, not an unverified servo-angle conversion.
-  $('torso').setAttribute('transform',`rotate(${d(5)*35} 300 390)`);
-  for(const [side,start,sign,x] of [['right',6,-1,227],['left',0,1,373]]){
-    const raise=d(start),rotation=d(start+1),elbow=d(start+2),wrist=d(start+3);
-    const root=$("arm-"+side+"-root"),upper=$("arm-"+side+"-upper"),lower=$("arm-"+side+"-lower");
-    root.setAttribute('transform',`translate(${x} 166) rotate(${sign*(7+raise*150)} )`);
-    upper.setAttribute('transform',`rotate(${sign*rotation*55})`);
-    lower.setAttribute('transform',`rotate(${sign*(8+elbow*150)})`);
-    $('hand-'+side).setAttribute('transform',`translate(0 108) rotate(${wrist*170})`);
-  }
+  window.VFBody.draw($('body-model'),sample.positions,amplitude);
+  window.VFRobotBody?.draw(sample.positions,amplitude);
+  window.VFRobot3D?.draw(sample.positions);
   $('body-model').classList.toggle('unknown',sample.unknownAction);
   $('unknown-action').hidden=!sample.unknownAction;
   $('body-phase').textContent=phaseNames[sample.phase]||sample.phase;

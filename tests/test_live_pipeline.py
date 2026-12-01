@@ -297,6 +297,98 @@ class NonBlockingWorkflowTests(unittest.TestCase):
         self.assertEqual(len(sanitized["body_program"]["clips"]), 3)
         self.assertEqual(len(sanitized["face_cues"]), 2)
 
+    def test_native_motion_transport_drives_head_control_face_and_interpolated_body(self):
+        from performance.robot_connection import RobotConnection, environment_script
+
+        class FakeNativeTransport(DryRunTransport):
+            is_live = True
+            uses_native_motion = True
+
+            def __init__(self):
+                super().__init__()
+                self.head_controls = []
+                self.face_frames = []
+                self.body_frames = []
+
+            def set_head_control(self, active: bool):
+                self.head_controls.append(active)
+                return {"success": True, "activate_control": str(active)}
+
+            def publish_face(self, positions):
+                self.face_frames.append(list(positions))
+
+            def publish_body_frame(self, positions):
+                self.body_frames.append(list(positions))
+
+        with tempfile.TemporaryDirectory() as tmp:
+            wav_path = Path(tmp) / "audio.wav"
+            digest = _make_wav(wav_path, seconds=1.0)
+            program = {
+                "title": "native-live",
+                "duration_s": 1.0,
+                "fps": 30,
+                "hardware": {"reviewed_for_hardware": False},
+                "audio": {"path": str(wav_path), "sample_rate": 16000, "pcm_sha256": digest, "duration_s": 1.0},
+                "face": {"frames": [
+                    {"t": 0.0, "positions": [0.5] * 32},
+                    {"t": 0.3, "positions": [0.55] * 32},
+                    {"t": 0.6, "positions": [0.52] * 32},
+                ]},
+                "body": {
+                    "channels": BODY_CHANNELS,
+                    "neck_owner": "body",
+                    "profile": {"reviewed_for_hardware": False, "neutral": [0.5] * 10},
+                    "events": [{
+                        "t": 0.2, "kind": "pose",
+                        "positions": [0.54, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5],
+                        "duration_s": 0.4, "action_id": "pose-1", "smooth_step": 40, "step_gap_ms": 10,
+                    }],
+                },
+            }
+            for f in program["face"]["frames"]:
+                f["positions"][26:29] = [0.5, 0.5, 0.5]
+
+            tx = FakeNativeTransport()
+            res = play_program(program, tx, realtime=False, allow_unreviewed_safe=True)
+            self.assertEqual(res["status"], "dispatched")
+            self.assertEqual(res["transport"], "native_ros2")
+            self.assertEqual(tx.head_controls, [False, True])
+            self.assertEqual(len(tx.face_frames), 3)
+            self.assertEqual(len(tx.body_frames), 3)
+            # At t=0.6 (end of 0.4s pose starting at 0.2s), left_1 reaches 0.54
+            self.assertAlmostEqual(tx.body_frames[-1][0], 0.54, places=4)
+
+        script = environment_script(
+            RobotConnection("192.168.65.123", dds_profile="/data/program/b1/environment/fastdds_eth1.xml"),
+            "0123456789abcdef01234567",
+            ["play", "--program", "package", "--transport", "auto"],
+        )
+        self.assertIn("/data/program/em/ros2/install/local_setup.bash", script)
+        self.assertIn("head_msgs", script)
+        self.assertIn("--transport auto", script)
+
+        # Verify NativeRosHalTransport.preflight() succeeds even when legacy gateway lacks face_command_forwarder
+        from types import SimpleNamespace
+        from performance.robot_runtime import NativeRosHalTransport
+        ntx = object.__new__(NativeRosHalTransport)
+        ntx.events = []
+        ntx.node = SimpleNamespace(
+            get_node_names=lambda: ["hal_unified_gateway", "head_node"],
+            get_publishers_info_by_topic=lambda topic: [],
+        )
+        sub_pub = SimpleNamespace(get_subscription_count=lambda: 1)
+        ntx.publisher = sub_pub
+        ntx.head_control_pub = sub_pub
+        ntx.face_pub = sub_pub
+        ntx.body_pub = sub_pub
+        ntx.call = lambda *a, **kw: {"str_results": []}
+        import time as _time
+        ntx.poll = lambda timeout=0.0: ntx.events.append({"msg_type": "head_status", "received_at": _time.monotonic()})
+        pf = ntx.preflight(timeout=0.2)
+        self.assertTrue(pf["ready"])
+        self.assertEqual(pf["transport"], "native_ros2")
+        self.assertFalse(pf["face_command_forwarder"])
+
 
 if __name__ == "__main__":
     unittest.main()

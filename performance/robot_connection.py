@@ -342,7 +342,17 @@ def environment_script(config: RobotConnection, release: str, arguments: list[st
     lines = ['set -e', 'test -f /opt/ros/humble/setup.bash || { echo "ROS2 Humble missing" >&2; exit 3; }',
              'source /opt/ros/humble/setup.bash',
              f'test -f {shlex.quote(sdk_setup)} || {{ echo "HAL SDK setup missing" >&2; exit 3; }}',
-             f'source {shlex.quote(sdk_setup)}', f'export ROS_DOMAIN_ID={config.domain_id}',
+             f'source {shlex.quote(sdk_setup)}',
+             'if [ -f /data/program/em/ros2/install/local_setup.bash ]; then source /data/program/em/ros2/install/local_setup.bash; fi',
+             'VF_HEAD_MSGS=""',
+             'if [ -d /opt/nezhahal/install/head_msgs ]; then VF_HEAD_MSGS=/opt/nezhahal/install/head_msgs; else '
+             'for _p in /proc/[0-9]*; do '
+             'if [ -d "$_p/root/opt/nezhahal/install/head_msgs" ]; then VF_HEAD_MSGS="$_p/root/opt/nezhahal/install/head_msgs"; break; fi; done; fi',
+             'if [ -n "$VF_HEAD_MSGS" ]; then '
+             'export PYTHONPATH="$VF_HEAD_MSGS/local/lib/python3.10/dist-packages:$VF_HEAD_MSGS/lib/python3.10/site-packages:${PYTHONPATH:-}"; '
+             'export LD_LIBRARY_PATH="$VF_HEAD_MSGS/lib:${LD_LIBRARY_PATH:-}"; '
+             'export AMENT_PREFIX_PATH="$VF_HEAD_MSGS:${AMENT_PREFIX_PATH:-}"; fi',
+             f'export ROS_DOMAIN_ID={config.domain_id}',
              'export ROS_LOCALHOST_ONLY=0']
     if config.dds_profile:
         lines += [f'test -f {shlex.quote(config.dds_profile)}',
@@ -380,16 +390,17 @@ class RobotDeployer:
             raise RuntimeError('远端上传校验回执不匹配')
         return receipt
 
-    def check(self, deployment: dict, *, program: bool = False, dry_run: bool = False) -> dict:
-        arguments = ['check'] + (['--program', 'package'] if program else [])
+    def check(self, deployment: dict, *, program: bool = False, dry_run: bool = False, transport: str = 'auto') -> dict:
+        arguments = ['check', '--transport', transport] + (['--program', 'package'] if program else [])
         script = environment_script(self.config, deployment['release'], arguments)
         return self._invoke(script, dry_run=dry_run, timeout=60)
 
-    def play(self, deployment: dict, *, dry_run: bool = False, allow_unreviewed_safe: bool = False) -> dict:
+    def play(self, deployment: dict, *, dry_run: bool = False, allow_unreviewed_safe: bool = False,
+             transport: str = 'auto') -> dict:
         root = self.config.remote_root.rstrip('/')
         stop = root + '/controls/playback.stop'
         run_id = deployment['release'] + '-' + uuid4().hex[:12]
-        arguments = ['play', '--program', 'package', '--stop-file', stop,
+        arguments = ['play', '--program', 'package', '--transport', transport, '--stop-file', stop,
                      '--report', root + '/logs/' + run_id + '.report.json',
                      '--events', root + '/logs/' + run_id + '.events.jsonl']
         if allow_unreviewed_safe:

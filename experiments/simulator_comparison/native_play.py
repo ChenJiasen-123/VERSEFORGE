@@ -6,6 +6,7 @@ DDS acknowledgment is delivery evidence, never a measured actuator position.
 """
 import argparse
 import json
+import re
 from pathlib import Path
 import signal
 import time
@@ -30,6 +31,19 @@ def sample_body(body, t):
     return positions
 
 
+def validate_body_excursion(body, amplitude, *, capture_waist=False):
+    if not .05 <= amplitude <= .50:
+        raise ValueError('Calibration amplitude must be in .05..0.50')
+    for event in body['events']:
+        if event['kind'] != 'pose' or any(abs(x-y) > amplitude+1e-6 for x,y in zip(event['positions'],body['profile']['neutral'])):
+            raise ValueError('Calibration body targets exceed the selected neutral excursion')
+        if amplitude > .15:
+            p = event['positions']
+            allowed = (0,1,2,3,5,6,7,8,9) if capture_waist else (0,1,2,3,6,7,8,9)
+            if p[4] != .5 or (not capture_waist and p[5] != .5) or sum(abs(p[i]-.5)>1e-6 for i in allowed) > 1:
+                raise ValueError('Full-range capture requires isolated arm channels and neutral neck/waist')
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--program', type=Path, required=True)
@@ -37,14 +51,14 @@ def main():
     ap.add_argument('--report', type=Path, required=True)
     ap.add_argument('--stop-file', type=Path)
     ap.add_argument('--volume', type=int, default=65)
+    ap.add_argument('--body-amplitude', type=float, default=.05)
+    ap.add_argument('--capture-waist', action='store_true')
     a = ap.parse_args()
     if not 0 <= a.volume <= 80:
         raise ValueError('Calibration volume must be in 0..80')
     program = load_program(a.program)
     body = program['body']
-    for event in body['events']:
-        if event['kind'] != 'pose' or any(abs(x-y) > .050001 for x,y in zip(event['positions'],body['profile']['neutral'])):
-            raise ValueError('Calibration body targets must stay within neutral +/-0.05')
+    validate_body_excursion(body,a.body_amplitude,capture_waist=a.capture_waist)
     sample_body(body, 0)
     from head_msgs.msg import HeadControl, ServoControl
     from em_msgs.msg import MotorAction
@@ -56,17 +70,33 @@ def main():
     face = node.create_publisher(ServoControl, '/head_node/servo_command', 1)
     arm = node.create_publisher(MotorAction, '/body_action', 1)
     observed = {'head_action': 0}
-    node.create_subscription(MotorAction, '/head_action', lambda _: observed.update(head_action=observed['head_action']+1), 100)
+    def downstream(m):
+        observed.update(head_action=observed['head_action']+1,
+                        last_head_action={'convert':m.convert,'positions':list(m.data)})
+    node.create_subscription(MotorAction, '/head_action', downstream, 100)
     pcm, rate, total = read_pcm(program['audio']['path'])
     chunks = [pcm[i:i+rate//10*2] for i in range(0,len(pcm),rate//10*2)]
     journal = TelemetryJournal(a.events)
     session = 'vf-native-'+uuid4().hex
     origin = None
     stopped = [False]
-    counts = {'face':0,'body':0,'audio_chunks':0}
+    counts = {'face':0,'body':0,'body_frames':0,'audio_chunks':0}
     report = {'status':'failed','physical_execution_verified':False}
     head_receipts = []
     head_log = Path('/proc/5986/root/opt/nezhahal/head_node/log/head_node_20261130.log')
+    motor_log = Path('/data/program/em/ros2/log/port/portlog_20261130.log')
+    motor_offset = motor_log.stat().st_size
+    readbacks = []
+    def collect_readbacks():
+        nonlocal motor_offset
+        with motor_log.open('rb') as stream:
+            stream.seek(motor_offset);data=stream.read();motor_offset=stream.tell()
+        for line in data.decode('utf-8',errors='replace').splitlines():
+            match=re.search(r'(eyelid_r_upper|eyelid_l_upper|left_[1-4]|right_[1-4]|waist) 当前角度：([-\d.]+|None) 预设角度：([-\d.]+)',line)
+            if match:
+                readbacks.append({'recorded_at':line[:23],'channel':match[1],
+                                  'current_angle':None if match[2]=='None' else float(match[2]),
+                                  'target_angle':float(match[3]),'basis':'motor driver log'})
     def emit(event, **extra):
         row = journal.append({'schema':'vf-runtime-event-1','session_id':session,'program_id':program_identity(program),
                         'program_manifest_sha256':program_identity(program),'title':program['title'],
@@ -128,9 +158,12 @@ def main():
             while ai<len(chunks) and ai*.1<=t+1e-6:
                 audio(2,chunks[ai]);ai+=1;counts['audio_chunks']+=1
             m=ServoControl();m.positions=row['positions'];face.publish(m);counts['face']+=1
-            m=MotorAction();m.convert=False;m.data=sample_body(body,t);arm.publish(m);counts['body']+=1
+            m=MotorAction();m.convert=False;m.data=sample_body(body,t);arm.publish(m);counts['body_frames']+=1
+            counts['body']=sum(event['t']<=t for event in body['events'])
             if int(t)>last_report:
-                last_report=int(t);emit('progress',counts=dict(counts),targets={'face_positions':row['positions'],'body_positions':list(m.data)})
+                collect_readbacks()
+                last_report=int(t);emit('progress',counts=dict(counts),targets={'face_positions':row['positions'],'body_positions':list(m.data)},
+                                       downstream_head=observed.get('last_head_action'))
             tx.poll(0.)
         while time.monotonic()-origin<total+.3:tx.poll(.01)
         audio(3)
@@ -147,6 +180,8 @@ def main():
             try:head(True)
             except Exception as e:report['head_restore_error']=str(e)
         report['head_control_receipts']=list(head_receipts)
+        collect_readbacks()
+        report['actuator_readback']=readbacks
         emit('finished',**report)
         a.report.write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding='utf-8')
         print(json.dumps(report,ensure_ascii=False),flush=True)

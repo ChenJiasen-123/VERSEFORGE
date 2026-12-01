@@ -59,10 +59,12 @@ def render_pipeline_status(state: dict) -> str:
         f"started_at_utc: {state.get('started_at_utc', '')}",
         f"poem_title: {state.get('poem_title') or 'pending'}",
         f"poem_path: {state.get('poem_path') or 'pending'}",
+        f"voice_engine: {state.get('voice_engine') or 'pending'}",
         f"audio_path: {state.get('audio_path') or 'pending'}",
         f"duration_s: {state.get('duration_s') if state.get('duration_s') is not None else 'pending'}",
         f"program_dir: {state.get('program_dir') or 'pending'}",
         f"preview_html: {state.get('preview_html') or 'pending'}",
+        f"transport: {state.get('transport') or 'auto'}",
         f"hardware_review_mode: {state.get('hardware_review_mode') or 'unreviewed_safe_bounds'}",
         f"execution_status: {state.get('execution_status') or 'pending'}",
         f"last_error: {state.get('last_error') or 'none'}",
@@ -195,15 +197,84 @@ def _create_poem_from_topic(
     return out_path
 
 
-def _ensure_audio(poem_path: Path, audio_dir: Path, *, genre: str = "gushi") -> tuple[Path, Path]:
+def _check_native_voice_ready() -> dict:
+    script = REPO_ROOT / "recitation" / "scripts" / "produce_program_audio.py"
+    if not script.is_file():
+        return {"ready": False, "missing": [f"missing {script}"]}
+    proc = subprocess.run(
+        [sys.executable, str(script), "--check"],
+        cwd=REPO_ROOT,
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        errors="replace",
+    )
+    try:
+        info = json.loads(proc.stdout)
+    except ValueError:
+        info = {"ready": False, "missing": [(proc.stderr or proc.stdout or "native voice check failed").strip()]}
+    return info
+
+
+def _ensure_audio(
+    poem_path: Path,
+    audio_dir: Path,
+    *,
+    genre: str = "gushi",
+    voice_engine: str = "xiamu",
+) -> tuple[Path, Path, str]:
     wav_path = audio_dir / "robot_16k.wav"
     timeline_path = audio_dir / "face_timeline.json"
+    if voice_engine == "native":
+        voice_engine = "xiamu"
+    if voice_engine not in ("auto", "xiamu", "sapi"):
+        raise ValueError("voice_engine must be one of auto, xiamu, sapi")
+
     if wav_path.is_file() and timeline_path.is_file():
+        engine_label = "reused"
         report_path = audio_dir / "audio_report.json"
-        if report_path.is_file() and read_json(report_path).get("voice") != "xiamu-poetry":
-            raise ValueError("Cached audio uses a legacy voice; choose a new audio directory for native xiamu synthesis")
-        return wav_path, timeline_path
-    script = REPO_ROOT / "recitation" / "scripts" / "produce_program_audio.py"
+        if report_path.is_file():
+            rep = read_json(report_path)
+            if voice_engine != "sapi" and rep.get("voice") != "xiamu-poetry":
+                raise ValueError(
+                    "Cached audio uses a legacy voice; choose a new audio directory for native xiamu synthesis"
+                )
+            engine_label = f"reused ({rep.get('voice') or rep.get('engine') or 'existing'})"
+        return wav_path, timeline_path, engine_label
+
+    native_script = REPO_ROOT / "recitation" / "scripts" / "produce_program_audio.py"
+    if voice_engine == "xiamu":
+        if not native_script.is_file():
+            raise FileNotFoundError(f"Missing audio producer script: {native_script}")
+        subprocess.run(
+            [sys.executable, str(native_script), "--poem", str(poem_path), "--out", str(audio_dir), "--genre", genre],
+            cwd=REPO_ROOT,
+            check=True,
+        )
+        if not wav_path.is_file() or not timeline_path.is_file():
+            raise RuntimeError("Native xiamu synthesis completed without producing robot_16k.wav and face_timeline.json")
+        return wav_path, timeline_path, "xiamu-poetry (IndexTTS-2.5)"
+
+    native_info = None
+    if voice_engine == "auto":
+        native_info = _check_native_voice_ready()
+        if native_info.get("ready"):
+            subprocess.run(
+                [sys.executable, str(native_script), "--poem", str(poem_path), "--out", str(audio_dir), "--genre", genre],
+                cwd=REPO_ROOT,
+                check=True,
+            )
+            if not wav_path.is_file() or not timeline_path.is_file():
+                raise RuntimeError("Native xiamu synthesis completed without producing robot_16k.wav and face_timeline.json")
+            return wav_path, timeline_path, "xiamu-poetry (IndexTTS-2.5)"
+        missing_str = "; ".join(native_info.get("missing") or ["unknown prerequisites"])
+        print(
+            f"[warn] upstream xiamu-poetry (IndexTTS-2.5) 语音环境未就绪（{missing_str}），已自动回退到本地 Windows SAPI。",
+            file=sys.stderr,
+            flush=True,
+        )
+
+    script = REPO_ROOT / "recitation" / "scripts" / "produce_sapi_program.py"
     if not script.is_file():
         raise FileNotFoundError(f"Missing audio producer script: {script}")
     subprocess.run(
@@ -213,7 +284,9 @@ def _ensure_audio(poem_path: Path, audio_dir: Path, *, genre: str = "gushi") -> 
     )
     if not wav_path.is_file() or not timeline_path.is_file():
         raise RuntimeError("Audio synthesis completed without producing robot_16k.wav and face_timeline.json")
-    return wav_path, timeline_path
+    if native_info and not native_info.get("ready"):
+        return wav_path, timeline_path, "sapi (fallback: xiamu-poetry prerequisites missing locally)"
+    return wav_path, timeline_path, "sapi"
 
 
 def _build_project_file(
@@ -262,11 +335,13 @@ def run_live_pipeline(
     sdk_root: Path = DEFAULT_LOCAL_SDK,
     body_profile: Path = DEFAULT_BODY_PROFILE,
     genre: str = "gushi",
+    voice_engine: str = "auto",
     env_file: Path = DEFAULT_ENV_FILE,
     model: str | None = None,
     plan_retries: int = 2,
     overwrite: bool = False,
     mode: str = "simulate",
+    transport: str = "auto",
     host: str | None = None,
     user: str = "robot",
     port: int = 22,
@@ -307,10 +382,12 @@ def run_live_pipeline(
         "updated_at_local": _local_now(),
         "poem_title": None,
         "poem_path": str(resolved_poem),
+        "voice_engine": voice_engine,
         "audio_path": None,
         "duration_s": None,
         "program_dir": str(program_out),
         "preview_html": None,
+        "transport": transport,
         "hardware_review_mode": "unreviewed_safe_bounds" if allow_unreviewed_safe else "strict_reviewed_only",
         "execution_status": "pending",
         "last_error": None,
@@ -369,11 +446,14 @@ def run_live_pipeline(
         if topic and overwrite and audio_dir.exists():
             import shutil
             shutil.rmtree(audio_dir)
-        wav_path, timeline_path = _ensure_audio(resolved_poem, audio_dir, genre=genre)
+        wav_path, timeline_path, actual_voice = _ensure_audio(
+            resolved_poem, audio_dir, genre=genre, voice_engine=voice_engine
+        )
         timeline = read_json(timeline_path)
+        state["voice_engine"] = actual_voice
         state["audio_path"] = str(wav_path)
         state["duration_s"] = timeline.get("duration")
-        mark("audio", "done", f"duration={state['duration_s']}s")
+        mark("audio", "done", f"duration={state['duration_s']}s, voice={actual_voice}")
 
         # 3 & 4. Plan + Build + Verify (reuse existing verified package unless overwrite=True)
         program = None
@@ -469,14 +549,15 @@ def run_live_pipeline(
             mark("upload", "running", f"release={deployment['release']}")
             steps.append(deployer.upload(deployment, dry_run=dry_run_live))
             mark("upload", "done", deployment["release"])
-            mark("check", "running")
-            steps.append(deployer.check(deployment, program=True, dry_run=dry_run_live))
+            mark("check", "running", f"transport={transport}")
+            steps.append(deployer.check(deployment, program=True, dry_run=dry_run_live, transport=transport))
             mark("check", "done")
-            mark("play", "running", "allow_unreviewed_safe" if allow_unreviewed_safe else "strict")
+            mark("play", "running", f"transport={transport}, {'allow_unreviewed_safe' if allow_unreviewed_safe else 'strict'}")
             play_res = deployer.play(
                 deployment,
                 dry_run=dry_run_live,
                 allow_unreviewed_safe=allow_unreviewed_safe,
+                transport=transport,
             )
             steps.append(play_res)
             execution_report = {"operation": "live_play", "host": host, "dry_run": dry_run_live, "steps": steps}

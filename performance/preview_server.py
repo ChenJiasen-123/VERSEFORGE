@@ -25,6 +25,26 @@ ASSET_ROOT = Path(__file__).resolve().parent / 'preview_web'
 STATIC_FILES = {
     '/': ('index.html', 'text/html; charset=utf-8'),
     '/app.js': ('app.js', 'text/javascript; charset=utf-8'),
+    '/body-renderer.js': ('body-renderer.js', 'text/javascript; charset=utf-8'),
+    '/body-calibration.js': ('body-calibration.js', 'text/javascript; charset=utf-8'),
+    '/robot-body-renderer.js': ('robot-body-renderer.js', 'text/javascript; charset=utf-8'),
+    '/robot-body-model.json': ('robot-body-model.json', 'application/json; charset=utf-8'),
+    '/body-rig-3d.js': ('body-rig-3d.js', 'text/javascript; charset=utf-8'),
+    '/body-model-3d.js': ('body-model-3d.js', 'text/javascript; charset=utf-8'),
+    '/robot-head-texture.jpg': ('robot-head-texture.jpg', 'image/jpeg'),
+    '/robot-head-albedo.jpg': ('robot-head-albedo.jpg', 'image/jpeg'),
+    '/robot-face-fit.jpg': ('robot-face-fit.jpg', 'image/jpeg'),
+    '/robot-face-geometry.json': ('robot-face-geometry.json', 'application/json; charset=utf-8'),
+    '/robot-hand-geometry.json': ('robot-hand-geometry.json', 'application/json; charset=utf-8'),
+    '/hand-surface.js': ('hand-surface.js', 'text/javascript; charset=utf-8'),
+    '/vendor/WEBXR-HAND-LICENSE.txt': ('vendor/WEBXR-HAND-LICENSE.txt', 'text/plain; charset=utf-8'),
+    '/vendor/three.module.js': ('vendor/three.module.js', 'text/javascript; charset=utf-8'),
+    '/vendor/GLTFExporter.js': ('vendor/GLTFExporter.js', 'text/javascript; charset=utf-8'),
+    '/vendor/GLTFLoader.js': ('vendor/GLTFLoader.js', 'text/javascript; charset=utf-8'),
+    '/vendor/BufferGeometryUtils.js': ('vendor/BufferGeometryUtils.js', 'text/javascript; charset=utf-8'),
+    '/vendor/OrbitControls.js': ('vendor/OrbitControls.js', 'text/javascript; charset=utf-8'),
+    '/vendor/RoomEnvironment.js': ('vendor/RoomEnvironment.js', 'text/javascript; charset=utf-8'),
+    '/robot-native10.glb': ('robot-native10.glb', 'model/gltf-binary'),
     '/style.css': ('style.css', 'text/css; charset=utf-8'),
     '/face-renderer.js': ('face-renderer.js', 'text/javascript; charset=utf-8'),
     '/robot-face-renderer.js': ('robot-face-renderer.js', 'text/javascript; charset=utf-8'),
@@ -32,6 +52,14 @@ STATIC_FILES = {
     '/timeline-core.js': ('timeline-core.js', 'text/javascript; charset=utf-8'),
     '/face.svg': ('face.svg', 'image/svg+xml'),
 }
+for _phase in ('low','probe-low','return','probe-high','high'):
+    STATIC_FILES['/robot-body-'+_phase+'.png']=('robot-body-'+_phase+'.png','image/png')
+for _phase in ('low','return','high'):
+    STATIC_FILES['/robot-body-surface-'+_phase+'.jpg']=('robot-body-surface-'+_phase+'.jpg','image/jpeg')
+for _channel in (3,9):
+    for _value in ('0','0p35','0p65','1'):
+        _name=f'robot-body-wrist-{_channel}-{_value}.jpg'
+        STATIC_FILES['/'+_name]=(_name,'image/jpeg')
 
 
 def waveform_peaks(pcm: bytes, bins: int = 1200) -> list[float]:
@@ -276,7 +304,7 @@ class PreviewHandler(BaseHTTPRequestHandler):
         self.send_header('Cache-Control', 'no-store')
         self.send_header('X-Content-Type-Options', 'nosniff')
         self.send_header('X-Frame-Options', 'DENY')
-        self.send_header('Content-Security-Policy', "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; media-src 'self'; img-src 'self' data:; connect-src 'self'; object-src 'none'; frame-ancestors 'none'; base-uri 'none'")
+        self.send_header('Content-Security-Policy', "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; media-src 'self'; img-src 'self' data: blob:; connect-src 'self' blob:; object-src 'none'; frame-ancestors 'none'; base-uri 'none'")
         for key, value in (extra or {}).items():
             self.send_header(key, value)
         self.end_headers()

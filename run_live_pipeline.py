@@ -31,6 +31,10 @@ def main(argv=None):
     parser.add_argument("--audio-dir", type=Path, help="已有或待生成的音频目录；省略时默认 <work-dir>/audio")
     parser.add_argument("--program-out", type=Path, help="节目包输出目录；默认 var/programs/<work-dir名>")
     parser.add_argument("--genre", default="gushi", help="体裁：gushi（默认五言古风）/ modern / qijue / wujue / wulv / qilv")
+    parser.add_argument("--voice-engine", choices=["auto", "xiamu", "sapi"], default="auto",
+                        help="语音引擎：auto（优先 upstream xiamu-poetry IndexTTS-2.5，未装模型时提示并回退本地 SAPI）/ xiamu / sapi")
+    parser.add_argument("--transport", choices=["auto", "native", "gateway"], default="auto",
+                        help="实机表情与上肢传输通道：auto（优先原生直发 /head_node/servo_command + /body_action）/ native / gateway")
     parser.add_argument("--sdk-root", type=Path, default=DEFAULT_LOCAL_SDK)
     parser.add_argument("--body-profile", type=Path, default=DEFAULT_BODY_PROFILE)
     parser.add_argument("--env-file", type=Path, default=DEFAULT_ENV_FILE)
@@ -76,11 +80,13 @@ def main(argv=None):
             sdk_root=args.sdk_root,
             body_profile=args.body_profile,
             genre=args.genre,
+            voice_engine=args.voice_engine,
             env_file=args.env_file,
             model=args.model,
             plan_retries=args.retries,
             overwrite=args.overwrite,
             mode=args.mode,
+            transport=args.transport,
             host=args.host,
             user=args.user,
             port=args.port,

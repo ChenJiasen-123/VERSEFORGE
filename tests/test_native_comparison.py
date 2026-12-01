@@ -4,7 +4,7 @@ from pathlib import Path
 import subprocess
 import unittest
 
-from experiments.simulator_comparison.native_play import sample_body
+from experiments.simulator_comparison.native_play import sample_body, validate_body_excursion
 
 
 class NativeComparisonTests(unittest.TestCase):
@@ -32,6 +32,25 @@ class NativeComparisonTests(unittest.TestCase):
     def test_native_body_rejects_named_action_without_a_known_trajectory(self):
         with self.assertRaisesRegex(ValueError,'explicit poses'):
             sample_body({'profile':{'neutral':[.5]*10},'events':[{'kind':'action','t':0.}]},0.)
+
+    def test_larger_calibration_requires_explicit_bounded_excursion(self):
+        body={'profile':{'neutral':[.5]*10},'events':[{'kind':'pose','positions':[.65]+[.5]*9}]}
+        with self.assertRaisesRegex(ValueError,'selected neutral excursion'):
+            validate_body_excursion(body,.05)
+        validate_body_excursion(body,.15)
+        with self.assertRaisesRegex(ValueError,'amplitude'):
+            validate_body_excursion(body,.51)
+
+    def test_full_range_capture_keeps_other_channels_neutral(self):
+        body={'profile':{'neutral':[.5]*10},'events':[{'kind':'pose','positions':[1.]+[.5]*9}]}
+        validate_body_excursion(body,.5)
+        body['events'][0]['positions'][4]=.6
+        with self.assertRaisesRegex(ValueError,'isolated arm channels'):
+            validate_body_excursion(body,.5)
+        body['events'][0]['positions'][4]=.5
+        body['events'][0]['positions'][6]=1.
+        with self.assertRaisesRegex(ValueError,'isolated arm channels'):
+            validate_body_excursion(body,.5)
 
 
 if __name__ == '__main__':

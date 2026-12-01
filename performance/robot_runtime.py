@@ -289,6 +289,106 @@ class RosHalTransport:
             self.rclpy.shutdown()
 
 
+class NativeRosHalTransport(RosHalTransport):
+    """Native ROS2 head/body publishers + HAL gateway audio.
+
+    On robots whose deployed hal_unified_gateway drops servo_command and
+    head_command.activate_control (and does not forward normals to /body_action),
+    this transport publishes directly to /head_node/head_command,
+    /head_node/servo_command, and /body_action while keeping HAL audio_play.
+    """
+
+    uses_native_motion = True
+
+    def __init__(self, *, domain_id=100, dds_profile=None):
+        try:
+            from head_msgs.msg import HeadControl, ServoControl
+            from em_msgs.msg import MotorAction
+        except ImportError as error:
+            raise RuntimeError(
+                "Native robot motion requires head_msgs and em_msgs in ROS2 environment"
+            ) from error
+        super().__init__(domain_id=domain_id, dds_profile=dds_profile)
+        self._head_control_type = HeadControl
+        self._servo_control_type = ServoControl
+        self._motor_action_type = MotorAction
+        self.head_control_pub = self.node.create_publisher(HeadControl, "/head_node/head_command", 5)
+        self.face_pub = self.node.create_publisher(ServoControl, "/head_node/servo_command", 1)
+        self.body_pub = self.node.create_publisher(MotorAction, "/body_action", 1)
+
+    def preflight(self, timeout=5.0):
+        base = super().preflight(timeout=timeout)
+        deadline = time.monotonic() + timeout
+        pubs = [
+            ("head_control", self.head_control_pub),
+            ("face", self.face_pub),
+            ("body", self.body_pub),
+            ("audio_gateway", self.publisher),
+        ]
+        while time.monotonic() < deadline and not all(p.get_subscription_count() > 0 for _, p in pubs):
+            self.poll(0.05)
+        receivers = {name: p.get_subscription_count() for name, p in pubs}
+        native_ready = all(receivers.values())
+        gateway_core_ready = bool(
+            base.get("gateway_discovered")
+            and not base.get("simulator_discovered")
+            and base.get("command_subscribers", 0) > 0
+            and "head_status" in (base.get("fresh_event_types") or [])
+        )
+        base["transport"] = "native_ros2"
+        base["native_receivers"] = receivers
+        base["ready"] = bool(gateway_core_ready and native_ready)
+        if base["ready"]:
+            base["reason"] = "ready for native head/body + HAL audio dispatch"
+        elif not native_ready:
+            base["reason"] = "missing native ROS2 receiver(s): " + str(receivers)
+        return base
+
+    def set_head_control(self, active: bool):
+        msg = self._head_control_type()
+        msg.activate_control = "True" if active else "False"
+        msg.interrupt_level = "LOCAL"
+        self.head_control_pub.publish(msg)
+        # Allow DDS delivery to head_node before streaming external frames.
+        self.poll(0.15)
+        return {"success": True, "activate_control": msg.activate_control, "transport": "native_ros2"}
+
+    def publish_face(self, positions):
+        msg = self._servo_control_type()
+        msg.positions = [float(x) for x in positions]
+        self.face_pub.publish(msg)
+
+    def publish_body_frame(self, positions):
+        msg = self._motor_action_type()
+        msg.convert = False
+        msg.data = [float(x) for x in positions]
+        self.body_pub.publish(msg)
+
+    def flush(self, timeout=1.0):
+        from rclpy.duration import Duration
+        for pub in (self.publisher, self.face_pub, self.body_pub):
+            wait_for_acks = getattr(pub, "wait_for_all_acked", None)
+            if wait_for_acks:
+                wait_for_acks(Duration(seconds=timeout))
+
+
+def sample_body_positions(body, t):
+    """Smoothly interpolate 10-channel body positions at timestamp t."""
+    neutral = list((body.get("profile") or {}).get("neutral") or [0.5] * 10)
+    positions = list(neutral)
+    for event in sorted(body.get("events", []), key=lambda e: e["t"]):
+        if event.get("kind") != "pose":
+            continue
+        if t < event["t"]:
+            break
+        span = max(1e-6, float(event.get("smooth_step", 1)) * float(event.get("step_gap_ms", 20)) / 1000.0)
+        k = max(0.0, min(1.0, (t - event["t"]) / span))
+        positions = [a + (b - a) * k for a, b in zip(positions, event["positions"])]
+        if t < event["t"] + float(event.get("duration_s", span)):
+            break
+    return positions
+
+
 class DryRunTransport:
     """Recorder; never imports ROS2 or contacts a device."""
 
@@ -409,8 +509,10 @@ def play_program(program, transport, *, clock=time.monotonic, sleep=time.sleep,
     success = False
     unconfirmed_body = False
     cleanup_errors = []
-    sent = {"face": 0, "body": 0, "audio_chunks": 0}
+    native_motion = bool(getattr(transport, "uses_native_motion", False))
+    sent = {"face": 0, "body": 0, "body_frames": 0, "audio_chunks": 0}
     report = {"status": "failed", "mode": "live_ros2" if transport.is_live else "dry_run",
+              "transport": "native_ros2" if native_motion else ("hal_gateway" if transport.is_live else "dry_run"),
               "hardware_review_mode": hardware_review_mode,
               "physical_execution_verified": False, "session_id": session_id, "duration_s": duration,
               "program_id": program_id, "program_manifest_sha256": program_id,
@@ -432,7 +534,10 @@ def play_program(program, transport, *, clock=time.monotonic, sleep=time.sleep,
             raise InterruptedError("playback stop requested")
         if faces:
             head_attempted = True
-            result = transport.call("head_command", str_args=["", "", "", "", "", "", "LOCAL", "False"])
+            if native_motion:
+                result = transport.set_head_control(False)
+            else:
+                result = transport.call("head_command", str_args=["", "", "", "", "", "", "LOCAL", "False"])
             if not result.get("success"):
                 raise RuntimeError("HAL head control disable not acknowledged")
         audio_started = True
@@ -440,7 +545,7 @@ def play_program(program, transport, *, clock=time.monotonic, sleep=time.sleep,
         started = clock()
         wait_until(.15, started)  # SDK example opens the audio device before PROCESSING.
         origin = clock()
-        emit({"event": "started", "session_id": session_id, "mode": report["mode"]})
+        emit({"event": "started", "session_id": session_id, "mode": report["mode"], "transport": report["transport"]})
         size = int(rate * 2 * .1)
         chunks = [pcm[i:i + size] for i in range(0, len(pcm), size)]
         ai = fi = bi = 0
@@ -449,6 +554,13 @@ def play_program(program, transport, *, clock=time.monotonic, sleep=time.sleep,
         deadlines.update(frame["t"] for frame in faces)
         deadlines.update(event["t"] for event in body_events)
         deadlines.update(max(0.0, i * .1 - .3) for i in range(len(chunks)))
+        if native_motion and body_events and not faces:
+            # Stream 30fps body interpolation frames even if a program has no face frames.
+            step = 1.0 / 30.0
+            t_cur = 0.0
+            while t_cur <= duration + 1e-6:
+                deadlines.add(round(t_cur, 6))
+                t_cur += step
         next_progress = 0.0
         for at in sorted(deadlines):
             wait_until(at, origin)
@@ -462,20 +574,36 @@ def play_program(program, transport, *, clock=time.monotonic, sleep=time.sleep,
             # A short queue keeps the device fed while sharing the motion clock.
             while ai < len(chunks) and ai * .1 <= at + .3:
                 audio(2, chunks[ai]); ai += 1; sent["audio_chunks"] += 1
+            face_tick = False
             while fi < len(faces) and faces[fi]["t"] <= at + 1e-6:
                 positions = list(faces[fi]["positions"])
-                transport.publish({"msg_type": "servo_command", "positions": positions})
+                if native_motion:
+                    transport.publish_face(positions)
+                else:
+                    transport.publish({"msg_type": "servo_command", "positions": positions})
                 targets["face_positions"] = positions
                 fi += 1; sent["face"] += 1
-            while bi < len(body_events) and body_events[bi]["t"] <= at + 1e-6:
-                event = body_events[bi]
-                gap = event.get("step_gap_ms", 20)
-                steps = event.get("smooth_step", max(1, int(round(event["duration_s"] * 1000 / gap))))
-                transport.publish({"msg_type": "servo_action", "int_args": [1, steps, gap],
-                                   "str_args": [dispatch_ids[event["action_id"]], event.get("action_name", "") if event["kind"] == "action" else ""],
-                                   "float_args": event["positions"] if event["kind"] == "pose" else []})
-                targets["body_action"] = {**event, "dispatch_action_id": dispatch_ids[event["action_id"]]}
-                bi += 1; sent["body"] += 1
+                face_tick = True
+            if native_motion and body_events:
+                if face_tick or not faces:
+                    body_pos = sample_body_positions(body, at)
+                    transport.publish_body_frame(body_pos)
+                    targets["body_positions"] = body_pos
+                    sent["body_frames"] += 1
+                while bi < len(body_events) and body_events[bi]["t"] <= at + 1e-6:
+                    event = body_events[bi]
+                    targets["body_action"] = {**event, "dispatch_action_id": dispatch_ids[event["action_id"]]}
+                    bi += 1; sent["body"] += 1
+            else:
+                while bi < len(body_events) and body_events[bi]["t"] <= at + 1e-6:
+                    event = body_events[bi]
+                    gap = event.get("step_gap_ms", 20)
+                    steps = event.get("smooth_step", max(1, int(round(event["duration_s"] * 1000 / gap))))
+                    transport.publish({"msg_type": "servo_action", "int_args": [1, steps, gap],
+                                       "str_args": [dispatch_ids[event["action_id"]], event.get("action_name", "") if event["kind"] == "action" else ""],
+                                       "float_args": event["positions"] if event["kind"] == "pose" else []})
+                    targets["body_action"] = {**event, "dispatch_action_id": dispatch_ids[event["action_id"]]}
+                    bi += 1; sent["body"] += 1
             if at >= next_progress - 1e-6:
                 emit({"event": "progress", "t": round(at, 3), "duration_s": duration,
                       "counts": dict(sent), "targets": dict(targets), "target_positions_are_measured": False})
@@ -484,15 +612,21 @@ def play_program(program, transport, *, clock=time.monotonic, sleep=time.sleep,
         audio(3)
         playhead[0] = duration
         wait_until(duration + .6, origin)  # Give the END publication a bounded flush window.
-        if body_events and transport.is_live:
-            wait_until(duration + 1.0, origin)
-        states = getattr(transport, "servo_states", {})
-        missing = [original for original, dispatched in dispatch_ids.items() if states.get(dispatched) != 4]
-        unconfirmed_body = bool(missing)
-        report.update(status="dispatched" if not missing else "dispatched_unconfirmed",
-                      unconfirmed_body_actions=missing,
-                      body_statuses={original: states.get(dispatched) for original, dispatched in dispatch_ids.items()},
-                      dispatch_action_ids=dispatch_ids)
+        if native_motion:
+            report.update(status="dispatched",
+                          unconfirmed_body_actions=[],
+                          body_statuses={},
+                          dispatch_action_ids=dispatch_ids)
+        else:
+            if body_events and transport.is_live:
+                wait_until(duration + 1.0, origin)
+            states = getattr(transport, "servo_states", {})
+            missing = [original for original, dispatched in dispatch_ids.items() if states.get(dispatched) != 4]
+            unconfirmed_body = bool(missing)
+            report.update(status="dispatched" if not missing else "dispatched_unconfirmed",
+                          unconfirmed_body_actions=missing,
+                          body_statuses={original: states.get(dispatched) for original, dispatched in dispatch_ids.items()},
+                          dispatch_action_ids=dispatch_ids)
         success = True
     except (Exception, KeyboardInterrupt) as error:
         report.update(status="stopped" if isinstance(error, (InterruptedError, KeyboardInterrupt)) else "failed",
@@ -503,14 +637,17 @@ def play_program(program, transport, *, clock=time.monotonic, sleep=time.sleep,
                 audio(4)
             except Exception as error:
                 cleanup_errors.append("audio interrupt: " + str(error))
-        if (not success or unconfirmed_body) and sent["body"]:
+        if not native_motion and (not success or unconfirmed_body) and sent["body"]:
             try:
                 transport.call("servo_action", int_args=[2], str_args=[session_id, ""])
             except Exception as error:
                 cleanup_errors.append("body stop: " + str(error))
         if head_attempted:
             try:
-                result = transport.call("head_command", str_args=["", "", "", "", "", "", "LOCAL", "True"])
+                if native_motion:
+                    result = transport.set_head_control(True)
+                else:
+                    result = transport.call("head_command", str_args=["", "", "", "", "", "", "LOCAL", "True"])
                 if not result.get("success"):
                     raise RuntimeError("head control restore rejected")
             except Exception as error:
@@ -541,6 +678,8 @@ def main(argv=None):
     parser.add_argument("--realtime", action="store_true", help="use wall-clock pacing even for dry-run telemetry")
     parser.add_argument("--allow-unreviewed-safe", action="store_true",
                         help="allow live playback on unreviewed profiles strictly within +-0.05 neutral safe bounds")
+    parser.add_argument("--transport", choices=["auto", "native", "gateway"], default="auto",
+                        help="live ROS2 motion transport: auto (native if head_msgs/em_msgs available), native, or gateway")
     parser.add_argument("--telemetry", type=Path, help="append local debug JSONL events immediately")
     parser.add_argument("--stop-file", type=Path)
     parser.add_argument("--report", type=Path)
@@ -591,7 +730,17 @@ def main(argv=None):
             validate_runtime_program(program)
         if args.sdk_root and not args.sdk_root.is_dir():
             raise ValueError("SDK root does not exist")
-        transport = DryRunTransport() if args.dry_run else RosHalTransport(domain_id=args.domain_id, dds_profile=args.dds_profile)
+        if args.dry_run:
+            transport = DryRunTransport()
+        elif args.transport == "gateway":
+            transport = RosHalTransport(domain_id=args.domain_id, dds_profile=args.dds_profile)
+        elif args.transport == "native":
+            transport = NativeRosHalTransport(domain_id=args.domain_id, dds_profile=args.dds_profile)
+        else:
+            try:
+                transport = NativeRosHalTransport(domain_id=args.domain_id, dds_profile=args.dds_profile)
+            except RuntimeError:
+                transport = RosHalTransport(domain_id=args.domain_id, dds_profile=args.dds_profile)
         if args.command == "check":
             result = transport.preflight()
             result["package_validated"] = program is not None

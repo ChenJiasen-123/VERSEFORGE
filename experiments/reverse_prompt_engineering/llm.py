@@ -298,6 +298,11 @@ class LLM:
         with self._lock:
             if use_cache:
                 cached = self.cache.get(key)
+                context = getattr(self.client, "cache_context", None)
+                if cached and context:
+                    settings = cached.get("request_settings") or {}
+                    if any(settings.get(name) != value for name, value in context.items()):
+                        cached = None
                 if cached:
                     usage = cached.get("usage") or {}
                     in_tok = usage.get("prompt_tokens") or estimate_tokens(system + user)
@@ -440,8 +445,13 @@ def make_live_llms(config, run_dir: Path, *, project_root: Path):
                   request_timeout=config["budget"]["request_timeout"],
                   shared_lock=shared_lock)
     configured_judge = config["evaluation"].get("judge_model") or os.environ.get("DEEPSEEK_JUDGE_MODEL")
-    if configured_judge and configured_judge != gen_client.model:
-        judge_client = DeepSeekClient(model=configured_judge)
+    codex_judge = config["evaluation"].get("judge_backend") == "codex_cli"
+    if codex_judge or (configured_judge and configured_judge != gen_client.model):
+        if codex_judge:
+            from experiments.vfse_v2_ga.codex_critic import CodexCriticClient
+            judge_client = CodexCriticClient(configured_judge, config["evaluation"].get("judge_reasoning_effort"))
+        else:
+            judge_client = DeepSeekClient(model=configured_judge)
         judge_llm = LLM(judge_client, budget, cache, ledger,
                         max_parse_retries=config["budget"]["max_parse_retries"],
                         request_timeout=config["budget"]["request_timeout"],

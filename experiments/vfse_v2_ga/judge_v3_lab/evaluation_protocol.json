@@ -1,0 +1,32 @@
+{
+  "candidate": "vfse-user-preference-v2.3-r3",
+  "criterion": "personal aesthetic alignment using the same composite that GA selection consumes",
+  "score": "components.judge_style_score / 20",
+  "independent_literary_quality": "dimensions.literary_quality.score is preserved separately and used as a floor, not substituted for the preference composite",
+  "weights": {
+    "original_macro_insight": 0.45,
+    "audacious_vividness": 0.3,
+    "anti_cliche_clarity": 0.25
+  },
+  "semantic_gate": "insight >= 3 and no clarity_depth_gap_flag; inadequate insight cannot be rescued by surface polish",
+  "prompt_source": "pre-zoom v2.1 plus r2 general correction; r3 adds genuine human preference examples and candidate line-ID grounding",
+  "prompt_sha256": "e2e397f58e21f05c52454a426e9cdb50dcd1d6bfb1f6a01f15f9781856aceb95",
+  "development_data": "existing 24 labels, 12 genuine rated examples; leave target and controlled original out, retain distinct same-title examples; development diagnostics are not independent validation",
+  "validation": "all 76 frozen cases, 6 controlled degradation pairs, then 10 AB/BA comparisons",
+  "final_acceptance": "new human review and explicit acceptance remain required before live G08",
+  "rejected_alternative": "holistic discovery candidate: full human24 rho=0.1942 vs previous panel 0.4987; failed candidate retained in revisions",
+  "limitations": "subjective preferences; score scales differ; candidate selection reused known labels; controlled interventions are authored expectations, not user labels",
+  "status": "Partial live calibration: 6/24 labelled cases; paused by user; not accepted",
+  "rubric_hash": "1bb2883b09f493213d6623b8901a48b21361a68571a1d8bc244085e1da79506f",
+  "judge_signature": "393459f6a228dd5c2850d4c4cbc134c712a4b07cd5cc6e0242efb010ad3c7e83",
+  "evidence": "candidate-only immutable line IDs resolved to original text; exact grounding is not semantic proof",
+  "rejected_r2": "17/24 covered: rho .1331 vs old .4781 on same17; AUC .7375; three human-low cases >=4; five quote failures and two phase-limit stops; preserved in revisions",
+  "next_phase": "bounded human24, then full76 and AB/BA only if promising; new human blind review remains required",
+  "offline_validation": {
+    "run": 69,
+    "passed": 68,
+    "skipped": 1,
+    "failures": 0,
+    "errors": 0
+  }
+}

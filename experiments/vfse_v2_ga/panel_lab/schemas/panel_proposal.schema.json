@@ -1,0 +1,97 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "compressed_deterministic_core",
+    "dropped_deterministic_features",
+    "compressed_judge_dimensions",
+    "expert_committee_architecture",
+    "expected_benefits"
+  ],
+  "properties": {
+    "compressed_deterministic_core": {
+      "type": "array",
+      "minItems": 7,
+      "maxItems": 11,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["feature", "current_weight", "proposed_weight", "keep_reason"],
+        "properties": {
+          "feature": { "type": "string" },
+          "current_weight": { "type": "number" },
+          "proposed_weight": { "type": "number" },
+          "keep_reason": { "type": "string" }
+        }
+      }
+    },
+    "dropped_deterministic_features": {
+      "type": "array",
+      "minItems": 5,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["feature", "dropped_reason"],
+        "properties": {
+          "feature": { "type": "string" },
+          "dropped_reason": { "type": "string" }
+        }
+      }
+    },
+    "compressed_judge_dimensions": {
+      "type": "array",
+      "minItems": 4,
+      "maxItems": 5,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "dimension_id",
+          "name_zh",
+          "weight",
+          "specialist_role",
+          "core_question",
+          "anti_halo_rule",
+          "anchors_1_3_5"
+        ],
+        "properties": {
+          "dimension_id": { "type": "string" },
+          "name_zh": { "type": "string" },
+          "weight": { "type": "number" },
+          "specialist_role": { "type": "string" },
+          "core_question": { "type": "string" },
+          "anti_halo_rule": { "type": "string" },
+          "anchors_1_3_5": { "type": "string" }
+        }
+      }
+    },
+    "expert_committee_architecture": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["roles", "aggregation_formula", "human_calibration_loop", "cost_control_funnel"],
+      "properties": {
+        "roles": {
+          "type": "array",
+          "minItems": 3,
+          "maxItems": 4,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["role_id", "role_name_zh", "recommended_model", "owns_dimensions", "isolation_rule"],
+            "properties": {
+              "role_id": { "type": "string" },
+              "role_name_zh": { "type": "string" },
+              "recommended_model": { "type": "string" },
+              "owns_dimensions": { "type": "array", "items": { "type": "string" } },
+              "isolation_rule": { "type": "string" }
+            }
+          }
+        },
+        "aggregation_formula": { "type": "string" },
+        "human_calibration_loop": { "type": "string" },
+        "cost_control_funnel": { "type": "string" }
+      }
+    },
+    "expected_benefits": { "type": "string" }
+  }
+}

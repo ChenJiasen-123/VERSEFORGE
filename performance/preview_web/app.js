@@ -35,7 +35,7 @@ function renderBody(sample){
   $('body-model').classList.toggle('unknown',sample.unknownAction);
   $('unknown-action').hidden=!sample.unknownAction;
   $('body-phase').textContent=phaseNames[sample.phase]||sample.phase;
-  $('body-event-name').textContent=sample.activeEvent?sample.activeEvent.action_id.replace(/:/g,' · '):'保持上一姿态';
+  const eventText=sample.activeEvent?sample.activeEvent.action_id.replace(/:/g,' · '):'保持上一姿态';$('body-event-name').textContent=eventText;$('body-event-name').title=sample.activeEvent?sample.activeEvent.action_id:'保持上一姿态';
   $('body-fraction').textContent=sample.activeEvent?Math.round(sample.fraction*100)+'%':'—';
 }
 function buildChannels(){
@@ -57,9 +57,9 @@ function render(t){
   if(face!==lastFace){window.VFFace.draw(face.positions);window.VFRobot3D?.setFace?.(face.positions,payload.face_presets.neutral);lastFace=face;$('frame-indicator').textContent=Math.min(program.face.frames.length,Math.floor(t*program.fps)+1)+' / '+program.face.frames.length+' 帧';}
   renderBody(body);
   $('time-current').textContent=core.formatTime(t);$('seek').value=t;$('seek').setAttribute('aria-valuetext',t.toFixed(2)+' 秒，共 '+duration.toFixed(2)+' 秒');
-  const board=$('timeline-board'),track=$('audio-track');$('playhead').style.left=(track.offsetLeft+track.clientWidth*(t/duration))+'px';
+  const track=$('audio-track'),ratio=duration>0?t/duration:0;$('playhead').style.left=(track.offsetLeft+track.clientWidth*ratio)+'px';
   const line=core.lineAt(timeline.face.onsets,timeline.face.line_end,t);
-  if(line.index!==lastLine){lineButtons.forEach((button,i)=>{button.classList.toggle('active',i===line.index);button.setAttribute('aria-current',i===line.index?'true':'false');});$('line-counter').textContent=line.index<0?'共 '+lineButtons.length+' 句':String(line.index+1).padStart(2,'0')+' / '+String(lineButtons.length).padStart(2,'0');$('lyric-state').textContent=line.index<0?(t<timeline.face.onsets[0]?'开场留白':'结束留白'):'当前诗句';if(line.index>=0&&$('follow').checked&&window.innerWidth<780){const list=$('poem-lines'),button=lineButtons[line.index];list.scrollLeft=button.offsetLeft-list.offsetLeft-(list.clientWidth-button.clientWidth)/2;}lastLine=line.index;}
+  if(line.index!==lastLine){lineButtons.forEach((button,i)=>{button.classList.toggle('active',i===line.index);button.setAttribute('aria-current',i===line.index?'true':'false');});$('line-counter').textContent=line.index<0?'共 '+lineButtons.length+' 句':String(line.index+1).padStart(2,'0')+' / '+String(lineButtons.length).padStart(2,'0');$('lyric-state').textContent=line.index<0?(t<timeline.face.onsets[0]?'开场留白':'结束留白'):'当前诗句';if(line.index>=0&&$('follow').checked){lineButtons[line.index]?.scrollIntoView({block:'nearest',inline:'nearest',behavior:'smooth'});}lastLine=line.index;}
   let cueIndex=0;timeline.face.cues.forEach((cue,i)=>{if(cue.t<=t)cueIndex=i;});const cue=timeline.face.cues[cueIndex];
   $('face-cue').textContent=cue?(cue.kind==='preset'?cue.name:(cue.note||'自定义表情')):'逐帧表情轨';
   faceButtons.forEach((button,i)=>button.classList.toggle('active',i===cueIndex));
@@ -124,7 +124,7 @@ async function loadProgram(id){
     payload=data;program=payload.program;timeline=payload.timeline;duration=program.duration_s;loadedProgramId=data.program_id||id;missingProgramId='';document.body.classList.remove('program-unavailable');
     if($('runtime-error').dataset.kind==='missing-program'){$('runtime-error').hidden=true;$('runtime-error').textContent='';delete $('runtime-error').dataset.kind;}
     lastFace=null;lastLine=-2;channelTick=-1;runtimeFrameTime=mode==='robot'?clamp(runtime?.elapsed_s||0,0,duration):0;
-    $('program-title').textContent=program.title||payload.poem.title;$('program-subtitle').textContent=duration.toFixed(2)+' 秒 · 原声朗诵 · '+program.face.frames.length+' 面部帧 · '+program.body.events.length+' 上肢事件';
+    $('program-title').textContent=program.title||payload.poem.title;$('program-subtitle').textContent=duration.toFixed(1)+'s · '+program.face.frames.length+' 帧 · '+program.body.events.length+' 动作';
     $('time-total').textContent=core.formatTime(duration);$('seek').max=duration;window.VFFace.setNeutral(payload.face_presets.neutral);
     buildPoem();buildChannels();buildTimeline();updateChannels(program.face.frames[0].positions,program.body.profile.neutral);
     audio.src=payload.audio_url;audio.playbackRate=+$('speed').value;audio.load();$('verification-note').textContent='节目包校验通过 · 画面为目标示意';
@@ -212,7 +212,7 @@ async function pollRuntime(epoch){
 function switchMode(next){
   if(next===mode)return;stopPolling();if(loading){++loadSequence;loadController?.abort();loadController=null;loading=false;}audio.pause();cancelAnimationFrame(raf);raf=0;clearLoop();dragging=false;mode=next;$('runtime-panel').hidden=mode!=='robot';
   $('mode-hint').textContent=mode==='robot'?'只读跟随执行器；不播放本机声音，不发送机器人控制。':'本机音频驱动目标画面，不连接机器人。';
-  $('keyboard-hint').textContent=mode==='robot'?'跟随遥测 · 时间轴只读':'空格播放 · 左右键移动 1 秒';$('poem-control-hint').textContent=mode==='robot'?'当前句由执行遥测定位':'点击诗句定位播放';busyReady(Boolean(program));
+  $('keyboard-hint').textContent=mode==='robot'?'遥测只读':'Space · ← →';$('keyboard-hint').title=mode==='robot'?'跟随遥测 · 时间轴只读':'空格播放/暂停 · 左右方向键移动 1 秒';$('poem-control-hint').textContent=mode==='robot'?'当前句由执行遥测定位':'点击诗句定位播放';busyReady(Boolean(program));
   if(mode==='robot'){runtimeCursor=0;resetRuntimePanel();setConnection('等待执行遥测','本机音频保持暂停','idle');pollRuntime(pollEpoch);}
   else{setConnection('本地预览','未连接机器人','local');runtimeStatus='idle';if(program)render(audio.currentTime);updatePlayState();}
 }
@@ -229,7 +229,11 @@ $('speed').addEventListener('change',()=>{if(mode==='local')audio.playbackRate=+
 $('mute').addEventListener('click',()=>{audio.muted=!audio.muted;$('mute').setAttribute('aria-pressed',String(audio.muted));$('mute').setAttribute('aria-label',audio.muted?'取消静音':'静音');$('mute').style.opacity=audio.muted?'.45':'1';});
 $('amplitude').addEventListener('change',()=>{amplitude=+$('amplitude').value;render(visualTime());});
 $('show-points').addEventListener('change',()=>$('face').parentElement.classList.toggle('points',$('show-points').checked));
-$('fullscreen').addEventListener('click',()=>{document.body.classList.toggle('presentation');$('fullscreen').lastChild.textContent=document.body.classList.contains('presentation')?'退出专注':'专注展示';render(visualTime());});
+$('fullscreen').addEventListener('click',()=>{const active=document.body.classList.toggle('presentation');const label=$('fullscreen-label');if(label)label.textContent=active?'退出专注':'专注展示';$('fullscreen').setAttribute('aria-pressed',String(active));render(visualTime());});
+const channelDetails=$('channel-details'),toggleDetailsBtn=$('toggle-details'),closeDetailsBtn=$('close-details');
+const syncDetailsButton=()=>{if(toggleDetailsBtn&&channelDetails)toggleDetailsBtn.setAttribute('aria-expanded',String(channelDetails.open));};
+toggleDetailsBtn?.addEventListener('click',()=>{if(!channelDetails)return;channelDetails.open=!channelDetails.open;syncDetailsButton();});
+closeDetailsBtn?.addEventListener('click',()=>{if(!channelDetails)return;channelDetails.open=false;syncDetailsButton();});
 for(const id of ['audio-track','face-track','body-track','ruler']){
   const element=$(id);element.addEventListener('pointerdown',event=>{if(mode!=='local'||!program||event.button!==0)return;dragging=true;element.setPointerCapture(event.pointerId);seekFromPointer(event);});element.addEventListener('pointermove',event=>{if(dragging&&mode==='local')seekFromPointer(event);});element.addEventListener('pointerup',()=>dragging=false);element.addEventListener('pointercancel',()=>dragging=false);
 }
@@ -242,8 +246,9 @@ audio.addEventListener('waiting',()=>{if(mode==='local')$('playback-state').text
 audio.addEventListener('playing',()=>{if(mode==='local')updatePlayState();});
 audio.addEventListener('error',()=>{if(program&&mode==='local'&&!loading)showError('音频未能载入，可刷新节目列表或重新启动预览服务。');});
 window.addEventListener('resize',()=>{if(program)render(visualTime());});
-document.querySelector('.channel-details').addEventListener('toggle',()=>{channelTick=-1;if(program)render(visualTime());});
-document.addEventListener('keydown',event=>{if(mode!=='local'||!program||['INPUT','SELECT','BUTTON','TEXTAREA'].includes(document.activeElement.tagName))return;if(event.code==='Space'){event.preventDefault();togglePlay();}if(event.code==='ArrowLeft'){event.preventDefault();seek(audio.currentTime-1);}if(event.code==='ArrowRight'){event.preventDefault();seek(audio.currentTime+1);}});
+if(window.ResizeObserver){new ResizeObserver(()=>{if(program)render(visualTime());}).observe($('audio-track'));}
+document.querySelector('.channel-details').addEventListener('toggle',()=>{channelTick=-1;syncDetailsButton();if(program)render(visualTime());});
+document.addEventListener('keydown',event=>{if(event.key==='Escape'&&channelDetails?.open&&!document.querySelector('.body-stage.model-expanded')){channelDetails.open=false;syncDetailsButton();return;}if(mode!=='local'||!program||['INPUT','SELECT','BUTTON','TEXTAREA'].includes(document.activeElement.tagName))return;if(event.code==='Space'){event.preventDefault();togglePlay();}if(event.code==='ArrowLeft'){event.preventDefault();seek(audio.currentTime-1);}if(event.code==='ArrowRight'){event.preventDefault();seek(audio.currentTime+1);}});
 function scheduleProgramRefresh(){clearTimeout(listTimer);listTimer=setTimeout(async()=>{if(!listController)await refreshPrograms();scheduleProgramRefresh();},10000);}
 window.addEventListener('pagehide',()=>{clearTimeout(listTimer);stopPolling();loadController?.abort();listController?.abort();audio.pause();});
 refreshPrograms({loadDefault:true}).finally(scheduleProgramRefresh);

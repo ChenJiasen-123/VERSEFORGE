@@ -7,7 +7,7 @@ function shippedGlb(){
   const gltf=JSON.parse(bytes.subarray(20,20+jsonLength).toString());
   const read=(id,index)=>{
     const a=gltf.accessors[id],v=gltf.bufferViews[a.bufferView],size={5121:1,5123:2,5125:4,5126:4}[a.componentType];
-    const count={SCALAR:1,VEC3:3,VEC4:4,MAT4:16}[a.type],start=binaryStart+(v.byteOffset||0)+(a.byteOffset||0)+index*(v.byteStride||count*size);
+    const count={SCALAR:1,VEC2:2,VEC3:3,VEC4:4,MAT4:16}[a.type],start=binaryStart+(v.byteOffset||0)+(a.byteOffset||0)+index*(v.byteStride||count*size);
     return Array.from({length:count},(_,k)=>a.componentType===5126?bytes.readFloatLE(start+k*size):a.componentType===5125?bytes.readUInt32LE(start+k*size):a.componentType===5123?bytes.readUInt16LE(start+k*size):bytes.readUInt8(start+k*size));
   };
   return {gltf,read};
@@ -260,4 +260,48 @@ test('recorded head outline and waist-to-knee proportion constrain the actual as
   const projection=observed.projection,worldY=knees.reduce((a,b)=>a+b,0)/knees.length;
   const predicted=observed.body_source_pixels.waist_y-(worldY-projection.waist_world_y)*projection.pixels_per_model_unit;
   assert.ok(Math.abs(predicted-observed.body_source_pixels.knee_center_y)<10);
+});
+
+test('rear skull has zero facial UV leakage and closed cranium encloses rear mask without clipping',()=>{
+  for(let i=0;i<face.head.points.length;i++){
+    if(face.head.points[i][2]<-0.025){
+      const [u,v]=face.head.uv[i];
+      assert.ok(!(u>0.2&&u<0.8&&v>0.15&&v<0.72),`rear vertex ${i} leaked facial UV (${u}, ${v})`);
+    }
+  }
+  const {gltf,read}=shippedGlb();
+  const primitives=gltf.meshes.flatMap(m=>m.primitives);
+  const head=primitives.filter(p=>gltf.materials[p.material].name==='SculptedSilicone').sort((a,b)=>gltf.accessors[b.indices].count-gltf.accessors[a.indices].count)[0];
+  const cranium=primitives.find(p=>gltf.materials[p.material].name==='CraniumShell');
+  assert.ok(cranium,'shipped GLB must contain CraniumShell');
+  let maxHeadRearR=0,maxCraniumCrownY=-Infinity,minCraniumNapeZ=Infinity,lowerCraniumMaxZ=-Infinity;
+  const headCount=gltf.accessors[head.indices].count;
+  for(let i=0;i<headCount;i++){
+    const idx=read(head.indices,i)[0];
+    const p=read(head.attributes.POSITION,idx);
+    const uv=read(head.attributes.TEXCOORD_0,idx);
+    if(p[2]<-0.025){
+      assert.ok(!(uv[0]>0.2&&uv[0]<0.8&&uv[1]>0.15&&uv[1]<0.72),'shipped GLB rear vertex must not sample facial features');
+    }
+    if(p[2]<-0.06){
+      const dy=(p[1]-2.340)/0.215;
+      const u=Math.max(0,-dy);
+      const rx=0.181*(1-0.44*Math.pow(u,1.75));
+      const ry=dy>=0?0.222:0.190;
+      const rz=0.176*(1-0.50*Math.pow(u,1.55));
+      const r=Math.hypot((p[0]+0.014)/rx,(p[1]-2.340)/ry,(p[2]+0.042)/rz);
+      if(r>maxHeadRearR)maxHeadRearR=r;
+    }
+  }
+  const cranCount=gltf.accessors[cranium.indices].count;
+  for(let i=0;i<cranCount;i++){
+    const p=read(cranium.attributes.POSITION,read(cranium.indices,i)[0]);
+    if(p[1]>maxCraniumCrownY)maxCraniumCrownY=p[1];
+    if(p[2]<minCraniumNapeZ)minCraniumNapeZ=p[2];
+    if(p[1]<2.20&&p[2]>lowerCraniumMaxZ)lowerCraniumMaxZ=p[2];
+  }
+  assert.ok(maxHeadRearR<0.99,`rear silicone mask (${maxHeadRearR}) must stay inside CraniumShell without clipping`);
+  assert.ok(maxCraniumCrownY>2.55,'cranium shell must close over the crown');
+  assert.ok(minCraniumNapeZ<-0.20,'cranium shell must retain rounded occipital depth');
+  assert.ok(lowerCraniumMaxZ>-0.10,'lower cranium must tuck cleanly inward toward the neck');
 });

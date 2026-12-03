@@ -190,8 +190,7 @@
 
   function init() {
     stage=document.querySelector('.face-stage');if(!stage)return;
-    const style=document.createElement('style');style.textContent=`
-.face-stage{isolation:isolate}.robot-photo-wrap{position:absolute;inset:0;background:#93948f;z-index:1}.robot-photo-canvas{width:100%;height:100%;display:block}.face-stage[data-robot-view="reference"]>svg#face{visibility:hidden}.robot-view-switch{position:absolute;top:10px;left:10px;z-index:4;display:flex;gap:2px;padding:3px;border:1px solid #ffffff40;background:#ffffffcf;backdrop-filter:blur(8px);border-radius:9px}.robot-view-switch button{min-height:28px;padding:4px 9px;font-size:11px;border:0;background:transparent;color:#334256;border-radius:6px}.robot-view-switch button[aria-pressed="true"]{background:#344b59;color:white}.robot-photo-note{position:absolute;bottom:8px;left:10px;right:10px;z-index:3;padding:5px 8px;font-size:10px;line-height:1.45;color:#fff;background:#26313bd6;border-radius:5px;pointer-events:none}.face-stage[data-robot-view="channels"] .robot-photo-note{color:#334256;background:#ffffffdf}`;
+    const style=document.createElement('style');style.textContent='.face-stage{isolation:isolate}.face-stage[data-robot-view="reference"]>svg#face{visibility:hidden}';
     document.head.append(style);
     wrap=document.createElement('div');wrap.className='robot-photo-wrap';
     canvas=document.createElement('canvas');canvas.className='robot-photo-canvas';canvas.setAttribute('role','img');canvas.setAttribute('aria-label','实机参考纹理随节目32路目标通道变形，非标定物理仿真');wrap.append(canvas);stage.prepend(wrap);
@@ -199,8 +198,7 @@
     for(const [value,label] of [['reference','实机外观'],['channels','通道示意']]){
       const button=document.createElement('button');button.type='button';button.dataset.mode=value;button.textContent=label;button.addEventListener('click',()=>setMode(value));switching.append(button);
     }
-    const note=document.createElement('div');note.className='robot-photo-note';note.textContent='实机参考纹理 · 参数驱动示意，非标定仿真／实测视频';
-    stage.append(switching,note);setMode('reference');
+    stage.append(switching);setMode('reference');
     image.onload=()=>{
       imageReady=true;
       try{renderer=initializeGL();}catch(error){gl=null;}
@@ -211,7 +209,10 @@
       }
       canvas.dataset.engine=gl?'webgl-mesh':'canvas-mesh';resize();
     };
-    image.onerror=()=>{note.textContent='实机参考图未加载，已切换 SDK 通道示意';setMode('channels');};
+    image.onerror=()=>{
+      const note=document.createElement('div');note.className='robot-photo-note';note.textContent='实机参考图未加载，已切换 SDK 通道示意';
+      stage.append(note);setMode('channels');
+    };
     image.src='/robot-reference.jpg';
     if(root.ResizeObserver){observer=new ResizeObserver(resize);observer.observe(stage);}else root.addEventListener('resize',resize);
   }

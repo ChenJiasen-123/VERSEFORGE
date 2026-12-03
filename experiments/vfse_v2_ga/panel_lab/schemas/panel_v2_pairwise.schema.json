@@ -1,0 +1,24 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["verdicts"],
+  "properties": {
+    "verdicts": {
+      "type": "array",
+      "minItems": 10,
+      "maxItems": 10,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["pair_id", "winner", "confidence", "decisive_factor", "rationale"],
+        "properties": {
+          "pair_id": { "type": "string" },
+          "winner": { "type": "string", "enum": ["left", "right", "tie"] },
+          "confidence": { "type": "string", "enum": ["low", "medium", "high"] },
+          "decisive_factor": { "type": "string" },
+          "rationale": { "type": "string" }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,164 @@
+{
+  "reproduced": [
+    {
+      "feature": "短制凝练与无标点断行",
+      "generated_evidence": "全部生成稿均无行末标点，靠断行控制节奏，如《电梯》「门合上一半是家一半是风」",
+      "reference_evidence": "参考诗 unpunctuated_break_rate 中位数 1.0、line_end_punct_rate 中位数 0.0",
+      "claim_type": "observation",
+      "confidence": "high"
+    },
+    {
+      "feature": "日常微物作跳板的起跳姿态",
+      "generated_evidence": "《便利店微波炉》从「冷饭的心跳」起笔，《雨后积水》从「水洼端着一只翻倒的天空」起笔",
+      "reference_evidence": "参考诗 everyday_object_per_100 中位数 3.846，多以柠檬、气泡水、路灯等微物起跳",
+      "claim_type": "observation",
+      "confidence": "high"
+    },
+    {
+      "feature": "拟人化奇趣的局部闪现",
+      "generated_evidence": "《电梯》「电梯是一只铁皮的鼾」、《微波炉》「叮——像谁替夜晚打了个嗝」",
+      "reference_evidence": "参考作品14「路灯是夜的眼睛」、参考作品6「暧昧是一场朦胧大雾」",
+      "claim_type": "observation",
+      "confidence": "medium"
+    },
+    {
+      "feature": "判断句/等式句式的使用",
+      "generated_evidence": "《旧书签》「是薄薄的秋天标本」、《雨后积水》「是几片碎了的虹」",
+      "reference_evidence": "参考诗 copula_equation_rate 中位数 0.25，参考作品5「我们是两个词语」",
+      "claim_type": "observation",
+      "confidence": "medium"
+    }
+  ],
+  "missing": [
+    {
+      "feature": "警句核心（epigrammatic_core）",
+      "generated_evidence": "《微波炉》后四行「原来等一等也会熟／熟得刚好够一个人／把孤独加热到微烫」滑向泛化抒情，未凝成单一奇想命题",
+      "reference_evidence": "参考作品5「我们是两个词语／相爱了／就组成一个句子」四行即收束成一个可回甘的等式警句",
+      "claim_type": "interpretation",
+      "confidence": "high"
+    },
+    {
+      "feature": "元诗自指灵光（metapoetic_imagery）",
+      "generated_evidence": "五首中仅《停电的晚自习》「把光写得比光更慢」略触元诗，其余多为物象描写，未把词语/句子/标点折进日常",
+      "reference_evidence": "参考作品2「我是所有刻度中／不可测量的诗行」、参考作品4「我是词语的猎人」",
+      "claim_type": "interpretation",
+      "confidence": "high"
+    },
+    {
+      "feature": "压缩与留白（compression_lineation）",
+      "generated_evidence": "五首均为 7—9 行、65—73 字、两节，如《停电的晚自习》9 行 73 字",
+      "reference_evidence": "参考诗 total_lines 中位数 4、p90 为 5；total_han_chars 中位数 23、p90 为 36.2；stanza_count 中位数 1",
+      "claim_type": "observation",
+      "confidence": "high"
+    },
+    {
+      "feature": "收尾轻震（closure_resonance）",
+      "generated_evidence": "《雨后积水》末行「我站着像一根刚被拔出的钉子」为普通比喻动作收场；《微波炉》末行「把孤独加热到微烫」点破道理",
+      "reference_evidence": "参考作品1「谁就有一盏／鲜亮的灯」以物象悬停收束，不点破",
+      "claim_type": "interpretation",
+      "confidence": "medium"
+    },
+    {
+      "feature": "句法焊合的锐度（syntax_equation）",
+      "generated_evidence": "《旧书签》「后来我夹进一张车票／你便替我去过远方」出现「后来」「便」等叙述性连词，偏散文铺陈",
+      "reference_evidence": "参考诗 connective_per_100 中位数 0.0，几乎不用因果连词，靠并置产生张力",
+      "claim_type": "observation",
+      "confidence": "high"
+    }
+  ],
+  "extraneous": [
+    {
+      "feature": "破折号/省略号滥用",
+      "generated_evidence": "《微波炉》「叮——像谁替夜晚打了个嗝」，anti_slop_flags 报 dash_ellipsis_overuse(rate=2.99)",
+      "claim_type": "observation",
+      "confidence": "high"
+    },
+    {
+      "feature": "苦大仇深/孤独陈词",
+      "generated_evidence": "《微波炉》「把孤独加热到微烫」、《停电的晚自习》「像一头困倦的兽」",
+      "claim_type": "interpretation",
+      "confidence": "medium"
+    },
+    {
+      "feature": "两节结构与分行铺陈",
+      "generated_evidence": "五首中四首为两节，均超出参考单节紧凑体",
+      "claim_type": "observation",
+      "confidence": "high"
+    }
+  ],
+  "prompt_issues": [
+    {
+      "quote": "一句之内完成由实入虚的翻转",
+      "issue_type": "vague",
+      "explanation": "「一句之内」未约束全诗总长与节数，生成稿普遍扩到 7—9 行两节，翻转被稀释成叙述铺陈，核心实字凝聚度跌到 0.11—0.14（低于参考 p10 0.16）",
+      "claim_type": "interpretation",
+      "confidence": "high"
+    },
+    {
+      "quote": "结尾轻点睛：末行用一句轻巧的判断、自嘲或留白收住，给出温热余韵或温和生命自省",
+      "issue_type": "template_inducing",
+      "explanation": "「温和生命自省」直接诱发说教式收尾，如「把孤独加热到微烫」「把光写得比光更慢」，正是 closure_resonance 与 epigrammatic_core 双双偏低的病因",
+      "claim_type": "interpretation",
+      "confidence": "high"
+    },
+    {
+      "quote": "允许自指而不自恋：可让『写、词、梦、想象』等元诗材料与眼前实物互喻",
+      "issue_type": "ineffective",
+      "explanation": "「可」为弱许可而非硬要求，五首中仅一首略触元诗，metapoetic_imagery 均值 3.55 垫底，条款未转化为可执行约束",
+      "claim_type": "interpretation",
+      "confidence": "medium"
+    },
+    {
+      "quote": "少用连词，让并置本身产生奇趣",
+      "issue_type": "vague",
+      "explanation": "「少用」无量化边界，生成稿仍出现「后来」「便」「原来」等叙述连词，与参考 connective_per_100 中位数 0.0 相悖",
+      "claim_type": "observation",
+      "confidence": "medium"
+    },
+    {
+      "quote": "单节紧凑，不铺陈复沓，让短制自身收束",
+      "issue_type": "conflicting",
+      "explanation": "「单节紧凑」与总纲「一句之内翻转」本应导向 3—5 行，但未与「起跳—翻转—收束」三段式对齐，模型默认写成两节八行，压缩维度失效",
+      "claim_type": "interpretation",
+      "confidence": "high"
+    }
+  ],
+  "topic_overreliance": {
+    "assessment": "生成稿高度依赖题目字面微物（电梯、书签、微波炉、积水、晚自习），起跳合格但未把微物当跳板跃入心理/元诗尺度，物象停留在被描写的对象而非被翻转的支点",
+    "evidence": "《电梯》全篇围绕铁皮鼾、楼层、数字、门展开，末行「我走进另一只更小的停靠里」仍停在电梯动作；对照参考作品2 由「尺子」跃到「不可测量的诗行」",
+    "claim_type": "interpretation",
+    "confidence": "high"
+  },
+  "summary": "当前生成稿已复现无标点断行、微物起跳、局部拟人奇趣等表层风格，但核心瓶颈是「物象描写」压过「等式警句」：Prompt 的总纲与结尾条款把诗引向温和自省式说教收尾，又缺少对总长/单节/元诗硬约束，导致每首扩成 7—9 行两节、核心实字凝聚度跌破参考下界，epigrammatic_core 与 syntax_equation 双双垫底（3.5），奇趣与元诗灵光被叙述连词稀释。",
+  "actionable_suggestions": [
+    "将总纲「一句之内完成翻转」改写为硬约束：全诗围绕一个「甲是乙」的等式命题展开，其余行只做该等式的变奏或反拨，禁止引入第二个并列意象。",
+    "删除「温和生命自省」措辞，把结尾条款改为「末行以一个物象或等式悬停收束，不出现孤独、温暖、时光等抽象情绪词，不点破道理」。",
+    "把「允许自指」升级为「至少一处让词语/句子/标点/梦与眼前实物互喻」，并给出「把X写成Y」的可执行句式模板，替代弱许可。",
+    "将「少用连词」改为「禁用后来、便、原来、于是、因为等叙述连词，两意象直接并置」，并禁止破折号与省略号。",
+    "在 Prompt 中显式要求单节、极短呼吸（以 3—5 行为目标区间而非硬编码计数），并删去任何诱发两节铺陈的「起跳—展开—收束」三段式暗示。"
+  ],
+  "analysis_model": "deepseek-flash",
+  "analysis_meta": {
+    "usage": {
+      "prompt_tokens": 4894,
+      "completion_tokens": 2163,
+      "total_tokens": 7057,
+      "prompt_tokens_details": {
+        "cached_tokens": 1920
+      },
+      "prompt_cache_hit_tokens": 1920,
+      "prompt_cache_miss_tokens": 2974
+    },
+    "cache_hit": false,
+    "request_settings": {
+      "max_tokens": 4000,
+      "response_format": "json_object",
+      "thinking": "disabled",
+      "temperature": 0.2
+    },
+    "model": "deepseek-flash",
+    "attempt": 1
+  },
+  "fallback": false,
+  "mock": false
+}

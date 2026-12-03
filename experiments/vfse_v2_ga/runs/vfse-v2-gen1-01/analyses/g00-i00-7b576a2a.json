@@ -1,0 +1,164 @@
+{
+  "reproduced": [
+    {
+      "feature": "短制凝练与单节倾向（部分作品）",
+      "generated_evidence": "opt-01 仅 6 行、opt-02 7 行，均无句末标点，靠断行推进",
+      "reference_evidence": "参考中位 4 行、单节，unpunctuated_break_rate 中位 1.0",
+      "claim_type": "observation",
+      "confidence": "high"
+    },
+    {
+      "feature": "轻盈词域与日常微物起跳",
+      "generated_evidence": "opt-02「夹在书页里的银杏叶／把秋天压成一小片黄」；opt-04「水洼里泡着半片天」",
+      "reference_evidence": "参考作品1「谁手执一个柠檬／谁就有一盏／鲜亮的灯」",
+      "claim_type": "observation",
+      "confidence": "high"
+    },
+    {
+      "feature": "元诗意识偶有自然渗入",
+      "generated_evidence": "opt-01「像一句刚写好就被删去的诗」；opt-03「像一句还没想好的话」",
+      "reference_evidence": "参考作品5「我们是两个词语／相爱了／就组成一个句子」",
+      "claim_type": "observation",
+      "confidence": "medium"
+    },
+    {
+      "feature": "收尾尝试轻巧双关而非说教",
+      "generated_evidence": "opt-01「楼道的灯多了一只眼睛」；opt-02「薄薄一层光／还认得回家的路」",
+      "reference_evidence": "参考作品14「路灯是夜的眼睛／照亮你／也窥视你」",
+      "claim_type": "observation",
+      "confidence": "medium"
+    }
+  ],
+  "missing": [
+    {
+      "feature": "定义式诗性等式（X是Y）",
+      "generated_evidence": "全篇几乎只有「像」字明喻（opt-01「像一句…诗」、opt-03「像取出…耐心」），无「A是B」焊接判断",
+      "reference_evidence": "参考作品6「暧昧是一场朦胧大雾」、作品13「我是孤独的工厂」、作品14「路灯是夜的眼睛」",
+      "claim_type": "observation",
+      "confidence": "high"
+    },
+    {
+      "feature": "一针见血的警句诗核",
+      "generated_evidence": "opt-04 结尾「鞋底带走一圈小光圈」只是动作收场，未凝成可独立成立的判断句",
+      "reference_evidence": "参考作品2「我是所有刻度中／不可测量的诗行」以等式立核",
+      "claim_type": "observation",
+      "confidence": "high"
+    },
+    {
+      "feature": "奇趣反常识变形",
+      "generated_evidence": "opt-03「热得说不出冷字」为轻度拟人，opt-04 麻雀踩碎天光属常规写景，缺反常识跃迁",
+      "reference_evidence": "参考作品10「小草／是大地锋利的矛和戟」、作品8「思想是透明的苏打」",
+      "claim_type": "observation",
+      "confidence": "medium"
+    },
+    {
+      "feature": "压缩与留白（行数/字数控制）",
+      "generated_evidence": "opt-05 达 91 字 11 行 3 节，opt-03 60 字 8 行，均远超参考 p90",
+      "reference_evidence": "参考 total_han_chars 中位 23、p90 36.2；total_lines 中位 4、p90 5",
+      "claim_type": "observation",
+      "confidence": "high"
+    },
+    {
+      "feature": "核心实字凝聚度",
+      "generated_evidence": "opt-04 凝聚度 0.13、opt-05 0.08，均低于参考 p10 0.16",
+      "reference_evidence": "参考 core_lexical_focus 中位 0.20",
+      "claim_type": "observation",
+      "confidence": "high"
+    }
+  ],
+  "extraneous": [
+    {
+      "feature": "散文式叙事铺陈与场景交代",
+      "generated_evidence": "opt-05「黑暗里有人推开练习册／像推开一扇窗」「我们说起和考试无关的话／声音很轻，怕惊动」",
+      "claim_type": "observation",
+      "confidence": "high"
+    },
+    {
+      "feature": "多节结构与跨行解释",
+      "generated_evidence": "opt-02、opt-03、opt-05 均为 3 节，节间靠时间推进（「转盘停下时」「电来了」）",
+      "claim_type": "observation",
+      "confidence": "high"
+    },
+    {
+      "feature": "常见意象熟词（眼睛/回家的路/光圈）",
+      "generated_evidence": "opt-01「灯多了一只眼睛」、opt-02「认得回家的路」、opt-04「一圈小光圈」",
+      "claim_type": "interpretation",
+      "confidence": "medium"
+    }
+  ],
+  "prompt_issues": [
+    {
+      "quote": "中段用一句简洁的判断、拟人变形或关系算式把日常推向意外",
+      "issue_type": "vague",
+      "explanation": "「判断／拟人／关系算式」三选一过于笼统，模型默认选最省力的明喻「像」，未强制「A是B」等式焊接，导致 syntax_equation 垫底（3.0）。",
+      "claim_type": "interpretation",
+      "confidence": "high"
+    },
+    {
+      "quote": "单节紧凑，行短而顿挫",
+      "issue_type": "ineffective",
+      "explanation": "只给「紧凑」定性词，未约束篇幅上限，生成普遍 6—11 行、2—3 节，系统性超出参考 p90。",
+      "claim_type": "observation",
+      "confidence": "high"
+    },
+    {
+      "quote": "结尾轻巧点睛或留一个温和的生命自省",
+      "issue_type": "conflicting",
+      "explanation": "「点睛」与「生命自省」并列，后者诱导说教式收束；同时「轻巧点睛」未排除常规动作收场，opt-04 落入普通动作结尾。",
+      "claim_type": "interpretation",
+      "confidence": "medium"
+    },
+    {
+      "quote": "开篇只用一两行落在具体可感的日常细节上，不铺陈背景",
+      "issue_type": "ineffective",
+      "explanation": "仅约束开篇，未约束中后段，模型在起跳后仍展开场景叙事（opt-05 三节铺陈），压缩失效。",
+      "claim_type": "observation",
+      "confidence": "high"
+    },
+    {
+      "quote": "可带入元诗意识（把写作、词语、感知本身当作对象）",
+      "issue_type": "over_specific",
+      "explanation": "「可带入」为可选弱指令，元诗意象时有时无且偏解释性（opt-01「像一句…诗」），未形成稳定灵气。",
+      "claim_type": "interpretation",
+      "confidence": "medium"
+    }
+  ],
+  "topic_overreliance": {
+    "assessment": "生成高度依赖题目字面物象做写实描摹，缺少从物象跃入心理/语言尺度的翻转，题目被当作描写对象而非起跳踏板。",
+    "evidence": "opt-04 全篇围绕水洼—麻雀—倒影—鞋底顺序写景；opt-03 按「转圈—停下—取出—关门」流程叙述；均无脱离物象的等式翻转。",
+    "claim_type": "interpretation",
+    "confidence": "high"
+  },
+  "summary": "当前生成在轻盈词域、日常微物起跳与偶发元诗上已接近参考，但核心瓶颈是「只像不等」：全篇依赖「像」字明喻与顺序写景，缺少参考诗赖以立骨的「A是B」定义式诗核与反常识奇趣变形，加之篇幅失控（6—11 行、2—3 节、常超 p90）与收尾落回普通动作，使诗沦为工整的日常分行列句。Prompt 的「判断／拟人／关系算式」三选一与「紧凑」定性词未能强制等式焊接与篇幅压缩，是主要病因。",
+  "actionable_suggestions": [
+    "将「中段用一句简洁的判断、拟人变形或关系算式」替换为强制等式指令：要求诗中至少出现一处「A是B」式无系词铺陈的定义句，把日常物直接焊到抽象/心理/语言尺度上，禁用「像」字明喻作为诗核。",
+    "把「单节紧凑，行短而顿挫」改为可执行的压缩约束：限定为单节、极短制，删去节间时间推进词（如「转盘停下时」「电来了」），要求全诗围绕一个等式展开而非流程叙述。",
+    "将「结尾轻巧点睛或留一个温和的生命自省」删去「生命自省」分支，改为「结尾用一个反常识的等式或拟人双关收束，禁止以普通动作或场景描写收场」。",
+    "在「奇趣跃迁」条款中加入反常识变形要求：明确要求一次物象与语言/梦境/感知的互喻（把写作、词语当作可触之物），并禁止使用「眼睛」「回家的路」等常见熟喻。",
+    "新增词域负面清单条款：显式排除苦大仇深大词与「光圈」「耐心」类解释性抽象词，要求形容词克制、名词动词直接相撞，以提升核心实字凝聚度。"
+  ],
+  "analysis_model": "deepseek-flash",
+  "analysis_meta": {
+    "usage": {
+      "prompt_tokens": 4474,
+      "completion_tokens": 2045,
+      "total_tokens": 6519,
+      "prompt_tokens_details": {
+        "cached_tokens": 1920
+      },
+      "prompt_cache_hit_tokens": 1920,
+      "prompt_cache_miss_tokens": 2554
+    },
+    "cache_hit": false,
+    "request_settings": {
+      "max_tokens": 4000,
+      "response_format": "json_object",
+      "thinking": "disabled",
+      "temperature": 0.2
+    },
+    "model": "deepseek-flash",
+    "attempt": 1
+  },
+  "fallback": false,
+  "mock": false
+}

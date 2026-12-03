@@ -276,12 +276,18 @@ PANEL_V2_CRAFT_DIMS = ("audacious_vividness", "anti_cliche_clarity", "literary_q
 
 def style_dimensions_for_config(config: dict | None) -> tuple[str, ...]:
     mode = ((config or {}).get("evaluation") or {}).get("judge_mode", "legacy")
-    return PANEL_V2_STYLE_DIMENSIONS if mode == "panel_v2" else STYLE_DIMENSIONS
+    if mode == "discovery_v1":
+        from .discovery_judge import STYLE_DIMS
+        return STYLE_DIMS
+    return PANEL_V2_STYLE_DIMENSIONS if mode in ("panel_v2", "calibrated_v2") else STYLE_DIMENSIONS
 
 
 def judge_dimensions_for_config(config: dict | None) -> tuple[str, ...]:
     mode = ((config or {}).get("evaluation") or {}).get("judge_mode", "legacy")
-    return PANEL_V2_JUDGE_DIMENSIONS if mode == "panel_v2" else JUDGE_DIMENSIONS
+    if mode == "discovery_v1":
+        from .discovery_judge import JUDGE_DIMS
+        return JUDGE_DIMS
+    return PANEL_V2_JUDGE_DIMENSIONS if mode in ("panel_v2", "calibrated_v2") else JUDGE_DIMENSIONS
 
 
 def _validate_dim_subset(data, required_dims: tuple[str, ...], require_evidence: bool = True) -> list[str]:

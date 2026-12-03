@@ -308,6 +308,11 @@ def validate_config(config: dict) -> None:
     require(gen.get("thinking") in (None, "enabled", "disabled"), "generation.thinking 须为 enabled/disabled/null")
     require(gen.get("expansion_mode", "none") in ("none", "expand_v1", "vfse_v2_expand"),
             "generation.expansion_mode 须为 none、expand_v1 或 vfse_v2_expand")
+    require(gen.get("poetics_profile", "legacy") in ("legacy", "source_led"),
+            "generation.poetics_profile 须为 legacy 或 source_led")
+    if gen.get("poetics_profile") == "source_led":
+        require(gen.get("expansion_mode", "none") == "none",
+                "source_led 暂不使用带固定尺度约束的旧场景扩写；expansion_mode须为none")
     _number_between(gen.get("expansion_temperature", 0.7), 0, 2, "generation.expansion_temperature")
     require(type(gen.get("expansion_max_tokens", 4096)) is int and gen.get("expansion_max_tokens", 4096) >= 256,
             "generation.expansion_max_tokens 须不小于256")
@@ -349,8 +354,26 @@ def validate_config(config: dict) -> None:
     ev = config["evaluation"]
     require(ev.get("judge_model") is None or isinstance(ev.get("judge_model"), str),
             "evaluation.judge_model 须为字符串或 null")
-    require(ev.get("judge_mode", "legacy") in ("legacy", "panel_v2"),
-            "evaluation.judge_mode 须为 legacy 或 panel_v2")
+    require(ev.get("judge_mode", "legacy") in ("legacy", "panel_v2", "discovery_v1", "calibrated_v2"),
+            "evaluation.judge_mode 须为 legacy、panel_v2、discovery_v1 或 calibrated_v2")
+    if ev.get("judge_mode") in ("discovery_v1", "calibrated_v2"):
+        require(ev.get("evidence_format", "quotes") in ("quotes", "line_ids"),
+                "evaluation.evidence_format 须为 quotes 或 line_ids")
+        require(type(ev.get("use_preference_examples", False)) is bool,
+                "evaluation.use_preference_examples 须为布尔值")
+        require(ev.get("judge_backend", "deepseek") in ("deepseek", "codex_cli"),
+                "evaluation.judge_backend 须为 deepseek 或 codex_cli")
+        require(ev.get("judge_layout", "split") in ("split", "holistic"),
+                "evaluation.judge_layout 须为 split 或 holistic")
+        require(ev.get("critic_backend", "same") in ("same", "codex_cli"),
+                "evaluation.critic_backend 须为 same 或 codex_cli")
+        if ev.get("critic_backend") == "codex_cli":
+            require(isinstance(ev.get("critic_model"), str) and ev["critic_model"].strip(),
+                    "Codex反例评委须指定已验证模型")
+            require(ev.get("critic_reasoning_effort") in ("low", "medium", "high", "xhigh", "max", "ultra"),
+                    "Codex反例评委须指定有效推理强度")
+            require(type(ev.get("critic_timeout", 180)) is int and 30 <= ev.get("critic_timeout", 180) <= 600,
+                    "evaluation.critic_timeout 须在30—600秒之间")
     _number_between(ev.get("judge_temperature"), 0, 2, "evaluation.judge_temperature")
     require(type(ev.get("judge_max_tokens")) is int and ev["judge_max_tokens"] >= 256, "evaluation.judge_max_tokens 无效")
     require(ev.get("judge_thinking") in (None, "enabled", "disabled"), "evaluation.judge_thinking 须为 enabled/disabled/null")

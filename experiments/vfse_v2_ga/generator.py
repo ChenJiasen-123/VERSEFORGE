@@ -11,6 +11,7 @@ import re
 from experiments.reverse_prompt_engineering.llm import BudgetExhausted, LLMOutputError, is_output_truncation_error
 from poetry_agent.core import Poem, Task, check
 from .validation import validate_poem
+from .source_poetics import system_for
 
 
 GENERATOR_SYSTEM = """你是中文现代短诗写作者。你会收到一份风格指令、一个日常创作题目和体裁篇幅要求。
@@ -19,9 +20,9 @@ GENERATOR_SYSTEM = """你是中文现代短诗写作者。你会收到一份风�
 要求：
 1. 严格按风格指令写作，但不要解释或引用风格指令。
 2. 题目、体裁、总行数、分节和题目中的明确要求优先于风格指令；如果风格指令与题目要求冲突，以题目要求为准，并在不违反题目的前提下尽量执行风格指令。
-3. 本实验要求极简短制（总上限通常为 2—12 行，理想篇幅偏向 2—6 行一击即中的浓缩短诗，除非风格指令另有需要，不必拉长成铺陈叙事）；现代自由短诗不需要押韵，切勿为了凑尾韵牺牲措辞鲜活度与奇想跳跃，也不要复述既有作品的成句、人物或现成比喻。
+3. 本实验要求极简短制（总上限通常为 2—12 行，理想篇幅偏向 2—6 行一击即中的浓缩短诗，除非风格指令另有需要，不必拉长成铺陈叙事）；是否押韵不作硬性规定，允许自然流露的音韵回响，但切勿为了生硬凑尾韵牺牲措辞鲜活度与奇想跳跃，也不要复述既有作品的成句、人物或现成比喻。
 4. 只输出 JSON，不要 markdown。
-5. 若输入中提供 scene_expansion_anchor（前置双向审题与语义张力扩写提供的切口、尺度与推进方向），请顺着其提供的张力自然写出：宏大抽象题要靠锚点里的清澈实物瞬间落地，窄具象物件题要把物件当作进入生命、孤独、爱、时间或希望等大主题的通道（绝不老实写静态物件说明书，也不喊口号强拔高）；多用带生命力与正向亮色的日常意象，保持 2—6 行极简轻盈口语与纵向推进，严禁照抄沉重苦情大词。
+5. 若输入中提供 scene_expansion_anchor（前置审题与变焦锚点提供的唯一焦点、尺度推进与禁忌），请锁死同一审美境界与核心物象宇宙展开多层次变焦（微距→中景→天地广角），严禁东拼西凑无关道具；宏大抽象题要靠单一清澈物象落地并逐层拉远，窄具象物件题要把焦点当作透视天地与生命秩序的光学镜口，保持轻盈明朗、白昼生机与纵深推进。
 JSON 结构：{"title": "标题", "lines": ["第一行", "第二行", ...]}
 每一行必须是一个独立的字符串元素，不要在一行里放多个换行。分节可以用空字符串 "" 表示；不要用含空格的行代替空行。"""
 
@@ -250,7 +251,7 @@ def generate_poem(
             try:
                 data, meta = llm.call_json(
                     purpose="rpe_generate_poem",
-                    system=GENERATOR_SYSTEM,
+                    system=system_for(config, "generate", GENERATOR_SYSTEM),
                     user=json.dumps(current_payload, ensure_ascii=False),
                     max_tokens=config["generation"]["max_tokens"],
                     temperature=config["generation"]["temperature"],

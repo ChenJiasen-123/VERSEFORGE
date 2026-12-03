@@ -8,6 +8,7 @@ from experiments.reverse_prompt_engineering.llm import LLMOutputError, is_output
 from .corpus import anonymous_references
 from .metrics import corpus_stylometry_summary
 from .validation import validate_init, validate_prompt
+from .source_poetics import choices_for, enabled, system_for
 
 
 INIT_SYSTEM = """你是一位中文现代短诗比较诗学与创作指导专家。你会看到若干来自同一诗人的匿名参考短诗，以及这批作品的客观表面分布统计（行长、短制压缩度、无标点断行率、词汇质地等）。
@@ -44,7 +45,7 @@ def _payload(config, selection, *, focus, index, total, mode):
         "candidate_total": total,
         "focus": focus,
         "reference_stylometry_summary": corpus_stylometry_summary(ref_texts),
-        "reference_poems": anonymous_references(selection["references"]),
+        "reference_poems": anonymous_references(selection["references"], include_title=enabled(config)),
         "constraints": {
             "prompt_chars": [config["population"]["min_prompt_chars"], config["population"]["max_prompt_chars"]],
             "target_chars_ideal": [240, int(config["evaluation"].get("prompt_length_free", 520))],
@@ -79,7 +80,7 @@ def _one_call(llm, config, selection, *, focus, index, total, mode, cache_tag,
     )
     data, meta = llm.call_json(
         purpose="rpe_initialize" if mode == "population" else "rpe_reverse_once",
-        system=INIT_SYSTEM,
+        system=system_for(config, "initialize", INIT_SYSTEM),
         user=json.dumps(payload, ensure_ascii=False),
         max_tokens=config["population"]["init_max_tokens"],
         temperature=temp,
@@ -147,6 +148,7 @@ def initialize_population(llm, config, selection):
         "奇趣反转与元诗互喻：聚焦如何在日常表象里翻出反常识童趣、幽默自嘲或“写诗/语言/梦境”与现实物件的巧妙互喻。",
         "温热底色与点睛余韵收束：聚焦机锋之下保有的真诚微暖人情，以及末行如何轻巧落定、点睛回甘而不作道理总结。",
     ]
+    focuses = choices_for(config, "initial_focus", focuses)
     candidates = []
     for index in range(size):
         focus = focuses[index % len(focuses)]
@@ -197,9 +199,9 @@ def reverse_once(llm, config, selection):
 
 
 IMMIGRANT_FOCUSES = (
-    "零阶重抽全新视角（双向跃迁与纵向推进）：抽象大题用日常微物瞬间落地，窄具象题把物件当作照见生命/孤独/爱/希望的手段而非目的；无需押韵与连续‘像……’明喻，沿同一张力轴不可逆推进升级，极简短制、一击即中。",
-    "零阶重抽全新视角（正向生命力与语义张力扩写）：吸收前置场景扩写里的反差张力，用带生长感、明朗亮色、童趣或微暖陪伴的清澈口语化用成极简短诗，远离沉重苦情与鸡汤口号，无需押韵。",
-    "零阶重抽全新视角（机智童趣与步步加码）：无需押韵、拒绝静态描物和苦情文艺腔，从微小处境里翻出大视野或俏皮自省，篇幅短悍、行末不用句号，在推进的最高一拍自然收束。",
+    "零阶重抽全新视角（统一审美境界与单点变焦）：全诗锁死唯一核心焦点与同一意象宇宙，通过微距到天地全景的多层次变焦推进升级；是否押韵顺其自然（只拒生硬凑韵打油），极简短制、一击即中。",
+    "零阶重抽全新视角（白昼生机与焦点跃迁）：站在明朗白昼与蓬勃生机里，咬死单一焦点向外逐级放大尺度，远离暗黑苦情、杂物拼贴与鸡汤口号；是否押韵顺其自然。",
+    "零阶重抽全新视角（天真神气与逐层拉远）：是否押韵不作硬性要求，拒绝散乱切换场景与沉重文艺腔，从唯一切口完成表里翻转或逐层变焦到天地尺度，行末不用句号。",
 )
 
 
@@ -210,7 +212,8 @@ def generate_random_immigrant(llm, config, selection, *, generation=1, immigrant
     rng = random.Random(f"{seed}:imm:{generation}:{immigrant_index}")
     sampled_refs = rng.sample(refs, sample_size) if sample_size < len(refs) else refs
     sub_selection = {**selection, "references": sampled_refs}
-    focus = IMMIGRANT_FOCUSES[(generation + immigrant_index) % len(IMMIGRANT_FOCUSES)]
+    focuses = choices_for(config, "immigrant_focus", IMMIGRANT_FOCUSES)
+    focus = focuses[(generation + immigrant_index) % len(focuses)]
     temp = min(1.15, float(config["population"]["init_temperature"]) + 0.10)
     try:
         record = make_prompt_candidate(

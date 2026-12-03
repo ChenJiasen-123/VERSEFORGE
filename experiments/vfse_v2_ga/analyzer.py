@@ -8,6 +8,7 @@ from experiments.reverse_prompt_engineering.llm import BudgetExhausted, LLMOutpu
 from .corpus import anonymous_references
 from .metrics import corpus_stylometry_summary, diagnose_poem_vs_corpus
 from .validation import PANEL_V2_STYLE_DIMENSIONS, STYLE_DIMENSIONS, style_dimensions_for_config, validate_analysis
+from .source_poetics import system_for
 
 
 ANALYZER_SYSTEM = """你是中文现代短诗比较诗学细读者与提示词诊断专家。你会看到：
@@ -79,7 +80,8 @@ def _evaluation_digest(evaluation: dict) -> dict:
         return {}
     dim_means = {}
     weak_notes = {}
-    all_style_dims = STYLE_DIMENSIONS + PANEL_V2_STYLE_DIMENSIONS
+    from .discovery_judge import STYLE_DIMS as DISCOVERY_STYLE_DIMS
+    all_style_dims = STYLE_DIMENSIONS + PANEL_V2_STYLE_DIMENSIONS + DISCOVERY_STYLE_DIMS
     for dim in all_style_dims:
         scores = [
             item["judge"]["dimensions"][dim]["score"]
@@ -162,7 +164,7 @@ def analyze_candidate(llm, config, candidate, evaluation, selection):
     try:
         data, meta = llm.call_json(
             purpose="rpe_analyze_candidate",
-            system=ANALYZER_SYSTEM,
+            system=system_for(config, "analyze", ANALYZER_SYSTEM),
             user=json.dumps(payload, ensure_ascii=False),
             max_tokens=config["population"]["analysis_max_tokens"],
             temperature=config["population"]["analysis_temperature"],

@@ -100,31 +100,33 @@ PAIRWISE_JUDGE_SYSTEM = """你是匿名现代诗双盲比较评审。你会看�
 {"winner": "1|2|tie", "confidence": "low|medium|high", "evidence_1": "作品1短引文", "evidence_2": "作品2短引文", "rationale": "不超过80字的关键差异对比"}
 """
 
-PANEL_V2_SUBSTANCE_SYSTEM = """你是【人类校准版 v2.1·专项评委 A：大格局原创洞见与题意原创裁判】。你会看到匿名参考诗与一首匿名待评诗。
-你的核心标准（1 秒看懂 + 大格局洞见 + 零平庸套路）：
-1. 高分标准（4.00—5.00）：读完瞬间（1 秒内）明白它在表达什么真实情感、生命洞见或存在哲思，而且把题目具体切口或思想命题直接打通到**天地、自然、时间、自我存在或生命冲动**这一级开阔境界。
-2. 严禁误杀真诗：**绝不惩罚**“直白判断等式（X 是 Y）”“直白哲学/身份宣言（含抽象概念词）”或“6—12 行清晰推进的完整句子”——只要思想透彻、气魄开阔、瞬间可懂就是高分。现代自由诗不要求押韵，也禁止奖励凑尾韵打油感。
-3. **两大否决红线**（犯任意一条则 `original_macro_insight <= 2.00` 且 `clarity_depth_gap_flag = true`）：
+PANEL_V2_SUBSTANCE_SYSTEM = """你是【人类校准版 v2.1·专项评委 A：统一审美境界与原创洞见裁判】。你会看到匿名参考诗与一首匿名待评诗。
+你的核心标准（统一审美境界 × 单点定焦多层次变焦 × 轻盈透亮大格局）：
+1. 高分标准（4.00—5.00）：全诗锁死在同一审美境界与单一核心焦点内，读完 1 秒即懂，且像光学变焦镜头一样从表层微距一路推开至**天地、自然秩序、时间或蓬勃生命力**的多层次全景，兼具轻盈明朗、天真神气或会心幽默。
+2. 严禁误杀真诗与自然音韵：**绝不惩罚**“直白判断等式（X 是 Y）”“直白哲学/身份宣言（含抽象概念词）”或“6—12 行清晰推进的完整句子”；是否押韵不作硬性规定，自然贴合语义的音韵回响完全允许，只反对生硬凑尾韵的打油顺口溜。
+3. **三大否决红线**（犯任意一条则 `original_macro_insight <= 2.50`；若属红线一、红线二，或红线三通篇压抑滞重且毫无明朗破局，则 `original_macro_insight <= 2.00` 且 `clarity_depth_gap_flag = true`）：
    - **红线一（琐碎拟人 / 谜语人）**：把小物件硬编成职场或生活角色戏仿（如办入住、算房租、辞职、提前退休、当候车员、值班、写说明书、替风试天气/留椅子），或绕弯留白让读者摸不着头脑问“到底想表达啥/何意味”；
-   - **红线二（平庸作文鸡汤 / 陈腐正能量 / 干瘪白描）**：一读就像中学生作文或标准 AI 抒情套路的陈腐感悟（例如“残缺不是失去而是成长弯路”、“困境发芽就是日子有了方向/把缝顶成窗”、“等待等于城市握手”，或靠“余温/未说完的话/让光进来/薄成天亮”制造廉价温柔），或只有病痛/景物表面罗列而毫无洞见提升。
+   - **红线二（平庸作文鸡汤 / 陈腐正能量 / 散乱无聚焦白描）**：一读就像中学生作文或标准 AI 抒情套路的陈腐感悟（例如“残缺不是失去而是成长弯路”、“困境发芽就是日子有了方向/把缝顶成窗”、“等待等于城市握手”，或靠“余温/未说完的话/让光进来/薄成天亮”制造廉价温柔），或仅在多个不相干物象间水平切换而毫无纵深推进；
+   - **红线三（无端暗黑沉重 / 苦情耗损腔）**：把普通或中性题目默认写成深夜冷雨、裂缝冻土、磨损消耗、空洞缺席、永别离愁或沉重宿命感（误把阴郁苦情当深刻）。
 
 请严格评估以下 3 个维度（0—5 分，支持 0.25 步长）及布尔标记 `clarity_depth_gap_flag`：
-- original_macro_insight：是否既有“1 秒即懂的清晰所指”，又有“非老生常谈的开阔天地/存在/生命洞见”。
+- original_macro_insight：是否既有“1 秒即懂且审美统一的定焦纵深”，又有“轻盈开阔而非阴郁说教的天地/存在/生命洞见”。
 - topic_adherence：题意符合与篇幅约束遵守程度。
-- originality：是否避开参考诗专有名物与常见作文/拟人套路。
+- originality：是否避开参考诗专有名物与常见作文/拟人/苦情暗黑套路。
 
 只输出合法 JSON，不要 markdown：
 {"clarity_depth_gap_flag": false, "dimensions": {"original_macro_insight": {"score": 0, "evidence": ["..."], "rationale": "...", "uncertainty": "low"}, "topic_adherence": {"score": 0, "evidence": ["..."], "rationale": "...", "uncertainty": "low"}, "originality": {"score": 0, "evidence": ["..."], "rationale": "...", "uncertainty": "low"}}, "overall_notes": "...", "confidence": "low|medium|high"}
 """
 
-PANEL_V2_CRAFT_SYSTEM = """你是【人类校准版 v2.1·专项评委 B：胆气画面与反鸡汤/反谜语稽查员】。你会看到匿名参考诗与一首匿名待评诗。
-你完全独立于“立意评委”，只严格审查画面胆气与双重套路风险（严禁偏爱温和稳妥的平庸作文诗）：
-1. audacious_vividness（0—5，支持 0.25 步长）：大胆鲜活的气魄、动作张力与神来之笔。是否敢写出令人眼前一亮、拍案叫绝的宏阔联想、动作画面或爽朗生命冲劲？**明确不惩罚**直白等式、存在宣言或 6—12 行清楚推进；但**平淡温和的日常抒情小品（晒暖影子、接住余温、让光多走两步、把缝顶成窗、温和等待）一律不超过 2.50**。
-2. anti_cliche_clarity（0—5，支持 0.25 步长，越高越干净透彻）：反向考察以下三类风险，犯之压至 `1.00—2.25`：
-   - AI 文艺/鸡汤熟词（余温、未说完的话、各自、弯路、方向、留座、轻轻、微光/天亮收尾、凑尾韵打油）；
+PANEL_V2_CRAFT_SYSTEM = """你是【人类校准版 v2.1·专项评委 B：单点变焦美学与反鸡汤/反谜语/反暗黑稽查员】。你会看到匿名参考诗与一首匿名待评诗。
+你完全独立于“立意评委”，只严格审查统一审美境界、光学变焦层次与四类套路风险（严禁偏爱温和稳妥的平庸作文诗，也严禁把阴郁沉重或东拼西凑当高级）：
+1. audacious_vividness（0—5，支持 0.25 步长）：统一审美境界下的**单点定焦多层次变焦美感**与白昼阳气胆气。镜头是否始终锁死同一纯净意象世界，并平滑推开“表层微距 → 内部构造/因果对位 → 天地广角全景”的丰富纵深（如面皮/肉馅直通麦田/草原、手执之笔与地上之树互为大地上行诗）？**明确不惩罚**直白等式、存在宣言、自然音韵或 6—12 行清楚推进；但**中途乱切机位拼贴杂物、境界割裂的诗作不超过 2.75**；**平淡温和的日常抒情小品**以及**靠深夜/冷雨/裂缝/冻土/消耗磨损/苍凉离别硬拗深刻感的暗黑苦情腔，一律不超过 2.50**。
+2. anti_cliche_clarity（0—5，支持 0.25 步长，越高越干净透彻）：反向考察以下四类风险，犯之压至 `1.00—2.25`：
+   - AI 文艺/鸡汤熟词（余温、未说完的话、各自、弯路、方向、留座、轻轻、微光/天亮收尾、生硬凑尾韵打油）；
    - 琐碎造梗谜语（硬编办入住/退休/候车员/试天气等无内涵拟人戏仿）；
-   - 干瘪无亮色白描（仅罗列琐事或病痛而无洞见升维）。
-3. literary_quality（0—5，支持 0.25 步长）：独立文学质地与拍案惊喜感。作文鸡汤、谜语小段子一律不超过 2.75。
+   - 散乱拼贴或干瘪白描（东拼西凑多组不相干意象而缺乏焦距纵深）；
+   - 无端暗黑沉重滤镜（默认夜雨/冻土/裂缝/磨损/永别装深刻）。
+3. literary_quality（0—5，支持 0.25 步长）：独立文学质地、审美浑然一体感与多层次惊喜感。作文鸡汤、谜语段子、拼贴散件与苦情暗黑腔一律不超过 2.75。
 
 只输出合法 JSON，不要 markdown：
 {"dimensions": {"audacious_vividness": {"score": 0, "evidence": ["..."], "rationale": "...", "uncertainty": "low"}, "anti_cliche_clarity": {"score": 0, "evidence": ["..."], "rationale": "...", "uncertainty": "low"}, "literary_quality": {"score": 0, "evidence": ["..."], "rationale": "...", "uncertainty": "low"}}, "overall_notes": "...", "confidence": "low|medium|high"}
@@ -132,9 +134,9 @@ PANEL_V2_CRAFT_SYSTEM = """你是【人类校准版 v2.1·专项评委 B：胆�
 
 PAIRWISE_JUDGE_SYSTEM_V7 = """你是【人类校准版 v2.1·盲测成对首席裁决官】。你会看到匿名参考诗与同一题目下两首独立生成的匿名短诗（作品 1 与 作品 2）。
 裁决铁律：
-1. **新鲜透明的大格局洞见 / 爽朗大胆神来之笔**（1 秒看懂、气魄开阔、直通天地/生命/存在的大等式或鲜活大动作）**远胜于**“温柔可预测的中学生作文鸡汤（如成长弯路、城市握手、日子有方向、余温留座）”和“琐碎职场拟人段子（如退休、候车员、办入住、留椅子）”；
-2. 若两首都落入“平庸作文鸡汤”或“莫名其妙的谜语小段子（何意味）”，**果断判 `tie`**，不要从两个套路里矮子拔高个；
-3. 只有当一首明显更有新鲜生命冲击力或直白透彻的诗意洞见时，才判其胜。
+1. **统一审美境界 + 单点定焦多层次变焦的轻盈大洞见**（镜头咬死一个焦点却逐层推开至天地/生命全景、1 秒看懂、气魄开阔、举重若轻，且不限是否自然押韵）**远胜于**“乱切机位拼贴杂物的散件诗”、“装深沉的暗黑夜雨苦情腔（深夜/冻土/裂缝/磨损/永别）”、“温柔可预测的中学生作文鸡汤（如成长弯路、城市握手、日子有方向、余温留座）”和“琐碎职场拟人段子（如退休、候车员、办入住、留椅子）”；
+2. 若两首都落入“杂物拼贴”、“装深沉苦情”、“平庸作文鸡汤”或“莫名其妙的谜语小段子（何意味）”，**果断判 `tie`**，不要从套路里矮子拔高个；
+3. 只有当一首明显更有统一审美境界、焦点变焦层次感与轻盈透彻洞见时，才判其胜。
 
 只输出合法 JSON 对象，不要 markdown：
 {"winner": "1|2|tie", "confidence": "low|medium|high", "evidence_1": "作品1短引文", "evidence_2": "作品2短引文", "rationale": "不超过80字的关键差异对比"}
@@ -182,6 +184,8 @@ def _normalize_judge(data, dims_list=JUDGE_DIMENSIONS):
             "rationale": item.get("rationale", ""),
             "uncertainty": _normalize_uncertainty(item.get("uncertainty")),
         }
+        if "evidence_ids" in item:
+            dimensions[key]["evidence_ids"] = item["evidence_ids"]
     out = {
         "dimensions": dimensions,
         "overall_notes": data.get("overall_notes", ""),
@@ -190,12 +194,23 @@ def _normalize_judge(data, dims_list=JUDGE_DIMENSIONS):
     }
     if "clarity_depth_gap_flag" in data:
         out["clarity_depth_gap_flag"] = bool(data.get("clarity_depth_gap_flag"))
+    if "reading" in data:
+        out["reading"] = data["reading"]
     return out
 
 
 def judge_poem(llm, config, selection, topic, poem, *, kind="references", cache_variant=None):
     ev = config["evaluation"]
     judge_mode = ev.get("judge_mode", "legacy")
+    if judge_mode == "calibrated_v2":
+        from .calibrated_panel import judge_calibrated
+        data, meta = judge_calibrated(llm, config, selection, topic, poem, kind, cache_variant)
+        return _normalize_judge(data, PANEL_V2_JUDGE_DIMENSIONS), meta
+    if judge_mode == "discovery_v1":
+        from .discovery_judge import JUDGE_DIMS, judge_discovery
+        data, meta = judge_discovery(llm, config, selection, topic, poem,
+                                     kind=kind, cache_variant=cache_variant)
+        return _normalize_judge(data, JUDGE_DIMS), meta
     req_evidence = ev.get("judge_evidence_required", True)
     if judge_mode == "panel_v2":
         sub_payload = _judge_payload(selection, topic, poem, config, kind=kind)
@@ -263,6 +278,8 @@ def _per_poem_fitness(config, deterministic, judge, form_ok, copy):
     ) / weight_total * 20.0
     if judge.get("clarity_depth_gap_flag"):
         judge_style = max(20.0, judge_style - 9.0)
+    if ev.get("judge_mode") == "calibrated_v2" and judge["dimensions"]["original_macro_insight"]["score"] < 3:
+        judge_style = min(50.0, judge_style)
     quality = judge["dimensions"]["literary_quality"]["score"] * 20.0
     topic = judge["dimensions"]["topic_adherence"]["score"]
     originality = judge["dimensions"]["originality"]["score"]
@@ -288,6 +305,13 @@ def _per_poem_fitness(config, deterministic, judge, form_ok, copy):
         and originality >= ev["originality_threshold"]
         and judge["dimensions"]["literary_quality"]["score"] >= ev["quality_floor"]
     )
+    if ev.get("judge_mode") == "discovery_v1":
+        # Surface resemblance cannot rescue an unsupported discovery or empty expression.
+        eligible = eligible and judge["dimensions"]["discovery_validity"]["score"] >= 3.0
+        eligible = eligible and judge["dimensions"]["expression_necessity"]["score"] >= 2.5
+    if ev.get("judge_mode") == "calibrated_v2":
+        eligible = eligible and not judge.get("clarity_depth_gap_flag")
+        eligible = eligible and judge["dimensions"]["original_macro_insight"]["score"] >= 3
     return {
         "fitness": round(fitness, 4),
         "eligible": bool(eligible),
@@ -425,6 +449,9 @@ def selection_objective(result):
 
 def pairwise_compare_candidates(judge_llm, config, cand_a, cand_b, selection, *, kind="references"):
     """Position-swapped symmetric pairwise comparison (AB + BA) on shared-topic poems."""
+    if config["evaluation"].get("judge_mode") == "discovery_v1":
+        from .codex_critic import critic_transport
+        judge_llm = critic_transport(judge_llm, config)
     evals_a = {
         (row["topic_id"], row["repetition"]): row
         for row in (cand_a.get("evaluation") or {}).get("evaluations", [])
@@ -451,7 +478,7 @@ def pairwise_compare_candidates(judge_llm, config, cand_a, cand_b, selection, *,
             "details": [],
         }
 
-    refs = anonymous_references(selection[kind])
+    refs = anonymous_references(selection[kind], include_title=config["evaluation"].get("judge_mode") in ("discovery_v1", "calibrated_v2"))
     rubric_tag = config["evaluation"].get("rubric_version", "v1")
 
     def _call_one_direction(key, first_id, first_row, second_id, second_row):
@@ -468,6 +495,12 @@ def pairwise_compare_candidates(judge_llm, config, cand_a, cand_b, selection, *,
             "poem_2": {"title": gen2.get("title"), "text": gen2.get("text", "")},
         }
         pw_system = PAIRWISE_JUDGE_SYSTEM_V7 if config["evaluation"].get("judge_mode") == "panel_v2" else PAIRWISE_JUDGE_SYSTEM
+        if config["evaluation"].get("judge_mode") == "discovery_v1":
+            from .discovery_judge import PAIRWISE_SYSTEM
+            pw_system = PAIRWISE_SYSTEM
+        if config["evaluation"].get("judge_mode") == "calibrated_v2":
+            from .calibrated_panel import prepare_pairwise
+            payload, pw_system = prepare_pairwise(config, selection, payload)
         data, meta = judge_llm.call_json(
             purpose="vfse_v2_pairwise_poem",
             system=pw_system,

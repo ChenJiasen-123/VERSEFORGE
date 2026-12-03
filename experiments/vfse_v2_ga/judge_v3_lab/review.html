@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>诗歌评委盲检</title>
+<style>
+:root{font-family:system-ui,"Microsoft YaHei",sans-serif;color:#24332e;background:#f5f4ee}*{box-sizing:border-box}body{margin:0}main{max-width:1100px;margin:36px auto;padding:0 24px}header{display:flex;justify-content:space-between;gap:24px;align-items:center;border-bottom:1px solid #cdd3c8;padding-bottom:20px}h1{font-size:27px;margin:0 0 8px}p{line-height:1.7}.muted{color:#637369;font-size:14px}.progress{height:5px;background:#dce2d8;margin:24px 0}.progress div{height:100%;background:#416c54;transition:width .2s}.cards{display:grid;grid-template-columns:1fr 1fr;gap:22px}.card{background:#fffef9;border:1px solid #d9ded3;border-radius:12px;padding:24px;min-height:360px}.badge{font-size:12px;color:#69786b}.card h2{font-size:21px;font-weight:600;margin:18px 0}.poem{white-space:pre-wrap;font-family:"Microsoft YaHei",sans-serif;font-size:17px;line-height:2.05;min-height:180px;margin:0 0 24px;overflow-wrap:anywhere}button{background:#fffef9;border:1px solid #bac7ba;border-radius:7px;padding:10px 17px;font:inherit;color:#2f4b39;cursor:pointer}button:hover{background:#eaf0e5}button.selected,button.primary{background:#365c45;color:white;border-color:#365c45}button:disabled{opacity:.45;cursor:default}.ratings{display:flex;gap:8px;margin-top:8px}.ratings button{flex:1;padding:9px}.choice{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin:26px 0}.nav{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:24px 0}.status{color:#8a3d25;white-space:pre-wrap}textarea{width:100%;min-height:70px;padding:12px;border:1px solid #c8d2c5;border-radius:8px;background:#fffef9;font:inherit}details{margin:16px 0;background:#fffef9;border:1px solid #d9ded3;padding:18px;border-radius:9px}summary{cursor:pointer;font-weight:600}.result-row{line-height:1.8;white-space:pre-wrap}.decision{padding:24px;border:1px solid #c2cfbe;border-radius:10px;background:#e8eee3;margin:28px 0}.hide{display:none}@media(max-width:700px){main{padding:0 14px;margin:20px auto}.cards{grid-template-columns:1fr}.card{min-height:0;padding:18px}.poem{min-height:0}header{display:block}.nav{flex-wrap:wrap}}
+</style>
+<main>
+<header><div><h1>诗歌评委盲检</h1><div class="muted">先独立判断作品，再查看评委的分数与理由</div></div><div id="counter" class="muted"></div></header>
+<p id="intro">共 10 组。请为每首诗打 1—5 分，并选择本组更好的一首；都不好或难分高下可选平局。暂不展示来源和评委意见。部分作品你可能读过。进度自动保存在本机。</p>
+<div class="progress"><div id="bar"></div></div>
+<section id="review"><div class="cards" id="cards"></div><div class="choice" id="choice"></div><div class="nav"><button id="prev">上一组</button><span id="completion" class="muted"></span><button id="next" class="primary">下一组</button></div><label class="muted" for="notes">补充意见（可选）</label><textarea id="notes" placeholder="哪类作品或判断最有问题？"></textarea><div class="nav"><span class="muted">1 很差 · 2 较弱 · 3 一般 · 4 好 · 5 很好</span><button id="submit" class="primary">提交并查看评委结果</button></div></section>
+<p id="status" class="status" role="status"></p><section id="results" class="hide"></section>
+</main>
+<script>
+'use strict';
+let pack,samples,index=0,storeKey,state={ratings:{},votes:{},notes:''};
+const $=id=>document.getElementById(id);
+function el(tag,text,cls){const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n}
+function save(){localStorage.setItem(storeKey,JSON.stringify({...state,index}))}
+function render(){
+ const pair=pack.pairs[index];$('cards').replaceChildren();
+ for(const [side,name] of [['left','左'],['right','右']]){
+  const sample=samples[pair[side]],card=el('article',undefined,'card');
+  card.append(el('div',`${name} · ${sample.id} · 题目：${sample.topic}`,'badge'),el('h2',sample.title),el('div',sample.text,'poem'),el('div','你的整体评分','muted'));
+  const ratings=el('div',undefined,'ratings');
+  for(let i=1;i<=5;i++){const b=el('button',String(i),state.ratings[sample.id]===i?'selected':'');b.setAttribute('aria-label',`${name}作品 ${i} 分`);b.onclick=()=>{state.ratings[sample.id]=i;save();render()};ratings.append(b)}card.append(ratings);$('cards').append(card);
+ }
+ $('choice').replaceChildren();for(const [v,label] of [['left','左边更好'],['tie','平局 / 都不好'],['right','右边更好']]){const b=el('button',label,state.votes[pair.id]===v?'selected':'');b.onclick=()=>{state.votes[pair.id]=v;save();render()};$('choice').append(b)}
+ const count=Object.keys(state.votes).length;$('counter').textContent=`第 ${index+1} / ${pack.pairs.length} 组`;$('bar').style.width=`${count/pack.pairs.length*100}%`;$('completion').textContent=`已比较 ${count} 组 · 已评分 ${Object.keys(state.ratings).length} / ${pack.samples.length} 首`;$('prev').disabled=index===0;$('next').disabled=index===pack.pairs.length-1;
+ $('submit').disabled=count!==pack.pairs.length||Object.keys(state.ratings).length!==pack.samples.length;
+}
+async function post(path,data){const r=await fetch(path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});const d=await r.json();if(!r.ok)throw Error(d.error||'提交失败');return d}
+function showResults(result){
+ $('review').classList.add('hide');$('intro').textContent='以下对照你的整体评分与评委综合审美分。综合分采用训练实际使用的诗核、气魄和反套话权重；文学质地另列。请重点检查评委是否说中了作品的成立点和缺陷。';$('results').classList.remove('hide');const box=$('results');box.replaceChildren();
+ box.append(el('h2','检验结果'),el('p',`成对判断一致率 ${(result.pair_agreement*100).toFixed(0)}%；质量评分排序相关性 ${result.score_spearman??'无法计算'}。自动诊断${result.diagnostic_passed?'通过':'尚未通过'}。`));
+ for(const pair of pack.pairs){const d=el('details'),p=result.pairs.find(x=>x.id===pair.id);d.append(el('summary',`${pair.id} · ${p.agrees?'判断一致':'需要检查'} · 你：${({left:'左',right:'右',tie:'平局'})[p.human]} / 评委：${({left:'左',right:'右',tie:'平局'})[p.judge]}`));d.append(el('p',p.reason));for(const side of ['left','right']){const s=samples[pair[side]],j=result.scores[s.id];d.append(el('h3',`${s.id}《${s.title}》 · 你 ${state.ratings[s.id]} / 评委综合 ${Number(j.quality).toFixed(2)}`),el('div',s.text,'poem'));for(const [name,value] of Object.entries(j.dimensions)){d.append(el('div',`${({discovery_validity:'发现成立',expression_necessity:'表达效力',style_fidelity:'风格接近',topic_adherence:'题意',originality:'独立构思',literary_quality:'独立文学质地',original_macro_insight:'诗核与思想',audacious_vividness:'气魄与鲜活',anti_cliche_clarity:'清澈与反套话'})[name]||name} ${value.score}/5：${value.rationale}`,'result-row'))}if(j.critic){d.append(el('p',`独立反例审查：${j.critic.risk_level} / ${j.critic.risk_type}。${j.critic.rationale} 原表达评委质量分：${j.uncapped_scores.literary_quality}；限分后：${j.quality}`))}for(const reading of Object.values(j.reading)){for(const [k,v] of Object.entries(reading))d.append(el('div',`${({discovery:'实际发现',grounding:'成立依据',topic_relation:'题意关系',substitution_test:'替换诊断',strongest_line:'有效表达',deletion_test:'删句诊断',ending_function:'结尾作用',style_relation:'风格关系'})[k]||k}：${Array.isArray(v)?v.join('；'):v}`,'result-row'))}}box.append(d)}
+ const decision=el('div',undefined,'decision');decision.append(el('p',result.can_accept?'指标已达到候选验收线，请结合具体评语决定。验收通过后可开启下一代，本页不会自动启动训练。':'当前尚未达到验收线。你的评分已经保存，评委需要继续优化。'));
+ const yes=el('button','评委通过验收','primary');yes.disabled=!result.can_accept;yes.onclick=()=>decide(true);const no=el('button','仍需优化');no.style.marginLeft='12px';no.onclick=()=>decide(false);decision.append(yes,no);box.append(decision);window.scrollTo(0,0);
+}
+async function decide(approved){try{await post('/api/decision',{approved});$('status').textContent=approved?'已记录你的验收通过。下一代尚未启动。':'已记录需要继续优化。下一代保持未启动。'}catch(e){$('status').textContent=e.message}}
+$('prev').onclick=()=>{index--;save();render()};$('next').onclick=()=>{index++;save();render()};$('notes').oninput=()=>{state.notes=$('notes').value;save()};
+$('submit').onclick=async()=>{try{$('submit').disabled=true;$('status').textContent='正在保存并对照评委结果…';const result=await post('/api/submit',{...state,review_hash:pack.review_hash});$('status').textContent='';showResults(result)}catch(e){$('status').textContent=e.message;$('submit').disabled=false}};
+(async()=>{try{const r=await fetch('/api/review');if(!r.ok)throw Error('无法读取检验材料');pack=await r.json();samples=Object.fromEntries(pack.samples.map(p=>[p.id,p]));storeKey='vfse-judge-review-'+pack.review_hash;try{const saved=JSON.parse(localStorage.getItem(storeKey));if(saved){state={ratings:saved.ratings||{},votes:saved.votes||{},notes:saved.notes||''};index=Math.min(saved.index||0,pack.pairs.length-1)}}catch{}$('notes').value=state.notes;render()}catch(e){$('status').textContent=e.message}})();
+</script></html>

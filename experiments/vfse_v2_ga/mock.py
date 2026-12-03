@@ -89,6 +89,24 @@ class MockVFSEV2LLM:
             }
         elif kind == "rpe_generate_poem":
             data = self._poem_payload(payload, seed)
+        elif str(payload.get("rubric_version", "")).startswith("vfse-discovery-judge"):
+            from .discovery_judge import SUBSTANCE_DIMS, CRAFT_DIMS
+            poem = payload.get("poem") or {}
+            quote = next((x for x in poem.get("text", "").splitlines() if x.strip()), poem.get("title", ""))
+            holistic = "discovery_validity、expression_necessity" in system
+            if '"risk_level"' in system and not holistic:
+                data = dict(risk_level="none", risk_type="none", evidence=[quote],
+                            rationale="Mock独立反例审查，不作为真实判断", valid_part="Mock流程测试")
+            else:
+                dims = SUBSTANCE_DIMS + CRAFT_DIMS if holistic else (SUBSTANCE_DIMS if '"discovery_validity"' in system else CRAFT_DIMS)
+                data = dict(dimensions={k: dict(score=3.5, evidence=[quote], rationale="Mock测试，不是研究数据", uncertainty="high") for k in dims},
+                            overall_notes="Mock评委流程测试", confidence="high")
+                if dims == SUBSTANCE_DIMS:
+                    data["reading"] = dict(discovery="Mock", grounding=["Mock"], topic_relation="Mock", substitution_test="Mock")
+                else:
+                    data["reading"] = dict(strongest_line=quote, deletion_test="Mock", ending_function="Mock", style_relation="Mock")
+                if holistic:
+                    data["reading"].update(discovery="Mock", grounding=["Mock"], topic_relation="Mock", substitution_test="Mock")
         elif kind in ("rpe_judge_poem", "vfse_v2_judge_poem"):
             data = self._judge_payload(payload, seed, JUDGE_DIMENSIONS)
         elif kind == "vfse_v2_judge_substance":

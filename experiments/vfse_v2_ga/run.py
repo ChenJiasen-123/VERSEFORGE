@@ -55,7 +55,9 @@ def estimate_experiment(config, selection):
     topk = min(config["evaluation"].get("confirmation_top_k", 0), m)
     confirm_reps = config["evaluation"].get("confirmation_repetitions", 0)
     in_run_k = min(int(config["population"].get("in_run_confirm_top_k", 0)), m) if confirm_reps > 0 else 0
-    j_calls = 2 if config["evaluation"].get("judge_mode", "legacy") == "panel_v2" else 1
+    j_calls = 2 if config["evaluation"].get("judge_mode", "legacy") in ("panel_v2", "discovery_v1", "calibrated_v2") else 1
+    if config["evaluation"].get("judge_mode") == "discovery_v1":
+        j_calls = 2 if config["evaluation"].get("judge_layout") == "holistic" else 3
     eval_calls_per_poem = 1 + j_calls
     est_confirmed_candidates = max(topk, in_run_k + min(k, m)) if confirm_reps > 0 else 0
     confirm_calls = est_confirmed_candidates * T * confirm_reps * eval_calls_per_poem
@@ -82,6 +84,18 @@ def estimate_experiment(config, selection):
     generation_input = len(GENERATOR_SYSTEM) + 1000
     judge_input = ref_chars + len(JUDGE_SYSTEM) + 1200
     bench_judge_input = test_ref_chars + len(JUDGE_SYSTEM) + 1200
+    if config["evaluation"].get("judge_mode") == "calibrated_v2":
+        from experiments.vfse_v2_ga.calibrated_panel import PROMPTS, preference_examples
+        from experiments.vfse_v2_ga.calibrated_panel_id_evidence import EVIDENCE_CONTRACT
+        from experiments.vfse_v2_ga.judge_preference_examples import PREFERENCE_CONTRACT
+        overhead = max(len(PROMPTS[k]) for k in ("PANEL_V2_SUBSTANCE_SYSTEM", "PANEL_V2_CRAFT_SYSTEM"))
+        if config["evaluation"].get("evidence_format") == "line_ids":
+            overhead += len(EVIDENCE_CONTRACT)
+        examples = preference_examples(config, {}, {"text": ""})
+        if examples:
+            overhead += len(PREFERENCE_CONTRACT) + len(json.dumps(examples, ensure_ascii=False))
+        judge_input = ref_chars + sum(len(p.get("title", "")) for p in selection["references"]) + overhead + 1200
+        bench_judge_input = test_ref_chars + sum(len(p.get("title", "")) for p in selection["held_out"]) + overhead + 1200
 
     total_eval_candidates = m + k * (m + x + imm)
     eval_poem_calls = total_eval_candidates * T * R + k * m * rotated_T * R
@@ -211,6 +225,9 @@ def run_experiment(config, mode, *, project_root=PROJECT_ROOT, run_id=None, resu
         raise ValueError("run_experiment 的 mode 只能是 mock 或 live")
     if mode == "live" and not authorized:
         raise PermissionError("未授权付费调用：请先查看 --mode estimate，并显式传入 --authorize-spend")
+    if mode == "live" and config["evaluation"].get("judge_mode") in ("discovery_v1", "calibrated_v2"):
+        from experiments.vfse_v2_ga.judge_v3_review import assert_judge_accepted
+        assert_judge_accepted(config, project_root)
     if stop_after_gen is not None and stop_after_gen < 0:
         raise ValueError("--stop-after-gen 须为非负整数")
 
@@ -449,6 +466,9 @@ def main(argv=None):
         if args.mode == "live" and not args.authorize_spend:
             print("拒绝执行：live 模式需要 --authorize-spend 明确授权。未发起真实调用。", file=sys.stderr)
             return 2
+        if args.mode == "live" and config["evaluation"].get("judge_mode") in ("discovery_v1", "calibrated_v2"):
+            from experiments.vfse_v2_ga.judge_v3_review import assert_judge_accepted
+            assert_judge_accepted(config, PROJECT_ROOT)
         if args.resume and not args.run_id:
             print("错误：--resume 需要同时指定 --run-id。", file=sys.stderr)
             return 1

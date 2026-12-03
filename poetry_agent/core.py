@@ -264,6 +264,20 @@ OPTIMAL_EXPANSION_PROMPT_PATH = (
     / "optimal_expansion_prompt.txt"
 )
 
+VFSE_V2_STYLE_PROMPT_PATH = (
+    Path(__file__).resolve().parent.parent
+    / "experiments"
+    / "vfse_v2_ga"
+    / "optimal_style_prompt.txt"
+)
+
+VFSE_V2_EXPANSION_PROMPT_PATH = (
+    Path(__file__).resolve().parent.parent
+    / "experiments"
+    / "vfse_v2_ga"
+    / "optimal_expansion_prompt.txt"
+)
+
 
 def load_optimal_style_prompt(path: Path | None = None) -> str:
     target = Path(path or OPTIMAL_STYLE_PROMPT_PATH)
@@ -272,6 +286,16 @@ def load_optimal_style_prompt(path: Path | None = None) -> str:
 
 def load_optimal_expansion_prompt(path: Path | None = None) -> str:
     target = Path(path or OPTIMAL_EXPANSION_PROMPT_PATH)
+    return target.read_text(encoding="utf-8").strip()
+
+
+def load_vfse_v2_style_prompt(path: Path | None = None) -> str:
+    target = Path(path or VFSE_V2_STYLE_PROMPT_PATH)
+    return target.read_text(encoding="utf-8").strip()
+
+
+def load_vfse_v2_expansion_prompt(path: Path | None = None) -> str:
+    target = Path(path or VFSE_V2_EXPANSION_PROMPT_PATH)
     return target.read_text(encoding="utf-8").strip()
 
 

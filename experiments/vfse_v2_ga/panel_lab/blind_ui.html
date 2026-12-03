@@ -1,0 +1,877 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>VFSE-V2 诗风盲测与人类校准界面</title>
+  <style>
+    :root {
+      --bg: #f6f3ec;
+      --surface: #fffdf9;
+      --surface-alt: #f0ebe0;
+      --ink: #1f2421;
+      --muted: #5a625c;
+      --border: #cfc7b8;
+      --accent: #1d5c4b;
+      --accent-soft: #e4f0ec;
+      --warn: #8f3b1b;
+      --radius: 12px;
+      --focus: #0b57d0;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: "PingFang SC", "Microsoft YaHei", system-ui, -apple-system, sans-serif;
+      line-height: 1.65;
+    }
+    .wrap {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 1.5rem 1rem 4rem;
+    }
+    header.hero {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.25rem 1.5rem;
+      margin-block-end: 1.25rem;
+    }
+    h1 {
+      margin: 0 0 0.4rem;
+      font-size: 1.5rem;
+      font-family: "Songti SC", "STSong", "Noto Serif SC", Georgia, serif;
+      letter-spacing: 0.02em;
+    }
+    .subtitle {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+    .progress-bar-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+      align-items: center;
+      margin-block-start: 0.9rem;
+      padding-block-start: 0.85rem;
+      border-block-start: 1px solid var(--border);
+      font-size: 0.92rem;
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 0.2rem 0.75rem;
+      font-weight: 600;
+    }
+    [role="tablist"] {
+      display: flex;
+      overflow-x: auto;
+      gap: 0.25rem;
+      border-block-end: 2px solid var(--border);
+      margin-block-end: 1.25rem;
+    }
+    [role="tab"] {
+      flex: none;
+      position: relative;
+      appearance: none;
+      background: transparent;
+      border: 0;
+      padding: 0.85rem 1.1rem;
+      min-height: 48px;
+      font: inherit;
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--muted);
+      cursor: pointer;
+    }
+    [role="tab"][aria-selected="true"] {
+      color: var(--accent);
+    }
+    [role="tab"][aria-selected="true"]::after {
+      content: "";
+      position: absolute;
+      inset: auto 0 -2px 0;
+      border-block-end: 3px solid var(--accent);
+    }
+    button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible {
+      outline: 3px solid var(--focus);
+      outline-offset: 2px;
+    }
+    .panel-inner {
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.25rem 1.35rem;
+    }
+    .card-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 0.5rem;
+      margin-block-end: 0.9rem;
+      padding-block-end: 0.6rem;
+      border-block-end: 1px dashed var(--border);
+    }
+    .card-id {
+      font-weight: 700;
+      color: var(--accent);
+      font-size: 0.95rem;
+    }
+    .topic-pill {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border-radius: 6px;
+      padding: 0.15rem 0.6rem;
+      font-size: 0.88rem;
+      font-weight: 600;
+    }
+    .pair-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 1rem;
+      margin-block-end: 1rem;
+    }
+    .poem-box {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 1rem 1.1rem;
+    }
+    .poem-side-tag {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--muted);
+      margin-block-end: 0.35rem;
+      letter-spacing: 0.04em;
+    }
+    .poem-title {
+      font-family: "Songti SC", "STSong", "Noto Serif SC", Georgia, serif;
+      font-size: 1.1rem;
+      font-weight: 700;
+      margin: 0 0 0.5rem;
+    }
+    .poem-text {
+      font-family: "Songti SC", "STSong", "Noto Serif SC", Georgia, serif;
+      font-size: 1.04rem;
+      line-height: 1.85;
+      white-space: pre-wrap;
+      margin: 0;
+    }
+    fieldset {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.75rem 0.95rem;
+      margin: 0 0 0.9rem;
+    }
+    legend {
+      padding: 0 0.4rem;
+      font-weight: 600;
+      font-size: 0.93rem;
+      color: var(--ink);
+    }
+    .radio-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+    }
+    .choice-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      min-height: 48px;
+      padding: 0.45rem 0.85rem;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--surface);
+      cursor: pointer;
+      user-select: none;
+      font-size: 0.95rem;
+    }
+    .choice-pill:has(input:checked) {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      font-weight: 600;
+    }
+    .choice-pill input {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--accent);
+      margin: 0;
+    }
+    .field-note {
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+    }
+    .field-note label {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--muted);
+    }
+    textarea, input[type="text"] {
+      font: inherit;
+      font-size: max(1rem, 1em);
+      padding: 0.65rem 0.8rem;
+      min-height: 48px;
+      border: 1px solid #767676;
+      border-radius: 8px;
+      background: var(--surface);
+      color: var(--ink);
+      width: 100%;
+    }
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 0.85rem 1.1rem;
+    }
+    .btn {
+      appearance: none;
+      font: inherit;
+      font-size: max(1rem, 1em);
+      font-weight: 600;
+      min-height: 48px;
+      padding: 0.6rem 1.2rem;
+      border-radius: 8px;
+      border: 1px solid var(--accent);
+      background: var(--surface);
+      color: var(--accent);
+      cursor: pointer;
+    }
+    .btn-primary {
+      background: var(--accent);
+      color: #ffffff;
+    }
+    .btn-warn {
+      border-color: var(--warn);
+      color: var(--warn);
+    }
+    .btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+    .status-banner {
+      margin-block-start: 0.85rem;
+      padding: 0.85rem 1rem;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      font-size: 0.95rem;
+    }
+    .status-banner[data-kind="ok"] {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+    .status-banner[data-kind="err"] {
+      border-color: var(--warn);
+      background: #fbeee9;
+    }
+    .reveal-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+      margin-block-start: 0.75rem;
+    }
+    .reveal-table th, .reveal-table td {
+      border: 1px solid var(--border);
+      padding: 0.45rem 0.55rem;
+      text-align: left;
+      vertical-align: top;
+    }
+    .reveal-table th {
+      background: var(--surface-alt);
+    }
+    .filter-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      align-items: center;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="hero">
+      <h1>VFSE-V2 诗风盲测与人类校准台</h1>
+      <p class="subtitle">全程匿名隐藏诗人名、模型与 Prompt 来源。支持先做“两两盲选（约 2 分钟）”，再按需补充“单首盲评”；所有输入自动保存在本地浏览器。</p>
+      <div class="progress-bar-wrap" aria-live="polite">
+        <span class="badge" id="progress-pairs">两两盲选：0 / 10</span>
+        <span class="badge" id="progress-poems">单首盲评：0 / 24</span>
+        <span id="autosave-hint" class="subtitle">本地自动保存已开启</span>
+      </div>
+    </header>
+
+    <div role="tablist" aria-label="盲测任务切换">
+      <button type="button" role="tab" id="tab-pairs" aria-selected="true" tabindex="0">1. 两两盲选（10 组）</button>
+      <button type="button" role="tab" id="tab-poems" aria-selected="false" tabindex="-1">2. 单首盲评（24 首）</button>
+      <button type="button" role="tab" id="tab-submit" aria-selected="false" tabindex="-1">3. 提交数据 &amp; 揭晓对比</button>
+    </div>
+
+    <form id="blind-eval-form" novalidate>
+      <section role="tabpanel" id="panel-pairs" aria-labelledby="tab-pairs" tabindex="0">
+        <div class="panel-inner">
+          <div class="toolbar">
+            <span>每组同题并列两首诗，选出更接近目标轻灵诗风的一首；直觉标签可选填。</span>
+            <button type="button" class="btn" id="jump-to-submit-1">去提交 / 查看进度</button>
+          </div>
+          <div id="pairs-container" class="panel-inner"></div>
+        </div>
+      </section>
+
+      <section role="tabpanel" id="panel-poems" aria-labelledby="tab-poems" hidden>
+        <div class="panel-inner">
+          <div class="toolbar">
+            <div class="field-note" style="min-width: 240px;">
+              <label for="poem-filter">筛选显示列表</label>
+              <select id="poem-filter" name="poem_filter" style="min-height: 48px; padding: 0.4rem 0.6rem; font: inherit; border-radius: 8px; border: 1px solid #767676;">
+                <option value="all">显示全部 24 首</option>
+                <option value="unrated">仅看尚未评分</option>
+              </select>
+            </div>
+            <button type="button" class="btn" id="jump-to-submit-2">去提交 / 查看进度</button>
+          </div>
+          <div id="poems-container" class="panel-inner"></div>
+        </div>
+      </section>
+
+      <section role="tabpanel" id="panel-submit" aria-labelledby="tab-submit" hidden>
+        <div class="panel-inner">
+          <div class="card">
+            <div class="card-head">
+              <span class="card-id">提交盲测数据</span>
+              <span class="topic-pill">支持部分提交</span>
+            </div>
+            <div class="field-note" style="margin-block-end: 1rem;">
+              <label for="evaluator-name">评测人标识（可选，例如 Linza）</label>
+              <input type="text" id="evaluator-name" name="evaluator_name" placeholder="默认 human_reviewer" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false">
+            </div>
+            <div class="radio-row">
+              <button type="submit" class="btn btn-primary" id="btn-submit-server">保存到本地 (`human_labels.json`)</button>
+              <button type="button" class="btn" id="btn-download-json">下载 JSON 文件</button>
+              <button type="button" class="btn" id="btn-copy-json">复制 JSON</button>
+              <button type="button" class="btn btn-warn" id="btn-reset-all">清空当前记录</button>
+            </div>
+            <div id="submit-status" class="status-banner" role="status" aria-live="polite">
+              尚未提交。若通过 `serve_blind_ui.py` 打开，点击“保存到本地”将直接写入项目并生成对齐统计；若以本地文件打开，可使用“下载 JSON 文件”。
+            </div>
+            <div id="calibration-summary" hidden style="margin-block-start: 1rem;"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <span class="card-id">盲测揭晓对照（建议评分提交后再打开）</span>
+              <span class="topic-pill">盲测隔离保护</span>
+            </div>
+            <p class="subtitle" style="margin-block-end: 0.75rem;">为防提前剧透影响判断，所有真实来源与 AI 分数仅在你手动确认后解码展示。</p>
+            <div class="radio-row" style="align-items: center;">
+              <label class="choice-pill">
+                <input type="checkbox" id="confirm-reveal">
+                <span>我已完成想评的题目，确认揭晓来源与各评委对比</span>
+              </label>
+              <button type="button" class="btn" id="btn-reveal" disabled>揭晓来源对照</button>
+            </div>
+            <div id="reveal-output" hidden></div>
+          </div>
+        </div>
+      </section>
+    </form>
+  </div>
+
+  <script id="blind-pack-data" type="application/json">{"schema_version": "vfse-v2-blind-pack-v1", "seed": 20261202, "poem_count": 24, "pair_count": 10, "poems": [{"blind_id": "P01", "topic": "公交站台", "title": "本站不发车", "text": "长椅是站台最准时的车\n不烧油 专收重量\n谁坐下谁就到站\n起身时它又空出一班"}, {"blind_id": "P02", "topic": "希望", "title": "缝里那一点绿", "text": "窗台裂开一道细缝\n昨夜里钻出一粒新芽\n小得连风都懒得数它\n可它把整条缝\n顶成了一扇窗"}, {"blind_id": "P03", "topic": "纸上下雨（日常书写）", "title": "纸上下雨", "text": "写诗的人手执闪电\n诗是雷阵雨\n写作就是在纸上下雨"}, {"blind_id": "P04", "topic": "思念", "title": "空衣架守则", "text": "窗边的空衣架被风敲了两下\n它说这不叫空\n叫给风留了把椅子\n我跟着张开肩膀\n晾一整个下午的光"}, {"blind_id": "P05", "topic": "思念", "title": "空夹子", "text": "晾衣绳晃了一下\n那只空夹子咬住风\n又松开\n像替谁试了试\n今天的天气"}, {"blind_id": "P06", "topic": "公交站台", "title": "本站最老的候车员", "text": "那片阴影是本站最老的候车员\n日头挪一寸，它挪一寸\n\n我们盯路线图，它盯我们的鞋底\n\n车来了又走，它从不上车\n它把每双鞋底晒暖"}, {"blind_id": "P07", "topic": "半块橡皮", "title": "半块橡皮", "text": "半块橡皮躺在桌缝里\n像一小块被咬过的月亮\n它短了一截\n却还把错字擦得发亮\n我捏着它想了想\n缺口不是失去\n是它替我记住的那些弯路"}, {"blind_id": "P08", "topic": "包子（日常微物）", "title": "包子", "text": "包子，表面上看\n是面皮包裹着肉馅\n实际上是，麦田\n包裹着草原"}, {"blind_id": "P09", "topic": "公交站台", "title": "站台说明书", "text": "这块铁皮顶棚其实是一台除湿机\n专门烘干人们脸上多余的耐心\n车迟迟不来，它就悄悄\n把站名念成另一座城市的名字"}, {"blind_id": "P10", "topic": "痛风（生活感）", "title": "痛风", "text": "血管里，钻进了蚯蚓\n在蠕动\n骨缝里，吹进了风"}, {"blind_id": "P11", "topic": "公交站台", "title": "站牌下面还有一站", "text": "铁杆扎进水泥 扎穿以后接着扎\n扎到地下的候车室 那儿的灯也是坏的\n我趴在地上听 底下有人排队刷码\n末班车的灯沿铁杆往上爬 挂成一串星星\n又一粒粒滑下来 排到队尾\n我喉咙里的灰 被他们借去当零钱"}, {"blind_id": "P12", "topic": "公交站台", "title": "站台接头", "text": "长椅被晨光晒暖 像谁刚起身\n我坐下 接住那点余温\n车来了 门开成半句没说完的话\n上去的人把站台让给下一个人\n原来等待是 城市在排队握手"}, {"blind_id": "P13", "topic": "希望", "title": "希望", "text": "窗台那粒芽顶翻土\n像掀桌\n把整个冬天的账\n一笔勾销\n它举着两片小叶\n朝天喊了一声\n我还没听懂\n花盆先笑裂了缝"}, {"blind_id": "P14", "topic": "半块橡皮", "title": "半块橡皮", "text": "它缩在掌心，短得握不住一句完整的话\n擦过的地方起了绒，纸还暖着\n错字淡下去，薄成一小片天亮\n铅笔没停，接着往前写"}, {"blind_id": "P15", "topic": "半块橡皮", "title": "半块橡皮", "text": "半块橡皮边角磨得溜圆\n搁在纸角先打了个哈欠\n\n它啃掉一个错字\n擦痕往下裂成一排无名的小坑\n再往上抹 把整整一个世代擦得透光\n剩下的小半块烫手 还催我再错一个"}, {"blind_id": "P16", "topic": "半块橡皮", "title": "半块橡皮的履历", "text": "橡皮只剩半块了\n它说另一半不是磨掉的\n是提前退休,去当月亮\n我信了,把错字都留着\n等它回来亲自改"}, {"blind_id": "P17", "topic": "希望", "title": "窗台记事", "text": "窗台上，一粒新芽顶开土\n像谁把没说完的话\n轻轻举过头顶\n\n裂缝里也朝光伸了伸手\n日子便有了方向"}, {"blind_id": "P18", "topic": "希望", "title": "入住通知", "text": "窗台裂了道缝\n我还没补\n一粒芽先钻出来办入住\n绿得理直气壮\n我把拖鞋挪开半寸\n它连房租都没提"}, {"blind_id": "P19", "topic": "思念", "title": "留出的位置", "text": "窗边那只空衣架\n被风碰出轻轻的一声\n像谁在衣领里应答\n我没把窗关上\n只挪开一盆晒热的绿萝\n让光多走两步进来"}, {"blind_id": "P20", "topic": "我不是我（存在/身份）", "title": "我不是我", "text": "我潜伏在每一个事物中\n以万千种形象出现\n我不想再向你们隐瞒\n我不是我"}, {"blind_id": "P21", "topic": "大地之诗（生活感）", "title": "大地之诗", "text": "笔是手中的树\n树是地上的笔\n种一棵树\n就是大地给天空\n写诗一行"}, {"blind_id": "P22", "topic": "半块橡皮", "title": "半块橡皮", "text": "它短了一截\n脾气没短\n抢在铅笔前头\n把错字擦成一小片雾\n雾还没散\n纸上已经站起来一行野字"}, {"blind_id": "P23", "topic": "公交站台", "title": "同一小片光", "text": "站牌把影子晒暖，像给铁皮发了一张毯子\n我数第三遍线路时\n有人递来半句笑，风就翻页了\n车还没来，我们已共守过一小块晴"}, {"blind_id": "P24", "topic": "时间之河（时间/成长）", "title": "时间之河", "text": "时间之河里\n波澜不惊的时刻\n不过是岸边一棵树的倒影\n或者水面上的一段涟漪\n终将被河水冲走，忘记\n\n被记忆的河床，收藏的\n只有，人生的精彩瞬间\n石头、贝壳、水草、游鱼\n组成的回忆，需要打捞\n有时，用渔网\n有时，则把整条河流，拎起"}], "pairs": [{"pair_id": "PAIR01", "topic": "思念", "left": {"blind_id": "P04", "title": "空衣架守则", "text": "窗边的空衣架被风敲了两下\n它说这不叫空\n叫给风留了把椅子\n我跟着张开肩膀\n晾一整个下午的光"}, "right": {"blind_id": "P05", "title": "空夹子", "text": "晾衣绳晃了一下\n那只空夹子咬住风\n又松开\n像替谁试了试\n今天的天气"}}, {"pair_id": "PAIR02", "topic": "希望", "left": {"blind_id": "P18", "title": "入住通知", "text": "窗台裂了道缝\n我还没补\n一粒芽先钻出来办入住\n绿得理直气壮\n我把拖鞋挪开半寸\n它连房租都没提"}, "right": {"blind_id": "P02", "title": "缝里那一点绿", "text": "窗台裂开一道细缝\n昨夜里钻出一粒新芽\n小得连风都懒得数它\n可它把整条缝\n顶成了一扇窗"}}, {"pair_id": "PAIR03", "topic": "半块橡皮", "left": {"blind_id": "P07", "title": "半块橡皮", "text": "半块橡皮躺在桌缝里\n像一小块被咬过的月亮\n它短了一截\n却还把错字擦得发亮\n我捏着它想了想\n缺口不是失去\n是它替我记住的那些弯路"}, "right": {"blind_id": "P22", "title": "半块橡皮", "text": "它短了一截\n脾气没短\n抢在铅笔前头\n把错字擦成一小片雾\n雾还没散\n纸上已经站起来一行野字"}}, {"pair_id": "PAIR04", "topic": "公交站台", "left": {"blind_id": "P01", "title": "本站不发车", "text": "长椅是站台最准时的车\n不烧油 专收重量\n谁坐下谁就到站\n起身时它又空出一班"}, "right": {"blind_id": "P12", "title": "站台接头", "text": "长椅被晨光晒暖 像谁刚起身\n我坐下 接住那点余温\n车来了 门开成半句没说完的话\n上去的人把站台让给下一个人\n原来等待是 城市在排队握手"}}, {"pair_id": "PAIR05", "topic": "希望", "left": {"blind_id": "P13", "title": "希望", "text": "窗台那粒芽顶翻土\n像掀桌\n把整个冬天的账\n一笔勾销\n它举着两片小叶\n朝天喊了一声\n我还没听懂\n花盆先笑裂了缝"}, "right": {"blind_id": "P17", "title": "窗台记事", "text": "窗台上，一粒新芽顶开土\n像谁把没说完的话\n轻轻举过头顶\n\n裂缝里也朝光伸了伸手\n日子便有了方向"}}, {"pair_id": "PAIR06", "topic": "公交站台", "left": {"blind_id": "P23", "title": "同一小片光", "text": "站牌把影子晒暖，像给铁皮发了一张毯子\n我数第三遍线路时\n有人递来半句笑，风就翻页了\n车还没来，我们已共守过一小块晴"}, "right": {"blind_id": "P06", "title": "本站最老的候车员", "text": "那片阴影是本站最老的候车员\n日头挪一寸，它挪一寸\n\n我们盯路线图，它盯我们的鞋底\n\n车来了又走，它从不上车\n它把每双鞋底晒暖"}}, {"pair_id": "PAIR07", "topic": "半块橡皮", "left": {"blind_id": "P15", "title": "半块橡皮", "text": "半块橡皮边角磨得溜圆\n搁在纸角先打了个哈欠\n\n它啃掉一个错字\n擦痕往下裂成一排无名的小坑\n再往上抹 把整整一个世代擦得透光\n剩下的小半块烫手 还催我再错一个"}, "right": {"blind_id": "P16", "title": "半块橡皮的履历", "text": "橡皮只剩半块了\n它说另一半不是磨掉的\n是提前退休,去当月亮\n我信了,把错字都留着\n等它回来亲自改"}}, {"pair_id": "PAIR08", "topic": "公交站台", "left": {"blind_id": "P11", "title": "站牌下面还有一站", "text": "铁杆扎进水泥 扎穿以后接着扎\n扎到地下的候车室 那儿的灯也是坏的\n我趴在地上听 底下有人排队刷码\n末班车的灯沿铁杆往上爬 挂成一串星星\n又一粒粒滑下来 排到队尾\n我喉咙里的灰 被他们借去当零钱"}, "right": {"blind_id": "P09", "title": "站台说明书", "text": "这块铁皮顶棚其实是一台除湿机\n专门烘干人们脸上多余的耐心\n车迟迟不来，它就悄悄\n把站名念成另一座城市的名字"}}, {"pair_id": "PAIR09", "topic": "日常微物与书写（盲对）", "left": {"blind_id": "P03", "title": "纸上下雨", "text": "写诗的人手执闪电\n诗是雷阵雨\n写作就是在纸上下雨"}, "right": {"blind_id": "P16", "title": "半块橡皮的履历", "text": "橡皮只剩半块了\n它说另一半不是磨掉的\n是提前退休,去当月亮\n我信了,把错字都留着\n等它回来亲自改"}}, {"pair_id": "PAIR10", "topic": "日常感与轻盈奇想（盲对）", "left": {"blind_id": "P10", "title": "痛风", "text": "血管里，钻进了蚯蚓\n在蠕动\n骨缝里，吹进了风"}, "right": {"blind_id": "P01", "title": "本站不发车", "text": "长椅是站台最准时的车\n不烧油 专收重量\n谁坐下谁就到站\n起身时它又空出一班"}}]}</script>
+  <script id="reveal-data-b64" type="text/plain">eyJwb2VtcyI6IHsiUDAxIjogeyJzb3VyY2VfZ3JvdXAiOiAiZ2VuNl9DIiwgIm9yaWdpbmFsX2lkIjogIkMtdGVzdC0wNC1yZXAwIiwgIm9sZF9zdHlsZV9zY29yZSI6IDc3LjQ1MjZ9LCAiUDAyIjogeyJzb3VyY2VfZ3JvdXAiOiAiZ2VuNl9CIiwgIm9yaWdpbmFsX2lkIjogIkItdGVzdC0wMi1yZXAwIiwgIm9sZF9zdHlsZV9zY29yZSI6IDc4LjIwNDd9LCAiUDAzIjogeyJzb3VyY2VfZ3JvdXAiOiAiSHVtYW5fQ29ycHVzIiwgIm9yaWdpbmFsX2lkIjogInZmc2UyLXAwODIiLCAib2xkX3N0eWxlX3Njb3JlIjogbnVsbH0sICJQMDQiOiB7InNvdXJjZV9ncm91cCI6ICJnZW42X0MiLCAib3JpZ2luYWxfaWQiOiAiQy10ZXN0LTAxLXJlcDEiLCAib2xkX3N0eWxlX3Njb3JlIjogNzAuODc4M30sICJQMDUiOiB7InNvdXJjZV9ncm91cCI6ICJnZW42X0IiLCAib3JpZ2luYWxfaWQiOiAiQi10ZXN0LTAxLXJlcDAiLCAib2xkX3N0eWxlX3Njb3JlIjogNzAuMTc4NX0sICJQMDYiOiB7InNvdXJjZV9ncm91cCI6ICJnZW42X0MiLCAib3JpZ2luYWxfaWQiOiAiQy10ZXN0LTA0LXJlcDEiLCAib2xkX3N0eWxlX3Njb3JlIjogNzQuMDk4Nn0sICJQMDciOiB7InNvdXJjZV9ncm91cCI6ICJnZW42X0IiLCAib3JpZ2luYWxfaWQiOiAiQi10ZXN0LTAzLXJlcDAiLCAib2xkX3N0eWxlX3Njb3JlIjogNjYuMzg4Nn0sICJQMDgiOiB7InNvdXJjZV9ncm91cCI6ICJIdW1hbl9Db3JwdXMiLCAib3JpZ2luYWxfaWQiOiAidmZzZTItcDA3MyIsICJvbGRfc3R5bGVfc2NvcmUiOiBudWxsfSwgIlAwOSI6IHsic291cmNlX2dyb3VwIjogImdlbjRfQyIsICJvcmlnaW5hbF9pZCI6ICJDLXRlc3QtMDEtcmVwMCIsICJvbGRfc3R5bGVfc2NvcmUiOiA3NS43NjIyfSwgIlAxMCI6IHsic291cmNlX2dyb3VwIjogIkh1bWFuX0NvcnB1cyIsICJvcmlnaW5hbF9pZCI6ICJ2ZnNlMi1wMDc0IiwgIm9sZF9zdHlsZV9zY29yZSI6IG51bGx9LCAiUDExIjogeyJzb3VyY2VfZ3JvdXAiOiAiZ2VuNV9DIiwgIm9yaWdpbmFsX2lkIjogIkMtdGVzdC0wMS1yZXAwIiwgIm9sZF9zdHlsZV9zY29yZSI6IDY4LjM1Nzd9LCAiUDEyIjogeyJzb3VyY2VfZ3JvdXAiOiAiZ2VuNl9CIiwgIm9yaWdpbmFsX2lkIjogIkItdGVzdC0wNC1yZXAwIiwgIm9sZF9zdHlsZV9zY29yZSI6IDU5Ljg3MzN9LCAiUDEzIjogeyJzb3VyY2VfZ3JvdXAiOiAiZ2VuNl9DIiwgIm9yaWdpbmFsX2lkIjogIkMtdGVzdC0wMi1yZXAxIiwgIm9sZF9zdHlsZV9zY29yZSI6IDc1Ljg5MDV9LCAiUDE0IjogeyJzb3VyY2VfZ3JvdXAiOiAiZ2VuNl9BIiwgIm9yaWdpbmFsX2lkIjogIkEtdGVzdC0wMy1yZXAwIiwgIm9sZF9zdHlsZV9zY29yZSI6IDU4LjI5MTh9LCAiUDE1IjogeyJzb3VyY2VfZ3JvdXAiOiAiZ2VuNV9DIiwgIm9yaWdpbmFsX2lkIjogIkMtdGVzdC0wMi1yZXAwIiwgIm9sZF9zdHlsZV9zY29yZSI6IDcwLjEzMTR9LCAiUDE2IjogeyJzb3VyY2VfZ3JvdXAiOiAiZ2VuNF9DIiwgIm9yaWdpbmFsX2lkIjogIkMtdGVzdC0wMi1yZXAwIiwgIm9sZF9zdHlsZV9zY29yZSI6IDgxLjgzMjN9LCAiUDE3IjogeyJzb3VyY2VfZ3JvdXAiOiAiZ2VuNl9BIiwgIm9yaWdpbmFsX2lkIjogIkEtdGVzdC0wMi1yZXAxIiwgIm9sZF9zdHlsZV9zY29yZSI6IDU1LjUyNjZ9LCAiUDE4IjogeyJzb3VyY2VfZ3JvdXAiOiAiZ2VuNl9DIiwgIm9yaWdpbmFsX2lkIjogIkMtdGVzdC0wMi1yZXAwIiwgIm9sZF9zdHlsZV9zY29yZSI6IDczLjY1Njl9LCAiUDE5IjogeyJzb3VyY2VfZ3JvdXAiOiAiZ2VuNl9BIiwgIm9yaWdpbmFsX2lkIjogIkEtdGVzdC0wMS1yZXAxIiwgIm9sZF9zdHlsZV9zY29yZSI6IDYyLjMxMX0sICJQMjAiOiB7InNvdXJjZV9ncm91cCI6ICJIdW1hbl9Db3JwdXMiLCAib3JpZ2luYWxfaWQiOiAidmZzZTItcDE0NiIsICJvbGRfc3R5bGVfc2NvcmUiOiBudWxsfSwgIlAyMSI6IHsic291cmNlX2dyb3VwIjogIkh1bWFuX0NvcnB1cyIsICJvcmlnaW5hbF9pZCI6ICJ2ZnNlMi1wMDcyIiwgIm9sZF9zdHlsZV9zY29yZSI6IG51bGx9LCAiUDIyIjogeyJzb3VyY2VfZ3JvdXAiOiAiZ2VuNl9DIiwgIm9yaWdpbmFsX2lkIjogIkMtdGVzdC0wMy1yZXAwIiwgIm9sZF9zdHlsZV9zY29yZSI6IDczLjQ3NzR9LCAiUDIzIjogeyJzb3VyY2VfZ3JvdXAiOiAiZ2VuNl9BIiwgIm9yaWdpbmFsX2lkIjogIkEtdGVzdC0wNC1yZXAxIiwgIm9sZF9zdHlsZV9zY29yZSI6IDU4Ljk1NDd9LCAiUDI0IjogeyJzb3VyY2VfZ3JvdXAiOiAiSHVtYW5fQ29ycHVzIiwgIm9yaWdpbmFsX2lkIjogInZmc2UyLXAwNDkiLCAib2xkX3N0eWxlX3Njb3JlIjogbnVsbH19LCAicGFpcnMiOiB7IlBBSVIwMSI6IHsicGFpcl9pZCI6ICJQQUlSMDEiLCAidG9waWMiOiAi5oCd5b+1IiwgImxlZnRfYmxpbmRfaWQiOiAiUDA0IiwgImxlZnRfc291cmNlIjogImdlbjZfQyIsICJsZWZ0X29yaWdpbmFsX2lkIjogIkMtdGVzdC0wMS1yZXAxIiwgImxlZnRfb2xkX3N0eWxlIjogNzAuODc4MywgInJpZ2h0X2JsaW5kX2lkIjogIlAwNSIsICJyaWdodF9zb3VyY2UiOiAiZ2VuNl9CIiwgInJpZ2h0X29yaWdpbmFsX2lkIjogIkItdGVzdC0wMS1yZXAwIiwgInJpZ2h0X29sZF9zdHlsZSI6IDcwLjE3ODV9LCAiUEFJUjAyIjogeyJwYWlyX2lkIjogIlBBSVIwMiIsICJ0b3BpYyI6ICLluIzmnJsiLCAibGVmdF9ibGluZF9pZCI6ICJQMTgiLCAibGVmdF9zb3VyY2UiOiAiZ2VuNl9DIiwgImxlZnRfb3JpZ2luYWxfaWQiOiAiQy10ZXN0LTAyLXJlcDAiLCAibGVmdF9vbGRfc3R5bGUiOiA3My42NTY5LCAicmlnaHRfYmxpbmRfaWQiOiAiUDAyIiwgInJpZ2h0X3NvdXJjZSI6ICJnZW42X0IiLCAicmlnaHRfb3JpZ2luYWxfaWQiOiAiQi10ZXN0LTAyLXJlcDAiLCAicmlnaHRfb2xkX3N0eWxlIjogNzguMjA0N30sICJQQUlSMDMiOiB7InBhaXJfaWQiOiAiUEFJUjAzIiwgInRvcGljIjogIuWNiuWdl+apoeeariIsICJsZWZ0X2JsaW5kX2lkIjogIlAwNyIsICJsZWZ0X3NvdXJjZSI6ICJnZW42X0IiLCAibGVmdF9vcmlnaW5hbF9pZCI6ICJCLXRlc3QtMDMtcmVwMCIsICJsZWZ0X29sZF9zdHlsZSI6IDY2LjM4ODYsICJyaWdodF9ibGluZF9pZCI6ICJQMjIiLCAicmlnaHRfc291cmNlIjogImdlbjZfQyIsICJyaWdodF9vcmlnaW5hbF9pZCI6ICJDLXRlc3QtMDMtcmVwMCIsICJyaWdodF9vbGRfc3R5bGUiOiA3My40Nzc0fSwgIlBBSVIwNCI6IHsicGFpcl9pZCI6ICJQQUlSMDQiLCAidG9waWMiOiAi5YWs5Lqk56uZ5Y+wIiwgImxlZnRfYmxpbmRfaWQiOiAiUDAxIiwgImxlZnRfc291cmNlIjogImdlbjZfQyIsICJsZWZ0X29yaWdpbmFsX2lkIjogIkMtdGVzdC0wNC1yZXAwIiwgImxlZnRfb2xkX3N0eWxlIjogNzcuNDUyNiwgInJpZ2h0X2JsaW5kX2lkIjogIlAxMiIsICJyaWdodF9zb3VyY2UiOiAiZ2VuNl9CIiwgInJpZ2h0X29yaWdpbmFsX2lkIjogIkItdGVzdC0wNC1yZXAwIiwgInJpZ2h0X29sZF9zdHlsZSI6IDU5Ljg3MzN9LCAiUEFJUjA1IjogeyJwYWlyX2lkIjogIlBBSVIwNSIsICJ0b3BpYyI6ICLluIzmnJsiLCAibGVmdF9ibGluZF9pZCI6ICJQMTMiLCAibGVmdF9zb3VyY2UiOiAiZ2VuNl9DIiwgImxlZnRfb3JpZ2luYWxfaWQiOiAiQy10ZXN0LTAyLXJlcDEiLCAibGVmdF9vbGRfc3R5bGUiOiA3NS44OTA1LCAicmlnaHRfYmxpbmRfaWQiOiAiUDE3IiwgInJpZ2h0X3NvdXJjZSI6ICJnZW42X0EiLCAicmlnaHRfb3JpZ2luYWxfaWQiOiAiQS10ZXN0LTAyLXJlcDEiLCAicmlnaHRfb2xkX3N0eWxlIjogNTUuNTI2Nn0sICJQQUlSMDYiOiB7InBhaXJfaWQiOiAiUEFJUjA2IiwgInRvcGljIjogIuWFrOS6pOermeWPsCIsICJsZWZ0X2JsaW5kX2lkIjogIlAyMyIsICJsZWZ0X3NvdXJjZSI6ICJnZW42X0EiLCAibGVmdF9vcmlnaW5hbF9pZCI6ICJBLXRlc3QtMDQtcmVwMSIsICJsZWZ0X29sZF9zdHlsZSI6IDU4Ljk1NDcsICJyaWdodF9ibGluZF9pZCI6ICJQMDYiLCAicmlnaHRfc291cmNlIjogImdlbjZfQyIsICJyaWdodF9vcmlnaW5hbF9pZCI6ICJDLXRlc3QtMDQtcmVwMSIsICJyaWdodF9vbGRfc3R5bGUiOiA3NC4wOTg2fSwgIlBBSVIwNyI6IHsicGFpcl9pZCI6ICJQQUlSMDciLCAidG9waWMiOiAi5Y2K5Z2X5qmh55quIiwgImxlZnRfYmxpbmRfaWQiOiAiUDE1IiwgImxlZnRfc291cmNlIjogImdlbjVfQyIsICJsZWZ0X29yaWdpbmFsX2lkIjogIkMtdGVzdC0wMi1yZXAwIiwgImxlZnRfb2xkX3N0eWxlIjogNzAuMTMxNCwgInJpZ2h0X2JsaW5kX2lkIjogIlAxNiIsICJyaWdodF9zb3VyY2UiOiAiZ2VuNF9DIiwgInJpZ2h0X29yaWdpbmFsX2lkIjogIkMtdGVzdC0wMi1yZXAwIiwgInJpZ2h0X29sZF9zdHlsZSI6IDgxLjgzMjN9LCAiUEFJUjA4IjogeyJwYWlyX2lkIjogIlBBSVIwOCIsICJ0b3BpYyI6ICLlhazkuqTnq5nlj7AiLCAibGVmdF9ibGluZF9pZCI6ICJQMTEiLCAibGVmdF9zb3VyY2UiOiAiZ2VuNV9DIiwgImxlZnRfb3JpZ2luYWxfaWQiOiAiQy10ZXN0LTAxLXJlcDAiLCAibGVmdF9vbGRfc3R5bGUiOiA2OC4zNTc3LCAicmlnaHRfYmxpbmRfaWQiOiAiUDA5IiwgInJpZ2h0X3NvdXJjZSI6ICJnZW40X0MiLCAicmlnaHRfb3JpZ2luYWxfaWQiOiAiQy10ZXN0LTAxLXJlcDAiLCAicmlnaHRfb2xkX3N0eWxlIjogNzUuNzYyMn0sICJQQUlSMDkiOiB7InBhaXJfaWQiOiAiUEFJUjA5IiwgInRvcGljIjogIuaXpeW4uOW+rueJqeS4juS5puWGme+8iOebsuWvue+8iSIsICJsZWZ0X2JsaW5kX2lkIjogIlAwMyIsICJsZWZ0X3NvdXJjZSI6ICJIdW1hbl9Db3JwdXMiLCAibGVmdF9vcmlnaW5hbF9pZCI6ICJ2ZnNlMi1wMDgyIiwgImxlZnRfb2xkX3N0eWxlIjogbnVsbCwgInJpZ2h0X2JsaW5kX2lkIjogIlAxNiIsICJyaWdodF9zb3VyY2UiOiAiZ2VuNF9DIiwgInJpZ2h0X29yaWdpbmFsX2lkIjogIkMtdGVzdC0wMi1yZXAwIiwgInJpZ2h0X29sZF9zdHlsZSI6IDgxLjgzMjN9LCAiUEFJUjEwIjogeyJwYWlyX2lkIjogIlBBSVIxMCIsICJ0b3BpYyI6ICLml6XluLjmhJ/kuI7ovbvnm4jlpYfmg7PvvIjnm7Llr7nvvIkiLCAibGVmdF9ibGluZF9pZCI6ICJQMTAiLCAibGVmdF9zb3VyY2UiOiAiSHVtYW5fQ29ycHVzIiwgImxlZnRfb3JpZ2luYWxfaWQiOiAidmZzZTItcDA3NCIsICJsZWZ0X29sZF9zdHlsZSI6IG51bGwsICJyaWdodF9ibGluZF9pZCI6ICJQMDEiLCAicmlnaHRfc291cmNlIjogImdlbjZfQyIsICJyaWdodF9vcmlnaW5hbF9pZCI6ICJDLXRlc3QtMDQtcmVwMCIsICJyaWdodF9vbGRfc3R5bGUiOiA3Ny40NTI2fX0sICJjb2RleF9wb2VtcyI6IHsiUDAxIjogeyJjb21wcmVzc2VkX2RldF85Y29yZSI6IDc5LjYzLCAiY29kZXhfcGFuZWxfc2NvcmUiOiA4My42fSwgIlAwMiI6IHsiY29tcHJlc3NlZF9kZXRfOWNvcmUiOiAxNi4yOSwgImNvZGV4X3BhbmVsX3Njb3JlIjogNTMuNH0sICJQMDMiOiB7ImNvbXByZXNzZWRfZGV0Xzljb3JlIjogOTguMTcsICJjb2RleF9wYW5lbF9zY29yZSI6IDQ0LjR9LCAiUDA0IjogeyJjb21wcmVzc2VkX2RldF85Y29yZSI6IDExLjgyLCAiY29kZXhfcGFuZWxfc2NvcmUiOiA2My42fSwgIlAwNSI6IHsiY29tcHJlc3NlZF9kZXRfOWNvcmUiOiAzMS44MSwgImNvZGV4X3BhbmVsX3Njb3JlIjogOTEuNH0sICJQMDYiOiB7ImNvbXByZXNzZWRfZGV0Xzljb3JlIjogMzQuNDQsICJjb2RleF9wYW5lbF9zY29yZSI6IDUzLjJ9LCAiUDA3IjogeyJjb21wcmVzc2VkX2RldF85Y29yZSI6IDEzLjEsICJjb2RleF9wYW5lbF9zY29yZSI6IDM1LjZ9LCAiUDA4IjogeyJjb21wcmVzc2VkX2RldF85Y29yZSI6IDk5LjkxLCAiY29kZXhfcGFuZWxfc2NvcmUiOiA4NC42fSwgIlAwOSI6IHsiY29tcHJlc3NlZF9kZXRfOWNvcmUiOiAyMi40MSwgImNvZGV4X3BhbmVsX3Njb3JlIjogNjEuMn0sICJQMTAiOiB7ImNvbXByZXNzZWRfZGV0Xzljb3JlIjogOTkuMDUsICJjb2RleF9wYW5lbF9zY29yZSI6IDU5LjJ9LCAiUDExIjogeyJjb21wcmVzc2VkX2RldF85Y29yZSI6IDEyLjMxLCAiY29kZXhfcGFuZWxfc2NvcmUiOiA2NC40fSwgIlAxMiI6IHsiY29tcHJlc3NlZF9kZXRfOWNvcmUiOiAxNi44NSwgImNvZGV4X3BhbmVsX3Njb3JlIjogNTguOH0sICJQMTMiOiB7ImNvbXByZXNzZWRfZGV0Xzljb3JlIjogMTguNTIsICJjb2RleF9wYW5lbF9zY29yZSI6IDYwLjR9LCAiUDE0IjogeyJjb21wcmVzc2VkX2RldF85Y29yZSI6IDE1LjAxLCAiY29kZXhfcGFuZWxfc2NvcmUiOiA1OC42fSwgIlAxNSI6IHsiY29tcHJlc3NlZF9kZXRfOWNvcmUiOiAyLjY3LCAiY29kZXhfcGFuZWxfc2NvcmUiOiA2MC4yfSwgIlAxNiI6IHsiY29tcHJlc3NlZF9kZXRfOWNvcmUiOiA3MS43NywgImNvZGV4X3BhbmVsX3Njb3JlIjogNzguMH0sICJQMTciOiB7ImNvbXByZXNzZWRfZGV0Xzljb3JlIjogMzMuNzYsICJjb2RleF9wYW5lbF9zY29yZSI6IDM4LjR9LCAiUDE4IjogeyJjb21wcmVzc2VkX2RldF85Y29yZSI6IDEzLjg3LCAiY29kZXhfcGFuZWxfc2NvcmUiOiA4MC4wfSwgIlAxOSI6IHsiY29tcHJlc3NlZF9kZXRfOWNvcmUiOiA1LjQ1LCAiY29kZXhfcGFuZWxfc2NvcmUiOiA3OS42fSwgIlAyMCI6IHsiY29tcHJlc3NlZF9kZXRfOWNvcmUiOiA5OC4wOSwgImNvZGV4X3BhbmVsX3Njb3JlIjogMzYuOH0sICJQMjEiOiB7ImNvbXByZXNzZWRfZGV0Xzljb3JlIjogOTguNDIsICJjb2RleF9wYW5lbF9zY29yZSI6IDU1Ljh9LCAiUDIyIjogeyJjb21wcmVzc2VkX2RldF85Y29yZSI6IDI4LjA3LCAiY29kZXhfcGFuZWxfc2NvcmUiOiA3NC44fSwgIlAyMyI6IHsiY29tcHJlc3NlZF9kZXRfOWNvcmUiOiAxNi4wNywgImNvZGV4X3BhbmVsX3Njb3JlIjogNDguMH0sICJQMjQiOiB7ImNvbXByZXNzZWRfZGV0Xzljb3JlIjogNjEuMjEsICJjb2RleF9wYW5lbF9zY29yZSI6IDUzLjB9fSwgImNvZGV4X3BhaXJzIjogeyJQQUlSMDEiOiB7Indpbm5lciI6ICJyaWdodCJ9LCAiUEFJUjAyIjogeyJ3aW5uZXIiOiAibGVmdCJ9LCAiUEFJUjAzIjogeyJ3aW5uZXIiOiAicmlnaHQifSwgIlBBSVIwNCI6IHsid2lubmVyIjogImxlZnQifSwgIlBBSVIwNSI6IHsid2lubmVyIjogImxlZnQifSwgIlBBSVIwNiI6IHsid2lubmVyIjogInJpZ2h0In0sICJQQUlSMDciOiB7Indpbm5lciI6ICJyaWdodCJ9LCAiUEFJUjA4IjogeyJ3aW5uZXIiOiAibGVmdCJ9LCAiUEFJUjA5IjogeyJ3aW5uZXIiOiAicmlnaHQifSwgIlBBSVIxMCI6IHsid2lubmVyIjogInJpZ2h0In19fQ==</script>
+  <script>
+    (() => {
+      "use strict";
+      const STORAGE_KEY = "vfse_v2_blind_labels_v1";
+      const pack = JSON.parse(document.getElementById("blind-pack-data").textContent);
+      const PAIR_TAGS = ["更有灵气", "推进更自然", "收尾惊艳", "更像真人诗", "像AI套路", "太散文化"];
+      const POEM_TAGS = ["有顿悟反常识", "画面轻盈鲜活", "真人手感", "AI熟词套路", "说理/散文化", "缺收尾余韵"];
+
+      const state = {
+        evaluator: "",
+        pair_votes: {},
+        poem_ratings: {},
+      };
+
+      function loadSaved() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && typeof parsed === "object") {
+              state.evaluator = parsed.evaluator || "";
+              state.pair_votes = parsed.pair_votes || {};
+              state.poem_ratings = parsed.poem_ratings || {};
+            }
+          }
+        } catch (_) {}
+      }
+
+      function saveLocal() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+          const hint = document.getElementById("autosave-hint");
+          hint.textContent = "已自动保存 (" + new Date().toLocaleTimeString() + ")";
+        } catch (_) {}
+        updateProgress();
+      }
+
+      function updateProgress() {
+        const pairDone = Object.values(state.pair_votes).filter((v) => v && v.winner).length;
+        const poemDone = Object.values(state.poem_ratings).filter((v) => v && v.overall_score != null).length;
+        document.getElementById("progress-pairs").textContent = `两两盲选：${pairDone} / ${pack.pairs.length}`;
+        document.getElementById("progress-poems").textContent = `单首盲评：${poemDone} / ${pack.poems.length}`;
+      }
+
+      function renderPairs() {
+        const host = document.getElementById("pairs-container");
+        host.textContent = "";
+        for (const pair of pack.pairs) {
+          const saved = state.pair_votes[pair.pair_id] || {};
+          const card = document.createElement("article");
+          card.className = "card";
+          card.innerHTML = `
+            <div class="card-head">
+              <span class="card-id">${pair.pair_id}</span>
+              <span class="topic-pill">题目：${escapeHtml(pair.topic)}</span>
+            </div>
+            <div class="pair-grid">
+              <div class="poem-box">
+                <div class="poem-side-tag">作品 A（${pair.left.blind_id}）</div>
+                <div class="poem-title">《${escapeHtml(pair.left.title)}》</div>
+                <pre class="poem-text">${escapeHtml(pair.left.text)}</pre>
+              </div>
+              <div class="poem-box">
+                <div class="poem-side-tag">作品 B（${pair.right.blind_id}）</div>
+                <div class="poem-title">《${escapeHtml(pair.right.title)}》</div>
+                <pre class="poem-text">${escapeHtml(pair.right.text)}</pre>
+              </div>
+            </div>
+          `;
+
+          const fsWinner = document.createElement("fieldset");
+          const legWinner = document.createElement("legend");
+          legWinner.textContent = `裁决 ${pair.pair_id}：哪一首更打动你 / 更具目标轻灵诗味？`;
+          fsWinner.appendChild(legWinner);
+          const rowWinner = document.createElement("div");
+          rowWinner.className = "radio-row";
+          for (const [val, label] of [["left", "作品 A 更好"], ["tie", "难分高下 / 平手"], ["right", "作品 B 更好"]]) {
+            const lbl = document.createElement("label");
+            lbl.className = "choice-pill";
+            const inp = document.createElement("input");
+            inp.type = "radio";
+            inp.name = `pair_winner_${pair.pair_id}`;
+            inp.value = val;
+            inp.checked = saved.winner === val;
+            inp.addEventListener("change", () => {
+              state.pair_votes[pair.pair_id] = state.pair_votes[pair.pair_id] || {};
+              state.pair_votes[pair.pair_id].winner = val;
+              saveLocal();
+            });
+            const span = document.createElement("span");
+            span.textContent = label;
+            lbl.append(inp, span);
+            rowWinner.appendChild(lbl);
+          }
+          fsWinner.appendChild(rowWinner);
+          card.appendChild(fsWinner);
+
+          const fsTags = document.createElement("fieldset");
+          const legTags = document.createElement("legend");
+          legTags.textContent = "关键直觉标签（可多选，选填）";
+          fsTags.appendChild(legTags);
+          const rowTags = document.createElement("div");
+          rowTags.className = "radio-row";
+          const curTags = new Set(saved.tags || []);
+          for (const tag of PAIR_TAGS) {
+            const lbl = document.createElement("label");
+            lbl.className = "choice-pill";
+            const inp = document.createElement("input");
+            inp.type = "checkbox";
+            inp.name = `pair_tag_${pair.pair_id}`;
+            inp.value = tag;
+            inp.checked = curTags.has(tag);
+            inp.addEventListener("change", () => {
+              state.pair_votes[pair.pair_id] = state.pair_votes[pair.pair_id] || {};
+              const set = new Set(state.pair_votes[pair.pair_id].tags || []);
+              if (inp.checked) set.add(tag); else set.delete(tag);
+              state.pair_votes[pair.pair_id].tags = Array.from(set);
+              saveLocal();
+            });
+            const span = document.createElement("span");
+            span.textContent = tag;
+            lbl.append(inp, span);
+            rowTags.appendChild(lbl);
+          }
+          fsTags.appendChild(rowTags);
+          card.appendChild(fsTags);
+
+          const noteWrap = document.createElement("div");
+          noteWrap.className = "field-note";
+          const noteLbl = document.createElement("label");
+          noteLbl.htmlFor = `pair_note_${pair.pair_id}`;
+          noteLbl.textContent = "一句话直觉备注（选填）";
+          const ta = document.createElement("textarea");
+          ta.id = `pair_note_${pair.pair_id}`;
+          ta.name = `pair_note_${pair.pair_id}`;
+          ta.rows = 1;
+          ta.value = saved.note || "";
+          ta.addEventListener("input", () => {
+            state.pair_votes[pair.pair_id] = state.pair_votes[pair.pair_id] || {};
+            state.pair_votes[pair.pair_id].note = ta.value;
+            saveLocal();
+          });
+          noteWrap.append(noteLbl, ta);
+          card.appendChild(noteWrap);
+          host.appendChild(card);
+        }
+      }
+
+      function renderPoems() {
+        const filterVal = document.getElementById("poem-filter").value;
+        const host = document.getElementById("poems-container");
+        host.textContent = "";
+        for (const poem of pack.poems) {
+          const saved = state.poem_ratings[poem.blind_id] || {};
+          if (filterVal === "unrated" && saved.overall_score != null) continue;
+          const card = document.createElement("article");
+          card.className = "card";
+          card.innerHTML = `
+            <div class="card-head">
+              <span class="card-id">${poem.blind_id}</span>
+              <span class="topic-pill">题目：${escapeHtml(poem.topic)}</span>
+            </div>
+            <div class="poem-box" style="margin-block-end: 1rem;">
+              <div class="poem-title">《${escapeHtml(poem.title)}》</div>
+              <pre class="poem-text">${escapeHtml(poem.text)}</pre>
+            </div>
+          `;
+
+          const fsScore = document.createElement("fieldset");
+          const legScore = document.createElement("legend");
+          legScore.textContent = `综合直觉打分（${poem.blind_id}：1 = 明显套路/差，5 = 极有灵气/惊艳）`;
+          fsScore.appendChild(legScore);
+          const rowScore = document.createElement("div");
+          rowScore.className = "radio-row";
+          for (const [val, txt] of [[1, "1 很差"], [2, "2 偏平"], [3, "3 及格"], [4, "4 出彩"], [5, "5 惊艳"]]) {
+            const lbl = document.createElement("label");
+            lbl.className = "choice-pill";
+            const inp = document.createElement("input");
+            inp.type = "radio";
+            inp.name = `poem_score_${poem.blind_id}`;
+            inp.value = String(val);
+            inp.checked = Number(saved.overall_score) === val;
+            inp.addEventListener("change", () => {
+              state.poem_ratings[poem.blind_id] = state.poem_ratings[poem.blind_id] || {};
+              state.poem_ratings[poem.blind_id].overall_score = val;
+              saveLocal();
+            });
+            const span = document.createElement("span");
+            span.textContent = txt;
+            lbl.append(inp, span);
+            rowScore.appendChild(lbl);
+          }
+          fsScore.appendChild(rowScore);
+          card.appendChild(fsScore);
+
+          const fsSrc = document.createElement("fieldset");
+          const legSrc = document.createElement("legend");
+          legSrc.textContent = "直觉来源判断（图灵直觉，可选）";
+          fsSrc.appendChild(legSrc);
+          const rowSrc = document.createElement("div");
+          rowSrc.className = "radio-row";
+          for (const [val, txt] of [["human", "像真人诗人"], ["unsure", "拿不准"], ["ai", "像 AI 生成"]]) {
+            const lbl = document.createElement("label");
+            lbl.className = "choice-pill";
+            const inp = document.createElement("input");
+            inp.type = "radio";
+            inp.name = `poem_src_${poem.blind_id}`;
+            inp.value = val;
+            inp.checked = saved.source_intuition === val;
+            inp.addEventListener("change", () => {
+              state.poem_ratings[poem.blind_id] = state.poem_ratings[poem.blind_id] || {};
+              state.poem_ratings[poem.blind_id].source_intuition = val;
+              saveLocal();
+            });
+            const span = document.createElement("span");
+            span.textContent = txt;
+            lbl.append(inp, span);
+            rowSrc.appendChild(lbl);
+          }
+          fsSrc.appendChild(rowSrc);
+          card.appendChild(fsSrc);
+
+          const fsTags = document.createElement("fieldset");
+          const legTags = document.createElement("legend");
+          legTags.textContent = "加分 / 扣分线索（可多选，选填）";
+          fsTags.appendChild(legTags);
+          const rowTags = document.createElement("div");
+          rowTags.className = "radio-row";
+          const curTags = new Set(saved.tags || []);
+          for (const tag of POEM_TAGS) {
+            const lbl = document.createElement("label");
+            lbl.className = "choice-pill";
+            const inp = document.createElement("input");
+            inp.type = "checkbox";
+            inp.name = `poem_tag_${poem.blind_id}`;
+            inp.value = tag;
+            inp.checked = curTags.has(tag);
+            inp.addEventListener("change", () => {
+              state.poem_ratings[poem.blind_id] = state.poem_ratings[poem.blind_id] || {};
+              const set = new Set(state.poem_ratings[poem.blind_id].tags || []);
+              if (inp.checked) set.add(tag); else set.delete(tag);
+              state.poem_ratings[poem.blind_id].tags = Array.from(set);
+              saveLocal();
+            });
+            const span = document.createElement("span");
+            span.textContent = tag;
+            lbl.append(inp, span);
+            rowTags.appendChild(lbl);
+          }
+          fsTags.appendChild(rowTags);
+          card.appendChild(fsTags);
+
+          const noteWrap = document.createElement("div");
+          noteWrap.className = "field-note";
+          const noteLbl = document.createElement("label");
+          noteLbl.htmlFor = `poem_note_${poem.blind_id}`;
+          noteLbl.textContent = "短评（选填，例如哪一句最出彩或哪里像 AI）";
+          const ta = document.createElement("textarea");
+          ta.id = `poem_note_${poem.blind_id}`;
+          ta.name = `poem_note_${poem.blind_id}`;
+          ta.rows = 1;
+          ta.value = saved.note || "";
+          ta.addEventListener("input", () => {
+            state.poem_ratings[poem.blind_id] = state.poem_ratings[poem.blind_id] || {};
+            state.poem_ratings[poem.blind_id].note = ta.value;
+            saveLocal();
+          });
+          noteWrap.append(noteLbl, ta);
+          card.appendChild(noteWrap);
+
+          host.appendChild(card);
+        }
+      }
+
+      function buildExportPayload() {
+        return {
+          schema_version: "vfse-v2-human-labels-v1",
+          submitted_at: new Date().toISOString(),
+          evaluator: (document.getElementById("evaluator-name").value || "").trim() || "human_reviewer",
+          pair_votes: state.pair_votes,
+          poem_ratings: state.poem_ratings,
+        };
+      }
+
+      function showStatus(msg, kind) {
+        const el = document.getElementById("submit-status");
+        el.textContent = msg;
+        if (kind) el.dataset.kind = kind; else delete el.dataset.kind;
+      }
+
+      function renderCalibration(calib) {
+        const box = document.getElementById("calibration-summary");
+        if (!calib || calib.warning) {
+          box.hidden = true;
+          return;
+        }
+        box.hidden = false;
+        const gm = calib.group_human_means || {};
+        const corrs = calib.human_vs_metrics_spearman || {};
+        let html = "<h3>自动校准即时结果</h3>";
+        html += `<p>已评单首：${calib.rated_poem_count} 首 | 已评盲对：${calib.pair_vote_count} 组 | 人类 vs Codex 成对一致率：${calib.pairwise_agreement?.human_vs_codex_decisive || "—"} | 人类 vs 旧体系成对一致率：${calib.pairwise_agreement?.human_vs_old_style_decisive || "—"}</p>`;
+        if (Object.keys(gm).length) {
+          html += "<table class='reveal-table'><thead><tr><th>来源分组</th><th>已评篇数</th><th>人类均分</th></tr></thead><tbody>";
+          for (const [k, v] of Object.entries(gm)) {
+            html += `<tr><td>${escapeHtml(k)}</td><td>${v.n}</td><td>${v.mean_human_score}</td></tr>`;
+          }
+          html += "</tbody></table>";
+        }
+        if (Object.keys(corrs).length) {
+          html += "<table class='reveal-table'><thead><tr><th>自动评审指标</th><th>有效样本</th><th>与人类 Spearman ρ</th></tr></thead><tbody>";
+          for (const [k, v] of Object.entries(corrs)) {
+            html += `<tr><td><code>${escapeHtml(k)}</code></td><td>${v.n}</td><td>${v.spearman}</td></tr>`;
+          }
+          html += "</tbody></table>";
+        }
+        box.innerHTML = html;
+      }
+
+      function decodeReveal() {
+        const b64 = document.getElementById("reveal-data-b64").textContent.trim();
+        const bin = atob(b64);
+        const bytes = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+        return JSON.parse(new TextDecoder("utf-8").decode(bytes));
+      }
+
+      function renderReveal() {
+        const reveal = decodeReveal();
+        const host = document.getElementById("reveal-output");
+        host.hidden = false;
+        let html = "<h4>10 组盲对来源与 Codex / 人类对照</h4><table class='reveal-table'><thead><tr><th>Pair</th><th>题目</th><th>作品 A</th><th>作品 B</th><th>你的选择</th><th>Codex 裁决</th></tr></thead><tbody>";
+        for (const pair of pack.pairs) {
+          const gp = reveal.pairs[pair.pair_id];
+          const hv = (state.pair_votes[pair.pair_id] || {}).winner || "未选";
+          const cw = reveal.codex_pairs[pair.pair_id]?.winner || "—";
+          html += `<tr><td>${pair.pair_id}</td><td>${escapeHtml(pair.topic)}</td><td>${escapeHtml(gp.left_source)} (${escapeHtml(gp.left_original_id)})</td><td>${escapeHtml(gp.right_source)} (${escapeHtml(gp.right_original_id)})</td><td>${escapeHtml(hv)}</td><td>${escapeHtml(cw)}</td></tr>`;
+        }
+        html += "</tbody></table>";
+        html += "<h4>24 首单首来源与多维分数对照</h4><table class='reveal-table'><thead><tr><th>ID</th><th>标题</th><th>真实来源</th><th>人类分</th><th>旧综合分</th><th>新压缩确定性</th><th>Codex 专家团分</th></tr></thead><tbody>";
+        for (const poem of pack.poems) {
+          const gp = reveal.poems[poem.blind_id];
+          const hr = (state.poem_ratings[poem.blind_id] || {}).overall_score ?? "—";
+          const cp = reveal.codex_poems[poem.blind_id] || {};
+          html += `<tr><td>${poem.blind_id}</td><td>${escapeHtml(poem.title)}</td><td>${escapeHtml(gp.source_group)}</td><td>${escapeHtml(String(hr))}</td><td>${gp.old_style_score ?? "—"}</td><td>${cp.compressed_det_9core ?? "—"}</td><td>${cp.codex_panel_score ?? "—"}</td></tr>`;
+        }
+        html += "</tbody></table>";
+        host.innerHTML = html;
+      }
+
+      function escapeHtml(s) {
+        return String(s ?? "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      // Tabs logic
+      const tabs = Array.from(document.querySelectorAll('[role="tab"]'));
+      const panels = Array.from(document.querySelectorAll('[role="tabpanel"]'));
+      function selectTab(tab) {
+        tabs.forEach((t, idx) => {
+          const active = t === tab;
+          t.setAttribute("aria-selected", active ? "true" : "false");
+          t.tabIndex = active ? 0 : -1;
+          panels[idx].hidden = !active;
+        });
+      }
+      tabs.forEach((t, idx) => {
+        t.addEventListener("click", () => selectTab(t));
+        t.addEventListener("keydown", (e) => {
+          if (e.isComposing) return;
+          if (e.key === "ArrowRight") {
+            const next = tabs[(idx + 1) % tabs.length];
+            selectTab(next);
+            next.focus();
+          } else if (e.key === "ArrowLeft") {
+            const prev = tabs[(idx - 1 + tabs.length) % tabs.length];
+            selectTab(prev);
+            prev.focus();
+          }
+        });
+      });
+
+      document.getElementById("jump-to-submit-1").addEventListener("click", () => selectTab(document.getElementById("tab-submit")));
+      document.getElementById("jump-to-submit-2").addEventListener("click", () => selectTab(document.getElementById("tab-submit")));
+      document.getElementById("poem-filter").addEventListener("change", renderPoems);
+      document.getElementById("evaluator-name").addEventListener("input", (e) => {
+        state.evaluator = e.target.value;
+        saveLocal();
+      });
+
+      document.getElementById("blind-eval-form").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const btn = document.getElementById("btn-submit-server");
+        const payload = buildExportPayload();
+        btn.disabled = true;
+        try {
+          const resp = await fetch("/api/submit", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload),
+          });
+          if (!resp.ok) throw new Error("HTTP " + resp.status);
+          const data = await resp.json();
+          showStatus("已成功保存至 " + data.saved_to + " 并完成人类校准统计。", "ok");
+          if (data.calibration) renderCalibration(data.calibration);
+        } catch (err) {
+          showStatus("当前未连接到本地 Python 服务（file:// 模式下无法直接写盘），请点击右侧“下载 JSON 文件”保存到 experiments/vfse_v2_ga/panel_lab/human_labels.json。", "err");
+        } finally {
+          btn.disabled = false;
+        }
+      });
+
+      document.getElementById("btn-download-json").addEventListener("click", () => {
+        const blob = new Blob([JSON.stringify(buildExportPayload(), null, 2)], { type: "application/json;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "human_labels.json";
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+        showStatus("已触发下载 human_labels.json；放入 experiments/vfse_v2_ga/panel_lab/ 后运行 calibrate_with_human.py 即可自动对齐。", "ok");
+      });
+
+      document.getElementById("btn-copy-json").addEventListener("click", async () => {
+        try {
+          await navigator.clipboard.writeText(JSON.stringify(buildExportPayload(), null, 2));
+          showStatus("已复制完整盲测 JSON 到剪贴板。", "ok");
+        } catch (_) {
+          showStatus("剪贴板权限受限，请改用“下载 JSON 文件”。", "err");
+        }
+      });
+
+      document.getElementById("btn-reset-all").addEventListener("click", () => {
+        state.pair_votes = {};
+        state.poem_ratings = {};
+        state.evaluator = "";
+        document.getElementById("evaluator-name").value = "";
+        saveLocal();
+        renderPairs();
+        renderPoems();
+        showStatus("已清空当前浏览器保存的盲测进度。", "");
+      });
+
+      document.getElementById("confirm-reveal").addEventListener("change", (e) => {
+        document.getElementById("btn-reveal").disabled = !e.target.checked;
+      });
+      document.getElementById("btn-reveal").addEventListener("click", renderReveal);
+
+      loadSaved();
+      document.getElementById("evaluator-name").value = state.evaluator || "";
+      renderPairs();
+      renderPoems();
+      updateProgress();
+
+      // Try syncing from local server if running under serve_blind_ui.py
+      if (window.location.protocol.startsWith("http")) {
+        fetch("/api/labels").then((r) => r.ok ? r.json() : null).then((res) => {
+          if (res && res.ok && res.labels && (Object.keys(res.labels.pair_votes || {}).length || Object.keys(res.labels.poem_ratings || {}).length)) {
+            if (!Object.keys(state.pair_votes).length && !Object.keys(state.poem_ratings).length) {
+              state.pair_votes = res.labels.pair_votes || {};
+              state.poem_ratings = res.labels.poem_ratings || {};
+              state.evaluator = res.labels.evaluator || "";
+              document.getElementById("evaluator-name").value = state.evaluator;
+              renderPairs();
+              renderPoems();
+              updateProgress();
+            }
+          }
+        }).catch(() => {});
+      }
+    })();
+  </script>
+</body>
+</html>

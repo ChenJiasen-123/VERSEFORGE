@@ -1,0 +1,55 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["hidden_metrics", "current_distortion_diagnoses", "summary"],
+  "properties": {
+    "hidden_metrics": {
+      "type": "array",
+      "minItems": 4,
+      "maxItems": 6,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "name_zh",
+          "category",
+          "why_missed_by_current",
+          "operational_definition",
+          "measurable_signal",
+          "scoring_anchors",
+          "evidence_examples"
+        ],
+        "properties": {
+          "id": { "type": "string" },
+          "name_zh": { "type": "string" },
+          "category": { "type": "string", "enum": ["deterministic", "judge_specialist"] },
+          "why_missed_by_current": { "type": "string" },
+          "operational_definition": { "type": "string" },
+          "measurable_signal": { "type": "string" },
+          "scoring_anchors": { "type": "string" },
+          "evidence_examples": {
+            "type": "array",
+            "minItems": 2,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["poem_label", "quote", "observation"],
+              "properties": {
+                "poem_label": { "type": "string" },
+                "quote": { "type": "string" },
+                "observation": { "type": "string" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "current_distortion_diagnoses": {
+      "type": "array",
+      "minItems": 3,
+      "items": { "type": "string" }
+    },
+    "summary": { "type": "string" }
+  }
+}

@@ -9,6 +9,19 @@ from . import cangwu_audio as cw
 from .program import file_hash
 from .recitation_options import normalize_options, request_payload, VOICES, SPEEDS
 
+GENERATE = r'''
+import importlib.util,json,pathlib,sys
+script,request_path,out=sys.argv[1:]
+spec=importlib.util.spec_from_file_location('gpu_recitation',script)
+module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module)
+request=json.loads(pathlib.Path(request_path).read_text(encoding='utf-8'))
+pathlib.Path(out).mkdir(parents=True,exist_ok=True)
+result=module.generate(request,out)
+result['out_dir']=out
+result['segments']=[s['text'] for s in request['overrides']['segments']]
+print(json.dumps(result,ensure_ascii=False))
+'''
+
 # Measure the samples actually retained by recitation.py's trim_tail. This is
 # line-level measurement, not invented character/phoneme timestamps.
 MEASURE = r'''
@@ -85,8 +98,8 @@ def render_configured_batch(poem, folder, settings):
                 with sftp.open(job+'/request.json', 'wb') as stream:
                     stream.write(json.dumps(payload, ensure_ascii=False).encode('utf-8'))
                 command = shlex.join(['timeout', '-k', '15s', '600s', 'env', '-u', 'PYTHONPATH', '-u', 'PYTHONHOME',
-                    'PYTHONNOUSERSITE=1', python, tools+'/recitation.py', '--request', job+'/request.json',
-                    '--out-dir', job+'/take'])+' >'+shlex.quote(job+'/generation.log')+' 2>&1'
+                    'PYTHONNOUSERSITE=1', python, '-c', GENERATE, tools+'/recitation.py', job+'/request.json',
+                    job+'/take'])+' >'+shlex.quote(job+'/generation.log')+' 2>&1'
                 cw._exec(ssh, command, 630)
                 # Preserve the server's raw word-time estimate, but do not use
                 # it as precise mouth timing without a separate alignment gate.

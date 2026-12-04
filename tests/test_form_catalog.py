@@ -661,6 +661,13 @@ class FormCatalogTests(unittest.TestCase):
         baseline = build_program(source, self.root / "baseline-poem22", overwrite=True)
         validate_tracks(formed)
 
+        from performance.preview_server import PreviewSnapshot
+        public = PreviewSnapshot(self.root / "formed-poem22").payload['program']['provenance']
+        self.assertEqual(set(public), {'motion_reference'})
+        self.assertEqual(public['motion_reference']['catalog_forms'], 22)
+        self.assertEqual(public['motion_reference']['body_gain'], 1.0)
+        self.assertFalse(public['motion_reference']['amplitude_limited'])
+
         events = formed["body"]["events"]
         right_arm_max = max(ev["positions"][6] for ev in events)
         neck_values = {round(ev["positions"][4], 4) for ev in events}

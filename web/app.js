@@ -87,7 +87,7 @@ function renderAudioCandidates(current,candidates){
       player.onplay=()=>{for(const other of root.querySelectorAll('audio'))if(other!==player)other.pause();};
       const use=element('button','使用此音频');
       use.type='button';
-      const link=element('a','查看字符时间轴');
+      const link=element('a','查看对应时间轴');
       link.target='_blank';link.rel='noopener';link.hidden=true;
       row={meta,player,use,link,endpointId:candidate.id,source:url,pendingSource:null};
       player.onpause=player.onended=()=>{

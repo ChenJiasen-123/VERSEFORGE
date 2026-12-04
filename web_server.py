@@ -36,11 +36,16 @@ MOUTH_PIPELINE_REVISION = hashlib.sha256(b'\0'.join(
         'performance/body_program.py',
         'performance/live_pipeline.py',
         'performance/audio_auditions.py',
+        'performance/recitation_audio.py',
+        'performance/recitation_options.py',
+        'performance/cangwu_audio.py',
         'performance/preview_server.py',
         'performance/workbench_server.py',
         'performance/robot_connection.py',
         'performance/robot_runtime.py',
         'web/app.js',
+        'web/index.html',
+        'web/style.css',
         'performance/preview_web/app.js',
     )
 )).hexdigest()

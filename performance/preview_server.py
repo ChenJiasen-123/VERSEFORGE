@@ -103,6 +103,10 @@ class PreviewSnapshot:
             raise ValueError('Preview PCM differs from program')
         public_program = {name: copy.deepcopy(program[name]) for name in
                           ('schema', 'title', 'duration_s', 'fps', 'body_sha256', 'face', 'body', 'hardware')}
+        motion = (program.get('provenance') or {}).get('motion_reference')
+        if motion is not None:
+            # Expose amplitude metadata, never server filesystem provenance.
+            public_program['provenance'] = {'motion_reference': copy.deepcopy(motion)}
         if program.get('mouth') is not None:
             # Old packages predate mouth events; the client treats them as absent.
             public_program['mouth'] = copy.deepcopy(program['mouth'])

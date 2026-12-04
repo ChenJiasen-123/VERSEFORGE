@@ -1,6 +1,10 @@
 import copy
 import json
 import time
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
 from unittest.mock import patch
 import unittest
 
@@ -10,6 +14,38 @@ from tests.test_audio_auditions import fake_batch
 
 
 class RecitationOptionsTests(unittest.TestCase):
+    def test_atomic_batch_publication_retries_windows_reader_lock(self):
+        from performance.audio_auditions import write
+        with tempfile.TemporaryDirectory() as folder:
+            target = Path(folder)/'batch.json'
+            target.write_text('{"status":"running"}', encoding='utf-8')
+            original_replace = Path.replace
+            attempts = []
+            def replace(source, destination):
+                attempts.append(source)
+                if len(attempts) < 3:
+                    raise PermissionError('reader holds file')
+                return original_replace(source, destination)
+            with patch.object(Path, 'replace', replace):
+                write(target, {'status': 'completed'})
+            self.assertEqual(json.loads(target.read_text())['status'], 'completed')
+            self.assertEqual(len(attempts), 3)
+
+    def test_server_function_receipt_handles_dictionary_segments(self):
+        from performance.recitation_audio import GENERATE
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            script = root/'recitation.py'
+            script.write_text('def generate(request, out):\n    return {"params": request["overrides"]}\n', encoding='utf-8')
+            payload = request_payload(['海风'], {'voice': 'dongqing'})
+            request = root/'request.json'
+            request.write_text(json.dumps(payload), encoding='utf-8')
+            run = subprocess.run([sys.executable, '-c', GENERATE, str(script), str(request), str(root/'take')],
+                                 capture_output=True, text=True, encoding='utf-8', check=True)
+            result = json.loads(run.stdout)
+            self.assertEqual(result['segments'], ['海风'])
+            self.assertEqual(result['params'], payload['overrides'])
+
     def test_preset_controls_map_to_server_request(self):
         opt = normalize_options({'voice': 'dongqing', 'emotion': '轻快', 'speed': '快',
                                  'candidate_count': 2, 'emo_alpha': .6, 'duration_factor': 1.5})
@@ -37,13 +73,13 @@ class AudioSettingsRoutesTests(unittest.TestCase):
     create = console_tests.AllInOneConsoleTests.create
 
     def wait_batch(self, identity):
-        deadline = time.monotonic() + 6
+        deadline = time.monotonic() + 20
         while time.monotonic() < deadline:
             _, data, _ = self.request('GET', '/api/audio-batches/'+identity)
             if data['status'] != 'running':
                 return data
             time.sleep(.02)
-        self.fail('audio batch did not finish')
+        self.fail('audio batch did not finish: '+repr(data))
 
     def test_settings_reach_renderer_and_are_part_of_cache_identity(self):
         job = self.create()

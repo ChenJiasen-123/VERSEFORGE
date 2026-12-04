@@ -27,7 +27,17 @@ def fingerprint(poem):
 def write(path, value):
     tmp = path.with_suffix(".tmp")
     tmp.write_text(json.dumps(value, ensure_ascii=False), encoding="utf-8")
-    tmp.replace(path)
+    # A concurrent Windows reader may briefly deny delete/replace sharing.
+    # Retry the atomic rename rather than leaving a finished worker 'running'.
+    deadline = time.monotonic() + 2
+    while True:
+        try:
+            tmp.replace(path)
+            return
+        except PermissionError:
+            if time.monotonic() >= deadline:
+                raise
+            time.sleep(.01)
 
 
 def read(path):

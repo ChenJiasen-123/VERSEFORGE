@@ -6,6 +6,22 @@
 
 ## 开始运行
 
+### 一键安装终端命令（Windows）
+
+安装 Python 3.11+ 并加入 PATH 后，双击仓库根目录的 [`install-verseforge.cmd`](install-verseforge.cmd)。安装器检查入口、按需安装 PyYAML，并为 Windows PowerShell、PowerShell 7 和 CMD 注册 `verseforge`；无需管理员权限。安装结束后重新打开终端，在任意目录运行：
+
+```powershell
+verseforge                         # 古诗创作、双席评审、逐轮人工反馈（默认）
+verseforge studio --no-open        # 仅启动服务，手动打开 http://127.0.0.1:8765/
+verseforge workbench               # 原有遗传创作、3D与机器人工作台
+verseforge workbench --mock        # 原有工作台离线模拟
+verseforge --help
+```
+
+默认古诗台使用 `var/studio.sqlite3`，原有3D工作台使用独立的 `var/workbench.sqlite3`。古诗评审台需要在本项目 `.env` 配置 DeepSeek API；每轮结束后等待人工反馈再继续。离线模拟目前只用于 `workbench`。安装本身不发起模型调用。
+
+命令直连安装时的仓库源码，因此拉取更新后立即生效；请保留仓库目录，移动目录后重新双击安装器。安装脚本也可直接运行：`powershell -ExecutionPolicy Bypass -File scripts/install-verseforge-cli.ps1`；卸载时在该命令末尾加 `-Uninstall`。Python 开发环境可使用 `python -m pip install -e .` 安装同名源码入口。
+
 文本创作使用 `main.py`，朗读使用 `recitation/scripts/synthesize.py`。两者均可从命令行运行，模型也可在 Python 程序中调用。
 
 在本目录打开终端，先离线检查入口：

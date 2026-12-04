@@ -335,9 +335,18 @@ class PreviewHandler(BaseHTTPRequestHandler):
                 snapshot = self.server.catalog.get()
             except KeyError:
                 snapshot = None
+            runtime_status = 'idle'
+            try:
+                runtime_status = self.server.runtime_journal.read(0).get('status', 'idle')
+            except Exception:
+                pass
             return self.send(200, {'application': 'VF-Preview', 'protocol': 1,
                                   'program_id': snapshot.program_id if snapshot else None,
-                                  'title': snapshot.payload['program']['title'] if snapshot else None}, head=head)
+                                  'title': snapshot.payload['program']['title'] if snapshot else None,
+                                  'programs_root': str(self.server.catalog.root),
+                                  'runtime_root': str(self.server.runtime_journal.path.parent),
+                                  'programs_count': len(self.server.catalog.snapshots),
+                                  'runtime_status': runtime_status}, head=head)
         if path == '/api/program':
             try:
                 identities = query.get('id', [None])

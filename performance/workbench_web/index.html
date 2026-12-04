@@ -1,0 +1,359 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>VERSEFORGE · 创作与实机联调工作台</title>
+  <link rel="stylesheet" href="/style.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <header>
+    <a class="brand" href="/" aria-label="VERSEFORGE 工作台">
+      <span class="brand-mark">V</span> VERSEFORGE
+      <span class="brand-note">创作与实机联调工作台</span>
+    </a>
+    <div class="header-actions">
+      <button id="open-stage-top" type="button" class="quiet-pill">打开 3D 展示台</button>
+      <span id="connection" role="status">正在连接本地服务</span>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside>
+      <div class="aside-title">
+        <h2>作品记录</h2>
+        <button id="new" class="quiet" type="button">新创作</button>
+      </div>
+      <p class="muted small">保存在这台电脑，随时回来读。</p>
+      <div id="history" aria-live="polite"><p class="muted">还没有作品。</p></div>
+    </aside>
+
+    <main>
+      <div class="intro">
+        <span class="eyebrow">VERSEFORGE WORKBENCH · FIVE-STAGE PIPELINE</span>
+        <h1>多代遗传选诗，直通 3D 展示台与实机信号。</h1>
+        <p>第一步通过多代遗传算法构建全部候选诗歌矩阵供挑选；选定后自动复用或编译节目包，同步弹出 3D 建模机器人展示台并下发执行信号。</p>
+      </div>
+
+      <!-- 已有节目包免编译复用快捷区 -->
+      <section class="reuse-bar" aria-label="已有节目包免编译直接展演">
+        <div class="reuse-bar-head">
+          <div>
+            <strong>已有节目包 · 免编译直接展演 / 下发实机</strong>
+            <span class="muted small">能不 build 就不 build：可直接复用已校验通过的节目包，立即弹出 3D 展示台并下发信号。</span>
+          </div>
+          <button id="refresh-programs-btn" type="button" class="quiet-pill">刷新节目包</button>
+        </div>
+        <div class="reuse-bar-controls">
+          <select id="existing-program-select" aria-label="选择已有节目包">
+            <option value="">正在读取已校验节目包…</option>
+          </select>
+          <button id="dispatch-existing-btn" type="button" class="secondary">免编译弹出 3D 展示台并下发信号</button>
+        </div>
+      </section>
+
+      <div class="workspace">
+        <!-- 左侧：创作配置与原样保留选项 -->
+        <section class="editor" aria-labelledby="input-heading">
+          <form id="compose-form" method="post" action="/api/jobs">
+            <div class="section-title">
+              <h2 id="input-heading">第一步 · 诗歌创作配置</h2>
+              <span id="input-count" class="muted small">0 字</span>
+            </div>
+            <label class="sr-only" for="prompt">完整样题或创作主题</label>
+            <textarea id="prompt" name="prompt" required minlength="2" maxlength="10000" placeholder="把完整样题或创作主题粘贴在这里。&#10;&#10;体裁、要求和举例都可以一起保留。"></textarea>
+
+            <div class="examples">
+              <span class="muted small">试填样题</span>
+              <button type="button" data-example="object">日常器物题诗</button>
+              <button type="button" data-example="future">十年后的回信</button>
+              <button type="button" data-example="gushi">冬夜老街（五言古风）</button>
+            </div>
+
+            <div class="field">
+              <label for="genre">体裁</label>
+              <select id="genre" name="genre">
+                <option value="auto">按样题选择</option>
+                <option value="modern" selected>现代诗</option>
+                <option value="gushi">五言古风</option>
+                <option value="wujue">五言绝句</option>
+                <option value="qijue">七言绝句</option>
+                <option value="wulv">五言律诗</option>
+                <option value="qilv">七言律诗</option>
+                <option value="ci">词 · 忆江南</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="expansion-mode">前置扩写</label>
+              <select id="expansion-mode" name="expansion_mode">
+                <option value="expand_v1" selected>开启 · RPE-GA 诗学扩写</option>
+                <option value="native_studio">开启 · 工作室三向构思</option>
+                <option value="none">关闭 · 原题直出</option>
+              </select>
+            </div>
+
+            <div class="field" id="expansion-model-field">
+              <label for="expansion-model">转化模型</label>
+              <select id="expansion-model" name="expansion_model">
+                <option value="deepseek-reasoner" selected>deepseek-reasoner（深度推理 · 默认）</option>
+                <option value="deepseek-chat">deepseek-chat（标准深度）</option>
+                <option value="deepseek-flash">deepseek-flash（轻量快速）</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="style-mode">风格引擎</label>
+              <select id="style-mode" name="style_mode">
+                <option value="rpe_v6" selected>RPE-GA v6 诗核风格（推荐）</option>
+                <option value="vfse_v2">VFSE-V2 轻盈隐喻风格</option>
+                <option value="rpe_v4">RPE-GA v4 经典诗核</option>
+                <option value="standard">通用现代诗 / 标准审读</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="auto-polish">自动打磨</label>
+              <select id="auto-polish" name="auto_polish">
+                <option value="off" selected>关闭 · 保留演化候选题面（默认）</option>
+                <option value="on">开启 · 最优候选独立审校打磨</option>
+              </select>
+            </div>
+
+            <div class="ga-settings-box">
+              <div class="field compact">
+                <label class="checkbox-label" for="ga-matrix-toggle">
+                  <input type="checkbox" id="ga-matrix-toggle" checked>
+                  <span>启用多代遗传算法候选矩阵</span>
+                </label>
+              </div>
+              <div id="ga-params-row" class="ga-params-grid">
+                <div class="field compact">
+                  <label for="ga-generations">演化代数</label>
+                  <select id="ga-generations">
+                    <option value="2">2 代</option>
+                    <option value="3" selected>3 代</option>
+                    <option value="4">4 代</option>
+                    <option value="5">5 代</option>
+                  </select>
+                </div>
+                <div class="field compact">
+                  <label for="ga-population">每代候选数</label>
+                  <select id="ga-population">
+                    <option value="2">2 首/代</option>
+                    <option value="3" selected>3 首/代</option>
+                    <option value="4">4 首/代</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            <details class="preferences">
+              <summary>补充你的偏好 <span class="muted">可选</span></summary>
+              <label class="sr-only" for="preference">创作偏好</label>
+              <textarea id="preference" name="preference" maxlength="2000" placeholder="例如：允许诙谐；不要在结尾解释情绪；想试试更有张力的口吻。"></textarea>
+            </details>
+
+            <button id="generate" class="primary" type="submit">生成多代候选诗歌矩阵</button>
+
+            <div id="progress" class="progress" role="status" hidden>
+              <span class="spinner"></span>
+              <div class="progress-detail">
+                <span id="progress-text">正在构思</span>
+                <div class="bar-track"><div id="progress-bar" class="bar-fill"></div></div>
+              </div>
+            </div>
+            <p id="error" class="error" role="alert" hidden></p>
+          </form>
+
+          <details class="understanding" id="understanding" hidden>
+            <summary>这次如何理解题目</summary>
+            <h3>明确要求</h3>
+            <ul id="requirements"></ul>
+            <h3>举例与可选内容</h3>
+            <ul id="optional-examples"></ul>
+            <h3>三向情境拓展与本次构思</h3>
+            <ul id="all-directions"></ul>
+            <p id="direction" class="small muted"></p>
+            <div id="requirement-review" hidden>
+              <h3>要求核对</h3>
+              <p class="small muted">只核对题目要求，不作审美评分。</p>
+              <ul id="requirement-evidence"></ul>
+            </div>
+          </details>
+          <details class="understanding" id="style-review" hidden>
+            <summary>风格引擎诊断</summary>
+            <p id="style-summary" class="small muted"></p>
+            <ul id="style-details"></ul>
+          </details>
+          <details id="meter-review" hidden>
+            <summary>平仄与押韵核对</summary>
+            <p id="meter-summary" class="small muted"></p>
+            <ul id="meter-findings"></ul>
+          </details>
+        </section>
+
+        <!-- 右侧：多代遗传矩阵展示 + 选定诗稿 + 实机下发联调 -->
+        <section class="reading" aria-labelledby="output-heading">
+          <div class="section-title">
+            <h2 id="output-heading">候选矩阵与定稿</h2>
+            <div class="actions">
+              <button type="button" id="copy" disabled>复制</button>
+              <button type="button" id="download" disabled>下载文字</button>
+            </div>
+          </div>
+
+          <div id="empty" class="empty">
+            <div class="empty-stroke" aria-hidden="true">诗</div>
+            <h3>留一页，给多代演化的诗矩阵。</h3>
+            <p>提交创作后，这里会实时展示每一代交叉、变异出的全部候选诗稿，供你亲自挑选并直通 3D 展示台与实机。</p>
+          </div>
+
+          <!-- 多代遗传算法矩阵展示区 -->
+          <div id="ga-matrix-section" class="ga-matrix-section" hidden>
+            <div class="ga-matrix-head">
+              <div>
+                <strong>多代遗传算法候选诗歌矩阵</strong>
+                <span id="ga-matrix-meta" class="muted small"></span>
+              </div>
+              <button id="select-recommended-btn" type="button" class="quiet-pill">选中推荐最优</button>
+            </div>
+            <div id="ga-matrix-grid" class="ga-matrix-grid" aria-live="polite"></div>
+          </div>
+
+          <!-- 选定诗稿预览 -->
+          <div id="expansion-card" class="expansion-card" hidden>
+            <div class="expansion-head">
+              <strong>前置扩写转化结果</strong>
+              <span id="expansion-meta" class="muted small"></span>
+            </div>
+            <dl id="expansion-grid" class="expansion-grid"></dl>
+            <details id="other-anchors-wrap" class="other-anchors" hidden>
+              <summary>查看其余备选扩写支点</summary>
+              <ul id="other-anchors"></ul>
+            </details>
+          </div>
+
+          <article id="poem" hidden>
+            <div class="selected-banner" id="selected-banner" hidden></div>
+            <h2 id="poem-title"></h2>
+            <div id="poem-lines"></div>
+          </article>
+
+          <div id="result-note" class="result-note" hidden></div>
+
+          <!-- 节目包制作与实机联调面板 -->
+          <section id="dispatch-panel" class="dispatch-panel" hidden aria-label="节目包生成、3D展示台与实机信号下发">
+            <div class="dispatch-head">
+              <h3>第二步 · 节目制作、自动弹出 3D 展示台与信号下发</h3>
+              <span id="dispatch-selected-tag" class="badge-pill">未选定候选</span>
+            </div>
+
+            <div class="dispatch-grid">
+              <div class="field compact">
+                <label for="robot-mode">执行模式</label>
+                <select id="robot-mode">
+                  <option value="simulate" selected>模拟执行（弹出 3D 展示台 + 发送遥测信号）</option>
+                  <option value="live">实机执行（弹出 3D 展示台 + SSH/ROS2 下发真机）</option>
+                  <option value="build-only">仅制作/复用节目包（弹出 3D 本地预览）</option>
+                </select>
+              </div>
+              <div class="field compact">
+                <label for="voice-engine">语音引擎</label>
+                <select id="voice-engine">
+                  <option value="auto" selected>auto（优先夏木，自动回退 SAPI）</option>
+                  <option value="sapi">sapi（Windows 语音合成）</option>
+                  <option value="xiamu">xiamu（IndexTTS-2.5 原生）</option>
+                  <option value="mock">mock（离线测试音频）</option>
+                </select>
+              </div>
+              <div class="field compact">
+                <label for="transport-mode">控制通道</label>
+                <select id="transport-mode">
+                  <option value="auto" selected>auto（优先原生 ROS2）</option>
+                  <option value="native">native（/head_node + /body_action）</option>
+                  <option value="gateway">gateway（HAL 统一网关）</option>
+                </select>
+              </div>
+              <div class="field compact">
+                <label class="checkbox-label" for="overwrite-build">
+                  <input type="checkbox" id="overwrite-build">
+                  <span>强制重建节目包（默认自动复用已有校验包）</span>
+                </label>
+              </div>
+            </div>
+
+            <div id="live-robot-fields" class="live-robot-fields" hidden>
+              <div class="dispatch-grid">
+                <div class="field compact"><label for="robot-host">机器人 IP</label><input id="robot-host" type="text" placeholder="例如 192.168.65.123"></div>
+                <div class="field compact"><label for="robot-user">SSH 用户</label><input id="robot-user" type="text" value="robot"></div>
+                <div class="field compact"><label for="robot-port">SSH 端口</label><input id="robot-port" type="number" value="22" min="1" max="65535"></div>
+                <div class="field compact"><label for="dds-profile">DDS Profile</label><input id="dds-profile" type="text" placeholder="/data/program/b1/environment/fastdds_eth1.xml"></div>
+                <div class="field compact"><label for="password-env">密码环境变量</label><input id="password-env" type="text" value="VF_ROBOT_SSH_PASSWORD"></div>
+                <div class="field compact"><label for="robot-password">或本次内存密码</label><input id="robot-password" type="password" autocomplete="off" placeholder="仅内存使用，不保存"></div>
+              </div>
+              <div class="robot-check-row">
+                <button id="check-robot-btn" type="button" class="secondary">检测实机连通性</button>
+                <span id="robot-check-status" class="muted small"></span>
+              </div>
+            </div>
+
+            <button id="produce-btn" type="button" class="primary produce-cta">
+              确认选定此诗 → 自动复用/生成节目包、弹出 3D 展示台并下发信号
+            </button>
+
+            <div id="wf-progress-box" class="wf-progress-box" hidden>
+              <div class="wf-progress-head">
+                <strong id="wf-stage-label">准备中…</strong>
+                <span id="wf-percent-label" class="muted small">0%</span>
+              </div>
+              <div class="bar-track"><div id="wf-progress-bar" class="bar-fill"></div></div>
+              <div id="wf-signal-card" class="wf-signal-card" hidden></div>
+              <pre id="wf-logs" class="wf-logs"></pre>
+            </div>
+          </section>
+
+          <div class="result-footer">
+            <span id="saved" class="muted small" aria-live="polite"></span>
+            <button type="button" id="again" class="secondary" disabled>换个构思再写</button>
+          </div>
+        </section>
+      </div>
+
+      <details class="mobile-history">
+        <summary>查看作品记录</summary>
+        <div id="mobile-history"></div>
+      </details>
+    </main>
+  </div>
+
+  <footer>VERSEFORGE <span>多代遗传创作 · 三轨排演 · 3D 机器人展示台 · 实机同步下发</span></footer>
+
+  <!-- 工作流错误退出展示窗口 -->
+  <div id="error-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="error-modal-title" hidden>
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <h2 id="error-modal-title">工作流异常退出</h2>
+          <p id="error-modal-meta" class="modal-meta"></p>
+        </div>
+        <button id="error-modal-close" type="button" class="quiet-pill">关闭弹窗</button>
+      </div>
+      <div class="modal-body">
+        <p id="error-modal-summary" class="error-modal-summary"></p>
+        <div class="modal-suggestions">
+          <strong>排查建议</strong>
+          <ul id="error-modal-suggestions"></ul>
+        </div>
+        <pre id="error-modal-trace" class="modal-trace"></pre>
+      </div>
+      <div class="modal-footer">
+        <button id="error-modal-copy" type="button" class="secondary">复制错误报告</button>
+        <button id="error-modal-retry" type="button" class="secondary">保留参数重试</button>
+        <button id="error-modal-exit" type="button" class="danger-btn">关闭工作流并退出</button>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

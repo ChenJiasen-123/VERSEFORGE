@@ -183,19 +183,47 @@ def _cmd_studio(args: argparse.Namespace, cfg: dict, console: ConsoleProgressRep
     load_env(DEFAULT_ENV_FILE)
     if not os.environ.get("DEEPSEEK_API_KEY"):
         load_env(ROOT.parent / "poetry-agent" / ".env")
-    server = make_server(int(cfg["studio_port"]), database=args.database)
+    requested_port=int(cfg["studio_port"])
+    bind_port=requested_port
+    cache_path=ROOT/'var/console-server.json'
+    if not _port_free(requested_port):
+        from urllib.request import urlopen
+        try:
+            cached=json.loads(cache_path.read_text(encoding='utf-8'))
+        except Exception:
+            cached={}
+        ports=[requested_port]
+        if type(cached.get('port')) is int and 1<=cached['port']<=65535 and cached['port']!=requested_port:
+            ports.append(cached['port'])
+        for candidate_port in ports:
+            try:
+                with urlopen(f'http://127.0.0.1:{candidate_port}/health',timeout=2) as response:
+                    existing=json.load(response)
+            except Exception:
+                continue
+            if existing.get('console_protocol')=='gen08-showcase-1' and not args.database:
+                url=f'http://127.0.0.1:{candidate_port}/'
+                console.info('studio','控制台已运行：'+url)
+                if cfg.get('auto_open',True) and cfg.get('window_mode')!='none' and os.environ.get('VF_NO_GUI')!='1':
+                    open_app_window(url,title='VERSEFORGE · 创作与排演控制台',window_mode=cfg.get('window_mode','app'))
+                return 0
+        bind_port=0
+        console.info('studio','原端口已有其他或旧版服务，新控制台将使用空闲端口。')
+    server = make_server(bind_port, database=args.database)
+    if not args.database:
+        cache_path.write_text(json.dumps({'port':server.server_port,'pid':os.getpid()}),encoding='utf-8')
     url = f"http://127.0.0.1:{server.server_port}/"
     allow_gui = bool(cfg.get("auto_open", True)) and os.environ.get("VF_NO_GUI") != "1"
-    console.banner("古典诗歌创作与逐轮评审台已启动", [url, "每轮交稿后等待人工意见；按 Ctrl+C 停止服务。"])
+    console.banner("Gen08 创作与排演控制台已启动", [url, "现代诗七代各三首；古诗逐轮评审。按 Ctrl+C 停止服务。"])
     try:
         if allow_gui and cfg.get("window_mode") != "none":
-            open_app_window(url, title="VERSEFORGE · 古诗评审台", window_mode=cfg.get("window_mode", "app"))
+            open_app_window(url, title="VERSEFORGE · 创作与排演控制台", window_mode=cfg.get("window_mode", "app"))
         server.serve_forever()
     except KeyboardInterrupt:
         return 0
     finally:
         server.server_close()
-        server.studio.pool.shutdown(wait=False, cancel_futures=True)
+        server.studio.close()
     return 0
 
 

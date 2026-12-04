@@ -303,8 +303,10 @@ class PreviewHandler(BaseHTTPRequestHandler):
         self.send_header('Content-Length', str(len(body)))
         self.send_header('Cache-Control', 'no-store')
         self.send_header('X-Content-Type-Options', 'nosniff')
-        self.send_header('X-Frame-Options', 'DENY')
-        self.send_header('Content-Security-Policy', "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; media-src 'self'; img-src 'self' data: blob:; connect-src 'self' blob:; object-src 'none'; frame-ancestors 'none'; base-uri 'none'")
+        origins=getattr(self.server,'embedding_origins',())
+        if not origins:self.send_header('X-Frame-Options', 'DENY')
+        ancestors=' '.join(origins) if origins else "'none'"
+        self.send_header('Content-Security-Policy', "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; media-src 'self'; img-src 'self' data: blob:; connect-src 'self' blob:; object-src 'none'; frame-ancestors "+ancestors+"; base-uri 'none'")
         for key, value in (extra or {}).items():
             self.send_header(key, value)
         self.end_headers()
@@ -403,7 +405,7 @@ class PreviewHandler(BaseHTTPRequestHandler):
 
 
 def make_preview_server(program_directory=DEFAULT_PROGRAM, port=8766, *, asset_root=ASSET_ROOT,
-                        programs_root=DEFAULT_PROGRAMS_ROOT, runtime_root=DEFAULT_RUNTIME_ROOT):
+                        programs_root=DEFAULT_PROGRAMS_ROOT, runtime_root=DEFAULT_RUNTIME_ROOT,embedding_origins=()):
     if type(port) is not int or not 0 <= port <= 65535:
         raise ValueError('Invalid preview port')
     catalog = ProgramCatalog(Path(program_directory), programs_root)
@@ -416,4 +418,10 @@ def make_preview_server(program_directory=DEFAULT_PROGRAM, port=8766, *, asset_r
         server.snapshot = None
     server.runtime_journal = RuntimeJournal(runtime_root)
     server.asset_root = Path(asset_root).resolve()
+    from urllib.parse import urlsplit
+    for origin in embedding_origins:
+        parsed=urlsplit(origin)
+        if not re.fullmatch(r'http://(?:127\.0\.0\.1|localhost):[0-9]{1,5}',origin) or parsed.port is None or not 1<=parsed.port<=65535:
+            server.server_close();raise ValueError('Embedding requires an explicit loopback origin')
+    server.embedding_origins=tuple(embedding_origins)
     return server

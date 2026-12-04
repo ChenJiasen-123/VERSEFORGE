@@ -152,7 +152,7 @@ class ConsoleProgressReporter:
             pct = 85 + (14.0 * min(1.0, elapsed / dur) if dur > 0 else 5.0)
             self.info(
                 "execute",
-                f"进度 {elapsed:.1f}/{dur:.1f}s | 音频块={counts.get('audio_chunks', 0)} 面部帧={counts.get('face', 0)} 上肢={counts.get('body', 0)}/{counts.get('body_frames', 0)}",
+                f"进度 {elapsed:.1f}/{dur:.1f}s | 本机音频={counts.get('audio_files', 0)} 音频块={counts.get('audio_chunks', 0)} 面部帧={counts.get('face', 0)} 上肢={counts.get('body', 0)}/{counts.get('body_frames', 0)}",
                 percent=pct,
             )
         elif ev == "hal_feedback":
@@ -161,7 +161,7 @@ class ConsoleProgressReporter:
             counts = event.get("counts") or {}
             self.info(
                 "execute",
-                f"信号下发结束 | status={event.get('status')} | 音频块={counts.get('audio_chunks', 0)} 面部帧={counts.get('face', 0)} 上肢={counts.get('body', 0)}",
+                f"信号下发结束 | status={event.get('status')} | 本机音频={counts.get('audio_files', 0)} 音频块={counts.get('audio_chunks', 0)} 面部帧={counts.get('face', 0)} 上肢={counts.get('body', 0)}",
                 percent=100,
             )
         elif ev in ("failed", "connection_failed"):

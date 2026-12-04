@@ -70,7 +70,8 @@ function readMouthEvents(){
 }
 function mouthTitle(event){
   const open=typeof event.open==='number'&&Number.isFinite(event.open)?event.open.toFixed(2):'—';
-  return core.formatTime(event.t)+' · '+(event.pinyin||'—')+' · '+(event.final||'—')+' · 张 '+open;
+  const closure=event.closure_s>0?' · '+event.initial+' 闭唇 '+Math.round(event.closure_s*1000)+'ms → 韵母':'';
+  return core.formatTime(event.t)+' · '+(event.pinyin||'—')+' · '+(event.final||'—')+' · 张 '+open+closure;
 }
 function render(t){
   if(!program)return;

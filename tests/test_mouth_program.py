@@ -319,6 +319,73 @@ class CompileAndValidateTests(unittest.TestCase):
             self.assertNotIn(index, DEFAULT_CHANNELS)
 
 
+class BilabialClosureTests(unittest.TestCase):
+    def program(self, pinyin, span=1.0):
+        authoring = build_mouth_input(
+            ["字"], {"line.1.start": .5}, None, 2.0,
+            line_ends=[.5 + span], polyphones={"字": pinyin})
+        return authoring, compile_mouth_program(authoring, 2.0)
+
+    def test_b_p_m_close_then_resume_final_without_changing_time(self):
+        for pinyin in ("ba1", "pao3", "ma1", "ming2", "Bǐ", "pú", "mèi"):
+            with self.subTest(pinyin=pinyin):
+                authoring, program = self.program(pinyin)
+                event = program["events"][0]
+                self.assertEqual(event["t"], .5)
+                self.assertEqual(event["duration_s"], 1.0)
+                self.assertEqual(event["initial"], pinyin[0].lower())
+                self.assertGreater(event["closure_s"], 0)
+                self.assertLessEqual(event["closure_s"], .08)
+                rows = frames(61)
+                overlay_mouth_frames(rows, program)
+                self.assertEqual(rows[15]["positions"][24:26], [0.0, 0.0])
+                self.assertEqual(rows[16]["positions"][24:26], [0.0, 0.0])
+                self.assertGreater(max(r["positions"][24] for r in rows[18:43]), 0.0)
+                self.assertEqual(rows[45]["positions"], [.5] * 32)
+                for index, row in enumerate(rows):
+                    for channel in (*range(12), *PRESERVED_CHANNELS, *range(26, 32)):
+                        self.assertEqual(row["positions"][channel], .5)
+                    if index < 15 or index > 45:
+                        self.assertEqual(row["positions"], [.5] * 32)
+                validate_mouth_program(program, 2.0)
+
+    def test_non_bilabials_keep_identical_trajectories(self):
+        for pinyin in ("fa1", "na1", "la1", "wang2", "a1", "zhong1"):
+            authoring, new = self.program(pinyin)
+            authoring.pop("bilabial_closure")
+            legacy = compile_mouth_program(authoring, 2.0)
+            self.assertEqual(new["events"], legacy["events"])
+            a, b = frames(61), frames(61)
+            overlay_mouth_frames(a, new)
+            overlay_mouth_frames(b, legacy)
+            self.assertEqual(a, b)
+
+    def test_historical_authoring_preserves_old_bilabial_behavior(self):
+        authoring, new = self.program("ba1")
+        authoring.pop("bilabial_closure")
+        old = compile_mouth_program(authoring, 2.0)
+        self.assertNotIn("bilabial_closure", old)
+        self.assertNotIn("closure_s", old["events"][0])
+        validate_mouth_program(old, 2.0)
+
+    def test_short_syllable_gets_closed_sample_without_extending_window(self):
+        _, program = self.program("pu1", span=.06)
+        event = program["events"][0]
+        self.assertLess(event["closure_s"], event["duration_s"])
+        rows = frames(61)
+        overlay_mouth_frames(rows, program)
+        self.assertEqual(rows[15]["positions"][24:26], [0.0, 0.0])
+        self.assertEqual(rows[17]["positions"], [.5] * 32)
+
+    def test_invalid_or_forged_closure_rejected(self):
+        _, program = self.program("ma1")
+        for edit in ({"closure_s": 2.0}, {"initial": "f"}, {"closure_s": float('nan')}):
+            bad = copy.deepcopy(program)
+            bad["events"][0].update(edit)
+            with self.assertRaises(ValueError):
+                validate_mouth_program(bad, 2.0)
+
+
 class OverlayMouthFramesTests(unittest.TestCase):
     PRESERVED = tuple(range(0, 12)) + PRESERVED_CHANNELS + tuple(range(26, 32))
 

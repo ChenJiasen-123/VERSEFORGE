@@ -13,6 +13,9 @@ import math
 import os
 from pathlib import Path
 import signal
+import shutil
+import subprocess
+import tempfile
 import time
 from uuid import uuid4
 import wave
@@ -453,9 +456,64 @@ def _verify_unreviewed_body_safe_bounds(body):
                     )
 
 
+class LocalAudioPlayer:
+    """Robot-host PulseAudio playback; never sends PCM to HAL or Audio2Face."""
+
+    def __init__(self):
+        self.process = None
+        self.stderr = None
+        self.sink = None
+
+    def preflight(self):
+        if not shutil.which("paplay") or not shutil.which("pactl"):
+            raise RuntimeError("Robot-local audio requires paplay and pactl")
+        result = subprocess.run(["pactl", "list", "short", "sinks"],
+                                capture_output=True, text=True, check=True, timeout=5)
+        sinks = [line.split()[1] for line in result.stdout.splitlines() if len(line.split()) > 1]
+        self.sink = next((name for name in sinks if "hw_APE" in name), None)
+        if not self.sink:
+            raise RuntimeError("Robot APE audio sink not found; refusing HDMI/default fallback")
+        return {"backend": "local_paplay", "sink": self.sink, "volume_percent": 80,
+                "dac_start_verified": False}
+
+    def start(self, path):
+        # Use the host user's PulseAudio, not the HAL container's PCM streamer.
+        subprocess.run(["pactl", "set-sink-mute", self.sink, "0"], check=True, timeout=5,
+                       stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
+        subprocess.run(["pactl", "set-sink-volume", self.sink, "80%"], check=True, timeout=5,
+                       stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
+        self.stderr = tempfile.TemporaryFile()
+        self.process = subprocess.Popen(["paplay", "--device=" + self.sink, str(path)],
+                                        stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
+                                        stderr=self.stderr)
+
+    def poll(self, elapsed, duration):
+        if self.process is None:
+            return
+        code = self.process.poll()
+        if code is not None and (code != 0 or elapsed < duration - .25):
+            self.stderr.seek(0)
+            detail = self.stderr.read(2000).decode("utf-8", errors="replace")
+            raise RuntimeError(f"paplay exited early/failed ({code}): {detail}")
+
+    def finished(self):
+        return self.process is not None and self.process.poll() is not None
+
+    def close(self):
+        if self.process is not None and self.process.poll() is None:
+            self.process.terminate()
+            try:
+                self.process.wait(timeout=2)
+            except subprocess.TimeoutExpired:
+                self.process.kill()
+                self.process.wait(timeout=2)
+        if self.stderr is not None:
+            self.stderr.close()
+
+
 def play_program(program, transport, *, clock=time.monotonic, sleep=time.sleep,
                  stop_requested=lambda: False, emit=lambda event: None, realtime=True,
-                 allow_unreviewed_safe=False):
+                 allow_unreviewed_safe=False, local_audio=None):
     """Dispatch one validated package; always interrupt on failure and restore head control."""
     pcm, rate, duration = validate_runtime_program(program)
     body = program.get("body") or {"events": []}
@@ -484,6 +542,7 @@ def play_program(program, transport, *, clock=time.monotonic, sleep=time.sleep,
     preflight = transport.preflight()
     if not preflight.get("ready"):
         raise RuntimeError("robot preflight failed: " + preflight.get("reason", "not ready"))
+    audio_preflight = local_audio.preflight() if local_audio is not None else {}
     head_reviewed = bool(program.get("hardware", {}).get("reviewed_for_hardware", False))
     body_reviewed = bool(body.get("profile", {}).get("reviewed_for_hardware", False))
     hardware_review_mode = "reviewed"
@@ -531,12 +590,14 @@ def play_program(program, transport, *, clock=time.monotonic, sleep=time.sleep,
     unconfirmed_body = False
     cleanup_errors = []
     native_motion = bool(getattr(transport, "uses_native_motion", False))
-    sent = {"face": 0, "body": 0, "body_frames": 0, "audio_chunks": 0}
+    sent = {"face": 0, "body": 0, "body_frames": 0, "audio_chunks": 0, "audio_files": 0}
     report = {"status": "failed", "mode": "live_ros2" if transport.is_live else "dry_run",
               "transport": "native_ros2" if native_motion else ("hal_gateway" if transport.is_live else "dry_run"),
               "hardware_review_mode": hardware_review_mode,
               "physical_execution_verified": False, "session_id": session_id, "duration_s": duration,
               "program_id": program_id, "program_manifest_sha256": program_id,
+              "audio_backend": "local_paplay" if local_audio is not None else "hal_stream",
+              "audio_preflight": audio_preflight, "audio_process_completed": False,
               "preflight": preflight, "counts": sent, "timing_basis": "robot-local monotonic software clock; DAC latency unmeasured"}
 
     def audio(state, data=b""):
@@ -548,6 +609,8 @@ def play_program(program, transport, *, clock=time.monotonic, sleep=time.sleep,
             if stop_requested():
                 raise InterruptedError("playback stop requested")
             transport.poll(0.0)
+            if local_audio is not None and origin is not None:
+                local_audio.poll(clock() - origin, duration)
             sleep(min(.02, max(0.0, target - (clock() - started))))
 
     try:
@@ -562,13 +625,18 @@ def play_program(program, transport, *, clock=time.monotonic, sleep=time.sleep,
             if not result.get("success"):
                 raise RuntimeError("HAL head control disable not acknowledged")
         audio_started = True
-        audio(1, b"\0" * int(rate * 2 * .1))
-        started = clock()
-        wait_until(.15, started)  # SDK example opens the audio device before PROCESSING.
+        if local_audio is not None:
+            local_audio.start(program["audio"]["path"])
+            sent["audio_files"] = 1
+        else:
+            audio(1, b"\0" * int(rate * 2 * .1))
+            started = clock()
+            wait_until(.15, started)  # Legacy HAL stream opt-in only.
         origin = clock()
-        emit({"event": "started", "session_id": session_id, "mode": report["mode"], "transport": report["transport"]})
+        emit({"event": "started", "session_id": session_id, "mode": report["mode"], "transport": report["transport"],
+              "audio_backend": report["audio_backend"]})
         size = int(rate * 2 * .1)
-        chunks = [pcm[i:i + size] for i in range(0, len(pcm), size)]
+        chunks = [] if local_audio is not None else [pcm[i:i + size] for i in range(0, len(pcm), size)]
         ai = fi = bi = 0
         # Merge authored timestamps rather than quantizing body cues to face fps.
         deadlines = {0.0, duration}
@@ -592,6 +660,8 @@ def play_program(program, transport, *, clock=time.monotonic, sleep=time.sleep,
             if realtime and actual - at > .3:
                 raise RuntimeError("playback missed schedule by more than 300ms")
             transport.poll(0.0)
+            if local_audio is not None:
+                local_audio.poll(actual, duration)
             # A short queue keeps the device fed while sharing the motion clock.
             while ai < len(chunks) and ai * .1 <= at + .3:
                 audio(2, chunks[ai]); ai += 1; sent["audio_chunks"] += 1
@@ -629,10 +699,23 @@ def play_program(program, transport, *, clock=time.monotonic, sleep=time.sleep,
                 emit({"event": "progress", "t": round(at, 3), "duration_s": duration,
                       "counts": dict(sent), "targets": dict(targets), "target_positions_are_measured": False})
                 next_progress = math.floor(at + 1e-6) + 1.0
-        wait_until(duration + .3, origin)  # END only after queued audio can drain.
-        audio(3)
+        if local_audio is not None:
+            deadline = clock() + 5.0
+            while not local_audio.finished():
+                if stop_requested():
+                    raise InterruptedError("playback stop requested")
+                local_audio.poll(clock() - origin, duration)
+                if clock() >= deadline:
+                    raise RuntimeError("paplay did not complete within audio drain timeout")
+                transport.poll(0.0)
+                sleep(.02)
+            local_audio.poll(duration, duration)
+            report["audio_process_completed"] = True
+        else:
+            wait_until(duration + .3, origin)  # END after queued HAL audio drains.
+            audio(3)
+            wait_until(duration + .6, origin)
         playhead[0] = duration
-        wait_until(duration + .6, origin)  # Give the END publication a bounded flush window.
         if native_motion:
             report.update(status="dispatched",
                           unconfirmed_body_actions=[],
@@ -653,7 +736,12 @@ def play_program(program, transport, *, clock=time.monotonic, sleep=time.sleep,
         report.update(status="stopped" if isinstance(error, (InterruptedError, KeyboardInterrupt)) else "failed",
                       error=str(error))
     finally:
-        if not success and audio_started:
+        if local_audio is not None:
+            try:
+                local_audio.close()
+            except Exception as error:
+                cleanup_errors.append("local audio stop: " + str(error))
+        if not success and audio_started and local_audio is None:
             try:
                 audio(4)
             except Exception as error:
@@ -701,6 +789,8 @@ def main(argv=None):
                         help="allow live playback on unreviewed profiles strictly within +-0.05 neutral safe bounds")
     parser.add_argument("--transport", choices=["auto", "native", "gateway"], default="auto",
                         help="live ROS2 motion transport: auto (native if head_msgs/em_msgs available), native, or gateway")
+    parser.add_argument("--audio-backend", choices=["local", "hal"], default="local",
+                        help="default: robot-host paplay; hal streaming is explicit legacy opt-in")
     parser.add_argument("--telemetry", type=Path, help="append local debug JSONL events immediately")
     parser.add_argument("--stop-file", type=Path)
     parser.add_argument("--report", type=Path)
@@ -764,13 +854,16 @@ def main(argv=None):
                 transport = RosHalTransport(domain_id=args.domain_id, dds_profile=args.dds_profile)
         if args.command == "check":
             result = transport.preflight()
+            if not args.dry_run and args.audio_backend == "local":
+                result["audio"] = LocalAudioPlayer().preflight()
             result["package_validated"] = program is not None
             emit({"event": "preflight", **result})
             code = 0 if result["ready"] else 2
         else:
             result = play_program(program, transport, realtime=not args.dry_run or args.realtime,
                                   stop_requested=lambda: stopping[0] or bool(args.stop_file and args.stop_file.exists()),
-                                  emit=emit, allow_unreviewed_safe=args.allow_unreviewed_safe)
+                                  emit=emit, allow_unreviewed_safe=args.allow_unreviewed_safe,
+                                  local_audio=LocalAudioPlayer() if not args.dry_run and args.audio_backend == "local" else None)
             code = 0 if result["status"] == "dispatched" else 2
     except (Exception, KeyboardInterrupt) as error:
         result = {"status": "failed", "error": str(error), "physical_execution_verified": False}

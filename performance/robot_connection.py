@@ -81,7 +81,7 @@ class ParamikoRunner:
         try:
             import paramiko
         except ImportError as error:
-            raise RuntimeError('password-stdin requires paramiko') from error
+            raise RuntimeError('SSH 密码登录缺少 Paramiko 依赖；请在启动控制台的 Python 环境安装 paramiko>=3，或留空密码使用已授权的 SSH 密钥。') from error
         if not isinstance(password, str) or not password or '\x00' in password:
             raise ValueError('SSH password input is empty or invalid')
         self.config = config
@@ -394,7 +394,7 @@ class RobotDeployer:
         return receipt
 
     def check(self, deployment: dict, *, program: bool = False, dry_run: bool = False, transport: str = 'auto') -> dict:
-        arguments = ['check', '--transport', transport] + (['--program', 'package'] if program else [])
+        arguments = ['check', '--transport', transport, '--audio-backend', 'local'] + (['--program', 'package'] if program else [])
         script = environment_script(self.config, deployment['release'], arguments)
         return self._invoke(script, dry_run=dry_run, timeout=60)
 
@@ -403,7 +403,7 @@ class RobotDeployer:
         root = self.config.remote_root.rstrip('/')
         stop = root + '/controls/playback.stop'
         run_id = deployment['release'] + '-' + uuid4().hex[:12]
-        arguments = ['play', '--program', 'package', '--transport', transport, '--stop-file', stop,
+        arguments = ['play', '--program', 'package', '--transport', transport, '--audio-backend', 'local', '--stop-file', stop,
                      '--report', root + '/logs/' + run_id + '.report.json',
                      '--events', root + '/logs/' + run_id + '.events.jsonl']
         if allow_unreviewed_safe:

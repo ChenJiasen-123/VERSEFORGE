@@ -550,6 +550,8 @@ def find_reusable_program(
             continue
         if loaded.get("body_sha256") not in candidate_hashes:
             continue
+        if not _uses_current_mouth(loaded):
+            continue
         if form_catalog_sha256 and not _uses_form_catalog(loaded, form_catalog_sha256):
             continue
         if expected_audio_sha256 and (loaded.get("provenance") or {}).get("source_audio_sha256") != expected_audio_sha256:
@@ -558,6 +560,13 @@ def find_reusable_program(
         if not clean_title or not pkg_title or clean_title == pkg_title or pkg_title.startswith(clean_title) or clean_title in pkg_title:
             return candidate_dir, loaded
     return None
+
+
+def _uses_current_mouth(program: dict) -> bool:
+    # Historical programs remain playable explicitly, but a fresh production
+    # request must not silently reuse a pre-bilabial mouth track.
+    mouth = program.get("mouth")
+    return mouth is None or mouth.get("bilabial_closure") is True
 
 
 def _uses_form_catalog(program: dict, catalog_sha256: str) -> bool:
@@ -807,7 +816,7 @@ def run_live_pipeline(
                         candidate_existing = load_program(program_out)
                         audio_matches = (candidate_existing.get("provenance") or {}).get("source_audio_sha256") == wav_sha
                         catalog_matches = catalog_sha256 is None or _uses_form_catalog(candidate_existing, catalog_sha256)
-                        if audio_matches and catalog_matches:
+                        if audio_matches and catalog_matches and _uses_current_mouth(candidate_existing):
                             reusable_existing = candidate_existing
                     except (OSError, ValueError, KeyError, TypeError):
                         reusable_existing = None

@@ -57,6 +57,7 @@ class _Pose(NamedTuple):
 
 # Base poses from oralmotion.py; uang_open follows live chuang/guang feedback.
 POSES = {
+    "closed": _Pose(0.0, 0.0, 0.0, 0.0),
     "a": _Pose(.76, .30, .21, .02),
     "uang_open": _Pose(1.0, .30, .21, .02),
     "o": _Pose(.43, .11, .00, .58),
@@ -373,6 +374,35 @@ def _stages(final, base, gain, calibrated_lips):
     return stages
 
 
+def _bilabial_initial(pinyin):
+    """Only b/p/m syllable onsets; an unknown reading is never guessed."""
+    if not isinstance(pinyin, str) or not pinyin.strip():
+        return None
+    syllable = _normalized_syllable(pinyin)
+    return syllable[0] if len(syllable) > 1 and syllable[0] in "bpm" else None
+
+
+def _closure_seconds(span):
+    # Fit inside the existing character window. Long vowels cannot prolong the
+    # consonant indefinitely; short syllables retain at least 75% for the final.
+    return round(min(.080, span * .25), 6)
+
+
+def _event_stages(event, base, gain, calibrated_lips):
+    stages = _stages(event["final"], base, gain, calibrated_lips)
+    closure = event.get("closure_s", 0.0)
+    if not closure:
+        return stages
+    fraction = closure / event["duration_s"]
+    closed = _target_pose("closed", base, gain, calibrated_lips)
+    return [(0.0, fraction, closed, closed)] + [
+        (fraction + (1 - fraction) * start,
+         fraction + (1 - fraction) * end,
+         closed if i == 0 else left, right)
+        for i, (start, end, left, right) in enumerate(stages)
+    ]
+
+
 def _sample(stages, base, x):
     x = min(max(x, 0.0), 1.0)
     for start, end, left, right in stages:
@@ -499,7 +529,7 @@ def build_mouth_input(lines, anchors, text, duration, *, line_ends=None,
         })
         previous_end = end
     return {"schema": AUTHORING_SCHEMA, "calibrated_lips": calibrated_lips,
-            "intensity": intensity, "clips": clips}
+            "bilabial_closure": True, "intensity": intensity, "clips": clips}
 
 
 def compile_mouth_program(mouth_input: dict, duration: float, fps: float = 30.0) -> dict:
@@ -518,6 +548,9 @@ def compile_mouth_program(mouth_input: dict, duration: float, fps: float = 30.0)
     if not isinstance(calibrated, bool):
         raise ValueError("calibrated_lips must be boolean")
     intensity = _unit(mouth_input.get("intensity", 1.0), "intensity")
+    closure_enabled = mouth_input.get("bilabial_closure", False)
+    if not isinstance(closure_enabled, bool):
+        raise ValueError("bilabial_closure must be boolean")
     clips = mouth_input.get("clips")
     if not isinstance(clips, list):
         raise ValueError("mouth input clips must be a list")
@@ -567,9 +600,17 @@ def compile_mouth_program(mouth_input: dict, duration: float, fps: float = 30.0)
             "round": round(rounded, 6),
             "spread": round(spread, 6),
         })
-    return {"schema_version": SCHEMA, "source": "oralmotion", "fps": fps,
+        initial = _bilabial_initial(pinyin) if closure_enabled else None
+        closure = _closure_seconds(end - start) if initial else 0.0
+        if closure:
+            events[-1].update(initial=initial, closure_s=closure)
+    result = {"schema_version": SCHEMA, "source": "oralmotion", "fps": fps,
             "duration_s": duration, "channels": channels, "intensity": intensity,
             "events": events}
+    # Absent on historical authoring files: their recompilation stays identical.
+    if closure_enabled:
+        result["bilabial_closure"] = True
+    return result
 
 
 def validate_mouth_program(data: dict, duration: float, fps: float = 30.0) -> None:
@@ -580,6 +621,9 @@ def validate_mouth_program(data: dict, duration: float, fps: float = 30.0) -> No
         raise ValueError(f"mouth program schema_version must be {SCHEMA!r}")
     if data.get("source") != "oralmotion":
         raise ValueError("mouth program source must be 'oralmotion'")
+    closure_enabled = data.get("bilabial_closure", False)
+    if not isinstance(closure_enabled, bool):
+        raise ValueError("bilabial_closure must be boolean")
     duration = _finite(duration, "duration")
     fps = _finite(fps, "fps")
     if fps <= 0:
@@ -625,6 +669,14 @@ def validate_mouth_program(data: dict, duration: float, fps: float = 30.0) -> No
         pinyin = event.get("pinyin")
         if pinyin is not None and not isinstance(pinyin, str):
             raise ValueError(f"mouth event {position} pinyin must be a string or null")
+        initial = _bilabial_initial(pinyin) if closure_enabled else None
+        expected_closure = _closure_seconds(span) if initial else 0.0
+        if expected_closure:
+            if event.get("initial") != initial or abs(
+                    _finite(event.get("closure_s"), "closure_s") - expected_closure) > 1e-6:
+                raise ValueError("bilabial closure differs from syllable timing")
+        elif "initial" in event or "closure_s" in event:
+            raise ValueError("closure is only supported for enabled b/p/m syllables")
         for label in ("line_index", "char_index"):
             value = event.get(label)
             if isinstance(value, bool) or not isinstance(value, int) or value < 0:
@@ -643,8 +695,9 @@ def overlay_mouth_frames(frames: list[dict], mouth_program: dict) -> int:
     """Write mouth trajectories into 30 fps frames; return the frames changed.
 
     Only the program's mouth channels are touched (never 0-11, 20, 22, 26-31).
-    Each clip rebases on its own first frame, starts and ends at that base and
-    leaves every frame outside the clip alone.
+    Each clip rebases on its own first frame and returns to that base. Enabled
+    b/p/m onsets start closed before opening to the final; other syllables keep
+    their original base-to-final path. Frames outside the clip remain untouched.
     """
     if not isinstance(frames, list):
         raise ValueError("frames must be a list")
@@ -675,9 +728,13 @@ def overlay_mouth_frames(frames: list[dict], mouth_program: dict) -> int:
         if last <= first:
             continue
         base = list(frames[first]["positions"])
-        stages = _stages(event["final"], base, gain, calibrated)
+        stages = _event_stages(event, base, gain, calibrated)
         for index in range(first, last):
-            if index == first or index == last - 1:
+            if index == first and event.get("closure_s"):
+                # Ensure even a short consonant gets a closed sample at 30fps.
+                # Sub-frame vowels cannot be resolved independently at this fps.
+                value = _target_pose("closed", base, gain, calibrated)
+            elif index == first or index == last - 1:
                 value = base  # the trajectory returns to base at both ends
             else:
                 value = _sample(stages, base,

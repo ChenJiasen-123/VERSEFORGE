@@ -201,7 +201,7 @@ def _cmd_studio(args: argparse.Namespace, cfg: dict, console: ConsoleProgressRep
                     existing=json.load(response)
             except Exception:
                 continue
-            if existing.get('console_protocol')=='gen08-showcase-1' and not args.database:
+            if existing.get('console_protocol')=='gen08-showcase-2' and not args.database:
                 url=f'http://127.0.0.1:{candidate_port}/'
                 console.info('studio','控制台已运行：'+url)
                 if cfg.get('auto_open',True) and cfg.get('window_mode')!='none' and os.environ.get('VF_NO_GUI')!='1':

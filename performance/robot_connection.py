@@ -398,7 +398,7 @@ class RobotDeployer:
         return self._invoke(script, dry_run=dry_run, timeout=60)
 
     def play(self, deployment: dict, *, dry_run: bool = False, allow_unreviewed_safe: bool = False,
-             transport: str = 'auto') -> dict:
+             transport: str = 'auto', reset_stop_marker: bool = True) -> dict:
         root = self.config.remote_root.rstrip('/')
         stop = root + '/controls/playback.stop'
         run_id = deployment['release'] + '-' + uuid4().hex[:12]
@@ -409,15 +409,24 @@ class RobotDeployer:
             arguments.append('--allow-unreviewed-safe')
         play = environment_script(self.config, deployment['release'], arguments)
         # Lock covers marker reset and playback so two callers cannot clear a running stop request.
-        inner = 'set -e\n' + shlex.join(['python3', '-c',
+        reset = shlex.join(['python3', '-c',
                 'from pathlib import Path; import sys; p=Path(sys.argv[1]); '
-                'assert not p.is_symlink(), "symlink stop marker"; p.unlink(missing_ok=True)', stop]) + '\n' + play
+                'assert not p.is_symlink(), "symlink stop marker"; p.unlink(missing_ok=True)', stop])
+        inner = 'set -e\n' + (reset+'\n' if reset_stop_marker else '') + play
         script = shlex.join(['flock', '-n', root + '/play.lock', 'bash', '-lc', inner])
         identity = next((row['sha256'] for row in deployment['files']
                          if row['path'] == 'package/program_manifest.json'), '')
         return {**self._invoke(script, dry_run=dry_run, timeout=None, stream=True, program_id=identity),
                 'run_id': run_id, 'report': root + '/logs/' + run_id + '.report.json',
                 'events': root + '/logs/' + run_id + '.events.jsonl'}
+
+    def prepare_playback(self) -> dict:
+        """Clear an earlier stop before queueing an explicit new console playback."""
+        script=shlex.join(['python3','-c',
+            'from pathlib import Path; import sys; p=Path(sys.argv[1]); '
+            'assert all(not q.is_symlink() for q in [p,*p.parents]), "symlink stop path"; '
+            'p.unlink(missing_ok=True)',self.config.remote_root.rstrip('/')+'/controls/playback.stop'])
+        return self._invoke(script,dry_run=False,timeout=20)
 
     def stop(self, *, dry_run: bool = False) -> dict:
         script = shlex.join(['python3', '-c',

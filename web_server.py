@@ -35,6 +35,8 @@ class Studio:
         self.login_failures = {}
         self.performance = None
         self.preview_origins = ()
+        self.robot_connections = {}
+        self.robot_lock = threading.Lock()
         with self.connect() as db:
             db.execute('CREATE TABLE IF NOT EXISTS jobs(id TEXT PRIMARY KEY, created REAL, prompt TEXT, status TEXT, result TEXT, error TEXT, request TEXT)')
             if 'request' not in {row[1] for row in db.execute('PRAGMA table_info(jobs)')}:
@@ -196,38 +198,93 @@ class Studio:
         if self.performance:
             self.performance.close_preview_server()
             self.performance.pool.shutdown(wait=False,cancel_futures=True)
+        with self.robot_lock:
+            for entry in self.robot_connections.values():
+                if entry['runner']:entry['runner'].close()
+            self.robot_connections.clear()
 
     @staticmethod
     def robot_credentials(data):
         from performance.robot_connection import RobotConnection
+        from verseforge_config import load_config
+        config=load_config()
         host=data.get('host','');user=data.get('user','robot');password=data.get('password','');port=data.get('port',22)
         if not isinstance(host,str) or not host.strip() or not isinstance(user,str) or not isinstance(password,str) or len(password)>1000 or type(port) is not int:
             raise ValueError('请填写 HOST、SSH 账户和有效端口。')
-        connection=RobotConnection(host=host.strip(),user=user.strip(),port=port)
+        connection=RobotConnection(host=host.strip(),user=user.strip(),port=port,
+            identity=config.get('identity') or None,remote_root=config['remote_root'],remote_sdk=config['remote_sdk'],
+            domain_id=config['domain_id'],dds_profile=config.get('dds_profile') or None)
         connection.ssh('true')
         return connection,password
 
-    def check_robot(self,data):
+    def robot_connection_info(self,session):
+        with self.robot_lock:entry=self.robot_connections.get(session)
+        if not entry:return None
+        connection=entry['connection']
+        return {'status':'connected','host':connection.host,'user':connection.user,'port':connection.port}
+
+    def check_robot(self,data,session):
         from performance.robot_connection import ParamikoRunner
         import subprocess
         connection,password=self.robot_credentials(data)
+        with self.robot_lock:previous=self.robot_connections.get(session)
+        if previous and previous.get('workflow_id') and self.performance:
+            workflow=self.performance.get_workflow(previous['workflow_id'])
+            if workflow and workflow['status']=='running':raise ValueError('机器人任务正在执行，请使用立即停止按钮。')
         command=connection.ssh('printf VERSEFORGE_SSH_READY')
+        runner=previous['runner'] if previous and previous['connection']==connection and not password else None
         if password:
-            with ParamikoRunner(connection,password) as runner:
+            runner=ParamikoRunner(connection,password)
+            runner.client.get_transport().set_keepalive(15)
+        if runner:
+            try:
                 result=runner(command,capture_output=True,text=True,timeout=15,check=True)
+            except Exception:
+                if not previous or previous['runner'] is not runner:runner.close()
+                raise
         else:result=subprocess.run(command,capture_output=True,text=True,timeout=15,check=True)
-        if result.stdout.strip()!='VERSEFORGE_SSH_READY':raise ValueError('SSH 检查没有返回预期确认。')
-        return {'status':'connected','host':connection.host,'user':connection.user,'port':connection.port}
+        if result.stdout.strip()!='VERSEFORGE_SSH_READY':
+            if runner and (not previous or previous['runner'] is not runner):runner.close()
+            raise ValueError('SSH 检查没有返回预期确认。')
+        entry={'connection':connection,'runner':runner,'cancel':threading.Event(),'start_lock':threading.Lock()}
+        with self.robot_lock:self.robot_connections[session]=entry
+        if previous and previous['runner'] and previous['runner'] is not runner:previous['runner'].close()
+        return self.robot_connection_info(session)
 
-    def dispatch_robot(self,data):
+    def dispatch_robot(self,data,session):
+        from performance.robot_connection import RobotDeployer
         connection,password=self.robot_credentials(data)
         service=self.performance_service();workflow=service.get_workflow(data.get('performance_id',''))
         if not workflow or workflow['status']!='completed' or not workflow.get('program_dir'):
             raise ValueError('请先完成当前稿件的排演制作。')
-        return {'id':service.start_production_workflow(job_id=workflow['job_id'],poem=None,
-            candidate_id=workflow.get('candidate_id'),genre='modern',existing_program_dir=Path(workflow['program_dir']),
-            options={'robot_mode':'live','host':connection.host,'user':connection.user,'port':connection.port},
-            transient_password=password or None)}
+        with self.robot_lock:entry=self.robot_connections.get(session)
+        if not entry or entry['connection']!=connection or password:
+            self.check_robot(data,session)
+            with self.robot_lock:entry=self.robot_connections[session]
+        with entry['start_lock']:
+            previous=service.get_workflow(entry.get('workflow_id',''))
+            if previous and previous['status']=='running':raise ValueError('已有机器人播放任务，请先停止或等待结束。')
+            entry['cancel'].clear()
+            runner=entry['runner']
+            RobotDeployer(connection,**({'run':runner,'popen':runner.popen} if runner else {})).prepare_playback()
+            if entry['cancel'].is_set():raise ValueError('已请求停止，本次播放未启动。')
+            identity=service.start_production_workflow(job_id=workflow['job_id'],poem=None,
+                candidate_id=workflow.get('candidate_id'),genre='modern',existing_program_dir=Path(workflow['program_dir']),
+                options={'robot_mode':'live','host':connection.host,'user':connection.user,'port':connection.port,
+                         'remote_root':connection.remote_root,'remote_sdk':connection.remote_sdk},
+                ssh_runner=runner,cancel_event=entry['cancel'])
+            entry['workflow_id']=identity
+        return {'id':identity,'robot_connection':self.robot_connection_info(session)}
+
+    def stop_robot(self,session):
+        from performance.robot_connection import RobotDeployer
+        with self.robot_lock:entry=self.robot_connections.get(session)
+        if not entry:raise ValueError('请先检查 SSH 连接，再使用立即停止。')
+        entry['cancel'].set()
+        runner=entry['runner']
+        result=RobotDeployer(entry['connection'],**({'run':runner,'popen':runner.popen} if runner else {})).stop()
+        return {'status':'stop_requested','target':self.robot_connection_info(session),'command_result':result,
+                'message':'远端停止请求已送达，等待播放器停止回执。'}
 
     def review_workshop(self, identity, data):
         from poetry_agent.core import Poem
@@ -453,7 +510,7 @@ class Handler(BaseHTTPRequestHandler):
         if os.environ.get('VERSEFORGE_ACCESS_PASSWORD_HASH') and not self.session():
             return self.login_page() if path=='/' else self.send(401,{'error':'请先登录。'})
         if path == '/health':
-            return self.send(200, {'application': 'VERSEFORGE', 'pid': os.getpid(), 'workflow_protocol': STUDIO_PROTOCOL, 'dual_model': True,'console_protocol':'gen08-showcase-1'})
+            return self.send(200, {'application': 'VERSEFORGE', 'pid': os.getpid(), 'workflow_protocol': STUDIO_PROTOCOL, 'dual_model': True,'console_protocol':'gen08-showcase-2'})
         if path == '/api/session':
             identity = self.session() or secrets.token_urlsafe(32)
             with self.studio.lock:
@@ -465,7 +522,7 @@ class Handler(BaseHTTPRequestHandler):
                 configured = True
             except ValueError:
                 configured = False
-            return self.send(200, {'csrf': self.studio.tokens[identity], 'configured': configured}, cookie=f'verseforge={identity}; HttpOnly; SameSite=Strict; Path=/'+('; Secure' if os.environ.get('VERSEFORGE_PUBLIC_ORIGIN','').startswith('https://') else ''))
+            return self.send(200, {'csrf': self.studio.tokens[identity], 'configured': configured,'robot_connection':self.studio.robot_connection_info(identity)}, cookie=f'verseforge={identity}; HttpOnly; SameSite=Strict; Path=/'+('; Secure' if os.environ.get('VERSEFORGE_PUBLIC_ORIGIN','').startswith('https://') else ''))
         if path.startswith('/api/'):
             if not self.session():
                 return self.send(401, {'error': '请刷新页面后重试。'})
@@ -517,13 +574,15 @@ class Handler(BaseHTTPRequestHandler):
         if (not self.valid_host() or not session or (origin is not None and origin not in expected)
                 or not secrets.compare_digest(self.headers.get('X-CSRF-Token', ''), self.studio.tokens.get(session, 'invalid'))):
             return self.send(403, {'error': '请求未通过本机会话校验，请刷新网页。'})
-        if self.path in ('/api/robot/check','/api/robot/play'):
+        if self.path in ('/api/robot/check','/api/robot/play','/api/robot/stop'):
             data={}
             try:
                 data=json.loads(raw_body)
                 if not isinstance(data,dict):raise ValueError('连接请求格式无效。')
-                result=self.studio.check_robot(data) if self.path.endswith('/check') else self.studio.dispatch_robot(data)
-                return self.send(200 if self.path.endswith('/check') else 202,result)
+                if self.path.endswith('/stop'):result=self.studio.stop_robot(session)
+                elif self.path.endswith('/check'):result=self.studio.check_robot(data,session)
+                else:result=self.studio.dispatch_robot(data,session)
+                return self.send(202 if self.path.endswith('/play') else 200,result)
             except Exception as error:
                 from performance.error_window import sanitize_error_text
                 message=sanitize_error_text(str(error))

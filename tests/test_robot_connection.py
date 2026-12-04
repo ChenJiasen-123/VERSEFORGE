@@ -18,6 +18,14 @@ from performance.robot_connection import (
 
 
 class RobotConnectionTests(unittest.TestCase):
+    def test_console_play_never_erases_a_stop_requested_after_preparation(self):
+        deployer=RobotDeployer(RobotConnection('192.0.2.1'))
+        command=deployer.play(self.deployment(),dry_run=True,reset_stop_marker=False)['command'][-1]
+        self.assertIn('playback.stop',command)
+        self.assertNotIn('unlink',command)
+        default=deployer.play(self.deployment(),dry_run=True)['command'][-1]
+        self.assertIn('unlink',default)
+
     def deployment(self, **extra):
         files = {'performance/__init__.py': b'', 'performance/program.py': b'# loader',
                  'performance/robot_runtime.py': b'# runtime',

@@ -528,6 +528,8 @@ def run_live_pipeline(
     mock_choreography: bool = False,
     existing_program_dir: Path | None = None,
     programs_root: Path | None = None,
+    ssh_runner=None,
+    cancel_event=None,
 ) -> dict:
     """Execute the full non-blocking robot performance pipeline and update status.txt."""
     if mode not in ("build-only", "simulate", "live"):
@@ -567,6 +569,8 @@ def run_live_pipeline(
     }
 
     def mark(stage: str, stage_state: str, detail: str = "") -> None:
+        if mode=='live' and cancel_event is not None and cancel_event.is_set():
+            raise InterruptedError('用户已请求立即停止，本次播放已取消')
         state["current_stage"] = f"{stage}: {stage_state}" + (f" ({detail})" if detail else "")
         state["stage_history"].append({
             "at_local": _local_now(),
@@ -601,7 +605,7 @@ def run_live_pipeline(
         return DeepSeekClient(model=model)
 
     write_pipeline_status(work_dir, state)
-    password_runner = None
+    password_runner = ssh_runner
     try:
         program = None
         reused = False
@@ -804,7 +808,7 @@ def run_live_pipeline(
                 domain_id=domain_id,
                 dds_profile=dds_profile,
             )
-            if not dry_run_live and (password_env or password_stdin):
+            if not dry_run_live and password_runner is None and (password_env or password_stdin):
                 if password_env:
                     secret = os.environ.get(password_env, "")
                     if not secret:
@@ -853,6 +857,7 @@ def run_live_pipeline(
                 dry_run=dry_run_live,
                 allow_unreviewed_safe=allow_unreviewed_safe,
                 transport=transport,
+                **({'reset_stop_marker':False} if cancel_event is not None else {}),
             )
             steps.append(play_res)
             execution_report = {"operation": "live_play", "host": host, "dry_run": dry_run_live, "steps": steps}
@@ -893,5 +898,5 @@ def run_live_pipeline(
         write_pipeline_status(work_dir, state)
         raise
     finally:
-        if password_runner:
+        if password_runner and password_runner is not ssh_runner:
             password_runner.close()

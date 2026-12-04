@@ -97,7 +97,7 @@ class AllInOneConsoleTests(unittest.TestCase):
         self.assertTrue(kwargs['expansion_enabled']);self.assertEqual(kwargs['max_rounds'],1)
     def test_ssh_credentials_are_transient_and_errors_are_redacted(self):
         secret='fixture-password-only'
-        manager=MagicMock();manager.__enter__.return_value.return_value.stdout='VERSEFORGE_SSH_READY'
+        manager=MagicMock();manager.return_value.stdout='VERSEFORGE_SSH_READY'
         with patch('performance.robot_connection.ParamikoRunner',return_value=manager) as constructor:
             status,result,_=self.request('POST','/api/robot/check',{'host':'192.0.2.10','user':'robot','port':22,'password':secret})
             self.assertEqual(status,200);self.assertEqual(result['status'],'connected')
@@ -112,10 +112,63 @@ class AllInOneConsoleTests(unittest.TestCase):
         service.rows['ready']={'id':'ready','job_id':'fixture-job','status':'completed','program_dir':'fixture-program','candidate_id':'Gen04-2'}
         status,_,_=self.request('POST','/api/robot/play',{'host':'192.0.2.10','user':'robot','port':22,'password':'temporary-only','performance_id':'missing'})
         self.assertEqual(status,400)
-        status,_,_=self.request('POST','/api/robot/play',{'host':'192.0.2.10','user':'robot','port':22,'password':'temporary-only','performance_id':'ready'})
+        runner=MagicMock();runner.return_value.stdout='VERSEFORGE_SSH_READY'
+        with patch('performance.robot_connection.ParamikoRunner',return_value=runner),patch('performance.robot_connection.RobotDeployer.prepare_playback'):
+            status,_,_=self.request('POST','/api/robot/play',{'host':'192.0.2.10','user':'robot','port':22,'password':'temporary-only','performance_id':'ready'})
         self.assertEqual(status,202);self.assertEqual(service.calls[0]['options']['robot_mode'],'live')
-        self.assertEqual(service.calls[0]['transient_password'],'temporary-only')
+        self.assertIs(service.calls[0]['ssh_runner'],runner)
+        self.assertNotIn('transient_password',service.calls[0])
         with self.server.studio.connect() as db:self.assertNotIn('temporary-only','\n'.join(db.iterdump()))
+    def test_stop_reuses_connected_ssh_without_password_or_work_queue(self):
+        runner=MagicMock();runner.return_value.stdout='VERSEFORGE_SSH_READY'
+        credentials={'host':'192.0.2.10','user':'robot','port':22,'password':'fixture-password'}
+        with patch('performance.robot_connection.ParamikoRunner',return_value=runner) as connect:
+            self.assertEqual(self.request('POST','/api/robot/check',credentials)[0],200)
+            runner.close.assert_not_called()
+            self.assertEqual(self.request('POST','/api/robot/check',{**credentials,'password':''})[0],200)
+            runner.close.assert_not_called()
+            status,session,_=self.request('GET','/api/session')
+            self.assertEqual(session['robot_connection']['host'],'192.0.2.10')
+            release=threading.Event();entered=threading.Event()
+            def busy():entered.set();release.wait()
+            task=self.server.studio.pool.submit(busy);self.assertTrue(entered.wait(2))
+            try:
+                with patch('performance.robot_connection.RobotDeployer.stop',return_value={'status':'remote_command_completed'}) as stop:
+                    status,result,_=self.request('POST','/api/robot/stop',{})
+                self.assertFalse(task.done())
+            finally:release.set();task.result(timeout=2)
+            self.assertEqual(status,200);self.assertEqual(result['status'],'stop_requested')
+            stop.assert_called_once();connect.assert_called_once()
+        self.assertTrue(next(iter(self.server.studio.robot_connections.values()))['cancel'].is_set())
+    def test_stop_requires_connection_and_csrf(self):
+        with patch('performance.robot_connection.RobotDeployer.stop') as stop:
+            self.assertEqual(self.request('POST','/api/robot/stop',{})[0],400)
+            token=self.csrf;self.csrf='invalid'
+            self.assertEqual(self.request('POST','/api/robot/stop',{})[0],403)
+            self.csrf=token;stop.assert_not_called()
+    def test_stop_cannot_use_another_browser_sessions_connection(self):
+        runner=MagicMock();runner.return_value.stdout='VERSEFORGE_SSH_READY'
+        with patch('performance.robot_connection.ParamikoRunner',return_value=runner):
+            self.request('POST','/api/robot/check',{'host':'192.0.2.10','user':'robot','port':22,'password':'fixture-password'})
+        self.cookie='';self.csrf=''
+        _,session,cookie=self.request('GET','/api/session')
+        self.cookie=cookie.split(';')[0];self.csrf=session['csrf']
+        with patch('performance.robot_connection.RobotDeployer.stop') as stop:
+            self.assertEqual(self.request('POST','/api/robot/stop',{})[0],400)
+            stop.assert_not_called()
+    def test_stop_cancels_a_pending_play_before_it_can_clear_stop_and_start(self):
+        service=FakePerformance();self.server.studio.performance=service
+        service.rows['ready']={'id':'ready','job_id':'fixture','status':'completed','program_dir':'fixture-program'}
+        runner=MagicMock();runner.return_value.stdout='VERSEFORGE_SSH_READY'
+        credentials={'host':'192.0.2.10','user':'robot','port':22,'password':'fixture-password'}
+        with patch('performance.robot_connection.ParamikoRunner',return_value=runner):
+            self.request('POST','/api/robot/check',credentials)
+        entry=next(iter(self.server.studio.robot_connections.values()))
+        def stop_during_prepare(*args,**kwargs):entry['cancel'].set()
+        with patch('performance.robot_connection.RobotDeployer.prepare_playback',side_effect=stop_during_prepare):
+            status,result,_=self.request('POST','/api/robot/play',{**credentials,'password':'','performance_id':'ready'})
+        self.assertEqual(status,400);self.assertIn('本次播放未启动',result['error'])
+        self.assertEqual(service.calls,[])
     def test_preview_embeds_only_in_the_explicit_local_console(self):
         origin='http://127.0.0.1:'+str(self.server.server_port)
         preview=make_preview_server(self.root/'missing',0,programs_root=self.root/'programs',

@@ -39,7 +39,7 @@ class TerminalCommandTests(unittest.TestCase):
             (root/'var/console-server.json').write_text('{"port":12345}',encoding='utf-8')
             args=build_parser().parse_args(['studio','--no-open']);cfg=load_config();cfg['auto_open']=False
             manager=MagicMock();manager.__enter__.return_value=io.BytesIO(b'{"application":"VERSEFORGE"}')
-            second=MagicMock();second.__enter__.return_value=io.BytesIO(b'{"console_protocol":"gen08-showcase-1"}')
+            second=MagicMock();second.__enter__.return_value=io.BytesIO(b'{"console_protocol":"gen08-showcase-2"}')
             with patch('verseforge_cli.ROOT',root),patch('verseforge_cli._port_free',return_value=False), \
                  patch('urllib.request.urlopen',side_effect=[manager,second]),patch('verseforge_cli.make_server') as make:
                 self.assertEqual(_cmd_studio(args,cfg,ConsoleProgressReporter()),0)

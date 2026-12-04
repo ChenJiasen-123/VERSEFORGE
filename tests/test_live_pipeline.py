@@ -4,6 +4,8 @@ from pathlib import Path
 import tempfile
 import unittest
 import wave
+import threading
+from unittest.mock import patch,MagicMock
 
 from performance.live_pipeline import run_live_pipeline
 from performance.program_planner import propose_plan
@@ -65,6 +67,14 @@ def _valid_body_plan(duration: float = 30.0, preset_names: list[str] | None = No
 
 
 class NonBlockingWorkflowTests(unittest.TestCase):
+    def test_cancelled_console_play_never_uploads_or_starts_and_keeps_shared_ssh_open(self):
+        cancel=threading.Event();cancel.set();runner=MagicMock()
+        with tempfile.TemporaryDirectory() as folder,patch('performance.live_pipeline.RobotDeployer') as deployer:
+            with self.assertRaises(InterruptedError):
+                run_live_pipeline(work_dir=Path(folder)/'cancelled',mode='live',host='192.0.2.1',
+                    existing_program_dir=Path(folder)/'not-loaded',ssh_runner=runner,cancel_event=cancel)
+            deployer.assert_not_called();runner.close.assert_not_called()
+
     def test_allow_unreviewed_safe_permits_safe_bounds_and_rejects_excess_offset(self):
         with tempfile.TemporaryDirectory() as tmp:
             wav_path = Path(tmp) / "audio.wav"

@@ -428,6 +428,8 @@ class Studio:
         options: dict,
         existing_program_dir: Path | None = None,
         transient_password: str | None = None,
+        ssh_runner=None,
+        cancel_event=None,
     ) -> str:
         wf_id = "wf-" + uuid4().hex[:12]
         created = time.time()
@@ -458,6 +460,8 @@ class Studio:
             options,
             existing_program_dir,
             transient_password,
+            ssh_runner,
+            cancel_event,
         )
         return wf_id
 
@@ -471,6 +475,8 @@ class Studio:
         options: dict,
         existing_program_dir: Path | None,
         transient_password: str | None,
+        ssh_runner=None,
+        cancel_event=None,
     ) -> None:
         wf_state = self.get_workflow(wf_id) or {"id": wf_id, "job_id": job_id, "logs": []}
         logs: list[str] = list(wf_state.get("logs") or [])
@@ -587,6 +593,8 @@ class Studio:
                 mock_choreography=use_mock,
                 existing_program_dir=existing_program_dir,
                 programs_root=self.programs_root,
+                ssh_runner=ssh_runner,
+                cancel_event=cancel_event,
             )
             push_log(f"全流程完成！reused_program={res.get('reused_program')} | signal_verified={res.get('signal_verification', {}).get('dispatched_verified')}")
             save_state(
@@ -598,6 +606,9 @@ class Studio:
                 program_id=res.get("program_id"),
                 signal_verification=res.get("signal_verification"),
             )
+        except InterruptedError:
+            push_log('用户已请求立即停止，本次播放已取消。')
+            save_state(status='stopped',stage='stopped')
         except Exception as exc:
             err_info = build_error_info(
                 stage=wf_state.get("stage") or "production",

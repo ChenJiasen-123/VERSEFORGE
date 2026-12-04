@@ -37,7 +37,13 @@ def component(points,triangles,uv=None):
 
 def to_uv(p):
     x=(p[0]-.014)*352.56+344.5;y=838-(1.075+p[1])*352.56
-    return [(x-240)/200,1-(y-285)/210]
+    u,v=(x-240)/200,1-(y-285)/210
+    if len(p)>2 and p[2]<-.008:
+        t=max(0.,min(1.,(-p[2]-.008)/.024))
+        w=t*t*(3.-2.*t)
+        u=u*(1.-w)+.04*w
+        v=v*(1.-w)+.96*w
+    return [u,v]
 
 
 def srgb_color(color):
@@ -386,11 +392,18 @@ def main():
         for i in range(count):
             a=(row-1)*count+i;b=(row-1)*count+(i+1)%count;c=row*count+i;d=row*count+(i+1)%count;bridge_tri.extend([[a,c,b],[b,c,d]])
     back_points=equator.tolist();back_tri=[]
+    skull_center=np.array([0.,.215,-.042])
     for row,theta in enumerate(np.linspace(0,math.pi/2,10)[1:-1],start=1):
-        ring=(equator-center)*math.cos(theta)+center;ring[:,2]=equator[:,2]*math.cos(theta)+center[2]*(1-math.cos(theta))-.178*math.sin(theta);back_points.extend(ring.tolist())
+        ring=(equator-skull_center)*math.cos(theta)+skull_center
+        dy=np.clip((ring[:,1]-skull_center[1])/.215,-1.,1.)
+        nape_u=np.clip(-dy,0.,1.)
+        ring[:,0]*=(1.-.42*(nape_u**1.75)*math.sin(theta))
+        ring[:,1]+=0.025*nape_u*math.sin(theta)
+        ring[:,2]=equator[:,2]*math.cos(theta)+skull_center[2]*(1-math.cos(theta))-.162*(1.-.54*(nape_u**1.55))*math.sin(theta)
+        back_points.extend(ring.tolist())
         for i in range(count):
             a=(row-1)*count+i;b=(row-1)*count+(i+1)%count;c=row*count+i;d=row*count+(i+1)%count;back_tri.extend([[a,c,b],[b,c,d]])
-    tip=len(back_points);back_points.append([0,.2,-.223])
+    tip=len(back_points);back_points.append([0.,.215,-.204])
     for i in range(count):back_tri.append([tip-count+i,tip,tip-count+(i+1)%count])
     # Consistent outward winding is necessary for smooth seam normals.
     lip_tri=[tri[::-1] for tri in lip_tri if np.linalg.norm(np.cross(lip_points[tri[1]]-lip_points[tri[0]],lip_points[tri[2]]-lip_points[tri[0]]))>1e-14]

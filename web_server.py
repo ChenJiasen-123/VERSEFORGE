@@ -1,0 +1,554 @@
+"""Loopback-only studio server; no third-party runtime dependencies."""
+import argparse
+import hashlib
+import base64
+from contextlib import contextmanager
+from concurrent.futures import ThreadPoolExecutor
+from http.cookies import SimpleCookie
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+import json
+import os
+import secrets
+import sqlite3
+import threading
+import time
+from pathlib import Path
+from urllib.parse import urlsplit,parse_qs
+from uuid import uuid4
+import sys
+sys.path.insert(0, str(Path(__file__).resolve().parent / 'var/studio-deps'))
+from poetry_agent.client import load_env, DeepSeekClient
+from poetry_agent.aesthetics import failure_code
+from poetry_agent.studio import run_studio, STUDIO_PROTOCOL
+
+ROOT = Path(__file__).resolve().parent
+ASSETS = ROOT / 'web'
+
+
+class Studio:
+    def __init__(self, database, runner=run_studio):
+        self.database, self.runner = Path(database), runner
+        self.database.parent.mkdir(parents=True, exist_ok=True)
+        self.lock = threading.Lock()
+        self.pool = ThreadPoolExecutor(max_workers=1)
+        self.tokens = {}
+        self.login_failures = {}
+        with self.connect() as db:
+            db.execute('CREATE TABLE IF NOT EXISTS jobs(id TEXT PRIMARY KEY, created REAL, prompt TEXT, status TEXT, result TEXT, error TEXT, request TEXT)')
+            if 'request' not in {row[1] for row in db.execute('PRAGMA table_info(jobs)')}:
+                db.execute('ALTER TABLE jobs ADD COLUMN request TEXT')
+            db.execute('CREATE TABLE IF NOT EXISTS conversations(id TEXT PRIMARY KEY, created REAL, job_id TEXT, context TEXT, messages TEXT, versions TEXT, status TEXT, error TEXT)')
+            db.execute("UPDATE conversations SET status='idle', error='服务曾重启，上次对话未完成，可以重新发送。' WHERE status='responding'")
+            db.execute("UPDATE jobs SET status='failed', error='服务曾重启，请重新生成。' WHERE status NOT IN ('completed','failed')")
+
+    @contextmanager
+    def connect(self):
+        db = sqlite3.connect(self.database)
+        try:
+            with db:
+                yield db
+        finally:
+            db.close()
+
+    def update(self, identity, state, result=None, error=None):
+        with self.connect() as db:
+            db.execute('UPDATE jobs SET status=?, result=COALESCE(?,result), error=? WHERE id=?',
+                       (state, json.dumps(result, ensure_ascii=False) if result is not None else None, error, identity))
+
+    def add(self, data):
+        with self.lock, self.connect() as db:
+            active = db.execute("SELECT count(*) FROM jobs WHERE status NOT IN ('completed','failed')").fetchone()[0]
+            if active >= 3:
+                raise OverflowError('已有任务正在创作，请稍候。')
+            identity = uuid4().hex
+            db.execute('INSERT INTO jobs VALUES(?,?,?,?,?,?,?)', (identity, time.time(), data['prompt'], 'queued', None, None, json.dumps(data, ensure_ascii=False)))
+        self.pool.submit(self.work, identity, data)
+        return identity
+
+    def work(self, identity, data):
+        phase = 'queued'
+        def progress(state, partial=None):
+            nonlocal phase
+            phase = state
+            self.update(identity, state, partial)
+        try:
+            if data.get('mode') == 'workshop':
+                from poetry_agent.classical_workshop import run_workshop
+                result=run_workshop(data['prompt'],data.get('preference',''),progress=progress,human_feedback=self.feedback_examples(),previous_round=data.get('previous_round'))
+            elif data.get('mode') == 'duel':
+                from poetry_agent.duel import run_duel
+                result = run_duel(data['prompt'], data['genre'], data['preference'],
+                                  data.get('previous'), progress=progress, style_mode=data.get('style_mode', 'rpe_v6'), qwen_mode=data.get('qwen_mode', 'agent'))
+            else:
+                options = {'independent_editor': False,'candidate_count':1,'allow_revision':False,'style_mode':data.get('style_mode', 'g08_classical')} if self.runner is run_studio else {}
+                result = self.runner(data['prompt'], data['genre'], data['preference'], data.get('previous'),
+                                     progress=progress, **options)
+            self.update(identity, 'completed', result)
+        except Exception as error:
+            if data.get('mode') == 'workshop':
+                old=self.jobs(identity)
+                partial=(old or {}).get('result') or {}
+                if partial.get('original'):
+                    partial.update(status='partial',panel_error=str(error)[:350])
+                    self.update(identity,'completed',partial)
+                else:self.update(identity,'failed',result=partial,error=str(error)[:350])
+                return
+            if data.get('mode') == 'duel':
+                self.update(identity, 'failed', error=str(error)[:400])
+                return
+            code = failure_code(error)
+            messages = {'output_length': '这次创作超出输出上限，请重试或缩短样题。',
+                        'workflow_budget_exhausted':'本次创作已达到总预算，未能完成初稿。',
+                        'service_error': '创作服务暂时未能完成请求，请稍后再试。'}
+            self.update(identity, 'failed', result={'failure_code': code, 'phase': phase},
+                        error=messages.get(code, '这次题目理解或生成未完成，请重试。'))
+
+    def feedback_examples(self):
+        examples=[]
+        with self.connect() as db:
+            rows=db.execute("SELECT id,prompt,result FROM jobs WHERE status='completed' ORDER BY created DESC LIMIT 100").fetchall()
+        for identity,prompt,raw in rows:
+            r=json.loads(raw) if raw else {};h=r.get('human_review')
+            if r.get('mode')=='workshop' and h:
+                examples.append({'id':identity,'prompt':prompt,'decision':h['decision'],'comment':h.get('comment',''),
+                    'original':r['original'],'selected':h.get('poem'),'source':'user_explicit_review'})
+            if len(examples)>=8:break
+        return examples
+
+    def next_workshop(self, identity):
+        row=self.jobs(identity)
+        if not row or row['status']!='completed' or (row['result'] or {}).get('mode')!='workshop':raise ValueError('本轮尚未完成。')
+        r=row['result'];h=r.get('human_review')
+        if not h:raise ValueError('请先保存本轮判断和建议，再继续下一轮。')
+        poem=h.get('poem') or r.get('poem') or r['original']
+        feedback={k:h.get(k) for k in ('decision','comment','created')}
+        previous={'parent_job_id':identity,'iteration_number':r.get('iteration_number',1)+1,'poem':poem,'feedback':feedback}
+        request={'prompt':row['prompt'],'genre':'auto','mode':'workshop','style_mode':'g08_classical',
+            'preference':(row.get('request') or {}).get('preference',''),'previous_round':previous}
+        return self.add(request)
+
+    def review_workshop(self, identity, data):
+        from poetry_agent.core import Poem
+        from poetry_agent.rhythm_gate import audit
+        decision=data.get('decision');comment=data.get('comment','')
+        if decision not in ('original','candidate','merge','rewrite','revise'):raise ValueError('请选择保留原稿、采用候选、合并或打回。')
+        if not isinstance(comment,str) or len(comment)>6000:raise ValueError('评语须在6000字以内。')
+        with self.lock:
+            row=self.jobs(identity)
+            if not row or row['status']!='completed' or (row['result'] or {}).get('mode')!='workshop':raise ValueError('尚无可审稿件。')
+            r=row['result'];versions=r['versions'];index=data.get('selected_index',r.get('recommended_index',0));poem=None
+            if decision in ('original','candidate','revise'):
+                if decision=='original':index=0
+                if type(index) is not int or not 0<=index<len(versions):raise ValueError('稿件版本不存在。')
+                poem=versions[index]['poem']
+            elif decision=='merge':
+                poem_data=data.get('poem')
+                if len(json.dumps(poem_data,ensure_ascii=False))>20000:raise ValueError('改定稿过长。')
+                p=Poem.parse(json.dumps(poem_data,ensure_ascii=False),allow_stanza_breaks=True);poem={'title':p.title,'lines':p.lines};index=None
+            else:index=None
+            h={'decision':decision,'selected_index':index,'poem':poem,'comment':comment,'created':time.time(),
+               'literary_status':'rewrite_requested' if decision=='rewrite' else 'revision_requested' if decision=='revise' else 'accepted_by_user',
+               'rhythm_report':audit(poem,r.get('task'),row['prompt']) if poem else None}
+            r.setdefault('human_review_history',[]).append(h);r['human_review']=h
+            # Literary selection is distinct from technical certification, never training approval.
+            self.update(identity,'completed',r)
+        return self.jobs(identity)
+
+    def conversation(self, identity=None):
+        with self.connect() as db:
+            db.row_factory=sqlite3.Row
+            if identity:
+                row=db.execute('SELECT * FROM conversations WHERE id=?',(identity,)).fetchone()
+                if not row:return None
+                row=dict(row)
+                for key in ('context','messages','versions'):row[key]=json.loads(row[key])
+                # Keep provider audit data off the display API.
+                for m in row['messages']:m.pop('raw_response',None)
+                return row
+            rows=db.execute('SELECT id,created,job_id,context FROM conversations ORDER BY created DESC LIMIT 80').fetchall()
+            return [{'id':r['id'],'created':r['created'],'job_id':r['job_id'],'title':json.loads(r['context']).get('topic') or '自由对话'} for r in rows]
+
+    def new_conversation(self, job_id=None):
+        context={'topic':'','poem':None,'style_mode':'g08_classical'}
+        if job_id is not None and (not isinstance(job_id,str) or len(job_id)!=32):raise ValueError('作品标识无效。')
+        if job_id:
+            job=self.jobs(job_id)
+            if not job or job['status']!='completed':raise ValueError('作品尚未完成或不存在。')
+            result=job['result'] or {}
+            context={'topic':job['prompt'],'poem':result.get('poem'),
+                'preference':job.get('request',{}).get('preference',''),
+                'brief':result.get('brief',{}),'task':result.get('task'),'style_mode':job.get('request',{}).get('style_mode','g08_classical')}
+        identity=uuid4().hex
+        versions=[{'poem':context['poem'],'source':'original'}] if context.get('poem') else []
+        with self.connect() as db:
+            db.execute('INSERT INTO conversations VALUES(?,?,?,?,?,?,?,?)',(identity,time.time(),job_id,json.dumps(context,ensure_ascii=False),'[]',json.dumps(versions,ensure_ascii=False),'idle',None))
+        return self.conversation(identity)
+
+    def message(self, identity, content):
+        if not isinstance(content,str) or not 1<=len(content.strip())<=6000:raise ValueError('请输入1—6000字的消息。')
+        with self.lock,self.connect() as db:
+            row=db.execute('SELECT messages,status FROM conversations WHERE id=?',(identity,)).fetchone()
+            if not row:raise ValueError('对话不存在。')
+            if row[1]!='idle':raise ValueError('Agent正在回复，请稍候。')
+            active=db.execute("SELECT count(*) FROM conversations WHERE status='responding'").fetchone()[0]
+            if active>=3:raise ValueError('已有对话排队，请稍候。')
+            messages=json.loads(row[0]);messages.append({'id':uuid4().hex,'role':'user','content':content.strip(),'created':time.time()})
+            db.execute("UPDATE conversations SET messages=?,status='responding',error=NULL WHERE id=?",(json.dumps(messages,ensure_ascii=False),identity))
+        self.pool.submit(self.message_work,identity)
+
+    def message_work(self, identity):
+        from poetry_agent.conversation import respond
+        row=self.conversation(identity)
+        if row.get('job_id') and not row['context'].get('task'):
+            original_job=self.jobs(row['job_id'])
+            row['context']['task']=(original_job.get('result') or {}).get('task') if original_job else None
+        try:
+            answer=respond(row['context'],row['messages'])
+            # Read full stored messages so previous raw audit data is retained.
+            with self.connect() as db:
+                messages=json.loads(db.execute('SELECT messages FROM conversations WHERE id=?',(identity,)).fetchone()[0])
+                messages.append({'id':uuid4().hex,'role':'assistant','content':answer['reply'],
+                    'proposal':answer['proposal'],'model':answer['model'],'rhythm_verification':answer.get('rhythm_verification'),'reference_learning':answer.get('reference_learning'),'reference_overlap':answer.get('reference_overlap'),'raw_response':answer['raw_response'],'created':time.time()})
+                db.execute("UPDATE conversations SET messages=?,status='idle',error=NULL WHERE id=?",(json.dumps(messages,ensure_ascii=False),identity))
+        except Exception:
+            with self.connect() as db:
+                db.execute("UPDATE conversations SET status='idle',error='这次回复未完成，消息和原作已保留，请重新发送。' WHERE id=?",(identity,))
+
+    def adopt(self, identity, message_id):
+        with self.lock,self.connect() as db:
+            row=db.execute('SELECT context,messages,versions,status FROM conversations WHERE id=?',(identity,)).fetchone()
+            if not row or row[3]!='idle':raise ValueError('对话尚未就绪。')
+            context,messages,versions=(json.loads(x) for x in row[:3])
+            item=next((m for m in messages if m.get('id')==message_id and m.get('role')=='assistant' and m.get('proposal')),None)
+            if not item:raise ValueError('候选作品不存在。')
+            from poetry_agent.rhythm_gate import audit
+            original_job=self.jobs(self.conversation(identity).get('job_id')) if self.conversation(identity).get('job_id') else None
+            task=context.get('task') or ((original_job.get('result') or {}).get('task') if original_job else None)
+            meter=audit(item['proposal'],task,context.get('topic',''))
+            if not meter['complete']:raise ValueError(meter['summary'])
+
+            if not any(v.get('source')==message_id for v in versions):versions.append({'poem':item['proposal'],'source':message_id})
+            context['poem']=item['proposal']
+            db.execute('UPDATE conversations SET context=?,versions=? WHERE id=?',(json.dumps(context,ensure_ascii=False),json.dumps(versions,ensure_ascii=False),identity))
+        return self.conversation(identity)
+
+    def guide(self, identity):
+        with self.lock:
+            row=self.jobs(identity)
+            if not row or row['status']!='completed':
+                raise ValueError('请先完成两版创作。')
+            result=row['result']
+            if not all(k in result.get('sides',{}) for k in ('original','qwen')):
+                raise ValueError('需要两版作品都生成成功。')
+            if result.get('teaching',{}).get('status') in ('pending','approved','rejected'):
+                raise ValueError('本题已有教师反馈，请直接审定。')
+            self.update(identity,'teaching',result)
+            self.pool.submit(self.guide_work,identity,row['prompt'],result)
+
+    def guide_work(self, identity, prompt, result):
+        try:
+            from poetry_agent.teaching import teach
+            result['teaching']=teach(prompt,result)
+        except Exception as exc:
+            result['teaching']={'status':'failed','error':str(exc)[:300]}
+        self.update(identity,'completed',result)
+
+    def jobs(self, identity=None):
+        with self.connect() as db:
+            db.row_factory = sqlite3.Row
+            rows = db.execute('SELECT * FROM jobs WHERE id=?', (identity,)).fetchall() if identity else db.execute('SELECT id,created,prompt,status,error,result FROM jobs ORDER BY created DESC LIMIT 60').fetchall()
+        values = [dict(row) for row in rows]
+        for row in values:
+            if 'result' in row:
+                row['result'] = json.loads(row['result']) if row['result'] else None
+                if identity and (row['result'] or {}).get('poem') and not row['result'].get('rhythm_verification'):
+                    from poetry_agent.rhythm_gate import audit
+                    row['result']['rhythm_verification']=audit(row['result']['poem'],row['result'].get('task'),row['prompt'])
+                    row['result']['delivery_status']='ready' if row['result']['rhythm_verification']['complete'] else 'pending_rhythm'
+
+                if not identity:
+                    row['title'] = (row['result'] or {}).get('poem', {}).get('title')
+                    del row['result']
+            if 'request' in row:
+                row['request'] = json.loads(row['request']) if row['request'] else {}
+        return values[0] if identity and values else None if identity else values
+
+
+class Handler(BaseHTTPRequestHandler):
+    server_version = 'VERSEFORGE'
+    def log_message(self, *_):
+        pass
+
+    @property
+    def studio(self):
+        return self.server.studio
+
+    def send(self, code, payload, content_type='application/json; charset=utf-8', cookie=None):
+        body = payload.encode('utf-8') if isinstance(payload, str) else payload if isinstance(payload, bytes) else json.dumps(payload, ensure_ascii=False).encode('utf-8')
+        self.send_response(code)
+        self.send_header('Content-Type', content_type)
+        self.send_header('Content-Length', str(len(body)))
+        self.send_header('Cache-Control', 'no-store')
+        self.send_header('X-Content-Type-Options', 'nosniff')
+        self.send_header('X-Frame-Options', 'DENY')
+        self.send_header('Content-Security-Policy', "default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self' data:; frame-ancestors 'none'; base-uri 'none'")
+        if cookie:
+            self.send_header('Set-Cookie', cookie)
+        self.end_headers()
+        self.wfile.write(body)
+
+    def allowed_origins(self):
+        origins={f'http://localhost:{self.server.server_port}',f'http://127.0.0.1:{self.server.server_port}'}
+        public=os.environ.get('VERSEFORGE_PUBLIC_ORIGIN','').rstrip('/')
+        if public:origins.add(public)
+        return origins
+
+    def valid_host(self):
+        return self.headers.get('Host') in {urlsplit(x).netloc for x in self.allowed_origins()}
+
+    def login_page(self, message=''):
+        return self.send(200,'<!doctype html><html lang="zh"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>VERSEFORGE 登录</title><body style="font:18px system-ui;max-width:400px;margin:15vh auto;padding:24px"><h2>古诗批改台</h2><p>'+message+'</p><form method="post" action="/login"><label>访问口令<input type="password" name="password" autocomplete="current-password" required style="display:block;width:100%;box-sizing:border-box;padding:12px;margin:12px 0"></label><button style="padding:12px 24px">进入</button></form></body></html>','text/html; charset=utf-8')
+
+    def login(self, raw):
+        if self.headers.get('Origin') not in self.allowed_origins():return self.send(403,{'error':'登录来源无效。'})
+        now=time.time();ip=self.client_address[0]
+        with self.studio.lock:
+            self.studio.login_failures={k:[t for t in v if now-t<300] for k,v in self.studio.login_failures.items() if any(now-t<300 for t in v)}
+            if len(self.studio.login_failures.get(ip,[]))>=5:return self.send(429,{'error':'尝试过多，请五分钟后重试。'})
+        password=parse_qs(raw.decode('utf-8')).get('password',[''])[0]
+        try:
+            scheme,rounds,salt,expected=os.environ['VERSEFORGE_ACCESS_PASSWORD_HASH'].split('$')
+            assert scheme=='pbkdf2_sha256' and 100000<=int(rounds)<=1000000
+            actual=hashlib.pbkdf2_hmac('sha256',password.encode(),bytes.fromhex(salt),int(rounds)).hex()
+            valid=secrets.compare_digest(actual,expected)
+        except (KeyError,ValueError,AssertionError):valid=False
+        if not valid:
+            with self.studio.lock:self.studio.login_failures.setdefault(ip,[]).append(now)
+            return self.login_page('口令不正确。')
+        identity=secrets.token_urlsafe(32)
+        with self.studio.lock:
+            if len(self.studio.tokens)>=128:return self.send(429,{'error':'会话数量已满。'})
+            self.studio.tokens[identity]=secrets.token_urlsafe(32);self.studio.login_failures.pop(ip,None)
+        secure='; Secure' if os.environ.get('VERSEFORGE_PUBLIC_ORIGIN','').startswith('https://') else ''
+        self.send_response(303);self.send_header('Location','/');self.send_header('Set-Cookie',f'verseforge={identity}; HttpOnly; SameSite=Strict; Path=/'+secure);self.send_header('Content-Length','0');self.end_headers()
+
+
+    def session(self):
+        try:
+            cookie = SimpleCookie(self.headers.get('Cookie', ''))
+            value = cookie.get('verseforge')
+            return value.value if value and value.value in self.studio.tokens else None
+        except Exception:
+            return None
+
+    def do_GET(self):
+        if not self.valid_host():
+            return self.send(403, {'error': '仅允许本机访问。'})
+        path = urlsplit(self.path).path
+        if os.environ.get('VERSEFORGE_ACCESS_PASSWORD_HASH') and not self.session():
+            return self.login_page() if path=='/' else self.send(401,{'error':'请先登录。'})
+        if path == '/health':
+            return self.send(200, {'application': 'VERSEFORGE', 'pid': os.getpid(), 'workflow_protocol': STUDIO_PROTOCOL, 'dual_model': True})
+        if path == '/api/session':
+            identity = self.session() or secrets.token_urlsafe(32)
+            with self.studio.lock:
+                if len(self.studio.tokens) >= 128 and identity not in self.studio.tokens:
+                    return self.send(429, {'error': '会话数量已满，请重启本地服务。'})
+                self.studio.tokens.setdefault(identity, secrets.token_urlsafe(32))
+            try:
+                DeepSeekClient()
+                configured = True
+            except ValueError:
+                configured = False
+            return self.send(200, {'csrf': self.studio.tokens[identity], 'configured': configured}, cookie=f'verseforge={identity}; HttpOnly; SameSite=Strict; Path=/'+('; Secure' if os.environ.get('VERSEFORGE_PUBLIC_ORIGIN','').startswith('https://') else ''))
+        if path.startswith('/api/'):
+            if not self.session():
+                return self.send(401, {'error': '请刷新页面后重试。'})
+            if path == '/api/workshop/calibration':
+                return self.send(200,{'examples':self.studio.feedback_examples(),'usage':'供下一轮评审参考，不自动修改评分标准或模型权重'})
+            if path == '/api/conversations':
+                return self.send(200,self.studio.conversation())
+            if path.startswith('/api/conversations/'):
+                row=self.studio.conversation(path.rsplit('/',1)[-1])
+                return self.send(200,row) if row else self.send(404,{'error':'对话不存在。'})
+            if path == '/api/training/export':
+                from poetry_agent.teaching import samples
+                with self.studio.connect() as db:
+                    rows=db.execute("SELECT prompt,result FROM jobs WHERE status='completed'").fetchall()
+                output=[]
+                for prompt,raw in rows:
+                    if raw: output.extend(samples(prompt,json.loads(raw)))
+                return self.send(200,'\n'.join(json.dumps(x,ensure_ascii=False) for x in output)+('\n' if output else ''),'application/x-ndjson; charset=utf-8')
+            if path == '/api/jobs':
+                return self.send(200, self.studio.jobs())
+            identity = path.removeprefix('/api/jobs/')
+            if len(identity) == 32 and all(c in '0123456789abcdef' for c in identity):
+                row = self.studio.jobs(identity)
+                return self.send(200, row) if row else self.send(404, {'error': '未找到作品。'})
+            return self.send(404, {'error': '不存在的接口。'})
+        assets = {'/': ('index.html', 'text/html; charset=utf-8'), '/app.js': ('app.js', 'text/javascript; charset=utf-8'), '/style.css': ('style.css', 'text/css; charset=utf-8')}
+        if path not in assets:
+            return self.send(404, {'error': '页面不存在。'})
+        filename, content_type = assets[path]
+        self.send(200, (ASSETS / filename).read_bytes(), content_type)
+
+    def do_POST(self):
+        try:
+            length = int(self.headers.get('Content-Length', '0'))
+        except ValueError:
+            return self.send(400, {'error': '请求格式无效。'})
+        if not 0 < length <= 50000:
+            return self.send(400, {'error': '请求内容过长或为空。'})
+        raw_body = self.rfile.read(length)
+        origin = self.headers.get('Origin')
+        expected = self.allowed_origins()
+        if self.path=='/login' and os.environ.get('VERSEFORGE_ACCESS_PASSWORD_HASH'):
+            if not self.valid_host():return self.send(403,{'error':'访问地址无效。'})
+            return self.login(raw_body)
+        session = self.session()
+        if (not self.valid_host() or not session or (origin is not None and origin not in expected)
+                or not secrets.compare_digest(self.headers.get('X-CSRF-Token', ''), self.studio.tokens.get(session, 'invalid'))):
+            return self.send(403, {'error': '请求未通过本机会话校验，请刷新网页。'})
+        if self.path.startswith('/api/jobs/') and self.path.endswith('/iterate'):
+            try:
+                data=json.loads(raw_body)
+                if not isinstance(data,dict):raise ValueError('请求格式无效。')
+                return self.send(202,{'id':self.studio.next_workshop(self.path.split('/')[3])})
+            except (ValueError,TypeError,KeyError,AttributeError,OverflowError) as exc:
+                return self.send(400,{'error':str(exc) or '下一轮未启动。'})
+        if self.path.startswith('/api/jobs/') and self.path.endswith('/review'):
+            try:
+                data=json.loads(raw_body)
+                if not isinstance(data,dict):raise ValueError('评审请求格式无效。')
+                return self.send(200,self.studio.review_workshop(self.path.split('/')[3],data))
+            except (ValueError,TypeError,KeyError,AttributeError) as exc:
+                return self.send(400,{'error':str(exc) or '评审保存失败。'})
+        if self.path=='/api/conversations' or self.path.startswith('/api/conversations/'):
+            try:
+                data=json.loads(raw_body)
+                if not isinstance(data,dict):raise ValueError('请求格式无效。')
+                if self.path=='/api/conversations':
+                    row=self.studio.new_conversation(data.get('job_id'))
+                    return self.send(201,row)
+                parts=self.path.split('/')
+                if len(parts)!=5:raise ValueError('对话接口不存在。')
+                identity,action=parts[3:]
+                if action=='messages':
+                    self.studio.message(identity,data.get('content'))
+                    return self.send(202,self.studio.conversation(identity))
+                if action=='adopt':return self.send(200,self.studio.adopt(identity,data.get('message_id')))
+                raise ValueError('对话接口不存在。')
+            except (ValueError,KeyError,TypeError,AttributeError) as exc:
+                return self.send(400,{'error':str(exc) or '对话请求无效。'})
+        if self.path.startswith('/api/jobs/') and self.path.rsplit('/',1)[-1] in ('teach','approve'):
+            identity=self.path.split('/')[3]
+            try:
+                data=json.loads(raw_body)
+                if self.path.endswith('/teach'):
+                    self.studio.guide(identity)
+                    return self.send(202, self.studio.jobs(identity))
+                with self.studio.lock:
+                    row=self.studio.jobs(identity)
+                    if not row or row['status']!='completed': raise ValueError('任务尚未完成。')
+                    result=row['result'];t=result.get('teaching',{})
+                    if t.get('status') not in ('pending','approved','rejected'): raise ValueError('请先获取教师反馈。')
+                    if type(data.get('approved')) is not bool: raise ValueError('审定选择无效。')
+                    from poetry_agent.core import Poem
+                    poem=Poem.parse(json.dumps(data['poem']),allow_stanza_breaks=True)
+                    if len(json.dumps(data['poem']))>20000: raise ValueError('作品过长。')
+                    note=data.get('note','')
+                    if not isinstance(note,str) or len(note)>4000: raise ValueError('评语过长。')
+                    t['feedback']['revised']={'title':poem.title,'lines':poem.lines}
+                    t['status']='approved' if data['approved'] else 'rejected';t['review_note']=note
+                    self.studio.update(identity,'completed',result)
+                return self.send(200,self.studio.jobs(identity))
+            except (ValueError,KeyError,TypeError,AttributeError) as exc:
+                return self.send(400,{'error':str(exc) or '请求无效。'})
+        if self.path.startswith('/api/jobs/') and self.path.endswith('/select'):
+            identity = self.path.split('/')[3]
+            try:
+                data = json.loads(raw_body)
+                row = self.studio.jobs(identity)
+                side = data.get('side')
+                version = data.get('version', 'final')
+                if not row or row['status'] != 'completed' or version not in ('draft', 'final'):
+                    raise ValueError()
+                result = row['result']
+                item = result.get('sides', {}).get(side)
+                if not item:
+                    raise ValueError()
+                result['selected'] = {'side': side, 'version': version}
+                result['poem'] = item[version]
+                self.studio.update(identity, 'completed', result)
+                return self.send(200, self.studio.jobs(identity))
+            except (ValueError, TypeError, AttributeError):
+                return self.send(400, {'error': '作品或版本不存在。'})
+        if self.path != '/api/jobs':
+            return self.send(404, {'error': '不存在的接口。'})
+        try:
+            if not 0 < length <= 50000 or self.headers.get_content_type() != 'application/json':
+                raise ValueError()
+            data = json.loads(raw_body)
+            if not isinstance(data, dict):
+                raise ValueError()
+            prompt, genre, preference = data.get('prompt'), data.get('genre', 'auto'), data.get('preference', '')
+            if not isinstance(prompt, str) or not 2 <= len(prompt.strip()) <= 10000 or not isinstance(preference, str) or len(preference) > 2000:
+                raise ValueError()
+            if genre not in ('auto', 'modern', 'wujue', 'qijue', 'wulv', 'qilv', 'ci'):
+                raise ValueError()
+            style_mode = data.get('style_mode', 'rpe_v6')
+            if style_mode not in ('rpe_v6', 'vfse_v2', 'g08_original', 'g08_classical', 'standard'):
+                raise ValueError()
+            qwen_mode = data.get('qwen_mode', 'agent')
+            if qwen_mode not in ('agent', 'direct'):
+                raise ValueError()
+            mode = data.get('mode', 'single')
+            if mode not in ('single', 'duel', 'workshop'):
+                raise ValueError()
+            previous = data.get('previous')
+            if previous is not None:
+                from poetry_agent.core import Poem
+                previous = {'title': Poem.parse(json.dumps(previous)).title, 'lines': Poem.parse(json.dumps(previous)).lines}
+                if len(json.dumps(previous)) > 15000:
+                    raise ValueError()
+            identity = self.studio.add({'prompt': prompt.strip(), 'genre': genre, 'preference': preference, 'previous': previous, 'mode': mode, 'style_mode': style_mode, 'qwen_mode': qwen_mode})
+            self.send(202, {'id': identity})
+        except OverflowError as error:
+            self.send(429, {'error': str(error)})
+        except (ValueError, TypeError, KeyError, UnicodeError):
+            self.send(400, {'error': '请填写完整样题，并检查输入长度。'})
+
+
+def make_server(port=8765, database=None, runner=run_studio,host='127.0.0.1'):
+    if host not in ('127.0.0.1','0.0.0.0'):raise ValueError('不支持的监听地址')
+    if host!='127.0.0.1' and not (os.environ.get('VERSEFORGE_ACCESS_PASSWORD_HASH') and os.environ.get('VERSEFORGE_PUBLIC_ORIGIN')):raise ValueError('公网监听须配置独立访问口令及明确访问地址')
+    public=urlsplit(os.environ.get('VERSEFORGE_PUBLIC_ORIGIN',''))
+    if public.geturl() and (public.scheme not in ('http','https') or not public.hostname or public.username or public.password or public.path not in ('','/') or public.query or public.fragment):raise ValueError('公网访问地址须为明确的http/https源')
+    server = ThreadingHTTPServer((host, port), Handler)
+    server.studio = Studio(database or ROOT / 'var/studio.sqlite3', runner)
+    return server
+
+
+def main():
+    parser = argparse.ArgumentParser(description='VERSEFORGE 本地创作台')
+    parser.add_argument('--port', type=int, default=8765)
+    parser.add_argument('--host',default='127.0.0.1')
+    parser.add_argument('--database',type=Path)
+    args = parser.parse_args()
+    load_env(ROOT / '.env')
+    # Preserve the existing studio's provider configuration during migration.
+    if not os.environ.get('DEEPSEEK_API_KEY'):
+        load_env(ROOT.parent / 'poetry-agent' / '.env')
+    server = make_server(args.port,database=args.database,host=args.host)
+    print(f'VERSEFORGE http://127.0.0.1:{server.server_port}', flush=True)
+    try:
+        server.serve_forever()
+    except KeyboardInterrupt:
+        pass
+    finally:
+        server.server_close()
+        server.studio.pool.shutdown(wait=False, cancel_futures=True)
+
+
+if __name__ == '__main__':
+    main()

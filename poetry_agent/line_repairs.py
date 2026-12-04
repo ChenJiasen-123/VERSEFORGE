@@ -39,7 +39,7 @@ def propose_line_repairs(poem, task, client, *, budget=90, include_unknown=False
         raise ValueError('句级候选修复须指定古诗词基本谱')
     target, original_report = pair
     if (any(f['kind'] == 'shape' for f in original_report['findings'])
-            or (task.genre == 'ci' and check_ci_shape(poem['lines'], task.ci_profile))
+            or (task.genre == 'ci' and task.ci_profile and check_ci_shape(poem['lines'], task.ci_profile))
             or any(not _shape_ok(line, len(pattern)) for line, pattern in zip(poem['lines'], target['tones']))):
         raise ValueError('句级候选修复需先修复字数结构')
     requested = set()
@@ -86,7 +86,7 @@ def propose_line_repairs(poem, task, client, *, budget=90, include_unknown=False
             trial[index - 1] = option
             shape = _metrical_target_and_report({'lines': trial}, task)[1]
             if (any(f['kind'] == 'shape' for f in shape['findings'])
-                    or (task.genre == 'ci' and check_ci_shape(trial, task.ci_profile))
+                    or (task.genre == 'ci' and task.ci_profile and check_ci_shape(trial, task.ci_profile))
                     or not _shape_ok(option, len(target['tones'][index - 1]))):
                 rejected.append({'line': index, 'option': option, 'reason': 'shape'})
             elif option not in choices[index]:

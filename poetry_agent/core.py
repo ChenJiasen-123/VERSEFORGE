@@ -29,6 +29,7 @@ class Task:
     ci_profile: str | None = None
     wujue_pattern: str | None = None
     lushi_pattern: str | None = None
+    ci_open: bool = False
 
     def __post_init__(self):
         if self.genre in ('wulv', 'qilv'):
@@ -44,10 +45,11 @@ class Task:
         elif self.wujue_pattern is not None:
             raise ValueError('wujue_pattern仅适用于五言律绝')
         if self.genre == 'ci':
-            if not self.ci_profile:
-                raise ValueError('词须指定ci_profile谱体')
-            ci_specification(self.ci_profile)
-        elif self.ci_profile is not None:
+            if not self.ci_profile and not self.ci_open:
+                raise ValueError('词须指定ci_profile谱体或显式启用自由词牌创作')
+            if self.ci_profile:
+                ci_specification(self.ci_profile)
+        elif self.ci_profile is not None or self.ci_open:
             raise ValueError('ci_profile仅适用于词')
         if self.qijue_pattern is not None:
             specification(self.qijue_pattern)
@@ -119,17 +121,18 @@ def check(poem: Poem, task: Task) -> list[str]:
         if nonempty_count > task.max_lines:
             issues.append(f"正文{nonempty_count}行，超过{task.max_lines}行")
     elif task.genre == 'ci':
-        issues.extend(check_ci_shape(poem.lines, task.ci_profile))
-        ci_report = ci_evidence(poem.lines, task.ci_profile)
-        for finding in ci_report['tone_check']['findings']:
-            if finding['status'] == 'failed' and finding['kind'] == 'tone':
-                issues.append(f"按所选词谱与当前主表，第{finding['line']}句第{finding['character']}字应为{finding['expected_tone']}，已见为{finding['actual_tone']}；须核音义并修改")
-        for finding in ci_report['rhyme_check']['findings']:
-            if finding['status'] == 'failed':
-                if finding['kind'] == 'rhyme':
-                    issues.append('所选词谱的韵脚在词林正韵网页主字表归部不一致，须核音义并修改')
-                elif finding['kind'] == 'tone':
-                    issues.append(f"按所选词韵，第{finding['line']}句韵脚“{finding['text']}”应为{finding['expected_tone']}，当前词林主表已见为{finding['actual_tone']}；须核音义并修改")
+        if task.ci_profile:
+            issues.extend(check_ci_shape(poem.lines, task.ci_profile))
+            ci_report = ci_evidence(poem.lines, task.ci_profile)
+            for finding in ci_report['tone_check']['findings']:
+                if finding['status'] == 'failed' and finding['kind'] == 'tone':
+                    issues.append(f"按所选词谱与当前主表，第{finding['line']}句第{finding['character']}字应为{finding['expected_tone']}，已见为{finding['actual_tone']}；须核音义并修改")
+            for finding in ci_report['rhyme_check']['findings']:
+                if finding['status'] == 'failed':
+                    if finding['kind'] == 'rhyme':
+                        issues.append('所选词谱的韵脚在词林正韵网页主字表归部不一致，须核音义并修改')
+                    elif finding['kind'] == 'tone':
+                        issues.append(f"按所选词韵，第{finding['line']}句韵脚“{finding['text']}”应为{finding['expected_tone']}，当前词林主表已见为{finding['actual_tone']}；须核音义并修改")
     else:
         width = 5 if task.genre in ('wujue', 'wulv') else 7
         count = 8 if task.genre in ('wulv', 'qilv') else 4
@@ -167,7 +170,7 @@ SYSTEM = """你是诗词比赛创作者。根据用户任务写出原创作品�
 {"title":"标题","lines":["第一行","第二行"]}
 每个数组元素恰好一行正文，不含标题、行号或创作说明。现代诗按指定行数；七绝四句每句七字，五言律绝四句每句五字；每句一个元素，遵循metrical_target。
 五律八句每句五字，七律八句每句七字；第三四句、第五六句分别照顾词性、句法与意脉的对仗。不要写成两首彼此无关的绝句，不强制首尾联也对仗。
-词按指定ci_target谱体逐句输出，不自行换用同名词牌的其他变体。
+有ci_target时按该谱体逐句输出；无ci_target时，按原题指定或自选合适词牌，在标题中标明词牌与题目。不要擅自改成忆江南或绝句；无自动词谱核验不代表不能创作，不自称已合谱。
 修订时针对列出的问题修改，并保持原题要求。不要输出内部分析或声称原创、格律已获认证。"""
 
 
@@ -264,6 +267,20 @@ OPTIMAL_EXPANSION_PROMPT_PATH = (
     / "optimal_expansion_prompt.txt"
 )
 
+VFSE_V2_STYLE_PROMPT_PATH = (
+    Path(__file__).resolve().parent.parent
+    / "experiments"
+    / "vfse_v2_ga"
+    / "optimal_style_prompt.txt"
+)
+
+VFSE_V2_EXPANSION_PROMPT_PATH = (
+    Path(__file__).resolve().parent.parent
+    / "experiments"
+    / "vfse_v2_ga"
+    / "optimal_expansion_prompt.txt"
+)
+
 
 def load_optimal_style_prompt(path: Path | None = None) -> str:
     target = Path(path or OPTIMAL_STYLE_PROMPT_PATH)
@@ -272,6 +289,25 @@ def load_optimal_style_prompt(path: Path | None = None) -> str:
 
 def load_optimal_expansion_prompt(path: Path | None = None) -> str:
     target = Path(path or OPTIMAL_EXPANSION_PROMPT_PATH)
+    return target.read_text(encoding="utf-8").strip()
+
+
+def load_vfse_v2_style_prompt(path: Path | None = None) -> str:
+    target = Path(path or VFSE_V2_STYLE_PROMPT_PATH)
+    return target.read_text(encoding="utf-8").strip()
+
+
+def load_g08_style_prompt() -> str:
+    import hashlib
+    path = Path(__file__).parent / 'data/g08-original-style-prompt.txt'
+    text = path.read_text(encoding='utf-8').strip()
+    if hashlib.sha256(text.encode()).hexdigest() != '04e9a7ad4445f9920d6189f0adc174bb2ed0d7c038f737a9073552061b32cb1e':
+        raise ValueError('G08原版提示词与复验版本不一致')
+    return text
+
+
+def load_vfse_v2_expansion_prompt(path: Path | None = None) -> str:
+    target = Path(path or VFSE_V2_EXPANSION_PROMPT_PATH)
     return target.read_text(encoding="utf-8").strip()
 
 
@@ -306,6 +342,8 @@ def compose(task, client, max_revisions=2, budget=120, aesthetic=False, revision
         examples_metadata={**examples_metadata,'exposure':'relation_analysis_without_original_fragments'}
     if use_rpe_style:
         system = style_engine_system_prompt(style_prompt)
+    elif style_prompt and task.genre != 'modern':
+        system = SYSTEM + CLASSICAL_AESTHETIC + '\n【古典风格引擎：原题与体式优先】\n' + style_prompt
     else:
         extra = MODERN_AESTHETIC if task.genre == 'modern' else CLASSICAL_AESTHETIC
         system = SYSTEM + extra if aesthetic else SYSTEM
@@ -429,7 +467,7 @@ def compose(task, client, max_revisions=2, budget=120, aesthetic=False, revision
             "metrical_target": lushi_specification(task.genre, task.lushi_pattern) if task.lushi_pattern else wujue_specification(task.wujue_pattern) if task.wujue_pattern else (specification(task.qijue_pattern) if task.qijue_pattern else None),
             'ci_target': ci_specification(task.ci_profile) if task.ci_profile else None,
             'ci_prosody_status': 'unknown' if task.genre == 'ci' else None,
-            'ci_evidence': ci_evidence(best['poem']['lines'], task.ci_profile) if best and task.genre == 'ci' else None,
+            'ci_evidence': ci_evidence(best['poem']['lines'], task.ci_profile) if best and task.genre == 'ci' and task.ci_profile else None,
             "history": history, "comparisons": comparisons, "elapsed_seconds": round(time.monotonic() - started, 3),
             "limitations": ["硬检查覆盖格式、词语及指定谱体与现有韵表中的明确冲突；不认证完整格律、文学质量或原创性",
                              "审读及比较为模型自评，不代表审美已验证；比较失败或平局保留较早候选；mock不执行审读"]}

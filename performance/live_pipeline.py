@@ -8,6 +8,7 @@ from __future__ import annotations
 
 from datetime import datetime, timezone
 import getpass
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -15,7 +16,7 @@ import re
 import subprocess
 import sys
 
-from .program import build_program, load_program, plan_project, read_json, write_json, write_preview
+from .program import build_program, file_hash, load_program, plan_project, read_json, write_json, write_preview
 from .robot_connection import (
     DEFAULT_LOCAL_SDK,
     DEFAULT_REMOTE_ROOT,
@@ -216,6 +217,16 @@ def _check_native_voice_ready() -> dict:
     return info
 
 
+def _spoken_line_count(poem_path: Path) -> int:
+    try:
+        raw = read_json(poem_path)
+        poem = raw.get("poem", raw)
+        lines = poem.get("display_lines", poem.get("lines")) or []
+        return sum(1 for line in lines if isinstance(line, str) and line.strip())
+    except Exception:
+        return 0
+
+
 def _ensure_audio(
     poem_path: Path,
     audio_dir: Path,
@@ -227,20 +238,28 @@ def _ensure_audio(
     timeline_path = audio_dir / "face_timeline.json"
     if voice_engine == "native":
         voice_engine = "xiamu"
-    if voice_engine not in ("auto", "xiamu", "sapi"):
-        raise ValueError("voice_engine must be one of auto, xiamu, sapi")
+    if voice_engine not in ("auto", "xiamu", "sapi", "mock"):
+        raise ValueError("voice_engine must be one of auto, xiamu, sapi, mock")
 
     if wav_path.is_file() and timeline_path.is_file():
         engine_label = "reused"
         report_path = audio_dir / "audio_report.json"
         if report_path.is_file():
             rep = read_json(report_path)
-            if voice_engine != "sapi" and rep.get("voice") != "xiamu-poetry":
+            if voice_engine == "xiamu" and rep.get("voice") != "xiamu-poetry":
                 raise ValueError(
                     "Cached audio uses a legacy voice; choose a new audio directory for native xiamu synthesis"
                 )
             engine_label = f"reused ({rep.get('voice') or rep.get('engine') or 'existing'})"
         return wav_path, timeline_path, engine_label
+
+    if voice_engine == "mock":
+        from recitation.scripts.produce_sapi_program import produce_mock_program_audio
+
+        produce_mock_program_audio(poem_path, audio_dir, genre=genre)
+        if not wav_path.is_file() or not timeline_path.is_file():
+            raise RuntimeError("Mock audio synthesis completed without producing robot_16k.wav and face_timeline.json")
+        return wav_path, timeline_path, "mock (harmonic-pcm-16k)"
 
     native_script = REPO_ROOT / "recitation" / "scripts" / "produce_program_audio.py"
     if voice_engine == "xiamu":
@@ -257,22 +276,31 @@ def _ensure_audio(
 
     native_info = None
     if voice_engine == "auto":
-        native_info = _check_native_voice_ready()
-        if native_info.get("ready"):
-            subprocess.run(
-                [sys.executable, str(native_script), "--poem", str(poem_path), "--out", str(audio_dir), "--genre", genre],
-                cwd=REPO_ROOT,
-                check=True,
+        spoken_count = _spoken_line_count(poem_path)
+        if spoken_count <= 12:
+            native_info = _check_native_voice_ready()
+            if native_info.get("ready"):
+                subprocess.run(
+                    [sys.executable, str(native_script), "--poem", str(poem_path), "--out", str(audio_dir), "--genre", genre],
+                    cwd=REPO_ROOT,
+                    check=True,
+                )
+                if not wav_path.is_file() or not timeline_path.is_file():
+                    raise RuntimeError("Native xiamu synthesis completed without producing robot_16k.wav and face_timeline.json")
+                return wav_path, timeline_path, "xiamu-poetry (IndexTTS-2.5)"
+            missing_str = "; ".join(native_info.get("missing") or ["unknown prerequisites"])
+            print(
+                f"[warn] upstream xiamu-poetry (IndexTTS-2.5) 语音环境未就绪（{missing_str}），已自动回退到本地 Windows SAPI。",
+                file=sys.stderr,
+                flush=True,
             )
-            if not wav_path.is_file() or not timeline_path.is_file():
-                raise RuntimeError("Native xiamu synthesis completed without producing robot_16k.wav and face_timeline.json")
-            return wav_path, timeline_path, "xiamu-poetry (IndexTTS-2.5)"
-        missing_str = "; ".join(native_info.get("missing") or ["unknown prerequisites"])
-        print(
-            f"[warn] upstream xiamu-poetry (IndexTTS-2.5) 语音环境未就绪（{missing_str}），已自动回退到本地 Windows SAPI。",
-            file=sys.stderr,
-            flush=True,
-        )
+        else:
+            native_info = {"ready": False, "missing": [f"line count {spoken_count} exceeds xiamu 12-line limit"]}
+            print(
+                f"[warn] 诗稿有效句数为 {spoken_count} 句（超出原生夏木单计划 12 句上限），已自动切换本地 Windows SAPI。",
+                file=sys.stderr,
+                flush=True,
+            )
 
     script = REPO_ROOT / "recitation" / "scripts" / "produce_sapi_program.py"
     if not script.is_file():
@@ -287,6 +315,86 @@ def _ensure_audio(
     if native_info and not native_info.get("ready"):
         return wav_path, timeline_path, "sapi (fallback: xiamu-poetry prerequisites missing locally)"
     return wav_path, timeline_path, "sapi"
+
+
+class _MockChoreographyClient:
+    """Deterministic rule-based choreographer for offline --mock pipeline verification."""
+
+    model = "mock-choreographer"
+
+    def complete(self, system, user, **kwargs):
+        ctx = json.loads(user)
+        duration = float(ctx.get("duration_s", 10.0))
+        anchors = ctx.get("anchors") or {"program.start": 0.0}
+        presets = ctx.get("preset_names") or ["自然", "微笑"]
+        policy = ctx.get("body_choreography") or {}
+        profile = ctx.get("body_profile") or {}
+        neutral = list(profile.get("neutral") or [0.5] * 10)
+        min_phrases = max(1, int(policy.get("min_phrases", 1)))
+        max_phrases = max(min_phrases, int(policy.get("max_phrases", min_phrases)))
+        min_phase = max(0.5, float(policy.get("min_phase_s", 0.5)))
+
+        line_anchors = sorted(
+            [(k, float(v)) for k, v in anchors.items() if re.fullmatch(r"line\.\d+\.start", k)],
+            key=lambda item: item[1],
+        )
+        if not line_anchors:
+            line_anchors = [("program.start", 0.0)]
+
+        max_fit = max(1, int((duration - 0.1) / (4.0 * min_phase + 0.05)))
+        target_count = min(max_phrases, max(min_phrases, min(len(line_anchors), max_fit)))
+        target_count = max(1, min(target_count, max_fit))
+        slot_span = max(4.0 * min_phase + 0.05, (duration - 0.1) / target_count)
+        phase_d = max(min_phase, round(min(0.75, (slot_span - 0.08) / 4.0), 3))
+
+        templates = [
+            ({"left_1": 0.52}, {"left_1": 0.54, "left_3": 0.53, "left_4": 0.52}, {"left_1": 0.51}),
+            ({"right_1": 0.52}, {"right_1": 0.54, "right_2": 0.52, "right_4": 0.52}, {"right_1": 0.51}),
+            ({"left_1": 0.515, "right_1": 0.515}, {"left_1": 0.535, "right_1": 0.535, "waist": 0.515}, {"left_1": 0.5, "right_1": 0.5}),
+        ]
+        clips = []
+        cursor = 0.0
+        for idx in range(target_count):
+            anchor_t = line_anchors[idx % len(line_anchors)][1] if idx < len(line_anchors) else cursor
+            start = max(cursor, min(anchor_t, duration - 4.0 * phase_d - 0.05))
+            if start + 4.0 * phase_d > duration - 0.02:
+                break
+            prep_d, peak_d, retr_d = templates[idx % len(templates)]
+            # Keep every offset anchored around profile neutral within ±0.04
+            def shift(delta_map):
+                channels = ["left_1", "left_2", "left_3", "left_4", "neck_yaw", "waist", "right_1", "right_2", "right_3", "right_4"]
+                return {ch: round(max(0.0, min(1.0, neutral[channels.index(ch)] + (val - 0.5))), 4) for ch, val in delta_map.items()}
+
+            clips.append({
+                "id": f"mock-gesture-{idx + 1}",
+                "kind": "gesture",
+                "at": round(start, 3),
+                "prepare_s": phase_d,
+                "stroke_s": phase_d,
+                "hold_s": phase_d,
+                "retract_s": phase_d,
+                "prepare": shift(prep_d),
+                "peak": shift(peak_d),
+                "retract": shift(retr_d),
+            })
+            cursor = start + 4.0 * phase_d + 0.04
+
+        cues = [{"kind": "preset", "name": presets[0], "at": {"anchor": "program.start", "offset_s": 0.0}, "duration": min(0.8, max(0.2, duration * 0.2)), "intensity": 0.25, "note": "开场静观"}]
+        if len(line_anchors) >= 2 and len(presets) >= 2:
+            mid_t = line_anchors[len(line_anchors) // 2][1]
+            if 0.1 < mid_t < duration - 0.3:
+                cues.append({
+                    "kind": "preset",
+                    "name": presets[1],
+                    "at": round(mid_t, 3),
+                    "duration": min(0.9, max(0.2, duration - mid_t - 0.05)),
+                    "intensity": 0.35,
+                    "note": "诗意展开",
+                })
+        return {
+            "content": json.dumps({"body_program": {"neck_owner": "body", "clips": clips}, "face_cues": cues}, ensure_ascii=False),
+            "usage": {"total_tokens": 0},
+        }
 
 
 def _build_project_file(
@@ -320,6 +428,63 @@ def _build_project_file(
     }
     write_json(project_path, payload)
     return project_path
+
+
+def find_reusable_program(
+    title: str,
+    lines: list[str],
+    programs_root: Path | None,
+    *,
+    program_out: Path | None = None,
+) -> tuple[Path, dict] | None:
+    """Return an existing verified program matching this poem so we never rebuild unnecessarily."""
+    raw_lines = [str(line) for line in lines if isinstance(line, str)]
+    spoken_lines = [line.strip() for line in raw_lines if line.strip()]
+    if not spoken_lines:
+        return None
+    candidate_hashes = {
+        hashlib.sha256(json.dumps(raw_lines, ensure_ascii=False).encode("utf-8")).hexdigest(),
+        hashlib.sha256(json.dumps(spoken_lines, ensure_ascii=False).encode("utf-8")).hexdigest(),
+    }
+    clean_title = (title or "").strip()
+
+    candidates: list[Path] = []
+    seen: set[Path] = set()
+    if program_out is not None:
+        out_resolved = Path(program_out).resolve()
+        if (out_resolved / "program_manifest.json").is_file():
+            candidates.append(out_resolved)
+            seen.add(out_resolved)
+
+    if programs_root is not None:
+        root_resolved = Path(programs_root).resolve()
+        if root_resolved.is_dir():
+            discovered = []
+            for manifest in root_resolved.rglob("program_manifest.json"):
+                pkg_dir = manifest.parent.resolve()
+                if pkg_dir in seen or any(part.is_symlink() for part in [pkg_dir, *pkg_dir.parents]):
+                    continue
+                try:
+                    mtime = manifest.stat().st_mtime
+                except OSError:
+                    mtime = 0.0
+                discovered.append((mtime, pkg_dir))
+            discovered.sort(key=lambda item: item[0], reverse=True)
+            for _, pkg_dir in discovered:
+                candidates.append(pkg_dir)
+                seen.add(pkg_dir)
+
+    for candidate_dir in candidates:
+        try:
+            loaded = load_program(candidate_dir)
+        except (OSError, ValueError, KeyError, TypeError):
+            continue
+        if loaded.get("body_sha256") not in candidate_hashes:
+            continue
+        pkg_title = str(loaded.get("title") or "").strip()
+        if not clean_title or not pkg_title or clean_title == pkg_title or pkg_title.startswith(clean_title) or clean_title in pkg_title:
+            return candidate_dir, loaded
+    return None
 
 
 def run_live_pipeline(
@@ -357,6 +522,12 @@ def run_live_pipeline(
     fast_simulate: bool = False,
     dry_run_live: bool = False,
     client_factory=None,
+    progress_cb=None,
+    on_program_ready=None,
+    on_telemetry_event=None,
+    mock_choreography: bool = False,
+    existing_program_dir: Path | None = None,
+    programs_root: Path | None = None,
 ) -> dict:
     """Execute the full non-blocking robot performance pipeline and update status.txt."""
     if mode not in ("build-only", "simulate", "live"):
@@ -386,6 +557,7 @@ def run_live_pipeline(
         "audio_path": None,
         "duration_s": None,
         "program_dir": str(program_out),
+        "reused_program": False,
         "preview_html": None,
         "transport": transport,
         "hardware_review_mode": "unreviewed_safe_bounds" if allow_unreviewed_safe else "strict_reviewed_only",
@@ -405,10 +577,25 @@ def run_live_pipeline(
         if stage_state == "done" and stage not in state["completed_stages"]:
             state["completed_stages"].append(stage)
         write_pipeline_status(work_dir, state)
+        if progress_cb is not None:
+            try:
+                progress_cb({
+                    "event": "pipeline_stage",
+                    "stage": stage,
+                    "state": stage_state,
+                    "detail": detail,
+                    "completed_stages": list(state["completed_stages"]),
+                    "poem_title": state.get("poem_title"),
+                    "program_id": state.get("program_id"),
+                })
+            except Exception:
+                pass
 
     def _make_client():
         if client_factory is not None:
             return client_factory()
+        if mock_choreography:
+            return _MockChoreographyClient()
         from poetry_agent.client import DeepSeekClient, load_env
         load_env(Path(env_file))
         return DeepSeekClient(model=model)
@@ -416,90 +603,156 @@ def run_live_pipeline(
     write_pipeline_status(work_dir, state)
     password_runner = None
     try:
-        # 1. Poem creation or verification
-        mark("poem", "running")
-        if topic and (overwrite or not resolved_poem.is_file()):
-            mark("poem", "running", f"composing topic={topic}")
-            _create_poem_from_topic(
-                topic=topic,
-                genre=genre,
-                max_lines=max_lines,
-                extra_requirements=extra_requirements,
-                aesthetic=aesthetic,
-                out_path=resolved_poem,
-                client=_make_client(),
-                max_attempts=1 + max(0, plan_retries),
-            )
-        if not resolved_poem.is_file():
-            raise FileNotFoundError(f"Poem JSON not found: {resolved_poem}（可传 --topic 从头创作新诗）")
-        raw_poem = read_json(resolved_poem)
-        poem_obj = raw_poem.get("poem", raw_poem)
-        title = poem_obj.get("title")
-        lines = poem_obj.get("lines")
-        if not isinstance(title, str) or not title.strip() or not isinstance(lines, list) or not lines:
-            raise ValueError("Poem JSON must contain non-empty title and lines")
-        state["poem_title"] = title
-        mark("poem", "done", f"{title} ({len(lines)} lines)")
-
-        # 2. Audio & face_timeline
-        mark("audio", "running")
-        if topic and overwrite and audio_dir.exists():
-            import shutil
-            shutil.rmtree(audio_dir)
-        wav_path, timeline_path, actual_voice = _ensure_audio(
-            resolved_poem, audio_dir, genre=genre, voice_engine=voice_engine
-        )
-        timeline = read_json(timeline_path)
-        state["voice_engine"] = actual_voice
-        state["audio_path"] = str(wav_path)
-        state["duration_s"] = timeline.get("duration")
-        mark("audio", "done", f"duration={state['duration_s']}s, voice={actual_voice}")
-
-        # 3 & 4. Plan + Build + Verify (reuse existing verified package unless overwrite=True)
         program = None
-        if not overwrite and (program_out / "program_manifest.json").is_file():
+        reused = False
+        if existing_program_dir is not None:
+            reused_dir = Path(existing_program_dir).resolve()
+            mark("poem", "skipped", f"using existing program {reused_dir.name}")
+            mark("audio", "skipped", "reusing verified program")
             mark("plan", "skipped", "reusing verified program")
-            mark("build", "running", "verifying existing program")
-            program = load_program(program_out)
+            mark("build", "running", f"verifying {reused_dir.name}")
+            program = load_program(reused_dir)
+            program_out = reused_dir
+            reused = True
+            title = str(program.get("title") or reused_dir.name)
+            state["poem_title"] = title
+            state["program_dir"] = str(program_out)
+            state["duration_s"] = program.get("duration_s")
+            state["voice_engine"] = "reused (verified package)"
+            state["audio_path"] = (program.get("audio") or {}).get("path")
+            state["reused_program"] = True
             mark("build", "done", f"reused {len(program['body']['events'])} body events")
         else:
-            mark("plan", "running", f"max_attempts={1 + max(0, plan_retries)}")
-            project_path = _build_project_file(
-                work_dir,
-                title=title,
-                poem_path=resolved_poem,
-                audio_path=wav_path,
-                timeline_path=timeline_path,
-                sdk_root=Path(sdk_root),
-                body_profile_path=Path(body_profile),
-                reviewed_for_hardware=False,
-            )
-            client = _make_client()
-            plan_out = program_out.with_name(program_out.name + "-plan")
-            planned_project = plan_project(
-                project_path,
-                client,
-                plan_out,
-                max_attempts=1 + max(0, plan_retries),
-                overwrite=True,
-                sanitize=True,
-            )
-            mark("plan", "done", str(plan_out.name))
+            # 1. Poem creation or verification
+            mark("poem", "running")
+            if topic and (overwrite or not resolved_poem.is_file()):
+                mark("poem", "running", f"composing topic={topic}")
+                _create_poem_from_topic(
+                    topic=topic,
+                    genre=genre,
+                    max_lines=max_lines,
+                    extra_requirements=extra_requirements,
+                    aesthetic=aesthetic,
+                    out_path=resolved_poem,
+                    client=_make_client(),
+                    max_attempts=1 + max(0, plan_retries),
+                )
+            if not resolved_poem.is_file():
+                raise FileNotFoundError(f"Poem JSON not found: {resolved_poem}（可传 --topic 从头创作新诗）")
+            raw_poem = read_json(resolved_poem)
+            poem_obj = raw_poem.get("poem", raw_poem)
+            title = poem_obj.get("title")
+            lines = poem_obj.get("lines")
+            if not isinstance(title, str) or not title.strip() or not isinstance(lines, list) or not lines:
+                raise ValueError("Poem JSON must contain non-empty title and lines")
+            state["poem_title"] = title
+            mark("poem", "done", f"{title} ({len(lines)} lines)")
 
-            mark("build", "running")
-            program = build_program(planned_project, program_out, overwrite=True)
-            program = load_program(program_out)
-            mark("build", "done", f"face_frames={len(program['face']['frames'])}, body_events={len(program['body']['events'])}")
+            # Check reusable verified package before audio/plan/build unless overwrite=True
+            if not overwrite:
+                matched = find_reusable_program(
+                    title,
+                    lines,
+                    programs_root if programs_root is not None else (REPO_ROOT / "var" / "programs"),
+                    program_out=program_out,
+                )
+                if matched is not None:
+                    reused_dir, program = matched
+                    program_out = reused_dir
+                    reused = True
+                    state["program_dir"] = str(program_out)
+                    state["duration_s"] = program.get("duration_s")
+                    state["voice_engine"] = "reused (verified package)"
+                    state["audio_path"] = (program.get("audio") or {}).get("path")
+                    state["reused_program"] = True
+                    mark("audio", "skipped", f"reusing verified program {reused_dir.name}")
+                    mark("plan", "skipped", f"reusing verified program {reused_dir.name}")
+                    mark("build", "done", f"reused {reused_dir.name} ({len(program['body']['events'])} body events)")
 
-        # 5. Preview HTML
+            if not reused:
+                # 2. Audio & face_timeline
+                mark("audio", "running")
+                if topic and overwrite and audio_dir.exists():
+                    import shutil
+                    shutil.rmtree(audio_dir)
+                wav_path, timeline_path, actual_voice = _ensure_audio(
+                    resolved_poem, audio_dir, genre=genre, voice_engine=voice_engine
+                )
+                timeline = read_json(timeline_path)
+                state["voice_engine"] = actual_voice
+                state["audio_path"] = str(wav_path)
+                state["duration_s"] = timeline.get("duration")
+                mark("audio", "done", f"duration={state['duration_s']}s, voice={actual_voice}")
+
+                # 3 & 4. Plan + Build + Verify (reuse existing verified package unless overwrite=True)
+                if not overwrite and (program_out / "program_manifest.json").is_file():
+                    mark("plan", "skipped", "reusing verified program")
+                    mark("build", "running", "verifying existing program")
+                    program = load_program(program_out)
+                    reused = True
+                    state["reused_program"] = True
+                    mark("build", "done", f"reused {len(program['body']['events'])} body events")
+                else:
+                    mark("plan", "running", f"max_attempts={1 + max(0, plan_retries)}")
+                    project_path = _build_project_file(
+                        work_dir,
+                        title=title,
+                        poem_path=resolved_poem,
+                        audio_path=wav_path,
+                        timeline_path=timeline_path,
+                        sdk_root=Path(sdk_root),
+                        body_profile_path=Path(body_profile),
+                        reviewed_for_hardware=False,
+                    )
+                    client = _make_client()
+                    plan_out = program_out.with_name(program_out.name + "-plan")
+                    planned_project = plan_project(
+                        project_path,
+                        client,
+                        plan_out,
+                        max_attempts=1 + max(0, plan_retries),
+                        overwrite=True,
+                        sanitize=True,
+                    )
+                    mark("plan", "done", str(plan_out.name))
+
+                    mark("build", "running")
+                    program = build_program(planned_project, program_out, overwrite=True)
+                    program = load_program(program_out)
+                    mark("build", "done", f"face_frames={len(program['face']['frames'])}, body_events={len(program['body']['events'])}")
+
+        # 5. Preview HTML & notify ready (auto-open display stage synchronously before execution)
         mark("preview", "running")
         preview_path = program_out.with_name(program_out.name + "-preview.html")
-        write_preview(program, preview_path)
+        if not preview_path.is_file() or overwrite or not reused:
+            write_preview(program, preview_path)
+        program_id = file_hash(program_out / "program_manifest.json")
+        state["program_id"] = program_id
         state["preview_html"] = str(preview_path)
         mark("preview", "done", preview_path.name)
+        if on_program_ready is not None:
+            on_program_ready({
+                "program_dir": str(program_out),
+                "program_id": program_id,
+                "title": program.get("title", title),
+                "duration_s": program.get("duration_s"),
+                "preview_html": str(preview_path),
+                "mode": mode,
+            })
 
         # 6. Execute (build-only / simulate / live)
         execution_report = None
+        signal_verification = {
+            "mode": mode,
+            "transport": transport,
+            "host": host,
+            "program_id": program_id,
+            "session_id": None,
+            "counts": {"audio_chunks": 0, "face": 0, "body": 0, "body_frames": 0},
+            "hal_feedback_count": 0,
+            "telemetry_file": str(telemetry) if telemetry else None,
+            "dispatched_verified": False,
+        }
         if mode == "build-only":
             state["execution_status"] = "skipped (build-only)"
             mark("execute", "skipped", "build-only")
@@ -507,15 +760,37 @@ def run_live_pipeline(
             mark("execute", "running", "simulate (dry-run)")
             from .robot_runtime import DryRunTransport, TelemetryJournal, play_program
             journal = TelemetryJournal(telemetry) if telemetry else None
+
+            def _emit_sim(row):
+                if journal:
+                    journal.append(row)
+                if row.get("session_id"):
+                    signal_verification["session_id"] = row["session_id"]
+                if isinstance(row.get("counts"), dict):
+                    signal_verification["counts"] = dict(row["counts"])
+                if on_telemetry_event is not None:
+                    try:
+                        on_telemetry_event(row)
+                    except Exception:
+                        pass
+
             execution_report = play_program(
                 program,
                 DryRunTransport(),
                 realtime=not fast_simulate,
-                emit=journal.append if journal else (lambda _: None),
+                emit=_emit_sim,
             )
             report_path = work_dir / "simulate-report.json"
             write_json(report_path, execution_report)
             state["execution_status"] = execution_report.get("status", "unknown")
+            signal_verification["transport"] = execution_report.get("transport", "dry_run")
+            signal_verification["session_id"] = execution_report.get("session_id") or signal_verification["session_id"]
+            signal_verification["counts"] = dict(execution_report.get("counts") or signal_verification["counts"])
+            counts = signal_verification["counts"]
+            signal_verification["dispatched_verified"] = bool(
+                execution_report.get("status") == "dispatched"
+                and (counts.get("audio_chunks", 0) > 0 or counts.get("face", 0) > 0 or counts.get("body", 0) > 0)
+            )
             mark("execute", "done", f"simulate={state['execution_status']}")
         else:
             mark("execute", "running", f"live host={host}")
@@ -538,12 +813,32 @@ def run_live_pipeline(
                     secret = getpass.getpass("SSH password: ") if sys.stdin.isatty() else sys.stdin.readline().rstrip("\r\n")
                 password_runner = ParamikoRunner(config, secret)
                 del secret
+
+            def _track_live_event(row):
+                if row.get("session_id"):
+                    signal_verification["session_id"] = row["session_id"]
+                if isinstance(row.get("counts"), dict):
+                    signal_verification["counts"] = dict(row["counts"])
+                if row.get("event") == "hal_feedback":
+                    signal_verification["hal_feedback_count"] += 1
+                if row.get("transport"):
+                    signal_verification["transport"] = row["transport"]
+                if on_telemetry_event is not None:
+                    try:
+                        on_telemetry_event(row)
+                    except Exception:
+                        pass
+
             deployer = RobotDeployer(
                 config,
                 telemetry=telemetry,
+                on_event=_track_live_event,
                 **({"run": password_runner, "popen": password_runner.popen} if password_runner else {}),
             )
-            sdk = inspect_local_sdk(Path(sdk_root))
+            try:
+                sdk = inspect_local_sdk(Path(sdk_root))
+            except (ValueError, OSError) as exc:
+                sdk = {"sdk_root": str(Path(sdk_root)), "warning": f"local SDK not inspected ({exc}); using remote_sdk={remote_sdk}"}
             deployment = build_deployment(program_out)
             steps = [{"local_sdk": sdk}]
             mark("upload", "running", f"release={deployment['release']}")
@@ -563,9 +858,16 @@ def run_live_pipeline(
             execution_report = {"operation": "live_play", "host": host, "dry_run": dry_run_live, "steps": steps}
             write_json(work_dir / "live-execution-report.json", execution_report)
             state["execution_status"] = play_res.get("status", "unknown")
+            signal_verification["session_id"] = play_res.get("session_id") or signal_verification["session_id"]
+            signal_verification["dispatched_verified"] = bool(
+                not dry_run_live
+                and play_res.get("status") == "remote_command_completed"
+                and play_res.get("runtime_status") in ("dispatched", "dispatched_unconfirmed")
+            )
             mark("play", "done", f"status={state['execution_status']}")
             mark("execute", "done", f"live={state['execution_status']}")
 
+        state["signal_verification"] = signal_verification
         state["status"] = "completed"
         state["current_stage"] = "completed"
         write_pipeline_status(work_dir, state)
@@ -573,8 +875,11 @@ def run_live_pipeline(
             "status": "completed",
             "status_file": str(work_dir / "status.txt"),
             "program_dir": str(program_out),
+            "program_id": program_id,
+            "reused_program": reused,
             "preview_html": state["preview_html"],
             "execution": execution_report,
+            "signal_verification": signal_verification,
             "state": state,
         }
     except KeyboardInterrupt:

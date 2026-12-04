@@ -368,11 +368,13 @@ def environment_script(config: RobotConnection, release: str, arguments: list[st
 
 class RobotDeployer:
     def __init__(self, config: RobotConnection, *, run: Callable = subprocess.run,
-                 popen: Callable = subprocess.Popen, telemetry: Path = DEFAULT_TELEMETRY):
+                 popen: Callable = subprocess.Popen, telemetry: Path = DEFAULT_TELEMETRY,
+                 on_event: Callable[[dict], None] | None = None):
         self.config = config
         self.run = run
         self.popen = popen
         self.telemetry = Path(telemetry)
+        self.on_event = on_event
 
     def upload(self, deployment: dict, *, dry_run: bool = False) -> dict:
         command = self.config.ssh(install_script(self.config))
@@ -452,8 +454,14 @@ class RobotDeployer:
                    'source': 'ssh_transport', 'physical_execution_verified': False}
 
         def record(event):
-            return journal.append({**context, 'time_utc': utc_now(), **event,
-                                   'host': self.config.host, 'received_utc': utc_now()})
+            row = journal.append({**context, 'time_utc': utc_now(), **event,
+                                  'host': self.config.host, 'received_utc': utc_now()})
+            if self.on_event:
+                try:
+                    self.on_event(row)
+                except Exception:
+                    pass
+            return row
 
         record({'event': 'connection_opened'})
         process = None

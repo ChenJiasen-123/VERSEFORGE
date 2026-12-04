@@ -1,0 +1,21 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "verseforge"
+version = "0.2.0"
+description = "VERSEFORGE 诗歌多代遗传创作、三轨排演、3D 机器人展示台与实机控制工作流"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = ["PyYAML>=6,<7"]
+
+[project.scripts]
+verseforge = "verseforge_cli:main"
+
+[tool.setuptools]
+py-modules = ["verseforge_cli", "verseforge_config", "web_server"]
+
+[tool.setuptools.packages.find]
+include = ["poetry_agent*", "performance*", "recitation*", "experiments*"]
+exclude = ["*.tests*", "*.runs*", "*.judge_lab*", "*.judge_v3_lab*", "*.panel_lab*"]

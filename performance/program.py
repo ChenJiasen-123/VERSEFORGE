@@ -227,6 +227,28 @@ def timeline_anchors(timeline, duration):
     return result
 
 
+def _load_face_presets(sdk_root: Path | None) -> tuple[dict, str, str]:
+    """Load 32-channel face presets from local SDK when present, else bundled snapshot."""
+    if sdk_root is not None:
+        try:
+            sdk = Path(sdk_root).resolve()
+            if (sdk / "hal_gateway_dispatch").is_dir():
+                sdk = sdk / "hal_gateway_dispatch"
+            model_path = sdk / "face_simulator/model.py"
+            if model_path.is_file():
+                model = _import_file("vf_sdk_face_presets", model_path)
+                cfg = {"neutral": model.neutral(), "presets": model.PRESETS}
+                head_profile = model.load_profile()["profile"]
+                return cfg, head_profile, file_hash(model_path)
+        except (OSError, ImportError, AttributeError, KeyError, ValueError):
+            pass
+    fallback_path = Path(__file__).resolve().parent / "data" / "default_face_presets.json"
+    data = read_json(fallback_path)
+    cfg = {"neutral": data["neutral"], "presets": data["presets"]}
+    head_profile = data.get("head_profile", "xishiG3_S02_ID03(内置快照)")
+    return cfg, head_profile, file_hash(fallback_path)
+
+
 def planning_context(project_path):
     """Only public program material goes to the planner; never environment data."""
     from .body_program import validate_body_profile
@@ -238,15 +260,13 @@ def planning_context(project_path):
     timeline = read_json(base / project["face_timeline"])
     if abs(timeline["duration"] - audio["duration_s"]) > .1:
         raise ValueError("Remeasure audio anchors before planning")
-    sdk = (base / project["sdk_root"]).resolve()
-    if (sdk / "hal_gateway_dispatch").is_dir():
-        sdk /= "hal_gateway_dispatch"
-    model = _import_file("vf_sdk_planner_presets", sdk / "face_simulator/model.py")
+    sdk = (base / project["sdk_root"]).resolve() if project.get("sdk_root") else None
+    cfg, _, _ = _load_face_presets(sdk)
     profile = read_json(base / project["body_profile"]) if project.get("body_profile") else None
     return {"title": project.get("title", poem.get("title")), "poem": poem,
             "duration_s": audio["duration_s"], "anchors": timeline_anchors(timeline, audio["duration_s"]),
             "body_profile": validate_body_profile(profile), "existing_face_timeline": timeline,
-            "preset_names": [p["name"] for p in model.PRESETS], "body_required": True,
+            "preset_names": [p["name"] for p in cfg["presets"]], "body_required": True,
             "body_choreography": copy.deepcopy(project.get("body_choreography", {}))}
 
 
@@ -346,11 +366,8 @@ def build_program(project_path, output, *, overwrite=False):
         number(cue.get("duration", .8), "face transition", 0, duration)
     if not timeline["cues"] or timeline["cues"][0]["t"] != 0 or any(a["t"] > b["t"] for a, b in zip(timeline["cues"], timeline["cues"][1:])):
         raise ValueError("Face cues must start at zero and be ordered")
-    sdk = source(project["sdk_root"])
-    if (sdk / "hal_gateway_dispatch").is_dir():
-        sdk = sdk / "hal_gateway_dispatch"
-    model = _import_file("vf_sdk_face_presets", sdk / "face_simulator/model.py")
-    cfg = {"neutral": model.neutral(), "presets": model.PRESETS}
+    sdk = source(project["sdk_root"]) if project.get("sdk_root") else None
+    cfg, head_profile, presets_sha256 = _load_face_presets(sdk)
     repo = Path(__file__).resolve().parents[1]
     director = _import_file("vf_upstream_director", repo / "recitation/scripts/face_director2.py")
     class Presets:
@@ -372,7 +389,7 @@ def build_program(project_path, output, *, overwrite=False):
         for row in frames:
             row["positions"][26:29] = cfg["neutral"][26:29]
     hardware = dict(project.get("hardware", {}))
-    hardware["head_profile"] = model.load_profile()["profile"]
+    hardware["head_profile"] = head_profile
     hardware["body_enabled"] = bool(body["events"])
     result = {"schema": SCHEMA, "title": title, "duration_s": duration, "fps": director.FPS,
               "body_sha256": hashlib.sha256(json.dumps(lines, ensure_ascii=False).encode()).hexdigest(),
@@ -392,7 +409,7 @@ def build_program(project_path, output, *, overwrite=False):
     result["tracks"] = {"face": "tracks/face.json", "body": "tracks/body.json"}
     result["provenance"] = {"face_director": "recitation/scripts/face_director2.py",
         "director_sha256": file_hash(repo / "recitation/scripts/face_director2.py"),
-        "sdk_presets_sha256": file_hash(sdk / "face_simulator/model.py"),
+        "sdk_presets_sha256": presets_sha256,
         "physical_sync_verified": False, "source_audio_sha256": file_hash(source(project["audio"]))}
     result["assets"] = {p.relative_to(out).as_posix(): file_hash(p) for p in sorted(out.rglob("*")) if p.is_file()}
     write_json(out / "program_manifest.json", result)

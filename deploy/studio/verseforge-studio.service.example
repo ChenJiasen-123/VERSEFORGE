@@ -1,0 +1,15 @@
+[Unit]
+Description=VERSEFORGE poetry review studio
+After=network-online.target
+Wants=network-online.target
+[Service]
+Type=simple
+User=verseforge
+WorkingDirectory=/opt/verseforge-studio/current
+ExecStart=/usr/bin/python3 -u /opt/verseforge-studio/current/web_server.py --port 8765 --database /opt/verseforge-studio/shared/studio.sqlite3
+Restart=on-failure
+RestartSec=5
+UMask=0077
+NoNewPrivileges=true
+[Install]
+WantedBy=multi-user.target

@@ -31,8 +31,8 @@ def preference_examples(config, selection, poem, additional_exclusions=()):
 def prepare_pairwise(config, selection, payload):
     examples = preference_examples(config, selection, payload["poem_1"], [payload["poem_2"]["text"]])
     if examples:
-        return {**payload, "user_preference_examples": examples}, PAIRWISE_SYSTEM + "\n" + PREFERENCE_CONTEXT
-    return payload, PAIRWISE_SYSTEM
+        return {**payload, "user_preference_examples": examples}, (config.get("classical_panel_prompts") or {}).get("PAIRWISE_JUDGE_SYSTEM_V7", PAIRWISE_SYSTEM) + "\n" + PREFERENCE_CONTEXT
+    return payload, (config.get("classical_panel_prompts") or {}).get("PAIRWISE_JUDGE_SYSTEM_V7", PAIRWISE_SYSTEM)
 
 
 def validate_grounded(value, validator, poem):
@@ -49,13 +49,15 @@ def validate_grounded(value, validator, poem):
     return issues
 
 
-def judge_calibrated(llm, config, selection, topic, poem, kind="references", cache_variant=None):
+def judge_calibrated(llm, config, selection, topic, poem, kind="references", cache_variant=None, *, extra_validator=None):
     ev = config["evaluation"]
     references = [r for r in selection[kind] if r["text"].strip() != poem.get("text", "").strip()]
     payload = dict(reference_poems=anonymous_references(references, include_title=True),
                    task={"topic": topic["topic"], "requirements": topic.get("requirements", "")},
                    generated_poem={"title": poem.get("title"), "text": poem.get("text", ""),
                                    "lines": poem.get("text", "").splitlines()})
+    if config.get("classical_context") is not None:
+        payload["tool_observations"] = config["classical_context"]
     use_ids = ev.get("evidence_format", "quotes") == "line_ids"
     if use_ids:
         payload = attach_candidate_evidence(payload, poem.get("title") or "", poem.get("text", ""))
@@ -71,8 +73,10 @@ def judge_calibrated(llm, config, selection, topic, poem, kind="references", cac
                       if use_ids else validate_grounded(value, v, poem))
             if examples:
                 issues += validate_comparison(value, examples)
+            if extra_validator is not None:
+                issues += extra_validator(value, poem)
             return issues
-        system = PROMPTS[key]
+        system = (config.get("classical_panel_prompts") or PROMPTS)[key]
         if examples:
             system += "\n" + PREFERENCE_CONTRACT
         if use_ids:

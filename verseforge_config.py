@@ -25,6 +25,8 @@ DEFAULT_CONFIG: dict[str, Any] = {
     "voice_engine": "auto",
     "sdk_root": r"C:\Users\Linza\Documents\sdk(2)(1)\sdk",
     "body_profile": str((REPO_ROOT / "examples" / "body-profile-sdk.json").resolve()),
+    "body_source": "forms",  # 默认使用真实 22 式；llm 为显式选择
+    "form_catalog": "",  # 空值自动查找环境变量、poem_action_package 及 third_party/poem_action_package
     "robot_mode": "simulate",  # live | simulate | build-only
     "transport": "auto",
     "host": "",
@@ -78,6 +80,7 @@ def _coerce_value(key: str, raw: Any) -> Any:
         return val
     text = str(raw).strip()
     validators = {
+        "body_source": ("forms", "llm"),
         "window_mode": ("app", "browser", "none"),
         "genre": ("auto", "modern", "gushi", "wujue", "qijue", "wulv", "qilv", "ci"),
         "style_mode": ("rpe_v6", "vfse_v2", "rpe_v4", "standard"),

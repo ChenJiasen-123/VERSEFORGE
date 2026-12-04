@@ -38,7 +38,7 @@ from verseforge_config import (
     update_config,
 )
 from performance.workbench_server import list_verified_programs, make_server as make_workbench_server
-from web_server import make_server
+from web_server import make_server, MOUTH_PIPELINE_REVISION
 
 ROOT = Path(__file__).resolve().parent
 SUBCOMMANDS = {"studio", "workbench", "run", "play", "config", "check", "preview", "stop"}
@@ -54,6 +54,7 @@ def _configure_stdio() -> None:
 
 
 def _add_studio_options(parser: argparse.ArgumentParser) -> None:
+    parser.add_argument("--single", action="store_true", help="现代诗只生成一首，跳过 21 首候选面板")
     parser.add_argument("--studio-port", type=int, help="创作与排演控制台端口（默认读取配置 8765）")
     parser.add_argument("--database", type=Path, help="创作记录数据库（默认 var/studio.sqlite3）")
     parser.add_argument("--window-mode", choices=["app", "browser", "none"], help="打开独立窗口、浏览器或仅启动服务")
@@ -81,6 +82,8 @@ def _add_common_options(parser: argparse.ArgumentParser) -> None:
     parser.add_argument("--voice-engine", choices=["auto", "xiamu", "sapi", "mock"], help="语音合成引擎")
     parser.add_argument("--sdk-root", type=Path, help="本地 SDK 目录")
     parser.add_argument("--body-profile", type=Path, help="身体动作配置文件路径")
+    parser.add_argument("--body-source", choices=["forms", "llm"], help="动作来源：默认22式；llm 为自由编排")
+    parser.add_argument("--form-catalog", type=Path, help="22 式动作包目录或 manifest/actions.json（不碰口型轨道）")
 
     parser.add_argument("--robot-mode", choices=["live", "simulate", "build-only"], help="节目执行模式")
     parser.add_argument("--transport", choices=["auto", "native", "gateway"], help="机器人 ROS2 控制通道")
@@ -110,6 +113,7 @@ def _merged_config(args: argparse.Namespace) -> dict:
         "ga_generations": "ga_generations",
         "ga_population": "ga_population",
         "voice_engine": "voice_engine",
+        "body_source": "body_source",
         "robot_mode": "robot_mode",
         "transport": "transport",
         "host": "host",
@@ -124,7 +128,7 @@ def _merged_config(args: argparse.Namespace) -> dict:
         val = getattr(args, arg_name, None)
         if val is not None:
             cfg[cfg_key] = val
-    for path_key in ("sdk_root", "body_profile", "identity"):
+    for path_key in ("sdk_root", "body_profile", "identity", "form_catalog"):
         val = getattr(args, path_key, None)
         if val is not None:
             cfg[path_key] = str(val)
@@ -184,6 +188,7 @@ def _cmd_studio(args: argparse.Namespace, cfg: dict, console: ConsoleProgressRep
     if not os.environ.get("DEEPSEEK_API_KEY"):
         load_env(ROOT.parent / "poetry-agent" / ".env")
     requested_port=int(cfg["studio_port"])
+    studio_query='?single=1' if getattr(args,'single',False) else ''
     bind_port=requested_port
     cache_path=ROOT/'var/console-server.json'
     from urllib.request import urlopen
@@ -207,7 +212,8 @@ def _cmd_studio(args: argparse.Namespace, cfg: dict, console: ConsoleProgressRep
                 continue
             if existing.get('console_protocol')!='gen08-showcase-2': continue
             if backend and existing.get('audio_backend')!=backend: continue
-            url=f'http://127.0.0.1:{candidate_port}/'
+            if existing.get('mouth_pipeline_revision')!=MOUTH_PIPELINE_REVISION: continue
+            url=f'http://127.0.0.1:{candidate_port}/'+studio_query
             description='控制台已运行（苍梧 · 夏木 E1）：' if backend else '控制台已运行：'
             console.info('studio',description+url)
             if cfg.get('auto_open',True) and cfg.get('window_mode')!='none' and os.environ.get('VF_NO_GUI')!='1':
@@ -219,7 +225,7 @@ def _cmd_studio(args: argparse.Namespace, cfg: dict, console: ConsoleProgressRep
     server = make_server(bind_port, database=args.database)
     if not args.database:
         cache_path.write_text(json.dumps({'port':server.server_port,'pid':os.getpid()}),encoding='utf-8')
-    url = f"http://127.0.0.1:{server.server_port}/"
+    url = f"http://127.0.0.1:{server.server_port}/"+studio_query
     allow_gui = bool(cfg.get("auto_open", True)) and os.environ.get("VF_NO_GUI") != "1"
     console.banner("Gen08 创作与排演控制台已启动", [url, "现代诗七代各三首；古诗逐轮评审。按 Ctrl+C 停止服务。"])
     try:
@@ -368,6 +374,8 @@ def _cmd_run(args: argparse.Namespace, cfg: dict, console: ConsoleProgressReport
             program_out=programs_root / work_dir.name,
             sdk_root=Path(cfg["sdk_root"]),
             body_profile=Path(cfg["body_profile"]),
+            body_source=cfg["body_source"],
+            form_catalog=Path(cfg["form_catalog"]) if cfg.get("form_catalog") else None,
             genre=matrix["genre"],
             voice_engine=voice_engine,
             env_file=DEFAULT_ENV_FILE,

@@ -85,6 +85,35 @@ class AllInOneConsoleTests(unittest.TestCase):
         self.assertNotIn('password',call)
         status,_,_=self.request('POST','/api/jobs/'+identity+'/preview',{'candidate_id':'Gen03-1'})
         self.assertEqual(status,400)
+    def test_preview_rebuilds_when_mouth_pipeline_changes(self):
+        job=self.create();identity=job['id']
+        performance=FakePerformance();self.server.studio.performance=performance
+        self.assertEqual(self.request('POST','/api/jobs/'+identity+'/preview',{})[0],202)
+        self.assertEqual(self.request('POST','/api/jobs/'+identity+'/preview',{})[0],202)
+        self.assertEqual(len(performance.calls),1)
+        with patch('web_server.MOUTH_PIPELINE_REVISION','updated-mouth-code'):
+            self.assertEqual(self.request('POST','/api/jobs/'+identity+'/preview',{})[0],202)
+            self.assertEqual(self.request('POST','/api/jobs/'+identity+'/preview',{})[0],202)
+        self.assertEqual(len(performance.calls),2)
+        self.assertEqual(performance.calls[0]['poem'],performance.calls[1]['poem'])
+
+    def test_single_modern_request_uses_one_gen08_poem_without_showcase(self):
+        poem={'title':'单首','lines':['山间只有一条路','我沿着它回家']}
+        with patch('web_server.run_studio',return_value={'poem':poem,'style_engine':{'mode':'g08_original'}}) as single,patch('poetry_agent.generation_showcase.run_generation_showcase') as showcase:
+            self.server.studio.runner=single
+            status,data,_=self.request('POST','/api/jobs',{'prompt':'回家','genre':'modern','mode':'single','style_mode':'g08_original','expansion_enabled':True,'polish':False})
+            self.assertEqual(status,202)
+            for _ in range(100):
+                _,job,_=self.request('GET','/api/jobs/'+data['id'])
+                if job['status'] in ('completed','failed'):break
+                time.sleep(.01)
+            self.assertEqual(job['status'],'completed')
+            self.assertEqual(job['result']['poem'],poem)
+            self.assertNotIn('candidates',job['result'])
+            self.assertEqual(single.call_args.kwargs['candidate_count'],1)
+            self.assertEqual(single.call_args.kwargs['style_mode'],'g08_original')
+            showcase.assert_not_called()
+
     def test_classical_defaults_keep_one_upstream_polishing_round_and_expansion(self):
         kwargs={}
         def workshop(prompt,preference,**options):kwargs.update(options);return {'poem':{'title':'测试','lines':['山高月小']}}

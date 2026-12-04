@@ -29,7 +29,8 @@ class RobotConnectionTests(unittest.TestCase):
     def deployment(self, **extra):
         files = {'performance/__init__.py': b'', 'performance/program.py': b'# loader',
                  'performance/robot_runtime.py': b'# runtime',
-                 'performance/body_program.py': b'# body', **extra}
+                 'performance/body_program.py': b'# body',
+                 'performance/mouth_program.py': b'# mouth', **extra}
         hashes = {name: hashlib.sha256(data).hexdigest() for name, data in files.items()}
         return {'schema': 'vf-ssh-deployment-1',
                 'release': hashlib.sha256(json.dumps(hashes, sort_keys=True).encode()).hexdigest()[:24],
@@ -113,13 +114,14 @@ class RobotConnectionTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
             (root / 'performance').mkdir()
-            for name in ('program.py', 'robot_runtime.py', 'body_program.py'):
+            for name in ('program.py', 'robot_runtime.py', 'body_program.py', 'mouth_program.py', 'form_catalog.py'):
                 (root / 'performance' / name).write_text('# runtime')
             (root / '.env').write_text('SECRET')
             data = build_deployment(source_root=root)
             self.assertEqual({row['path'] for row in data['files']},
                              {'performance/__init__.py', 'performance/program.py', 'performance/robot_runtime.py',
-                              'performance/body_program.py'})
+                              'performance/body_program.py', 'performance/mouth_program.py',
+                              'performance/form_catalog.py'})
             self.assertNotIn('SECRET', json.dumps(data))
 
     def test_play_passes_failure_and_stop_marker_is_not_motor_stop_claim(self):

@@ -31,6 +31,7 @@ from .robot_connection import (
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_BODY_PROFILE = REPO_ROOT / "examples" / "body-profile-sdk.json"
+DEFAULT_POEM22_BODY_PROFILE = REPO_ROOT / "examples" / "body-profile-poem22.json"
 DEFAULT_ENV_FILE = REPO_ROOT / ".env"
 
 
@@ -366,32 +367,75 @@ class _MockChoreographyClient:
             ({"right_1": 0.52}, {"right_1": 0.54, "right_2": 0.52, "right_4": 0.52}, {"right_1": 0.51}),
             ({"left_1": 0.515, "right_1": 0.515}, {"left_1": 0.535, "right_1": 0.535, "waist": 0.515}, {"left_1": 0.5, "right_1": 0.5}),
         ]
-        clips = []
-        cursor = 0.0
-        for idx in range(target_count):
-            anchor_t = line_anchors[idx % len(line_anchors)][1] if idx < len(line_anchors) else cursor
-            start = max(cursor, min(anchor_t, duration - 4.0 * phase_d - 0.05))
-            if start + 4.0 * phase_d > duration - 0.02:
-                break
-            prep_d, peak_d, retr_d = templates[idx % len(templates)]
-            # Keep every offset anchored around profile neutral within ±0.04
-            def shift(delta_map):
-                channels = ["left_1", "left_2", "left_3", "left_4", "neck_yaw", "waist", "right_1", "right_2", "right_3", "right_4"]
-                return {ch: round(max(0.0, min(1.0, neutral[channels.index(ch)] + (val - 0.5))), 4) for ch, val in delta_map.items()}
+        form_catalog_ref = ctx.get("form_catalog")
+        if isinstance(form_catalog_ref, dict) and form_catalog_ref.get("forms"):
+            ref_forms = form_catalog_ref["forms"]
+            min_ref_dur = min(float(f.get("reference_duration_s") or 7.0) for f in ref_forms)
+            closing_form = next((f for f in ref_forms if str(f.get("form_id")) == "12"), ref_forms[0])
+            clips = []
+            cursor = 0.0
+            slot = 0
+            while duration - cursor >= min_ref_dur - 1e-6:
+                remaining = duration - cursor
+                picked = None
+                for offset in range(len(ref_forms)):
+                    cand = ref_forms[(slot + offset) % len(ref_forms)]
+                    cand_dur = float(cand.get("reference_duration_s") or 7.0)
+                    if cand_dur <= remaining + 1e-6:
+                        picked = cand
+                        break
+                if picked is None:
+                    picked = min(ref_forms, key=lambda f: float(f.get("reference_duration_s") or 7.0))
+                ref_dur = float(picked.get("reference_duration_s") or 7.0)
+                clip_start = round(cursor, 6)
+                clip_len = math.floor((duration - clip_start) * 1_000_000.0 + 1e-9) / 1_000_000.0 if remaining <= ref_dur + 1e-6 else round(ref_dur, 6)
+                clips.append({
+                    "id": f"mock-form-{picked['form_id']}-{slot + 1}",
+                    "kind": "form",
+                    "form_id": str(picked["form_id"]),
+                    "at": clip_start,
+                    "duration_s": clip_len,
+                })
+                cursor = round(clip_start + clip_len, 6)
+                slot += 1
+            tail_rem = math.floor((duration - round(cursor, 6)) * 1_000_000.0 + 1e-9) / 1_000_000.0
+            if tail_rem > 0.02:
+                tail_form = closing_form if clips else ref_forms[0]
+                clip_start = round(cursor, 6)
+                clips.append({
+                    "id": f"mock-form-{tail_form['form_id']}-{slot + 1}",
+                    "kind": "form",
+                    "form_id": str(tail_form["form_id"]),
+                    "at": clip_start,
+                    "duration_s": math.floor((duration - clip_start) * 1_000_000.0 + 1e-9) / 1_000_000.0,
+                })
+        else:
+            clips = []
+            cursor = 0.0
+            for idx in range(target_count):
+                anchor_t = line_anchors[idx % len(line_anchors)][1] if idx < len(line_anchors) else cursor
+                start = max(cursor, min(anchor_t, duration - 4.0 * phase_d - 0.05))
+                if start + 4.0 * phase_d > duration - 0.02:
+                    break
+                prep_d, peak_d, retr_d = templates[idx % len(templates)]
+                # Keep every offset anchored around profile neutral within ±0.04
+                def shift(delta_map):
+                    channels = ["left_1", "left_2", "left_3", "left_4", "neck_yaw", "waist", "right_1", "right_2", "right_3", "right_4"]
+                    return {ch: round(max(0.0, min(1.0, neutral[channels.index(ch)] + (val - 0.5))), 4) for ch, val in delta_map.items()}
 
-            clips.append({
-                "id": f"mock-gesture-{idx + 1}",
-                "kind": "gesture",
-                "at": round(start, 3),
-                "prepare_s": phase_d,
-                "stroke_s": phase_d,
-                "hold_s": phase_d,
-                "retract_s": phase_d,
-                "prepare": shift(prep_d),
-                "peak": shift(peak_d),
-                "retract": shift(retr_d),
-            })
-            cursor = start + 4.0 * phase_d + 0.04
+                clips.append({
+                    "id": f"mock-gesture-{idx + 1}",
+                    "kind": "gesture",
+                    "at": round(start, 3),
+                    "prepare_s": phase_d,
+                    "stroke_s": phase_d,
+                    "hold_s": phase_d,
+                    "retract_s": phase_d,
+                    "prepare": shift(prep_d),
+                    "peak": shift(peak_d),
+                    "retract": shift(retr_d),
+                })
+                cursor = start + 4.0 * phase_d + 0.04
 
         cues = [{"kind": "preset", "name": presets[0], "at": {"anchor": "program.start", "offset_s": 0.0}, "duration": min(0.8, max(0.2, duration * 0.2)), "intensity": 0.25, "note": "开场静观"}]
         if len(line_anchors) >= 2 and len(presets) >= 2:
@@ -421,6 +465,8 @@ def _build_project_file(
     sdk_root: Path,
     body_profile_path: Path,
     reviewed_for_hardware: bool = False,
+    form_catalog_path: Path | None = None,
+    head_offset_gain: float | None = None,
 ) -> Path:
     project_path = work_dir / "program-project.json"
     payload = {
@@ -440,6 +486,13 @@ def _build_project_file(
             ),
         },
     }
+    if form_catalog_path is not None:
+        payload["form_catalog"] = str(form_catalog_path.resolve())
+        if head_offset_gain is not None:
+            payload["head_offset_gain"] = float(head_offset_gain)
+    character_timeline_path = timeline_path.resolve().parent / "text_timeline.json"
+    if character_timeline_path.is_file():
+        payload["text_timeline"] = str(character_timeline_path)
     write_json(project_path, payload)
     return project_path
 
@@ -450,6 +503,8 @@ def find_reusable_program(
     programs_root: Path | None,
     *,
     program_out: Path | None = None,
+    form_catalog_sha256: str | None = None,
+    expected_audio_sha256: str | None = None,
 ) -> tuple[Path, dict] | None:
     """Return an existing verified program matching this poem so we never rebuild unnecessarily."""
     raw_lines = [str(line) for line in lines if isinstance(line, str)]
@@ -495,10 +550,20 @@ def find_reusable_program(
             continue
         if loaded.get("body_sha256") not in candidate_hashes:
             continue
+        if form_catalog_sha256 and not _uses_form_catalog(loaded, form_catalog_sha256):
+            continue
+        if expected_audio_sha256 and (loaded.get("provenance") or {}).get("source_audio_sha256") != expected_audio_sha256:
+            continue
         pkg_title = str(loaded.get("title") or "").strip()
         if not clean_title or not pkg_title or clean_title == pkg_title or pkg_title.startswith(clean_title) or clean_title in pkg_title:
             return candidate_dir, loaded
     return None
+
+
+def _uses_form_catalog(program: dict, catalog_sha256: str) -> bool:
+    return (program.get("provenance", {}).get("form_catalog_sha256") == catalog_sha256
+            and program.get("mouth") is not None
+            and bool(program.get("body", {}).get("events")))
 
 
 def run_live_pipeline(
@@ -513,6 +578,8 @@ def run_live_pipeline(
     program_out: Path | None = None,
     sdk_root: Path = DEFAULT_LOCAL_SDK,
     body_profile: Path = DEFAULT_BODY_PROFILE,
+    form_catalog: Path | None = None,
+    body_source: str = "forms",
     genre: str = "gushi",
     voice_engine: str = "auto",
     env_file: Path = DEFAULT_ENV_FILE,
@@ -548,12 +615,15 @@ def run_live_pipeline(
     """Execute the full non-blocking robot performance pipeline and update status.txt."""
     if mode not in ("build-only", "simulate", "live"):
         raise ValueError("mode must be one of build-only, simulate, live")
+    if body_source not in ("forms", "llm"):
+        raise ValueError("body_source must be forms or llm")
     if mode == "live" and not host:
         raise ValueError("live 模式必须显式传入 --host（不进入交互等待）")
 
     work_dir = Path(work_dir).resolve()
     work_dir.mkdir(parents=True, exist_ok=True)
     program_out = Path(program_out).resolve() if program_out else (REPO_ROOT / "var" / "programs" / work_dir.name).resolve()
+    explicit_audio_dir = audio_dir is not None
     audio_dir = Path(audio_dir).resolve() if audio_dir else (work_dir / "audio").resolve()
     resolved_poem = Path(poem_path).resolve() if poem_path else (work_dir / "creation" / "poem.json").resolve()
 
@@ -623,6 +693,29 @@ def run_live_pipeline(
     try:
         program = None
         reused = False
+        catalog = None
+        catalog_sha256 = None
+        # Explicit playback preserves the selected sealed package. New production
+        # validates the default catalog before any paid creation or audio request.
+        if existing_program_dir is None and body_source == "forms":
+            from .form_catalog import load_catalog
+            from verseforge_config import load_config
+            mark("catalog", "running", "checking 22-form body/head package")
+            catalog = load_catalog(form_catalog or load_config().get("form_catalog") or None)
+            form_catalog = catalog.path
+            catalog_sha256 = file_hash(catalog.path)
+            state["body_source"] = "forms"
+            state["form_catalog_sha256"] = catalog_sha256
+            # Never overwrite or implicitly replay an old free-form program.
+            original_out = program_out
+            suffix = 0
+            while (program_out / "program_manifest.json").is_file() and not overwrite:
+                if _uses_form_catalog(load_program(program_out), catalog_sha256):
+                    break
+                suffix += 1
+                program_out = original_out.with_name(f"{original_out.name}-forms-{suffix}")
+            state["program_dir"] = str(program_out)
+            mark("catalog", "done", f"{len(catalog)} forms; mouth channels excluded")
         if existing_program_dir is not None:
             reused_dir = Path(existing_program_dir).resolve()
             mark("poem", "skipped", f"using existing program {reused_dir.name}")
@@ -670,12 +763,13 @@ def run_live_pipeline(
             from .cangwu_audio import enabled as cangwu_enabled
             # The web cache is revision-specific. A generic poem-text match could reuse
             # a verified package built with SAPI or an earlier summer-wood checkpoint.
-            if not overwrite and not (voice_engine in ("auto", "xiamu", "native") and cangwu_enabled()):
+            if not overwrite and not explicit_audio_dir and not (voice_engine in ("auto", "xiamu", "native") and cangwu_enabled()):
                 matched = find_reusable_program(
                     title,
                     lines,
                     programs_root if programs_root is not None else (REPO_ROOT / "var" / "programs"),
                     program_out=program_out,
+                    form_catalog_sha256=catalog_sha256,
                 )
                 if matched is not None:
                     reused_dir, program = matched
@@ -699,22 +793,50 @@ def run_live_pipeline(
                 wav_path, timeline_path, actual_voice = _ensure_audio(
                     resolved_poem, audio_dir, genre=genre, voice_engine=voice_engine
                 )
+                wav_sha = file_hash(wav_path)
                 timeline = read_json(timeline_path)
                 state["voice_engine"] = actual_voice
                 state["audio_path"] = str(wav_path)
                 state["duration_s"] = timeline.get("duration")
                 mark("audio", "done", f"duration={state['duration_s']}s, voice={actual_voice}")
 
-                # 3 & 4. Plan + Build + Verify (reuse existing verified package unless overwrite=True)
+                # 3 & 4. Plan + Build + Verify (reuse existing verified package unless overwrite=True or audio/catalog changed)
+                reusable_existing = None
                 if not overwrite and (program_out / "program_manifest.json").is_file():
+                    try:
+                        candidate_existing = load_program(program_out)
+                        audio_matches = (candidate_existing.get("provenance") or {}).get("source_audio_sha256") == wav_sha
+                        catalog_matches = catalog_sha256 is None or _uses_form_catalog(candidate_existing, catalog_sha256)
+                        if audio_matches and catalog_matches:
+                            reusable_existing = candidate_existing
+                    except (OSError, ValueError, KeyError, TypeError):
+                        reusable_existing = None
+                if reusable_existing is not None:
                     mark("plan", "skipped", "reusing verified program")
                     mark("build", "running", "verifying existing program")
-                    program = load_program(program_out)
+                    program = reusable_existing
                     reused = True
                     state["reused_program"] = True
                     mark("build", "done", f"reused {len(program['body']['events'])} body events")
                 else:
                     mark("plan", "running", f"max_attempts={1 + max(0, plan_retries)}")
+                    effective_body_profile = Path(body_profile)
+                    if (
+                        body_source == "forms"
+                        and catalog is not None
+                        and effective_body_profile.resolve() == DEFAULT_BODY_PROFILE.resolve()
+                        and DEFAULT_POEM22_BODY_PROFILE.is_file()
+                    ):
+                        is_real_poem_pkg = "poem_action_package" in str(catalog.path)
+                        if not is_real_poem_pkg:
+                            try:
+                                raw_cat = read_json(catalog.path)
+                                is_real_poem_pkg = isinstance(raw_cat.get("body"), dict) and "default" in raw_cat["body"]
+                            except Exception:
+                                is_real_poem_pkg = False
+                        if is_real_poem_pkg:
+                            effective_body_profile = DEFAULT_POEM22_BODY_PROFILE
+                    reviewed_flag = bool(read_json(effective_body_profile).get("reviewed_for_hardware", False))
                     project_path = _build_project_file(
                         work_dir,
                         title=title,
@@ -722,24 +844,54 @@ def run_live_pipeline(
                         audio_path=wav_path,
                         timeline_path=timeline_path,
                         sdk_root=Path(sdk_root),
-                        body_profile_path=Path(body_profile),
-                        reviewed_for_hardware=False,
+                        body_profile_path=effective_body_profile,
+                        reviewed_for_hardware=reviewed_flag,
+                        form_catalog_path=Path(form_catalog) if form_catalog else None,
+                        head_offset_gain=1.0 if (reviewed_flag and form_catalog) else None,
                     )
-                    client = _make_client()
                     plan_out = program_out.with_name(program_out.name + "-plan")
-                    planned_project = plan_project(
-                        project_path,
-                        client,
-                        plan_out,
-                        max_attempts=1 + max(0, plan_retries),
-                        overwrite=True,
-                        sanitize=True,
-                    )
+                    client = None
+                    if catalog is not None and client_factory is None and not mock_choreography:
+                        try:
+                            client = _make_client()
+                        except Exception:
+                            mark("plan", "running", "no API key; falling back to local 22-form planner")
+                            from .form_catalog import write_form_project
+                            planned_project = write_form_project(project_path, catalog, plan_out)
+                            client = False
+                    if client is not False:
+                        if client is None:
+                            client = _make_client()
+                        if catalog is not None and client_factory is None and not mock_choreography:
+                            try:
+                                planned_project = plan_project(
+                                    project_path,
+                                    client,
+                                    plan_out,
+                                    max_attempts=1 + max(0, plan_retries),
+                                    overwrite=True,
+                                    sanitize=True,
+                                )
+                            except (ValueError, KeyError, TypeError, RuntimeError, TimeoutError, OSError) as exc:
+                                mark("plan", "running", f"22-form agent failed ({exc}); falling back to local complete 22-form planner")
+                                from .form_catalog import write_form_project
+                                planned_project = write_form_project(project_path, catalog, plan_out)
+                        else:
+                            planned_project = plan_project(
+                                project_path,
+                                client,
+                                plan_out,
+                                max_attempts=1 + max(0, plan_retries),
+                                overwrite=True,
+                                sanitize=True,
+                            )
                     mark("plan", "done", str(plan_out.name))
 
                     mark("build", "running")
                     program = build_program(planned_project, program_out, overwrite=True)
                     program = load_program(program_out)
+                    if (program.get("provenance") or {}).get("source_audio_sha256") != wav_sha:
+                        raise RuntimeError("Built program source_audio_sha256 does not match selected audio WAV")
                     mark("build", "done", f"face_frames={len(program['face']['frames'])}, body_events={len(program['body']['events'])}")
 
         # 5. Preview HTML & notify ready (auto-open display stage synchronously before execution)

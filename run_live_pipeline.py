@@ -16,9 +16,11 @@ from performance.robot_connection import (
     DEFAULT_REMOTE_SDK,
     DEFAULT_TELEMETRY,
 )
+from verseforge_config import load_config
 
 
 def main(argv=None):
+    config = load_config()
     parser = argparse.ArgumentParser(
         description="端到端自动流水线（无交互卡顿）：诗稿 → 音频/时间轴 → API 编排(自动重试) → 打包预览 → 模拟或实机播放，并实时写入 status.txt"
     )
@@ -37,6 +39,9 @@ def main(argv=None):
                         help="实机表情与上肢传输通道：auto（优先原生直发 /head_node/servo_command + /body_action）/ native / gateway")
     parser.add_argument("--sdk-root", type=Path, default=DEFAULT_LOCAL_SDK)
     parser.add_argument("--body-profile", type=Path, default=DEFAULT_BODY_PROFILE)
+    parser.add_argument("--body-source", choices=["forms", "llm"], default=config["body_source"], help="动作来源：默认22式")
+    parser.add_argument("--form-catalog", type=Path, default=Path(config["form_catalog"]) if config.get("form_catalog") else None,
+                        help="真实22式动作包目录或 actions.json；省略时自动查找（不碰口型轨道）")
     parser.add_argument("--env-file", type=Path, default=DEFAULT_ENV_FILE)
     parser.add_argument("--model", help="编排模型；默认沿用 .env")
     parser.add_argument("--retries", type=int, default=2, help="编排超时或校验失败自动重试次数（默认 2，共 3 次）")
@@ -79,6 +84,8 @@ def main(argv=None):
             program_out=args.program_out,
             sdk_root=args.sdk_root,
             body_profile=args.body_profile,
+            body_source=args.body_source,
+            form_catalog=args.form_catalog,
             genre=args.genre,
             voice_engine=args.voice_engine,
             env_file=args.env_file,

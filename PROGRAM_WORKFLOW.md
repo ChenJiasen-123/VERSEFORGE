@@ -25,6 +25,7 @@ python run_live_pipeline.py --work-dir var/robot-live-20261130 --mode live --hos
 关键防卡死机制：
 - **断点复用**：已有 `poem.json`、已合成的 `robot_16k.wav` / `face_timeline.json` 或已校验通过的节目包会自动复用，不重复花钱或停顿（传 `--overwrite` 强制重建）。
 - **编排自动重试**：`--retries`（默认 `2`，共 3 次）在 API 超时或 JSON 校验不通过时自动附带错误反馈重试；若 `face_timeline.json` 的 `cues` 为空，校验器会显式要求返回 `face_cues`。
+- **逐字时间轴**：音频目录里若有 `text_timeline.json`（苍梧音频筛选会写出，含每个字的 `start_s`/`end_s`），节目编排会校验其 `audio_sha256`、时长、字数与逐字顺序，然后把它作为 `timeline.json` 的 `text` 一起打包，并随节目载入到 `program["text"]`、预览页字幕和编排上下文 `text_timeline`。音频候选与字表不一致时直接拒绝打包，不会拿旧字表冒充新音频。
 - **安全包络直通实机**：`run_live_pipeline.py` 默认启用 `--allow-unreviewed-safe`（也可直接传给 `run_robot.py play --allow-unreviewed-safe`），在未手工设置 `reviewed_for_hardware=true` 时，强制校验所有上肢姿态相对中性位偏移 `≤ 0.05` 且颈部与面部一致，既不卡死在标定确认循环，也不突破保守安全边界；如需严格拒绝未标定包，传 `--strict-hardware-review`。
 - **无交互凭据**：支持 SSH 密钥、`--password-env <变量名>` 或 `--password-stdin`，严禁等待交互式 `input()`，凭据不落盘、不写日志。
 - **实时状态文档**：每一步进入、完成或失败都会原子刷新 `<work-dir>/status.txt`，随时可读。
@@ -39,6 +40,12 @@ python -m performance.robot_runtime play --program var/programs/jianggan-native-
 ```
 
 首次构建前修改项目 JSON 的 `sdk_root` 为本机 SDK 目录。示例音频是认可版的 16 kHz 派生音频；示例表情为中性轨，逐句时间来自真实 PCM，尚未证明实机同步。旧《秋夜有寄》实验记录仅是历史证据，不再是当前默认入口。
+
+## 0.1 22 式动作包（可选，不含口型）
+
+若已取得 `poem_action_package`，可用 `--form-catalog` 或配置项 `form_catalog`
+让上肢/头部按 22 式编排；口型轨道仍由 `mouth_program` 独立驱动，动作包不得
+写入嘴部通道。详细边界与检查命令见 [上肢编排策略](docs/body-planning.md)。
 
 ## 1. 看现成节目
 

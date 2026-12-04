@@ -12,6 +12,7 @@ import html
 import importlib.util
 import json
 import math
+import os
 from pathlib import Path
 import shutil
 import sys
@@ -100,9 +101,17 @@ def validate_tracks(program):
         previous = t
     if frames[0]["t"] != 0 or duration - frames[-1]["t"] > 1.1 / fps:
         raise ValueError("Face track does not cover audio duration")
+    if program.get("mouth") is not None:
+        # Old packages predate the mouth track; new ones must stay mouth-only.
+        from .mouth_program import validate_mouth_program
+        validate_mouth_program(program["mouth"], duration, fps)
     body = program["body"]
     if body.get("channels") != BODY_CHANNELS or body.get("neck_owner") not in ("face", "body"):
         raise ValueError("Invalid HAL body channels or neck ownership")
+    head_offsets = body.get("head_offsets")
+    if head_offsets:
+        from .form_catalog import validate_head_events
+        validate_head_events(head_offsets, duration)
     end = 0.0
     ids = set()
     for event in body["events"]:
@@ -115,13 +124,25 @@ def validate_tracks(program):
         ids.add(event["action_id"])
         if event["kind"] == "pose":
             vector(event["positions"], 10, "body positions")
+            if head_offsets and not bool((body.get("profile") or {}).get("reviewed_for_hardware", False)):
+                neutral = body.get("profile", {}).get("neutral") or [.5] * 10
+                if abs(event["positions"][4] - neutral[4]) > 1e-6:
+                    raise ValueError("head-offset programs must keep body neck_yaw neutral")
         elif event["kind"] == "action":
             if not isinstance(event.get("action_name"), str) or not event["action_name"].strip():
                 raise ValueError("Named action is empty")
         else:
             raise ValueError("Unknown body event kind")
         end = t + span
-    if body["events"] and body["neck_owner"] == "body":
+    if body["events"] and body["neck_owner"] == "body" and head_offsets:
+        # Neck yaw is physically shared.  Head offsets may move pitch/tilt, but
+        # channel 28 must stay frozen and agree with the body's neutral neck.
+        if any(row["positions"][28] != frames[0]["positions"][28] for row in frames):
+            raise ValueError("head-offset programs must keep face neck_yaw fixed")
+        neutral = body.get("profile", {}).get("neutral") or [.5] * 10
+        if abs(frames[0]["positions"][28] - neutral[4]) > 1e-6:
+            raise ValueError("frozen face neck_yaw differs from body neutral")
+    if body["events"] and body["neck_owner"] == "body" and not head_offsets:
         # Neck yaw is physically shared: compile freezes the face neck channels.
         if any(row["positions"][26:29] != frames[0]["positions"][26:29] for row in frames):
             raise ValueError("Face and body both control the neck")
@@ -168,13 +189,35 @@ def load_program(directory):
     actual_body = hashlib.sha256(json.dumps(poem["lines"], ensure_ascii=False).encode()).hexdigest()
     if actual_body != manifest.get("body_sha256") or poem.get("title") != manifest.get("title"):
         raise ValueError("Poem identity differs from program manifest")
-    program = {**manifest, "audio": audio, "face": read_json(checked(manifest["tracks"]["face"])),
-               "body": read_json(checked(manifest["tracks"]["body"])), "directory": str(root)}
+    tracks = manifest["tracks"]
+    program = {**manifest, "audio": audio, "face": read_json(checked(tracks["face"])),
+               "body": read_json(checked(tracks["body"])), "directory": str(root)}
+    program.pop("mouth", None)  # the mouth track is only trusted from its hashed file
+    if "mouth" in tracks:
+        program["mouth"] = read_json(checked(tracks["mouth"]))
+    if "head" in tracks:
+        head_track = read_json(checked(tracks["head"]))
+        if head_track.get("events") != (program["body"] or {}).get("head_offsets"):
+            raise ValueError("head track differs from body.head_offsets")
     validate_tracks(program)
     timeline = read_json(checked("timeline.json"))
+    authored_mouth = timeline.get("mouth")
+    if ("mouth" in tracks) != (authored_mouth is not None):
+        raise ValueError("Program mouth track and authored timeline disagree")
+    if authored_mouth is not None:
+        from .mouth_program import compile_mouth_program
+        expected_mouth = compile_mouth_program(authored_mouth, program["duration_s"], program["fps"])
+        if program["mouth"] != expected_mouth:
+            raise ValueError("Compiled mouth track differs from authored timeline")
+    text = timeline.get("text")
+    program["text"] = (character_timeline(text, poem["lines"], program["duration_s"],
+                                          audio_sha256=file_hash(path))
+                      if isinstance(text, dict) else None)
     from .body_program import compile_body_program
     expected_body = compile_body_program(timeline["body"], timeline["anchors"],
                                         program["duration_s"], program["body"]["profile"])
+    if timeline.get("head"):
+        expected_body["head_offsets"] = timeline["head"]
     if program["body"] != expected_body:
         raise ValueError("Compiled body track differs from authored timeline/profile")
     if manifest.get("hardware", {}).get("body_enabled") is not bool(expected_body["events"]):
@@ -209,6 +252,63 @@ def audio_envelope(pcm, rate, fps=30.0):
     return [round(max(0, min(1, (v - low) / max(1e-6, high - low))) ** 1.4, 4) for v in levels]
 
 
+def character_timeline(text, lines, duration, *, audio_sha256=None):
+    """Validate per-character timings and attach line/character indices.
+
+    Accepts the `text_timeline.json` sidecar written by the audio stage
+    (`{"chars": [{"char", "start_s", "end_s"}...], "confidence", ...}`) and
+    returns a normalized copy whose character sequence matches the spoken poem.
+    """
+    if not isinstance(text, dict):
+        raise ValueError("Character timeline must be an object")
+    chars = text.get("chars")
+    if not isinstance(chars, list) or not chars:
+        raise ValueError("Character timeline requires a nonempty chars list")
+    if audio_sha256 is not None and text.get("audio_sha256") not in (None, audio_sha256):
+        raise ValueError("Character timeline belongs to a different audio take")
+    if "duration" in text and abs(number(text["duration"], "character timeline duration", .001, 180) - duration) > .06:
+        raise ValueError("Character timeline duration differs from audio")
+    spoken = [line for line in lines if line.strip()]
+    expected = [(line_index, char_index, ch)
+                for line_index, line in enumerate(spoken)
+                for char_index, ch in enumerate(c for c in line if c.isalnum())]
+    if len(chars) != len(expected):
+        raise ValueError("Character timeline does not match the spoken poem")
+    rows = []
+    previous = 0.0
+    for (line_index, char_index, ch), row in zip(expected, chars):
+        if not isinstance(row, dict) or row.get("char") != ch:
+            raise ValueError("Character timeline does not match the spoken poem")
+        start = number(row.get("start_s"), "character start", 0, duration)
+        end = number(row.get("end_s"), "character end", 0, duration + .025)
+        if end > duration:
+            end = duration
+        if not previous - .002 <= start < end:
+            raise ValueError("Character timings must increase and have positive spans")
+        rows.append({"char": ch, "line_index": line_index, "char_index": char_index,
+                     "start_s": start, "end_s": end})
+        previous = end
+    level = text.get("confidence") or "estimated"
+    if not isinstance(level, str) or not level:
+        raise ValueError("Character timeline confidence must be a nonempty string")
+    return {"confidence": level, "chars": rows}
+
+
+def project_text_timeline(project, timeline, base, lines, duration, audio_path):
+    """Per-character timeline for this project, from a sidecar or the timeline itself."""
+    base = Path(base)
+    declared = project.get("text_timeline")
+    if declared:
+        data = read_json((base / declared).resolve())
+    else:
+        sibling = (base / project["face_timeline"]).resolve().parent / "text_timeline.json"
+        text = timeline.get("text") if isinstance(timeline.get("text"), dict) else None
+        data = read_json(sibling) if sibling.is_file() else text
+    if data is None:
+        return None
+    return character_timeline(data, lines, duration, audio_sha256=file_hash(audio_path))
+
+
 def timeline_anchors(timeline, duration):
     result = {"program.start": 0.0, "program.end": duration, "audio.end": duration}
     previous = -1.0
@@ -225,6 +325,37 @@ def timeline_anchors(timeline, duration):
             raise ValueError(f"Duplicate anchor: {name}")
         result[name] = number(value, name, 0, duration)
     return result
+
+
+def measurement_line_ends(timeline, lines, anchors, duration):
+    """Per-line measured speech ends, only when they match this poem's line order.
+
+    ``measurement.lines`` is written by the SAPI/offline audio stage as
+    ``[{"line", "start_s", "end_s"}, ...]``. Anything unexpected falls back to
+    the authored anchors instead of failing an otherwise valid compile.
+    """
+    measurement = timeline.get("measurement")
+    rows = measurement.get("lines") if isinstance(measurement, dict) else None
+    if not isinstance(rows, list) or not rows or len(rows) != len(lines):
+        return None
+    ends = []
+    previous = -1.0
+    for index, row in enumerate(rows):
+        if not isinstance(row, dict):
+            return None
+        text = row.get("line")
+        if isinstance(text, str) and text.strip() and text.strip() != lines[index].strip():
+            return None
+        try:
+            end = number(row.get("end_s"), "measured line end", 0, duration)
+        except ValueError:
+            return None
+        onset = anchors.get(f"line.{index + 1}.start")
+        if end <= previous or (onset is not None and end <= onset):
+            return None
+        ends.append(end)
+        previous = end
+    return ends
 
 
 def _load_face_presets(sdk_root: Path | None) -> tuple[dict, str, str]:
@@ -263,11 +394,24 @@ def planning_context(project_path):
     sdk = (base / project["sdk_root"]).resolve() if project.get("sdk_root") else None
     cfg, _, _ = _load_face_presets(sdk)
     profile = read_json(base / project["body_profile"]) if project.get("body_profile") else None
-    return {"title": project.get("title", poem.get("title")), "poem": poem,
+    lines = poem.get("display_lines", poem.get("lines"))
+    if not isinstance(lines, list):
+        raise ValueError("Poem lines are missing")
+    context = {"title": project.get("title", poem.get("title")), "poem": poem,
             "duration_s": audio["duration_s"], "anchors": timeline_anchors(timeline, audio["duration_s"]),
             "body_profile": validate_body_profile(profile), "existing_face_timeline": timeline,
             "preset_names": [p["name"] for p in cfg["presets"]], "body_required": True,
             "body_choreography": copy.deepcopy(project.get("body_choreography", {}))}
+    text = project_text_timeline(project, timeline, base, lines, audio["duration_s"], base / project["audio"])
+    if text is not None:
+        context["text_timeline"] = text
+    form_catalog_ref = project.get("form_catalog") or os.environ.get("VF_POEM_ACTION_PACKAGE")
+    if form_catalog_ref:
+        from .form_catalog import catalog_reference_payload, load_catalog
+        cat_arg = (base / project["form_catalog"]) if project.get("form_catalog") else form_catalog_ref
+        catalog = load_catalog(cat_arg)
+        context["form_catalog"] = catalog_reference_payload(catalog)
+    return context
 
 
 def plan_project(project_path, client, output, *, max_attempts=1, overwrite=False, sanitize=False):
@@ -300,7 +444,7 @@ def plan_project(project_path, client, output, *, max_attempts=1, overwrite=Fals
                     "usage": captured.get("usage", {})})
         raise
     project = read_json(project_path)
-    for name in ("poem", "audio", "face_timeline", "sdk_root", "body_profile"):
+    for name in ("poem", "audio", "face_timeline", "text_timeline", "sdk_root", "body_profile", "form_catalog"):
         if project.get(name):
             project[name] = str((project_path.parent / project[name]).resolve())
     write_json(out / "body-program.json", plan["body_program"])
@@ -358,6 +502,23 @@ def build_program(project_path, output, *, overwrite=False):
     if timeline["lines"] not in (spoken, tts_lines) and [normalize(s) for s in spoken] != timeline["lines"]:
         raise ValueError("Timeline belongs to a different poem; do not reuse its semantic cues")
     anchors = timeline_anchors(timeline, duration)
+    text = project_text_timeline(project, timeline, base, spoken, duration, source(project["audio"]))
+    from .mouth_program import build_mouth_input, compile_mouth_program, overlay_mouth_frames
+    mouth_polyphones = project.get("mouth_polyphones")
+    if mouth_polyphones is None:
+        mouth_polyphones = poem.get("mouth_polyphones")
+    if mouth_polyphones is None:
+        mouth_polyphones = {}
+    if not isinstance(mouth_polyphones, dict) or any(
+            not isinstance(k, str) or not k or not isinstance(v, str) or not v
+            for k, v in mouth_polyphones.items()):
+        raise ValueError("mouth_polyphones must map nonempty characters to pinyin strings")
+    mouth_input = build_mouth_input(
+        spoken, anchors, text, duration,
+        line_ends=measurement_line_ends(timeline, spoken, anchors, duration),
+        polyphones=mouth_polyphones,
+        calibrated_lips=bool(project.get("mouth_calibrated", False)),
+        intensity=number(project.get("mouth_intensity", 1.0), "mouth intensity", 0, 1))
     for cue in timeline["cues"]:
         at = cue.get("at")
         if at is not None:
@@ -378,14 +539,51 @@ def build_program(project_path, output, *, overwrite=False):
         vector(cue["_vec"], 32, "face cue")
     body_input = read_json(source(project["body_program"])) if project.get("body_program") else {"clips": [], "neck_owner": "face"}
     profile = read_json(source(project["body_profile"])) if project.get("body_profile") else None
+    head_events: list[dict] = []
+    form_catalog_path = source(project["form_catalog"]) if project.get("form_catalog") else os.environ.get("VF_POEM_ACTION_PACKAGE")
+    form_catalog_manifest = None
+    if any(isinstance(clip, dict) and clip.get("kind") == "form" for clip in body_input.get("clips", [])):
+        from .form_catalog import expand_form_program, load_catalog
+        catalog = load_catalog(form_catalog_path)
+        form_catalog_manifest = catalog.path
+        neutral = list((profile or {}).get("neutral") or [0.5] * len(BODY_CHANNELS))
+        reviewed = bool((profile or {}).get("reviewed_for_hardware", False))
+        body_input, head_events = expand_form_program(
+            body_input, catalog, anchors, duration, neutral=neutral,
+            gain=number(project.get("form_gain", 1.0), "form gain", 0.01, 2.0),
+            max_amplitude=None if reviewed else 0.05,
+            max_velocity_per_s=(profile or {}).get("max_velocity_per_s", 0.25),
+            limits=(profile or {}).get("limits"),
+            force_neutral_neck=not reviewed)
     body = compile_body_program(body_input, anchors, duration, profile)
+    if head_events:
+        from .form_catalog import validate_head_events
+        head_events = validate_head_events(head_events, duration)
+        body["head_offsets"] = head_events
     gaze = project.get("gaze", {})
     yaw = number(gaze.get("yaw", 0), "gaze yaw", -1, 1)
     pitch = number(gaze.get("pitch", 0), "gaze pitch", -1, 1)
+    mouth = compile_mouth_program(mouth_input, duration, float(director.FPS))
     frames = [{"t": round(t, 6), "positions": [round(v, 6) for v in values]}
               for t, values in director.iter_frames(timeline, audio_envelope(pcm, meta["sample_rate"]),
                     target_gaze_yaw=yaw, target_gaze_pitch=pitch, seconds=duration)]
-    if body["events"] and body["neck_owner"] == "body":
+    overlay_mouth_frames(frames, mouth)
+    for row in frames:
+        # Keep the director's 6-decimal frame contract: long unrounded mouth
+        # trajectories would bloat tracks/face.json and the preview payload.
+        row["positions"] = [round(v, 6) for v in row["positions"]]
+    if head_events:
+        from .form_catalog import apply_head_offsets
+        if body["neck_owner"] == "body":
+            # 28 is the shared neck_yaw motor; keep it frozen while the form
+            # drives pitch/tilt through the gimbals.
+            for row in frames:
+                row["positions"][26:29] = cfg["neutral"][26:29]
+        default_head_gain = 1.0 if reviewed else 0.20
+        apply_head_offsets(frames, head_events,
+                           gain=number(project.get("head_offset_gain", default_head_gain), "head offset gain", 0.001, 1.0),
+                           include_yaw=False)
+    elif body["events"] and body["neck_owner"] == "body":
         for row in frames:
             row["positions"][26:29] = cfg["neutral"][26:29]
     hardware = dict(project.get("hardware", {}))
@@ -394,7 +592,7 @@ def build_program(project_path, output, *, overwrite=False):
     result = {"schema": SCHEMA, "title": title, "duration_s": duration, "fps": director.FPS,
               "body_sha256": hashlib.sha256(json.dumps(lines, ensure_ascii=False).encode()).hexdigest(),
               "audio": {"path": "audio/robot.wav", **meta}, "face": {"frames": frames}, "body": body,
-              "hardware": hardware}
+              "mouth": mouth, "hardware": hardware}
     validate_tracks(result)
     (out / "audio").mkdir(parents=True, exist_ok=True)
     (out / "tracks").mkdir(exist_ok=True)
@@ -402,14 +600,29 @@ def build_program(project_path, output, *, overwrite=False):
     for cue in timeline["cues"]:
         cue.pop("_vec", None)
     write_json(out / "poem.json", {"title": title, "lines": lines})
-    write_json(out / "timeline.json", {"anchors": anchors, "face": timeline, "body": body_input})
+    authored_timeline = {"anchors": anchors, "face": timeline, "body": body_input,
+                         "mouth": mouth_input}
+    if head_events:
+        authored_timeline["head"] = head_events
+    if text is not None:
+        authored_timeline["text"] = text
+    write_json(out / "timeline.json", authored_timeline)
     write_json(out / "face_presets.json", cfg)
     write_json(out / "tracks/face.json", result.pop("face"))
     write_json(out / "tracks/body.json", result.pop("body"))
-    result["tracks"] = {"face": "tracks/face.json", "body": "tracks/body.json"}
+    write_json(out / "tracks/mouth.json", result.pop("mouth"))
+    result["tracks"] = {"face": "tracks/face.json", "body": "tracks/body.json",
+                        "mouth": "tracks/mouth.json"}
+    if head_events:
+        write_json(out / "tracks/head.json", {"events": head_events})
+        result["tracks"]["head"] = "tracks/head.json"
     result["provenance"] = {"face_director": "recitation/scripts/face_director2.py",
         "director_sha256": file_hash(repo / "recitation/scripts/face_director2.py"),
         "sdk_presets_sha256": presets_sha256,
+        "mouth_model": "performance/mouth_program.py",
+        "mouth_sha256": file_hash(Path(__file__).resolve().with_name("mouth_program.py")),
+        "form_catalog": str(Path(form_catalog_manifest).resolve()) if form_catalog_manifest else None,
+        "form_catalog_sha256": file_hash(Path(form_catalog_manifest).resolve()) if form_catalog_manifest else None,
         "physical_sync_verified": False, "source_audio_sha256": file_hash(source(project["audio"]))}
     result["assets"] = {p.relative_to(out).as_posix(): file_hash(p) for p in sorted(out.rglob("*")) if p.is_file()}
     write_json(out / "program_manifest.json", result)
@@ -419,18 +632,22 @@ def build_program(project_path, output, *, overwrite=False):
 def write_preview(program, destination):
     """Portable local preview: exact compiled face frames, audio and body events."""
     content = json.dumps({"duration_s": program["duration_s"], "fps": program["fps"],
-        "face": program["face"], "body": program["body"]}, ensure_ascii=False).replace("<", "\\u003c")
+        "face": program["face"], "body": program["body"], "text": program.get("text")},
+        ensure_ascii=False).replace("<", "\\u003c")
     audio_uri = Path(program["audio"]["path"]).as_uri()
     page = '''<!doctype html><meta charset="utf-8"><title>节目时间轴预览</title>
-<style>body{font:16px 'Microsoft YaHei',sans-serif;max-width:1100px;margin:30px auto;background:#f5f7fa;color:#203047}section{padding:18px;background:white;margin:16px 0;border-radius:12px}input{width:100%}.bar{display:inline-block;width:16px;background:#7a9fc5;margin:2px;vertical-align:bottom}pre{white-space:pre-wrap}svg{width:100%;height:100px}audio{width:100%}</style>
+<style>body{font:16px 'Microsoft YaHei',sans-serif;max-width:1100px;margin:30px auto;background:#f5f7fa;color:#203047}section{padding:18px;background:white;margin:16px 0;border-radius:12px}input{width:100%}.bar{display:inline-block;width:16px;background:#7a9fc5;margin:2px;vertical-align:bottom}pre{white-space:pre-wrap}svg{width:100%;height:100px}audio{width:100%}#caption{margin-top:8px;line-height:1.9}#caption p{margin:2px 0}#caption span{padding:1px 2px;border-radius:3px}#caption span.on{background:#ffdf9e}</style>
 <h1>__TITLE__</h1><p>声音、已有表情导演帧和上肢事件共用音频时间轴。此页面只预览，不连接机器人。</p>
-<section><audio id="audio" controls src="__AUDIO__"></audio><input id="scrub" type="range" min="0" step="0.01"><output id="time"></output></section>
+<section><audio id="audio" controls src="__AUDIO__"></audio><input id="scrub" type="range" min="0" step="0.01"><output id="time"></output><div id="caption"></div></section>
 <section><h2>面部 32 通道预览</h2><div id="face"></div></section>
 <section><h2>上肢时间轴</h2><svg id="body"></svg><pre id="event"></pre></section>
 <script>const p=__DATA__,a=document.getElementById('audio'),s=document.getElementById('scrub');s.max=p.duration_s;
 const face=document.getElementById('face');for(let i=0;i<32;i++){let e=document.createElement('span');e.className='bar';e.title='通道 '+i;face.append(e)}
+const chars=(p.text&&p.text.chars)||[],cap=document.getElementById('caption'),spans=[];
+if(chars.length){const rows=[];chars.forEach(c=>{(rows[c.line_index]=rows[c.line_index]||[]).push(c)});rows.forEach(row=>{const d=document.createElement('p');row.forEach(c=>{const s=document.createElement('span');s.textContent=c.char;d.append(s);spans.push({s,c})});cap.append(d)})}else{cap.textContent='此节目没有逐字时间轴。'}
 const svg=document.getElementById('body');svg.setAttribute('viewBox','0 0 1000 100');p.body.events.forEach(e=>{let r=document.createElementNS('http://www.w3.org/2000/svg','rect');r.setAttribute('x',e.t/p.duration_s*1000);r.setAttribute('y',20);r.setAttribute('width',Math.max(2,e.duration_s/p.duration_s*1000));r.setAttribute('height',40);r.setAttribute('fill',e.kind==='action'?'#b89bce':'#d0a45e');let t=document.createElementNS(r.namespaceURI,'title');t.textContent=JSON.stringify(e);r.append(t);svg.append(r)});
-function show(t){s.value=t;document.getElementById('time').textContent=t.toFixed(2)+' / '+p.duration_s.toFixed(2)+' 秒';let r=p.face.frames[Math.min(p.face.frames.length-1,Math.floor(t*p.fps))];[...face.children].forEach((e,i)=>e.style.height=(r.positions[i]*100+4)+'px');document.getElementById('event').textContent=JSON.stringify(p.body.events.filter(e=>t>=e.t&&t<e.t+e.duration_s),null,2)}
-a.addEventListener('timeupdate',()=>show(a.currentTime));s.addEventListener('input',()=>{a.currentTime=+s.value;show(+s.value)});show(0);</script>'''
+function show(t){s.value=t;sync(t);document.getElementById('time').textContent=t.toFixed(2)+' / '+p.duration_s.toFixed(2)+' 秒';let r=p.face.frames[Math.min(p.face.frames.length-1,Math.floor(t*p.fps))];[...face.children].forEach((e,i)=>e.style.height=(r.positions[i]*100+4)+'px');document.getElementById('event').textContent=JSON.stringify(p.body.events.filter(e=>t>=e.t&&t<e.t+e.duration_s),null,2)}
+a.addEventListener('timeupdate',()=>show(a.currentTime));
+function sync(t){spans.forEach(({s,c})=>s.classList.toggle('on',t>=c.start_s&&t<c.end_s))}s.addEventListener('input',()=>{a.currentTime=+s.value;show(+s.value)});show(0);</script>'''
     Path(destination).write_text(page.replace("__TITLE__", html.escape(program["title"]))
         .replace("__AUDIO__", html.escape(audio_uri, quote=True)).replace("__DATA__", content), encoding="utf-8")

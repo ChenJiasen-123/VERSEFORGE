@@ -165,6 +165,10 @@ class Studio:
         with self.lock:
             if self._preview_server is not None:
                 try:
+                    if default_program is not None:
+                        pid = self._preview_server.catalog.set_default(Path(default_program))
+                        if pid and pid in self._preview_server.catalog.snapshots:
+                            self._preview_server.snapshot = self._preview_server.catalog.snapshots[pid]
                     self._preview_server.catalog.refresh()
                 except Exception:
                     pass
@@ -598,6 +602,8 @@ class Studio:
                 program_out=self.programs_root / work_dir.name,
                 sdk_root=Path(options.get("sdk_root") or self.config.get("sdk_root") or DEFAULT_LOCAL_SDK),
                 body_profile=Path(options.get("body_profile") or self.config.get("body_profile") or DEFAULT_BODY_PROFILE),
+                body_source=options.get("body_source") or self.config.get("body_source", "forms"),
+                form_catalog=options.get("form_catalog") or self.config.get("form_catalog") or None,
                 genre=genre or "modern",
                 voice_engine=voice_engine,
                 audio_dir=options.get("audio_dir"),

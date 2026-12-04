@@ -23,6 +23,27 @@ from poetry_agent.studio import run_studio, STUDIO_PROTOCOL
 
 ROOT = Path(__file__).resolve().parent
 ASSETS = ROOT / 'web'
+from performance.mouth_program import SCHEMA as MOUTH_SCHEMA
+
+# Captured at process startup so a later CLI invocation can reject a stale server.
+MOUTH_PIPELINE_REVISION = hashlib.sha256(b'\0'.join(
+    (ROOT / rel).read_bytes()
+    for rel in (
+        'performance/mouth_program.py',
+        'performance/program.py',
+        'performance/program_planner.py',
+        'performance/form_catalog.py',
+        'performance/body_program.py',
+        'performance/live_pipeline.py',
+        'performance/audio_auditions.py',
+        'performance/preview_server.py',
+        'performance/workbench_server.py',
+        'performance/robot_connection.py',
+        'performance/robot_runtime.py',
+        'web/app.js',
+        'performance/preview_web/app.js',
+    )
+)).hexdigest()
 
 
 class Studio:
@@ -191,22 +212,39 @@ class Studio:
         result, candidate_id, poem = self.preview_poem(identity, data)
         options = {'robot_mode':'build-only','mock':False}
         audition = ''
+        selected_audio_sha = None
         if 'audio_batch_id' in data or 'audio_candidate_id' in data:
             batch, audio_id = data.get('audio_batch_id'), data.get('audio_candidate_id')
             if not isinstance(batch,str) or not isinstance(audio_id,str):
                 raise ValueError('请选择有效的音频候选。')
             folder = self.auditions.selected(batch,audio_id,identity,poem)
             options['audio_dir']=folder
-            audition = ':'+batch+':'+audio_id
+            wav_file = Path(folder) / 'robot_16k.wav'
+            if wav_file.is_file():
+                selected_audio_sha = hashlib.sha256(wav_file.read_bytes()).hexdigest()
+                audition = ':'+batch+':'+audio_id+':sha-'+selected_audio_sha[:16]
+            else:
+                audition = ':'+batch+':'+audio_id
         digest=hashlib.sha256(json.dumps(poem,ensure_ascii=False,sort_keys=True).encode()).hexdigest()
         key=identity+':'+str(candidate_id)+':'+digest
+        key+=':mouth-'+MOUTH_PIPELINE_REVISION
+        key+=audition
         from performance.cangwu_audio import enabled as cangwu_audio_enabled
         if cangwu_audio_enabled():
-            key+=':cangwu-xiamu-e1-v2'+audition
+            key+=':cangwu-xiamu-e1-v2'
         service=self.performance_service()
         with self.lock,self.connect() as db:
             saved=db.execute('SELECT workflow_id FROM showcase_previews WHERE cache_key=?',(key,)).fetchone()
             workflow=service.get_workflow(saved[0]) if saved else None
+            if workflow and workflow.get('status') != 'failed' and selected_audio_sha:
+                prog_dir = workflow.get('program_dir')
+                if prog_dir:
+                    try:
+                        manifest = json.loads((Path(prog_dir) / 'program_manifest.json').read_text(encoding='utf-8'))
+                        if (manifest.get('provenance') or {}).get('source_audio_sha256') != selected_audio_sha:
+                            workflow = None
+                    except (OSError, ValueError, TypeError):
+                        workflow = None
             if not workflow or workflow['status']=='failed':
                 workflow_id=service.start_production_workflow(job_id=identity,poem=poem,candidate_id=candidate_id,
                     genre=(result.get('task') or {}).get('genre','modern'),options=options)
@@ -565,7 +603,7 @@ class Handler(BaseHTTPRequestHandler):
             return self.login_page() if path=='/' else self.send(401,{'error':'请先登录。'})
         if path == '/health':
             from performance.cangwu_audio import enabled as cangwu_audio_enabled
-            return self.send(200, {'audio_selector':cangwu_audio_enabled(), 'audio_backend': 'cangwu-xiamu-e1' if cangwu_audio_enabled() else 'local', 'application': 'VERSEFORGE', 'pid': os.getpid(), 'workflow_protocol': STUDIO_PROTOCOL, 'dual_model': True,'console_protocol':'gen08-showcase-2'})
+            return self.send(200, {'audio_selector':cangwu_audio_enabled(), 'audio_backend': 'cangwu-xiamu-e1' if cangwu_audio_enabled() else 'local', 'application': 'VERSEFORGE', 'pid': os.getpid(), 'workflow_protocol': STUDIO_PROTOCOL, 'dual_model': True,'console_protocol':'gen08-showcase-2', 'mouth_schema':MOUTH_SCHEMA, 'mouth_pipeline_revision':MOUTH_PIPELINE_REVISION})
         if path == '/api/session':
             identity = self.session() or secrets.token_urlsafe(32)
             with self.studio.lock:

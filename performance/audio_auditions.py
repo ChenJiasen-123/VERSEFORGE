@@ -50,8 +50,10 @@ def _aligned(chars, lines, duration):
 def render_batch(poem, folder):
     import paramiko
     lines = [line.strip() for line in poem["lines"] if isinstance(line, str) and line.strip()]
-    if not 1 <= len(lines) <= 12 or any("\n" in line or "\r" in line or len(line)>180 for line in lines):
-        raise ValueError("音频筛选支持 1–12 句，单句不超过 180 字。")
+    if (not 1 <= len(lines) <= 64
+            or any("\n" in line or "\r" in line or len(line) > 180 for line in lines)
+            or sum(len(line) for line in lines) > 2400):
+        raise ValueError("音频筛选支持 1–64 句，单句不超过 180 字，总字数不超过 2400 字。")
     cfg = read(cw.config_path())
     ssh = paramiko.SSHClient()
     ssh.load_system_host_keys(str(Path.home()/".ssh"/"known_hosts"))
@@ -82,7 +84,7 @@ def render_batch(poem, folder):
                      "NUMBA_CACHE_DIR="+tmp+"/numba","VERSEFORGE_INDEXTTS_MODEL_DIR="+model,
                      "recitation/vendor/IndexTTS/.venv/bin/python",
                      "recitation/work/indextts25-lora/gen_batch_parallel.py","--text",tmp+"/poem.txt",
-                     "--n","3","--parallel","1","--time-budget","180","--line-locked",
+                     "--n","3","--parallel","1","--time-budget","300","--line-locked",
                      "--out-dir",tmp+"/batch","--emo","opening",
                      "--duration-factor","1.45,1.65,1.85"]
             _, output, _ = ssh.exec_command(prepare+"timeout -k 15s 720s "+shlex.join(words)+" 2>&1",timeout=750)
@@ -232,7 +234,8 @@ class Auditions:
                     if not current["candidates"]: raise ValueError("没有音频通过技术筛选。")
                     current["status"]="completed"
                 except Exception as exc:
-                    current.update(status="failed",error="苍梧音频未全部生成："+type(exc).__name__)
+                    detail=str(exc).strip() if isinstance(exc,(ValueError,TimeoutError,RuntimeError)) else ""
+                    current.update(status="failed",error="苍梧音频未全部生成："+(detail[:200] if detail else type(exc).__name__))
                 finally:
                     write(root/"batch.json",current)
                     with self.guard: self.active=None

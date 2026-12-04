@@ -76,3 +76,45 @@ class AudioRouteTest(AllInOneConsoleTests):
             self.assertEqual(code,200,review)
             self.assertEqual(review["audio_batch"]["id"],"fixture")
             start.assert_called_once_with(jid,ORIGINAL)
+
+    def test_switching_audio_candidates_calls_backend_even_when_cangwu_disabled(self):
+        job=self.create()
+        start="/api/jobs/"+job["id"]
+        def stream(poem,folder):
+            yield from fake_batch(poem,folder)
+        with patch("performance.cangwu_audio.enabled",return_value=True), patch("performance.audio_auditions.render_batch",side_effect=stream):
+            code,batch,_=self.request("POST",start+"/audio-batch",{"candidate_id":"Gen04-2"})
+            self.assertEqual(code,202)
+            for _ in range(100):
+                _,row,_=self.request("GET","/api/audio-batches/"+batch["id"])
+                if row["status"]=="completed":break
+                time.sleep(.02)
+        svc=FakePerformance(); self.server.studio.performance=svc
+        with patch("performance.cangwu_audio.enabled",return_value=False):
+            c1,r1,_=self.request("POST",start+"/preview",{"candidate_id":"Gen04-2","audio_batch_id":batch["id"],"audio_candidate_id":"cand001"})
+            c2,r2,_=self.request("POST",start+"/preview",{"candidate_id":"Gen04-2","audio_batch_id":batch["id"],"audio_candidate_id":"cand002"})
+            self.assertEqual(c1,202,r1)
+            self.assertEqual(c2,202,r2)
+            self.assertNotEqual(r1["id"],r2["id"])
+            self.assertEqual([c["options"]["audio_dir"].name for c in svc.calls],["cand001","cand002"])
+
+    def test_accepts_eighteen_line_poem_and_reports_readable_limit_error(self):
+        from performance.audio_auditions import render_batch
+        long_poem={"title":"海边","lines":[f"第{i}句短诗" for i in range(1,19)]}
+        with patch("performance.cangwu_audio.config_path") as mock_cfg:
+            mock_cfg.side_effect=RuntimeError("reached_remote_step")
+            with self.assertRaisesRegex(RuntimeError,"reached_remote_step"):
+                list(render_batch(long_poem,self.root if hasattr(self,"root") else None))
+        too_many={"title":"超长","lines":[f"第{i}句" for i in range(1,66)]}
+        job=self.create()
+        start="/api/jobs/"+job["id"]
+        self.server.studio.update(job["id"],"completed",{"poem":too_many,"checks":{"issues":[]}})
+        with patch("performance.cangwu_audio.enabled",return_value=True):
+            code,batch,_=self.request("POST",start+"/audio-batch",{})
+            self.assertEqual(code,202)
+            for _ in range(100):
+                _,row,_=self.request("GET","/api/audio-batches/"+batch["id"])
+                if row["status"]!="running":break
+                time.sleep(.02)
+            self.assertEqual(row["status"],"failed")
+            self.assertIn("1–64 句",row["error"])

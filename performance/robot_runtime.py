@@ -105,10 +105,20 @@ def validate_runtime_program(program):
         previous = stamp
         _positions(frame["positions"], 32)
     body = program.get("body") or {"events": []}
-    if body.get("events") and body.get("neck_owner") == "body" and frames:
+    head_offsets = body.get("head_offsets")
+    if head_offsets:
+        from .form_catalog import validate_head_events
+        validate_head_events(head_offsets, duration)
+    if body.get("events") and body.get("neck_owner") == "body" and frames and not head_offsets:
         neck = frames[0]["positions"][26:29]
         if any(frame["positions"][26:29] != neck for frame in frames):
             raise ValueError("face neck channels must be fixed when body owns neck")
+    if body.get("events") and body.get("neck_owner") == "body" and frames and head_offsets:
+        if any(frame["positions"][28] != frames[0]["positions"][28] for frame in frames):
+            raise ValueError("head-offset programs must keep face neck_yaw fixed")
+        neutral = (body.get("profile", {}).get("neutral") or [.5] * 10)
+        if abs(frames[0]["positions"][28] - neutral[4]) > 1e-6:
+            raise ValueError("frozen face neck_yaw differs from body neutral")
     if body.get("events") and body.get("channels") != BODY_CHANNELS:
         raise ValueError("body channel order differs from SDK body10")
     previous = -1.0
@@ -127,6 +137,10 @@ def validate_runtime_program(program):
         ids.add(identity)
         if event["kind"] == "pose":
             _positions(event["positions"], 10)
+            if head_offsets and not bool(profile.get("reviewed_for_hardware", False)):
+                neutral = profile.get("neutral") or [.5] * 10
+                if abs(event["positions"][4] - neutral[4]) > 1e-6:
+                    raise ValueError("head-offset programs must keep body neck_yaw neutral")
             gap = event.get("step_gap_ms", 20)
             if type(gap) is not int or not 1 <= gap <= 1000:
                 raise ValueError("invalid body interpolation parameters")
@@ -491,17 +505,24 @@ def play_program(program, transport, *, clock=time.monotonic, sleep=time.sleep,
         if faces:
             # Neither HAL command supports a per-frame neck mask. Even a fixed
             # face yaw still writes a motor position, so body must agree with it.
+            # With a form head track the face gimbals move by design; body keeps
+            # its own neck_yaw neutral and never fights the head channels.
             face_yaw = faces[0]["positions"][28]
+            head_track = bool(body.get("head_offsets"))
+            neutral = body.get("profile", {}).get("neutral") or [.5] * 10
             actions = body.get("profile", {}).get("actions", {})
             for event in body_events:
-                if event["kind"] == "pose" and abs(event["positions"][4] - face_yaw) > 1e-6:
-                    raise ValueError("body neck yaw conflicts with frozen face yaw")
+                if event["kind"] == "pose":
+                    if not body_reviewed or not head_track:
+                        target = neutral[4] if head_track else face_yaw
+                        if abs(event["positions"][4] - target) > 1e-6:
+                            raise ValueError("body neck yaw conflicts with the face/head track")
                 if event["kind"] == "action":
                     action = actions.get(event["action_name"], {})
                     if not action.get("neck_safe", False):
                         raise ValueError("named action must be reviewed neck_safe during face playback")
                     final = action.get("final_positions")
-                    if final is not None and abs(final[4] - face_yaw) > 1e-6:
+                    if final is not None and not head_track and abs(final[4] - face_yaw) > 1e-6:
                         raise ValueError("named action final neck yaw conflicts with face")
     dispatch_ids = {event["action_id"]: session_id + ":" + event["action_id"] for event in body_events}
     transport.watched_action_ids = set(dispatch_ids.values())

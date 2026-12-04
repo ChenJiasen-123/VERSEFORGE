@@ -15,6 +15,8 @@ function svgElement(name,attributes={}) { const e=document.createElementNS('http
 function clamp(value,min,max){return Math.max(min,Math.min(max,value));}
 function busyReady(ready){const enabled=ready&&mode==='local'&&!loading;['play','previous','next','loop','speed','mute','seek'].forEach(id=>$(id).disabled=!enabled);lineButtons.forEach(button=>button.disabled=!enabled);$('program-select').disabled=loading||mode==='robot'||!programs.length;document.body.classList.toggle('robot-follow',mode==='robot');}
 function showError(message){$('load-error').hidden=false;$('load-error-text').textContent=message;$('playback-state').textContent='载入失败';}
+function notifyParentProgram(info){try{if(window.parent&&window.parent!==window)window.parent.postMessage({type:'vf-preview-program',...info},'*');}catch(_){}}
+window.addEventListener('message',event=>{if(event.source===window.parent&&event.data?.type==='vf-preview-pause'){audio.pause();updatePlayState();}});
 function clearLoop(){loopRange=null;$('loop').setAttribute('aria-pressed','false');$('loop-note').hidden=true;}
 function visualTime(){return mode==='robot'?runtimeFrameTime:audio.currentTime;}
 function updatePlayState(){if(mode==='robot'){$('play-icon').setAttribute('href','#i-play');$('play-label').textContent='跟随遥测';$('playback-state').textContent=runtimeStatus==='stale'?'遥测过期，已停驻':'只读跟随';return;}const playing=!audio.paused&&!audio.ended;$('play-icon').setAttribute('href',playing?'#i-pause':'#i-play');$('play-label').textContent=playing?'暂停':'播放节目';$('play').setAttribute('aria-label',playing?'暂停节目':'播放节目');$('playback-state').textContent=audio.ended?'播放结束':playing?'同步播放中':'已暂停';}
@@ -172,7 +174,7 @@ async function refreshPrograms(options={}){
 }
 async function loadProgram(id){
   if(!id)return false;
-  const sequence=++loadSequence;loadController?.abort();const controller=new AbortController();loadController=controller;const loadTimeout=setTimeout(()=>controller.abort(),20000);loading=true;window.VFPreviewReady=false;window.VFPreviewState={mode,programId:null,loading:true};program=null;loadedProgramId='';stopLocalPlayback();busyReady(false);$('load-error').hidden=true;$('playback-state').textContent='正在读取节目';
+  const sequence=++loadSequence;loadController?.abort();const controller=new AbortController();loadController=controller;const loadTimeout=setTimeout(()=>controller.abort(),20000);loading=true;window.VFPreviewReady=false;window.VFPreviewState={mode,programId:null,loading:true};program=null;loadedProgramId='';notifyParentProgram({program_id:null,title:'',duration_s:0});stopLocalPlayback();busyReady(false);$('load-error').hidden=true;$('playback-state').textContent='正在读取节目';
   try{
     const data=await readJSON('/api/program?id='+encodeURIComponent(id),controller.signal);if(sequence!==loadSequence)return false;
     if(data.program_id&&data.program_id!==id)throw new Error('服务器返回了不同节目的数据');
@@ -185,8 +187,9 @@ async function loadProgram(id){
     buildPoem();buildChannels();buildTimeline();updateChannels(program.face.frames[0].positions,program.body.profile.neutral);
     audio.src=payload.audio_url;audio.playbackRate=+$('speed').value;audio.load();$('verification-note').textContent='节目包校验通过 · 画面为目标示意';
     if([...$('program-select').options].some(option=>option.value===loadedProgramId))$('program-select').value=loadedProgramId;
+    notifyParentProgram({program_id:loadedProgramId,audio_pcm_sha256:program.audio.pcm_sha256,title:program.title||payload.poem?.title||'',duration_s:duration});
     loading=false;busyReady(true);updatePlayState();render(visualTime());window.VFPreviewReady=true;return true;
-  }catch(error){if(sequence===loadSequence){program=null;loadedProgramId='';loading=false;showError(error.name==='AbortError'?'节目载入超时，请重试。':error.message);busyReady(false);}return false;}
+  }catch(error){if(sequence===loadSequence){program=null;loadedProgramId='';loading=false;notifyParentProgram({program_id:null,title:'',duration_s:0});showError(error.name==='AbortError'?'节目载入超时，请重试。':error.message);busyReady(false);}return false;}
   finally{clearTimeout(loadTimeout);if(sequence===loadSequence){loading=false;loadController=null;busyReady(Boolean(program));}}
 }
 function setConnection(label,note,kind){$('connection-label').textContent=label;$('connection-note').textContent=note;$('connection-status').dataset.state=kind||'';}

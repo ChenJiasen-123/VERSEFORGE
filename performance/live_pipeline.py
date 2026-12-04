@@ -239,8 +239,8 @@ def _ensure_audio(
     timeline_path = audio_dir / "face_timeline.json"
     from . import cangwu_audio
     if voice_engine in ("auto", "xiamu", "native") and cangwu_audio.enabled():
-        if not 1 <= _spoken_line_count(poem_path) <= 12:
-            raise ValueError("苍梧夏木朗读当前支持 1–12 个非空诗句；没有切换到旧音色。")
+        if not 1 <= _spoken_line_count(poem_path) <= 64:
+            raise ValueError("苍梧夏木朗读当前支持 1–64 个非空诗句；没有切换到旧音色。")
         if wav_path.is_file() and timeline_path.is_file():
             report_file = audio_dir / "audio_report.json"
             if (not report_file.is_file() or
@@ -292,7 +292,7 @@ def _ensure_audio(
     native_info = None
     if voice_engine == "auto":
         spoken_count = _spoken_line_count(poem_path)
-        if spoken_count <= 12:
+        if spoken_count <= 64:
             native_info = _check_native_voice_ready()
             if native_info.get("ready"):
                 subprocess.run(
@@ -310,9 +310,9 @@ def _ensure_audio(
                 flush=True,
             )
         else:
-            native_info = {"ready": False, "missing": [f"line count {spoken_count} exceeds xiamu 12-line limit"]}
+            native_info = {"ready": False, "missing": [f"line count {spoken_count} exceeds xiamu 64-line limit"]}
             print(
-                f"[warn] 诗稿有效句数为 {spoken_count} 句（超出原生夏木单计划 12 句上限），已自动切换本地 Windows SAPI。",
+                f"[warn] 诗稿有效句数为 {spoken_count} 句（超出原生夏木单计划 64 句上限），已自动切换本地 Windows SAPI。",
                 file=sys.stderr,
                 flush=True,
             )

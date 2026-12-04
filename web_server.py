@@ -312,12 +312,59 @@ class Studio:
         if previous and previous['runner'] and previous['runner'] is not runner:previous['runner'].close()
         return self.robot_connection_info(session)
 
+    @staticmethod
+    def _resolve_program_dir_by_id(service, program_id):
+        from performance.program import file_hash
+        programs_root = getattr(service, 'programs_root', None)
+        if not programs_root:
+            return None
+        root = Path(programs_root).resolve()
+        if not root.is_dir():
+            return None
+        for manifest in root.rglob('program_manifest.json'):
+            pkg_dir = manifest.parent.resolve()
+            if any(part.is_symlink() for part in [pkg_dir, *pkg_dir.parents]):
+                continue
+            try:
+                if file_hash(manifest) == program_id:
+                    return pkg_dir
+            except OSError:
+                continue
+        return None
+
     def dispatch_robot(self,data,session):
         from performance.robot_connection import RobotDeployer
+        from performance.program import file_hash, load_program
+        import re
         connection,password=self.robot_credentials(data)
         service=self.performance_service();workflow=service.get_workflow(data.get('performance_id',''))
-        if not workflow or workflow['status']!='completed' or not workflow.get('program_dir'):
-            raise ValueError('请先完成当前稿件的排演制作。')
+        requested_id=data.get('program_id')
+        target_dir=None
+        if isinstance(requested_id,str) and requested_id.strip():
+            requested_id=requested_id.strip()
+            if not re.fullmatch(r'[0-9a-f]{64}',requested_id):
+                raise ValueError('时间轴当前节目 ID 无效。')
+            if workflow and workflow.get('status')=='completed' and workflow.get('program_dir'):
+                wf_dir=Path(workflow['program_dir'])
+                manifest_file=wf_dir/'program_manifest.json'
+                if manifest_file.is_file() and file_hash(manifest_file)==requested_id:
+                    target_dir=wf_dir
+            if target_dir is None:
+                target_dir=self._resolve_program_dir_by_id(service,requested_id)
+            if target_dir is None:
+                raise ValueError('时间轴当前展示的节目包未找到，请重新载入后再推送。')
+        else:
+            if not workflow or workflow['status']!='completed' or not workflow.get('program_dir'):
+                raise ValueError('请先完成当前稿件的排演制作。')
+            target_dir=Path(workflow['program_dir'])
+        if target_dir.is_dir():
+            program=load_program(target_dir)
+            expected_pcm=data.get('audio_pcm_sha256')
+            if expected_pcm is not None and (not requested_id or
+                    not isinstance(expected_pcm,str) or
+                    not re.fullmatch(r'[0-9a-f]{64}',expected_pcm) or
+                    program['audio']['pcm_sha256']!=expected_pcm):
+                raise ValueError('时间轴音频与待发送音频不一致，请重新载入时间轴。')
         with self.robot_lock:entry=self.robot_connections.get(session)
         if not entry or entry['connection']!=connection or password:
             self.check_robot(data,session)
@@ -329,8 +376,8 @@ class Studio:
             runner=entry['runner']
             RobotDeployer(connection,**({'run':runner,'popen':runner.popen} if runner else {})).prepare_playback()
             if entry['cancel'].is_set():raise ValueError('已请求停止，本次播放未启动。')
-            identity=service.start_production_workflow(job_id=workflow['job_id'],poem=None,
-                candidate_id=workflow.get('candidate_id'),genre='modern',existing_program_dir=Path(workflow['program_dir']),
+            identity=service.start_production_workflow(job_id=workflow['job_id'] if workflow else target_dir.name,poem=None,
+                candidate_id=workflow.get('candidate_id') if workflow else None,genre='modern',existing_program_dir=target_dir,
                 options={'robot_mode':'live','host':connection.host,'user':connection.user,'port':connection.port,
                          'remote_root':connection.remote_root,'remote_sdk':connection.remote_sdk},
                 ssh_runner=runner,cancel_event=entry['cancel'])

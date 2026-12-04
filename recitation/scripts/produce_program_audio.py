@@ -32,8 +32,8 @@ def source_poem(path):
     if any(not isinstance(line, str) or "\n" in line or "\r" in line for line in lines):
         raise ValueError("Poem lines must be single-line strings")
     display = [line for line in lines if line.strip()]
-    if not 1 <= len(display) <= 12:
-        raise ValueError("The approved native voice supports 1..12 spoken lines per plan")
+    if not 1 <= len(display) <= 64:
+        raise ValueError("The approved native voice supports 1..64 spoken lines per plan")
     fixes = poem.get("pronunciation_fixes", {})
     if not isinstance(fixes, dict):
         raise ValueError("pronunciation_fixes must be a dictionary")

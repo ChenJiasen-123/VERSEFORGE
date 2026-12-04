@@ -54,12 +54,12 @@ def _configure_stdio() -> None:
 
 
 def _add_studio_options(parser: argparse.ArgumentParser) -> None:
-    parser.add_argument("--studio-port", type=int, help="古诗评审台端口（默认读取配置 8765）")
+    parser.add_argument("--studio-port", type=int, help="创作与排演控制台端口（默认读取配置 8765）")
     parser.add_argument("--database", type=Path, help="创作记录数据库（默认 var/studio.sqlite3）")
     parser.add_argument("--window-mode", choices=["app", "browser", "none"], help="打开独立窗口、浏览器或仅启动服务")
     parser.add_argument("--no-open", action="store_true", help="仅启动服务，不自动打开窗口")
     parser.add_argument("--no-error-window", action="store_true", help="出错时仅输出终端信息")
-    parser.add_argument("--mock", action="store_true", help="古诗台暂不支持；离线模拟请用 workbench --mock")
+    parser.add_argument("--mock", action="store_true", help="控制台暂不支持；离线模拟请用 workbench --mock")
 
 
 def _add_common_options(parser: argparse.ArgumentParser) -> None:
@@ -179,7 +179,7 @@ def _start_preview_server(default_program: Path, port: int, programs_root: Path,
 
 def _cmd_studio(args: argparse.Namespace, cfg: dict, console: ConsoleProgressReporter) -> int:
     if args.mock:
-        raise ValueError("古诗评审台暂不支持 --mock；离线模拟请使用 verseforge workbench --mock")
+        raise ValueError("控制台暂不支持 --mock；离线模拟请使用 verseforge workbench --mock")
     load_env(DEFAULT_ENV_FILE)
     if not os.environ.get("DEEPSEEK_API_KEY"):
         load_env(ROOT.parent / "poetry-agent" / ".env")
@@ -636,7 +636,7 @@ def build_parser() -> argparse.ArgumentParser:
         prog="verseforge",
         description=(
             "VERSEFORGE PowerShell 统一命令入口：\n"
-            "  verseforge [选项]                 启动古诗创作、双席评审与逐轮人工反馈台\n"
+            "  verseforge [选项]                 启动 Gen08 现代诗／古代诗创作与排演控制台\n"
             "  verseforge workbench              启动遗传创作与3D机器人工作台\n"
             "  verseforge run --topic \"主题\"     命令行直接跑通：多代遗传矩阵选诗 → 自动复用/构建节目包 → 弹出3D展示台 → 下发信号\n"
             "  verseforge play --program 包名    免编译直接复用已有节目包 → 弹出3D展示台 → 下发信号\n"
@@ -649,7 +649,7 @@ def build_parser() -> argparse.ArgumentParser:
     )
     sub = parser.add_subparsers(dest="command")
 
-    p_studio = sub.add_parser("studio", help="启动古典诗歌创作与逐轮评审台（默认动作）")
+    p_studio = sub.add_parser("studio", help="启动 Gen08 创作与排演控制台（默认动作）")
     _add_studio_options(p_studio)
 
     p_workbench = sub.add_parser("workbench", help="启动原有遗传创作、3D展示与机器人工作台")

@@ -18,7 +18,7 @@ verseforge workbench --mock        # 原有工作台离线模拟
 verseforge --help
 ```
 
-默认控制台使用 `var/studio.sqlite3`，原有3D工作台使用独立的 `var/workbench.sqlite3`。古诗评审台需要在本项目 `.env` 配置 DeepSeek API；每轮结束后等待人工反馈再继续。离线模拟目前只用于 `workbench`。安装本身不发起模型调用。
+默认控制台使用 `var/studio.sqlite3`，原有3D工作台使用独立的 `var/workbench.sqlite3`。创作控制台需要在本项目 `.env` 配置 DeepSeek API；古诗打磨每轮结束后等待人工反馈再继续。离线模拟目前只用于 `workbench`。安装本身不发起模型调用。
 
 命令直连安装时的仓库源码，因此拉取更新后立即生效；请保留仓库目录，移动目录后重新双击安装器。安装脚本也可直接运行：`powershell -ExecutionPolicy Bypass -File scripts/install-verseforge-cli.ps1`；卸载时在该命令末尾加 `-Uninstall`。Python 开发环境可使用 `python -m pip install -e .` 安装同名源码入口。
 

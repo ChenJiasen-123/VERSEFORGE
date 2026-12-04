@@ -8,19 +8,31 @@
 
 ### 一键安装终端命令（Windows）
 
-安装 Python 3.11+ 并加入 PATH 后，双击仓库根目录的 [`install-verseforge.cmd`](install-verseforge.cmd)。安装器检查入口、按需安装 PyYAML，并为 Windows PowerShell、PowerShell 7 和 CMD 注册 `verseforge`；无需管理员权限。安装结束后重新打开终端，在任意目录运行：
+安装 Python 3.11+ 并加入 PATH 后，双击仓库根目录的 [`install-verseforge.cmd`](install-verseforge.cmd)。安装器检查入口、按需安装 PyYAML 和 Paramiko，并为 Windows PowerShell、PowerShell 7 和 CMD 注册 `verseforge`；无需管理员权限。安装结束后重新打开终端，在任意目录运行：
 
 ```powershell
-verseforge                         # 古诗创作、双席评审、逐轮人工反馈（默认）
+verseforge                         # Gen08 创作与排演 ALL-IN-ONE 控制台
 verseforge studio --no-open        # 仅启动服务，手动打开 http://127.0.0.1:8765/
 verseforge workbench               # 原有遗传创作、3D与机器人工作台
 verseforge workbench --mock        # 原有工作台离线模拟
 verseforge --help
 ```
 
-默认古诗台使用 `var/studio.sqlite3`，原有3D工作台使用独立的 `var/workbench.sqlite3`。古诗评审台需要在本项目 `.env` 配置 DeepSeek API；每轮结束后等待人工反馈再继续。离线模拟目前只用于 `workbench`。安装本身不发起模型调用。
+默认控制台使用 `var/studio.sqlite3`，原有3D工作台使用独立的 `var/workbench.sqlite3`。古诗评审台需要在本项目 `.env` 配置 DeepSeek API；每轮结束后等待人工反馈再继续。离线模拟目前只用于 `workbench`。安装本身不发起模型调用。
 
 命令直连安装时的仓库源码，因此拉取更新后立即生效；请保留仓库目录，移动目录后重新双击安装器。安装脚本也可直接运行：`powershell -ExecutionPolicy Bypass -File scripts/install-verseforge-cli.ps1`；卸载时在该命令末尾加 `-Uninstall`。Python 开发环境可使用 `python -m pip install -e .` 安装同名源码入口。
+
+### Gen08 创作与排演控制台
+
+风格引擎分为 **Gen08 现代诗歌** 与 **Gen08 古代诗歌**。现代诗使用本地训练归档的 Gen01、Gen02、Gen04–Gen08，每代独立生成 3 首，共 21 首候选；Gen03 按缺失版本跳过，不在提交时运行遗传迭代。Gen08 保持最终人工复验原版，提示词与出处和 SHA-256 固定在 `poetry_agent/data/generation-prompts/manifest.json`。默认选择 Gen08-1 不代表程序已判定其文学质量最优。
+
+扩写引擎默认开启，可关闭，复用本地 Gen08 训练时的 `vfse_v2_expand` 提示词与实际运行协议。同一题的 21 首现代诗共享一份扩写，默认不打磨；可显式开启一轮语言打磨。古诗继续使用陈嘉森最新的双席评审、逐字位韵律保护与人工逐轮反馈流程，默认开启一轮打磨；共享扩写仅作构思资料，不覆盖古典体式与韵律规则。
+
+提交后显示实际创作阶段时间轴，候选完成后自动为当前稿件制作排演。点击任一候选的“查看排演”，会为该稿件制作或复用节目包，在控制台内嵌原有三轨展示台：声音波形、面部表情、三维身体与动作时间轴均对应这份稿件。这里只制作与预览节目，不自动驱动机器人。朗读与编排沿用既有流水线；真实创作和编排会调用已配置的模型 API。
+
+机器人连接区提供 HOST、SSH 端口、账户名和密码。“检查 SSH 连接”只验证连接；排演就绪后可显式点击“在机器人播放当前排演”。密码不写入配置、任务数据库或模型提示，请求完成后清空输入框；已有 SSH 密钥可留空密码。首次连接须先用终端 SSH 核对主机指纹，程序保持严格 known_hosts 校验。
+
+旧服务占用默认端口时，新版命令会另选空闲端口，并在下次启动时复用新版服务。实际地址以命令输出为准。
 
 文本创作使用 `main.py`，朗读使用 `recitation/scripts/synthesize.py`。两者均可从命令行运行，模型也可在 Python 程序中调用。
 

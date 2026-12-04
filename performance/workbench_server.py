@@ -104,6 +104,7 @@ class Studio:
         window_opener=open_app_window,
         error_presenter=show_error_exit_window,
         server_ref: list | None = None,
+        preview_embedding_origins=(),
     ):
         self.database, self.runner = Path(database), runner
         self.database.parent.mkdir(parents=True, exist_ok=True)
@@ -121,6 +122,7 @@ class Studio:
         self.window_opener = window_opener
         self.error_presenter = error_presenter
         self.server_ref = server_ref or []
+        self.preview_embedding_origins = tuple(preview_embedding_origins)
 
         self.lock = threading.Lock()
         self.pool = ThreadPoolExecutor(max_workers=2)
@@ -194,6 +196,7 @@ class Studio:
                 bind_port,
                 programs_root=self.programs_root,
                 runtime_root=self.runtime_root,
+                embedding_origins=self.preview_embedding_origins,
             )
             self._preview_server = server
             self.actual_preview_port = server.server_port

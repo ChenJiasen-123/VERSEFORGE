@@ -33,13 +33,17 @@ class Studio:
         self.pool = ThreadPoolExecutor(max_workers=1)
         self.tokens = {}
         self.login_failures = {}
+        self.performance = None
+        self.preview_origins = ()
         with self.connect() as db:
             db.execute('CREATE TABLE IF NOT EXISTS jobs(id TEXT PRIMARY KEY, created REAL, prompt TEXT, status TEXT, result TEXT, error TEXT, request TEXT)')
             if 'request' not in {row[1] for row in db.execute('PRAGMA table_info(jobs)')}:
                 db.execute('ALTER TABLE jobs ADD COLUMN request TEXT')
             db.execute('CREATE TABLE IF NOT EXISTS conversations(id TEXT PRIMARY KEY, created REAL, job_id TEXT, context TEXT, messages TEXT, versions TEXT, status TEXT, error TEXT)')
+            db.execute('CREATE TABLE IF NOT EXISTS job_events(job_id TEXT, created REAL, state TEXT)')
+            db.execute('CREATE TABLE IF NOT EXISTS showcase_previews(cache_key TEXT PRIMARY KEY, workflow_id TEXT)')
             db.execute("UPDATE conversations SET status='idle', error='服务曾重启，上次对话未完成，可以重新发送。' WHERE status='responding'")
-            db.execute("UPDATE jobs SET status='failed', error='服务曾重启，请重新生成。' WHERE status NOT IN ('completed','failed')")
+            db.execute("UPDATE jobs SET status='failed', error='服务曾重启，请重新生成。' WHERE status NOT IN ('completed','failed','awaiting_selection')")
 
     @contextmanager
     def connect(self):
@@ -52,16 +56,20 @@ class Studio:
 
     def update(self, identity, state, result=None, error=None):
         with self.connect() as db:
+            old=db.execute('SELECT status FROM jobs WHERE id=?',(identity,)).fetchone()
+            if old and old[0]!=state:
+                db.execute('INSERT INTO job_events VALUES(?,?,?)',(identity,time.time(),state))
             db.execute('UPDATE jobs SET status=?, result=COALESCE(?,result), error=? WHERE id=?',
                        (state, json.dumps(result, ensure_ascii=False) if result is not None else None, error, identity))
 
     def add(self, data):
         with self.lock, self.connect() as db:
-            active = db.execute("SELECT count(*) FROM jobs WHERE status NOT IN ('completed','failed')").fetchone()[0]
+            active = db.execute("SELECT count(*) FROM jobs WHERE status NOT IN ('completed','failed','awaiting_selection')").fetchone()[0]
             if active >= 3:
                 raise OverflowError('已有任务正在创作，请稍候。')
             identity = uuid4().hex
             db.execute('INSERT INTO jobs VALUES(?,?,?,?,?,?,?)', (identity, time.time(), data['prompt'], 'queued', None, None, json.dumps(data, ensure_ascii=False)))
+            db.execute('INSERT INTO job_events VALUES(?,?,?)',(identity,time.time(),'queued'))
         self.pool.submit(self.work, identity, data)
         return identity
 
@@ -72,15 +80,19 @@ class Studio:
             phase = state
             self.update(identity, state, partial)
         try:
-            if data.get('mode') == 'workshop':
+            if data.get('mode') == 'generation_showcase':
+                from poetry_agent.generation_showcase import run_generation_showcase
+                result=run_generation_showcase(data['prompt'],data.get('preference',''),progress=progress,
+                    expansion_enabled=data.get('expansion_enabled',True),polish=data.get('polish',False))
+            elif data.get('mode') == 'workshop':
                 from poetry_agent.classical_workshop import run_workshop
-                result=run_workshop(data['prompt'],data.get('preference',''),progress=progress,human_feedback=self.feedback_examples(),previous_round=data.get('previous_round'))
+                result=run_workshop(data['prompt'],data.get('preference',''),progress=progress,human_feedback=self.feedback_examples(),previous_round=data.get('previous_round'),max_rounds=1 if data.get('polish',True) else 0,expansion_enabled=data.get('expansion_enabled',True))
             elif data.get('mode') == 'duel':
                 from poetry_agent.duel import run_duel
                 result = run_duel(data['prompt'], data['genre'], data['preference'],
                                   data.get('previous'), progress=progress, style_mode=data.get('style_mode', 'rpe_v6'), qwen_mode=data.get('qwen_mode', 'agent'))
             else:
-                options = {'independent_editor': False,'candidate_count':1,'allow_revision':False,'style_mode':data.get('style_mode', 'g08_classical')} if self.runner is run_studio else {}
+                options = {'independent_editor': False,'candidate_count':1,'allow_revision':data.get('polish',False),'style_mode':data.get('style_mode', 'g08_classical'),'expansion_mode':'expand_v1' if data.get('expansion_enabled',True) else 'none'} if self.runner is run_studio else {}
                 result = self.runner(data['prompt'], data['genre'], data['preference'], data.get('previous'),
                                      progress=progress, **options)
             self.update(identity, 'completed', result)
@@ -124,8 +136,98 @@ class Studio:
         feedback={k:h.get(k) for k in ('decision','comment','created')}
         previous={'parent_job_id':identity,'iteration_number':r.get('iteration_number',1)+1,'poem':poem,'feedback':feedback}
         request={'prompt':row['prompt'],'genre':'auto','mode':'workshop','style_mode':'g08_classical',
-            'preference':(row.get('request') or {}).get('preference',''),'previous_round':previous}
+            'preference':(row.get('request') or {}).get('preference',''),'previous_round':previous,
+            'expansion_enabled':row.get('request',{}).get('expansion_enabled',True),'polish':True}
         return self.add(request)
+
+    def select_candidate(self, identity, candidate_id):
+        with self.lock:
+            row=self.jobs(identity)
+            if not row or row['status']!='completed':raise ValueError('请等待候选创作完成。')
+            result=row['result'] or {}
+            item=next((x for x in result.get('candidates',[]) if x['id']==candidate_id and x.get('poem')),None)
+            if not item:raise ValueError('候选不存在或未生成成功。')
+            result.update(poem=item['poem'],selected_candidate_id=candidate_id)
+            self.update(identity,'completed',result)
+        return self.jobs(identity)
+
+    def performance_service(self):
+        with self.lock:
+            if self.performance is None:
+                from performance.workbench_server import Studio as PerformanceStudio
+                from verseforge_config import load_config
+                config=load_config();config.update(robot_mode='build-only',auto_open=False)
+                self.performance=PerformanceStudio(self.database.with_name(self.database.stem+'-performance.sqlite3'),
+                    config=config,allow_gui=False,window_mode='none',error_window=False,preview_port=0,
+                    preview_embedding_origins=self.preview_origins)
+            return self.performance
+
+    def preview(self, identity, data):
+        row=self.jobs(identity)
+        if not row or row['status']!='completed':raise ValueError('请等待创作完成后预览。')
+        result=row['result'] or {};candidate_id=data.get('candidate_id')
+        if result.get('mode')=='generation_showcase':
+            candidate_id=candidate_id or result.get('selected_candidate_id')
+            item=next((x for x in result.get('candidates',[]) if x['id']==candidate_id and x.get('poem')),None)
+            if not item:raise ValueError('候选不存在或未生成成功。')
+            poem=item['poem']
+        elif 'version_index' in data:
+            index=data['version_index']
+            if type(index) is not int or not 0<=index<len(result.get('versions',[])):raise ValueError('作品版本不存在。')
+            poem=result['versions'][index]['poem'];candidate_id='version-'+str(index)
+        else:
+            poem=(result.get('human_review') or {}).get('poem') or result.get('poem');candidate_id='selected'
+        if not poem:raise ValueError('没有可预览的稿件。')
+        digest=hashlib.sha256(json.dumps(poem,ensure_ascii=False,sort_keys=True).encode()).hexdigest()
+        key=identity+':'+str(candidate_id)+':'+digest
+        service=self.performance_service()
+        with self.lock,self.connect() as db:
+            saved=db.execute('SELECT workflow_id FROM showcase_previews WHERE cache_key=?',(key,)).fetchone()
+            workflow=service.get_workflow(saved[0]) if saved else None
+            if not workflow or workflow['status']=='failed':
+                workflow_id=service.start_production_workflow(job_id=identity,poem=poem,candidate_id=candidate_id,
+                    genre=(result.get('task') or {}).get('genre','modern'),options={'robot_mode':'build-only','mock':False})
+                db.execute('INSERT OR REPLACE INTO showcase_previews VALUES(?,?)',(key,workflow_id))
+                workflow=service.get_workflow(workflow_id)
+        return workflow
+
+    def close(self):
+        self.pool.shutdown(wait=False,cancel_futures=True)
+        if self.performance:
+            self.performance.close_preview_server()
+            self.performance.pool.shutdown(wait=False,cancel_futures=True)
+
+    @staticmethod
+    def robot_credentials(data):
+        from performance.robot_connection import RobotConnection
+        host=data.get('host','');user=data.get('user','robot');password=data.get('password','');port=data.get('port',22)
+        if not isinstance(host,str) or not host.strip() or not isinstance(user,str) or not isinstance(password,str) or len(password)>1000 or type(port) is not int:
+            raise ValueError('请填写 HOST、SSH 账户和有效端口。')
+        connection=RobotConnection(host=host.strip(),user=user.strip(),port=port)
+        connection.ssh('true')
+        return connection,password
+
+    def check_robot(self,data):
+        from performance.robot_connection import ParamikoRunner
+        import subprocess
+        connection,password=self.robot_credentials(data)
+        command=connection.ssh('printf VERSEFORGE_SSH_READY')
+        if password:
+            with ParamikoRunner(connection,password) as runner:
+                result=runner(command,capture_output=True,text=True,timeout=15,check=True)
+        else:result=subprocess.run(command,capture_output=True,text=True,timeout=15,check=True)
+        if result.stdout.strip()!='VERSEFORGE_SSH_READY':raise ValueError('SSH 检查没有返回预期确认。')
+        return {'status':'connected','host':connection.host,'user':connection.user,'port':connection.port}
+
+    def dispatch_robot(self,data):
+        connection,password=self.robot_credentials(data)
+        service=self.performance_service();workflow=service.get_workflow(data.get('performance_id',''))
+        if not workflow or workflow['status']!='completed' or not workflow.get('program_dir'):
+            raise ValueError('请先完成当前稿件的排演制作。')
+        return {'id':service.start_production_workflow(job_id=workflow['job_id'],poem=None,
+            candidate_id=workflow.get('candidate_id'),genre='modern',existing_program_dir=Path(workflow['program_dir']),
+            options={'robot_mode':'live','host':connection.host,'user':connection.user,'port':connection.port},
+            transient_password=password or None)}
 
     def review_workshop(self, identity, data):
         from poetry_agent.core import Poem
@@ -271,6 +373,9 @@ class Studio:
                     del row['result']
             if 'request' in row:
                 row['request'] = json.loads(row['request']) if row['request'] else {}
+            if identity:
+                with self.connect() as db:
+                    row['timeline']=[{'created':stamp,'state':state} for stamp,state in db.execute('SELECT created,state FROM job_events WHERE job_id=? ORDER BY created',(identity,))]
         return values[0] if identity and values else None if identity else values
 
 
@@ -291,7 +396,7 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header('Cache-Control', 'no-store')
         self.send_header('X-Content-Type-Options', 'nosniff')
         self.send_header('X-Frame-Options', 'DENY')
-        self.send_header('Content-Security-Policy', "default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self' data:; frame-ancestors 'none'; base-uri 'none'")
+        self.send_header('Content-Security-Policy', "default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self' data:; frame-src http://127.0.0.1:* http://localhost:*; frame-ancestors 'none'; base-uri 'none'")
         if cookie:
             self.send_header('Set-Cookie', cookie)
         self.end_headers()
@@ -348,7 +453,7 @@ class Handler(BaseHTTPRequestHandler):
         if os.environ.get('VERSEFORGE_ACCESS_PASSWORD_HASH') and not self.session():
             return self.login_page() if path=='/' else self.send(401,{'error':'请先登录。'})
         if path == '/health':
-            return self.send(200, {'application': 'VERSEFORGE', 'pid': os.getpid(), 'workflow_protocol': STUDIO_PROTOCOL, 'dual_model': True})
+            return self.send(200, {'application': 'VERSEFORGE', 'pid': os.getpid(), 'workflow_protocol': STUDIO_PROTOCOL, 'dual_model': True,'console_protocol':'gen08-showcase-1'})
         if path == '/api/session':
             identity = self.session() or secrets.token_urlsafe(32)
             with self.studio.lock:
@@ -381,6 +486,9 @@ class Handler(BaseHTTPRequestHandler):
                 return self.send(200,'\n'.join(json.dumps(x,ensure_ascii=False) for x in output)+('\n' if output else ''),'application/x-ndjson; charset=utf-8')
             if path == '/api/jobs':
                 return self.send(200, self.studio.jobs())
+            if path.startswith('/api/performances/'):
+                row=self.studio.performance_service().get_workflow(path.rsplit('/',1)[-1])
+                return self.send(200,row) if row else self.send(404,{'error':'展示任务不存在。'})
             identity = path.removeprefix('/api/jobs/')
             if len(identity) == 32 and all(c in '0123456789abcdef' for c in identity):
                 row = self.studio.jobs(identity)
@@ -409,6 +517,19 @@ class Handler(BaseHTTPRequestHandler):
         if (not self.valid_host() or not session or (origin is not None and origin not in expected)
                 or not secrets.compare_digest(self.headers.get('X-CSRF-Token', ''), self.studio.tokens.get(session, 'invalid'))):
             return self.send(403, {'error': '请求未通过本机会话校验，请刷新网页。'})
+        if self.path in ('/api/robot/check','/api/robot/play'):
+            data={}
+            try:
+                data=json.loads(raw_body)
+                if not isinstance(data,dict):raise ValueError('连接请求格式无效。')
+                result=self.studio.check_robot(data) if self.path.endswith('/check') else self.studio.dispatch_robot(data)
+                return self.send(200 if self.path.endswith('/check') else 202,result)
+            except Exception as error:
+                from performance.error_window import sanitize_error_text
+                message=sanitize_error_text(str(error))
+                password=data.get('password') if isinstance(data,dict) else None
+                if isinstance(password,str) and password:message=message.replace(password,'[REDACTED]')
+                return self.send(400,{'error':message[:500] or 'SSH 连接未完成，请检查 HOST、账户和密码。'})
         if self.path.startswith('/api/jobs/') and self.path.endswith('/iterate'):
             try:
                 data=json.loads(raw_body)
@@ -416,6 +537,13 @@ class Handler(BaseHTTPRequestHandler):
                 return self.send(202,{'id':self.studio.next_workshop(self.path.split('/')[3])})
             except (ValueError,TypeError,KeyError,AttributeError,OverflowError) as exc:
                 return self.send(400,{'error':str(exc) or '下一轮未启动。'})
+        if self.path.startswith('/api/jobs/') and self.path.endswith('/preview'):
+            try:
+                data=json.loads(raw_body)
+                if not isinstance(data,dict):raise ValueError('预览请求格式无效。')
+                return self.send(202,self.studio.preview(self.path.split('/')[3],data))
+            except (ValueError,TypeError,KeyError,AttributeError) as exc:
+                return self.send(400,{'error':str(exc) or '展示台未启动。'})
         if self.path.startswith('/api/jobs/') and self.path.endswith('/review'):
             try:
                 data=json.loads(raw_body)
@@ -468,6 +596,8 @@ class Handler(BaseHTTPRequestHandler):
             identity = self.path.split('/')[3]
             try:
                 data = json.loads(raw_body)
+                if isinstance(data,dict) and 'candidate_id' in data:
+                    return self.send(200,self.studio.select_candidate(identity,data['candidate_id']))
                 row = self.studio.jobs(identity)
                 side = data.get('side')
                 version = data.get('version', 'final')
@@ -496,22 +626,27 @@ class Handler(BaseHTTPRequestHandler):
                 raise ValueError()
             if genre not in ('auto', 'modern', 'wujue', 'qijue', 'wulv', 'qilv', 'ci'):
                 raise ValueError()
-            style_mode = data.get('style_mode', 'rpe_v6')
+            style_mode = data.get('style_mode', 'g08_classical')
             if style_mode not in ('rpe_v6', 'vfse_v2', 'g08_original', 'g08_classical', 'standard'):
                 raise ValueError()
             qwen_mode = data.get('qwen_mode', 'agent')
             if qwen_mode not in ('agent', 'direct'):
                 raise ValueError()
             mode = data.get('mode', 'single')
-            if mode not in ('single', 'duel', 'workshop'):
+            if mode not in ('single', 'duel', 'workshop','generation_showcase'):
                 raise ValueError()
+            expansion_enabled=data.get('expansion_enabled',True)
+            polish=data.get('polish',style_mode=='g08_classical')
+            if type(expansion_enabled) is not bool or type(polish) is not bool:raise ValueError()
+            if mode=='generation_showcase' and style_mode!='g08_original':raise ValueError()
+            if mode=='workshop' and style_mode!='g08_classical':raise ValueError()
             previous = data.get('previous')
             if previous is not None:
                 from poetry_agent.core import Poem
                 previous = {'title': Poem.parse(json.dumps(previous)).title, 'lines': Poem.parse(json.dumps(previous)).lines}
                 if len(json.dumps(previous)) > 15000:
                     raise ValueError()
-            identity = self.studio.add({'prompt': prompt.strip(), 'genre': genre, 'preference': preference, 'previous': previous, 'mode': mode, 'style_mode': style_mode, 'qwen_mode': qwen_mode})
+            identity = self.studio.add({'prompt': prompt.strip(), 'genre': genre, 'preference': preference, 'previous': previous, 'mode': mode, 'style_mode': style_mode, 'qwen_mode': qwen_mode,'expansion_enabled':expansion_enabled,'polish':polish})
             self.send(202, {'id': identity})
         except OverflowError as error:
             self.send(429, {'error': str(error)})
@@ -526,6 +661,7 @@ def make_server(port=8765, database=None, runner=run_studio,host='127.0.0.1'):
     if public.geturl() and (public.scheme not in ('http','https') or not public.hostname or public.username or public.password or public.path not in ('','/') or public.query or public.fragment):raise ValueError('公网访问地址须为明确的http/https源')
     server = ThreadingHTTPServer((host, port), Handler)
     server.studio = Studio(database or ROOT / 'var/studio.sqlite3', runner)
+    server.studio.preview_origins=(f'http://127.0.0.1:{server.server_port}',f'http://localhost:{server.server_port}')
     return server
 
 
@@ -547,7 +683,7 @@ def main():
         pass
     finally:
         server.server_close()
-        server.studio.pool.shutdown(wait=False, cancel_futures=True)
+        server.studio.close()
 
 
 if __name__ == '__main__':

@@ -203,7 +203,7 @@ def checks(poem,data,prompt,search=False):
         if word in body:shape.append('出现禁用词：'+word)
     return {'rhythm':rhythm,'shape_issues':shape,'reference_overlap':overlap(poem)}
 
-def run_workshop(prompt,preference='',*,client=None,max_rounds=1,directory=None,progress=lambda *x:None,human_feedback=(),previous_round=None):
+def run_workshop(prompt,preference='',*,client=None,max_rounds=1,directory=None,progress=lambda *x:None,human_feedback=(),previous_round=None,expansion_enabled=False):
     if max_rounds not in (0,1):raise ValueError('每次只交付一轮，收到用户意见后再继续')
     directory=Path(directory or ROOT/'var/classical-workshop'/uuid4().hex);directory.mkdir(parents=True,exist_ok=True)
     client=client or DeepSeekClient();transport=Calls(client,directory,human_feedback)
@@ -217,16 +217,21 @@ def run_workshop(prompt,preference='',*,client=None,max_rounds=1,directory=None,
     def checkpoint(phase):
         (directory/'record.json').write_text(json.dumps(record,ensure_ascii=False,indent=2),encoding='utf-8')
         progress(phase,record)
+    from .g08_expansion import expand_scene
+    if expansion_enabled:checkpoint('expanding')
+    expansion=expand_scene(transport,prompt,preference,expansion_enabled)
+    record['expansion']=expansion
+    record['expansion_enabled']=expansion_enabled
     scene='\n'.join(line for line in BRIEF_SYSTEM.splitlines() if not line.startswith(('当前支持现代诗','五律／七律','genre_hint')))
     scene='\n'.join('为整首诗提出三个简短而不同的构思方向，分别寻找具体情境、情味或关系支点，能落实原题。' if line.startswith('为整首诗提出三个') else line for line in scene.splitlines())
     scene=scene.replace('modern|wujue|qijue|wulv|qilv|ci|unsupported','gushi|wujue|qijue|wulv|qilv|ci|qu|unsupported')
     scene+='\n'+prompts['ITERATION_POLICY']+'\n主动在三个方向中探索至少两个贴切的用典路径，给出典源线索及与本题关系；最终择其合适者，不为凑数堆典。\n'+prompts['TECHNIQUE_POLICY']+'\n古典适配：本轮支持gushi古体诗、wujue五绝、qijue七绝、wulv五律、qilv七律、ci词、qu散曲。原题若给定体裁须保持；曲词未收录自动谱库不等于不能创作。古体允许换韵，不套律体；词曲须自行明确牌名与题目。三方向以情境、情味和表达手法区分，温暖轻盈浪漫优先、兼容张力；不强求宏大悖论、反转或升华。高阶手法依题选择，未指定则自主。\n'+POLICY
     checkpoint('planning')
-    plan,_=transport.call_json(purpose='classical_scene_expansion',system=scene,user=json.dumps({'prompt':prompt,'preference':preference,'previous_poem':(previous_round or {}).get('poem'),'user_review':(previous_round or {}).get('feedback'),'learning_references':refs},ensure_ascii=False),max_tokens=4200,validator=validate_plan)
+    plan,_=transport.call_json(purpose='classical_scene_expansion',system=scene,user=json.dumps({'prompt':prompt,'preference':preference,'previous_poem':(previous_round or {}).get('poem'),'user_review':(previous_round or {}).get('feedback'),'learning_references':refs,'gen08_expansion':expansion,'expansion_scope':'扩写仅供构思；原题体式、韵律和古典表达优先，不强加现代诗反转升华。'},ensure_ascii=False),max_tokens=4200,validator=validate_plan)
     record['brief']=plan;data=task_data(plan);record['task']=data
     style=(Path(__file__).parent/'data/g08-classical-style-prompt.txt').read_text(encoding='utf-8')
     writer=prompts['ITERATION_POLICY']+'\n'+SYSTEM+CLASSICAL_AESTHETIC+'\n'+style+'\n'+POLICY+'\n'+prompts['TECHNIQUE_POLICY']+'\n'+prompts['RHYTHM_POLICY']+'\n古体不套近体定式。词曲标题须含牌名，每个分句独立一个lines元素。只给作品JSON。'
-    payload={'prompt':prompt,'preference':preference,'task':data,'scene_expansion':plan,'learning_references':refs['works'],'rhyme_teaching_reference':guide(),'previous_user_round':previous_round}
+    payload={'prompt':prompt,'preference':preference,'task':data,'scene_expansion':plan,'learning_references':refs['works'],'rhyme_teaching_reference':guide(),'previous_user_round':previous_round,'gen08_expansion':expansion}
     try:
         if data['genre'] not in ('gushi','qu'):
             from .core import _metrical_target_and_report

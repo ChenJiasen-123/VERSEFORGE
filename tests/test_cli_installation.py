@@ -8,11 +8,43 @@ import sys
 import tempfile
 import time
 import unittest
+from unittest.mock import patch, MagicMock
+import io
 
 ROOT = Path(__file__).resolve().parents[1]
 
 
 class TerminalCommandTests(unittest.TestCase):
+    def test_old_service_uses_a_new_port_instead_of_opening_incompatible_console(self):
+        from verseforge_cli import build_parser, _cmd_studio
+        from verseforge_config import load_config
+        from performance.console_progress import ConsoleProgressReporter
+        with tempfile.TemporaryDirectory() as folder:
+            args=build_parser().parse_args(['studio','--no-open','--database',str(Path(folder)/'jobs.sqlite3')])
+            server=MagicMock();server.server_port=12345;server.serve_forever.side_effect=KeyboardInterrupt
+            with patch('verseforge_cli._port_free',return_value=False), \
+                 patch('urllib.request.urlopen') as urlopen,patch('verseforge_cli.make_server',return_value=server) as make:
+                urlopen.return_value.__enter__.side_effect=lambda:io.BytesIO(b'{"application":"VERSEFORGE"}')
+                cfg=load_config();cfg['auto_open']=False
+                self.assertEqual(_cmd_studio(args,cfg,ConsoleProgressReporter()),0)
+                self.assertEqual(make.call_args.args[0],0)
+                server.studio.close.assert_called_once()
+
+    def test_new_console_on_fallback_port_is_reused_on_next_command(self):
+        from verseforge_cli import build_parser, _cmd_studio
+        from verseforge_config import load_config
+        from performance.console_progress import ConsoleProgressReporter
+        with tempfile.TemporaryDirectory() as folder:
+            root=Path(folder);(root/'var').mkdir()
+            (root/'var/console-server.json').write_text('{"port":12345}',encoding='utf-8')
+            args=build_parser().parse_args(['studio','--no-open']);cfg=load_config();cfg['auto_open']=False
+            manager=MagicMock();manager.__enter__.return_value=io.BytesIO(b'{"application":"VERSEFORGE"}')
+            second=MagicMock();second.__enter__.return_value=io.BytesIO(b'{"console_protocol":"gen08-showcase-1"}')
+            with patch('verseforge_cli.ROOT',root),patch('verseforge_cli._port_free',return_value=False), \
+                 patch('urllib.request.urlopen',side_effect=[manager,second]),patch('verseforge_cli.make_server') as make:
+                self.assertEqual(_cmd_studio(args,cfg,ConsoleProgressReporter()),0)
+                make.assert_not_called()
+
     def test_default_command_serves_classical_workshop_outside_checkout(self):
         with socket.socket() as listener:
             listener.bind(('127.0.0.1', 0))

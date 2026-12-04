@@ -50,10 +50,10 @@ if ($Uninstall) {
 }
 
 # Check the source entrypoint before changing the user's command registration.
-& $PythonExe -c "import importlib.util, sys; sys.exit(0 if importlib.util.find_spec('yaml') else 1)"
+& $PythonExe -c "import importlib.util, sys; sys.exit(0 if all(importlib.util.find_spec(p) for p in ('yaml', 'paramiko')) else 1)"
 if ($LASTEXITCODE -ne 0) {
-    & $PythonExe -m pip install 'PyYAML>=6,<7'
-    if ($LASTEXITCODE -ne 0) { throw 'PyYAML 安装失败，尚未修改终端命令。' }
+    & $PythonExe -m pip install 'PyYAML>=6,<7' 'paramiko>=3'
+    if ($LASTEXITCODE -ne 0) { throw 'PyYAML / Paramiko 安装失败，尚未修改终端命令。' }
 }
 & $PythonExe -u $CliPath --help | Out-Null
 if ($LASTEXITCODE -ne 0) { throw '命令入口检查失败，尚未修改终端命令。' }

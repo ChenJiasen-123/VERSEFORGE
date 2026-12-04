@@ -13,6 +13,8 @@ import wave
 from poetry_agent.audio_pcm import convert_wav
 from . import cangwu_audio as cw
 from .program import file_hash
+from .recitation_options import normalize_options
+from .recitation_audio import render_configured_batch
 
 ID = re.compile(r"[0-9a-f]{32}")
 CANDIDATE = re.compile(r"cand00[1-3]")
@@ -188,39 +190,42 @@ class Auditions:
             data.update(status="failed",error="服务中断，请重新生成候选。")
         return data
 
-    def find(self,job_id,poem):
+    def find(self,job_id,poem,settings=None):
         digest=fingerprint(poem)
         if self.active:
             current=self.get(self.active)
-            if current["job_id"]==job_id and current["poem_sha256"]==digest:
+            if current["job_id"]==job_id and current["poem_sha256"]==digest and current.get('settings')==settings:
                 return current
         paths=list(self.root.glob("*/batch.json"))
         for path in sorted(paths,key=lambda item:item.stat().st_mtime,reverse=True):
             if not ID.fullmatch(path.parent.name):
                 continue
             row=self.get(path.parent.name)
-            if (row["poem_sha256"]==digest and row["status"]=="completed" and row.get("candidates")):
+            if (row["poem_sha256"]==digest and row["status"]=="completed" and row.get("candidates") and row.get('settings')==settings):
                 return row
         return None
 
-    def start(self,job_id,poem):
+    def start(self,job_id,poem,settings=None):
+        settings=normalize_options(settings) if settings is not None else None
         with self.guard:
-            existing=self.find(job_id,poem)
+            existing=self.find(job_id,poem,settings)
             if existing:return existing
             if self.active:
                 existing=self.get(self.active)
-                if existing["job_id"]==job_id and existing["poem_sha256"]==fingerprint(poem): return existing
+                if (existing["job_id"]==job_id and existing["poem_sha256"]==fingerprint(poem)
+                        and existing.get('settings')==settings): return existing
                 raise ValueError("另一批音频正在生成，请等它完成。")
             batch=uuid4().hex
             root=self.root/batch
             root.mkdir(parents=True)
-            data={"id":batch,"job_id":job_id,"poem_sha256":fingerprint(poem),"status":"running","candidates":[]}
+            data={"id":batch,"job_id":job_id,"poem_sha256":fingerprint(poem),"status":"running","candidates":[],"settings":settings}
             write(root/"batch.json",data)
             self.active=batch
             def worker():
                 current=deepcopy(data)
                 try:
-                    for candidate in render_batch(poem,root):
+                    generated=render_batch(poem,root) if settings is None else render_configured_batch(poem,root,settings)
+                    for candidate in generated:
                         cid=candidate["id"]
                         candidate["audio_url"]=f"/api/audio-batches/{batch}/{cid}/audio"
                         candidate["timeline_url"]=f"/api/audio-batches/{batch}/{cid}/timeline"

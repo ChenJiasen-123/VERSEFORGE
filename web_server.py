@@ -219,6 +219,7 @@ class Studio:
                 raise ValueError('请选择有效的音频候选。')
             folder = self.auditions.selected(batch,audio_id,identity,poem)
             options['audio_dir']=folder
+            options['voice_engine']='auto'  # Explicit selected take, including Dongqing.
             wav_file = Path(folder) / 'robot_16k.wav'
             if wav_file.is_file():
                 selected_audio_sha = hashlib.sha256(wav_file.read_bytes()).hexdigest()
@@ -424,7 +425,10 @@ class Studio:
             from performance.cangwu_audio import enabled
             if enabled():
                 try:
-                    saved['audio_batch']=self.auditions.start(identity,poem)
+                    if 'audio_settings' in data:
+                        saved['audio_batch']=self.auditions.start(identity,poem,settings=data['audio_settings'])
+                    else:
+                        saved['audio_batch']=self.auditions.start(identity,poem)
                 except (ValueError,RuntimeError,OSError) as exc:
                     saved['audio_batch_error']=str(exc)
         return saved
@@ -663,7 +667,8 @@ class Handler(BaseHTTPRequestHandler):
             except ValueError:
                 configured = False
             from performance.cangwu_audio import enabled as audio_selector_enabled
-            return self.send(200, {'audio_selector':audio_selector_enabled(), 'csrf': self.studio.tokens[identity], 'configured': configured,'robot_connection':self.studio.robot_connection_info(identity)}, cookie=f'verseforge={identity}; HttpOnly; SameSite=Strict; Path=/'+('; Secure' if os.environ.get('VERSEFORGE_PUBLIC_ORIGIN','').startswith('https://') else ''))
+            from performance.recitation_options import public_options
+            return self.send(200, {'audio_settings':public_options(), 'audio_selector':audio_selector_enabled(), 'csrf': self.studio.tokens[identity], 'configured': configured,'robot_connection':self.studio.robot_connection_info(identity)}, cookie=f'verseforge={identity}; HttpOnly; SameSite=Strict; Path=/'+('; Secure' if os.environ.get('VERSEFORGE_PUBLIC_ORIGIN','').startswith('https://') else ''))
         if path.startswith('/api/'):
             if not self.session():
                 return self.send(401, {'error': '请刷新页面后重试。'})
@@ -774,6 +779,8 @@ class Handler(BaseHTTPRequestHandler):
                 data=json.loads(raw_body)
                 if not isinstance(data,dict): raise ValueError('音频请求格式无效。')
                 _,_,poem=self.studio.preview_poem(identity,data)
+                if 'audio_settings' in data:
+                    return self.send(202,self.studio.auditions.start(identity,poem,settings=data['audio_settings']))
                 return self.send(202,self.studio.auditions.start(identity,poem))
             except (ValueError,TypeError) as e:
                 return self.send(400,{'error':str(e)})

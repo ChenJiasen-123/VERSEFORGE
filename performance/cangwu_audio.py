@@ -79,7 +79,7 @@ def _verify(stage):
             raise ValueError("Expected mono PCM16 16 kHz robot audio")
         duration = stream.getnframes() / stream.getframerate()
     starts, ends, lines = (timeline[k] for k in ("onsets", "ends", "lines"))
-    if (not duration or report.get("voice") != "xiamu-poetry" or report.get("engine") != "IndexTTS-2.5"
+    if (not duration or report.get("voice") not in ("xiamu-poetry", "dongqing") or report.get("engine") != "IndexTTS-2.5"
             or report.get("audio_sha256") != file_hash(wav) or timeline.get("audio") != wav.name
             or abs(timeline["duration"] - duration) > 1 / 16000
             or not len(starts) == len(ends) == len(lines) > 0

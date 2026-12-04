@@ -624,6 +624,15 @@ def build_program(project_path, output, *, overwrite=False):
         "form_catalog": str(Path(form_catalog_manifest).resolve()) if form_catalog_manifest else None,
         "form_catalog_sha256": file_hash(Path(form_catalog_manifest).resolve()) if form_catalog_manifest else None,
         "physical_sync_verified": False, "source_audio_sha256": file_hash(source(project["audio"]))}
+    if form_catalog_manifest:
+        result["provenance"]["motion_reference"] = {
+            "catalog_forms": len(catalog.forms),
+            "body_gain": project.get("form_gain", 1.0),
+            "head_gain": project.get("head_offset_gain", 1.0 if reviewed else .20),
+            "body_profile_id": body["profile"]["id"],
+            "form_ids": list(dict.fromkeys(e["form_id"] for e in body["events"] if e.get("form_id"))),
+            "amplitude_limited": not reviewed,
+        }
     result["assets"] = {p.relative_to(out).as_posix(): file_hash(p) for p in sorted(out.rglob("*")) if p.is_file()}
     write_json(out / "program_manifest.json", result)
     return load_program(out)

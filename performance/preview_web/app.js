@@ -184,6 +184,7 @@ async function loadProgram(id){
     lastFace=null;lastLine=-2;channelTick=-1;runtimeFrameTime=mode==='robot'?clamp(runtime?.elapsed_s||0,0,duration):0;
     bodyBlocks=groupBodyBlocks(program.body.events);
     $('program-title').textContent=program.title||payload.poem.title;$('program-subtitle').textContent=duration.toFixed(1)+'s · '+program.face.frames.length+' 帧 · '+bodyBlocks.length+' 动作';
+    const motion=program.provenance?.motion_reference;$('motion-reference').textContent=motion?motion.catalog_forms+' 式参考集 · 身体 '+motion.body_gain+'× · 头部 '+motion.head_gain+'×'+(motion.amplitude_limited?' · 限幅配置':' · 专用幅度配置'):'本节目未记录参考动作幅度';
     $('time-total').textContent=core.formatTime(duration);$('seek').max=duration;window.VFFace.setNeutral(payload.face_presets.neutral);
     buildPoem();buildChannels();buildTimeline();updateChannels(program.face.frames[0].positions,program.body.profile.neutral);
     audio.src=payload.audio_url;audio.playbackRate=+$('speed').value;audio.load();$('verification-note').textContent='节目包校验通过 · 画面为目标示意';

@@ -31,6 +31,9 @@ class Studio:
         self.database.parent.mkdir(parents=True, exist_ok=True)
         self.lock = threading.Lock()
         self.pool = ThreadPoolExecutor(max_workers=1)
+        from performance.audio_auditions import Auditions
+        self.audition_pool = ThreadPoolExecutor(max_workers=1)
+        self.auditions = Auditions(self.database, self.audition_pool)
         self.tokens = {}
         self.login_failures = {}
         self.performance = None
@@ -159,12 +162,14 @@ class Studio:
                 from performance.workbench_server import Studio as PerformanceStudio
                 from verseforge_config import load_config
                 config=load_config();config.update(robot_mode='build-only',auto_open=False)
+                from performance.cangwu_audio import enabled as cangwu_audio_enabled
+                if cangwu_audio_enabled(): config['voice_engine']='xiamu'
                 self.performance=PerformanceStudio(self.database.with_name(self.database.stem+'-performance.sqlite3'),
                     config=config,allow_gui=False,window_mode='none',error_window=False,preview_port=0,
                     preview_embedding_origins=self.preview_origins)
             return self.performance
 
-    def preview(self, identity, data):
+    def preview_poem(self, identity, data):
         row=self.jobs(identity)
         if not row or row['status']!='completed':raise ValueError('请等待创作完成后预览。')
         result=row['result'] or {};candidate_id=data.get('candidate_id')
@@ -180,21 +185,39 @@ class Studio:
         else:
             poem=(result.get('human_review') or {}).get('poem') or result.get('poem');candidate_id='selected'
         if not poem:raise ValueError('没有可预览的稿件。')
+        return result, candidate_id, poem
+
+    def preview(self, identity, data):
+        result, candidate_id, poem = self.preview_poem(identity, data)
+        options = {'robot_mode':'build-only','mock':False}
+        audition = ''
+        if 'audio_batch_id' in data or 'audio_candidate_id' in data:
+            batch, audio_id = data.get('audio_batch_id'), data.get('audio_candidate_id')
+            if not isinstance(batch,str) or not isinstance(audio_id,str):
+                raise ValueError('请选择有效的音频候选。')
+            folder = self.auditions.selected(batch,audio_id,identity,poem)
+            options['audio_dir']=folder
+            audition = ':'+batch+':'+audio_id
         digest=hashlib.sha256(json.dumps(poem,ensure_ascii=False,sort_keys=True).encode()).hexdigest()
         key=identity+':'+str(candidate_id)+':'+digest
+        from performance.cangwu_audio import enabled as cangwu_audio_enabled
+        if cangwu_audio_enabled():
+            key+=':cangwu-xiamu-e1-v2'+audition
         service=self.performance_service()
         with self.lock,self.connect() as db:
             saved=db.execute('SELECT workflow_id FROM showcase_previews WHERE cache_key=?',(key,)).fetchone()
             workflow=service.get_workflow(saved[0]) if saved else None
             if not workflow or workflow['status']=='failed':
                 workflow_id=service.start_production_workflow(job_id=identity,poem=poem,candidate_id=candidate_id,
-                    genre=(result.get('task') or {}).get('genre','modern'),options={'robot_mode':'build-only','mock':False})
+                    genre=(result.get('task') or {}).get('genre','modern'),options=options)
                 db.execute('INSERT OR REPLACE INTO showcase_previews VALUES(?,?)',(key,workflow_id))
                 workflow=service.get_workflow(workflow_id)
-        return workflow
+        playable=getattr(service,'get_playable_workflow',None)
+        return playable(workflow['id']) if playable and workflow else workflow
 
     def close(self):
         self.pool.shutdown(wait=False,cancel_futures=True)
+        self.audition_pool.shutdown(wait=False,cancel_futures=True)
         if self.performance:
             self.performance.close_preview_server()
             self.performance.pool.shutdown(wait=False,cancel_futures=True)
@@ -311,7 +334,15 @@ class Studio:
             r.setdefault('human_review_history',[]).append(h);r['human_review']=h
             # Literary selection is distinct from technical certification, never training approval.
             self.update(identity,'completed',r)
-        return self.jobs(identity)
+        saved=self.jobs(identity)
+        if decision in ('original','candidate','merge') and poem:
+            from performance.cangwu_audio import enabled
+            if enabled():
+                try:
+                    saved['audio_batch']=self.auditions.start(identity,poem)
+                except (ValueError,RuntimeError,OSError) as exc:
+                    saved['audio_batch_error']=str(exc)
+        return saved
 
     def conversation(self, identity=None):
         with self.connect() as db:
@@ -445,7 +476,7 @@ class Handler(BaseHTTPRequestHandler):
     def studio(self):
         return self.server.studio
 
-    def send(self, code, payload, content_type='application/json; charset=utf-8', cookie=None):
+    def send(self, code, payload, content_type='application/json; charset=utf-8', cookie=None, *, extra=None):
         body = payload.encode('utf-8') if isinstance(payload, str) else payload if isinstance(payload, bytes) else json.dumps(payload, ensure_ascii=False).encode('utf-8')
         self.send_response(code)
         self.send_header('Content-Type', content_type)
@@ -456,8 +487,9 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header('Content-Security-Policy', "default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self' data:; frame-src http://127.0.0.1:* http://localhost:*; frame-ancestors 'none'; base-uri 'none'")
         if cookie:
             self.send_header('Set-Cookie', cookie)
+        for name,value in (extra or {}).items(): self.send_header(name,value)
         self.end_headers()
-        self.wfile.write(body)
+        if self.command!='HEAD': self.wfile.write(body)
 
     def allowed_origins(self):
         origins={f'http://localhost:{self.server.server_port}',f'http://127.0.0.1:{self.server.server_port}'}
@@ -503,6 +535,28 @@ class Handler(BaseHTTPRequestHandler):
         except Exception:
             return None
 
+    def do_HEAD(self):
+        path=urlsplit(self.path).path
+        if path.startswith('/api/audio-batches/') and path.endswith('/audio'):
+            return self.do_GET()
+        return self.send(405,{'error':'不支持 HEAD。'})
+
+    def send_audition_audio(self, file):
+        from performance.preview_server import parse_range
+        body=file.read_bytes()
+        tag='"'+hashlib.sha256(body).hexdigest()+'"'
+        headers={'Accept-Ranges':'bytes','ETag':tag}
+        requested=self.headers.get('Range')
+        if requested and self.headers.get('If-Range',tag)==tag:
+            try:
+                first,last=parse_range(requested,len(body))
+            except ValueError:
+                headers['Content-Range']=f'bytes */{len(body)}'
+                return self.send(416,b'','audio/wav',extra=headers)
+            headers['Content-Range']=f'bytes {first}-{last}/{len(body)}'
+            return self.send(206,body[first:last+1],'audio/wav',extra=headers)
+        return self.send(200,body,'audio/wav',extra=headers)
+
     def do_GET(self):
         if not self.valid_host():
             return self.send(403, {'error': '仅允许本机访问。'})
@@ -510,7 +564,8 @@ class Handler(BaseHTTPRequestHandler):
         if os.environ.get('VERSEFORGE_ACCESS_PASSWORD_HASH') and not self.session():
             return self.login_page() if path=='/' else self.send(401,{'error':'请先登录。'})
         if path == '/health':
-            return self.send(200, {'application': 'VERSEFORGE', 'pid': os.getpid(), 'workflow_protocol': STUDIO_PROTOCOL, 'dual_model': True,'console_protocol':'gen08-showcase-2'})
+            from performance.cangwu_audio import enabled as cangwu_audio_enabled
+            return self.send(200, {'audio_selector':cangwu_audio_enabled(), 'audio_backend': 'cangwu-xiamu-e1' if cangwu_audio_enabled() else 'local', 'application': 'VERSEFORGE', 'pid': os.getpid(), 'workflow_protocol': STUDIO_PROTOCOL, 'dual_model': True,'console_protocol':'gen08-showcase-2'})
         if path == '/api/session':
             identity = self.session() or secrets.token_urlsafe(32)
             with self.studio.lock:
@@ -522,7 +577,8 @@ class Handler(BaseHTTPRequestHandler):
                 configured = True
             except ValueError:
                 configured = False
-            return self.send(200, {'csrf': self.studio.tokens[identity], 'configured': configured,'robot_connection':self.studio.robot_connection_info(identity)}, cookie=f'verseforge={identity}; HttpOnly; SameSite=Strict; Path=/'+('; Secure' if os.environ.get('VERSEFORGE_PUBLIC_ORIGIN','').startswith('https://') else ''))
+            from performance.cangwu_audio import enabled as audio_selector_enabled
+            return self.send(200, {'audio_selector':audio_selector_enabled(), 'csrf': self.studio.tokens[identity], 'configured': configured,'robot_connection':self.studio.robot_connection_info(identity)}, cookie=f'verseforge={identity}; HttpOnly; SameSite=Strict; Path=/'+('; Secure' if os.environ.get('VERSEFORGE_PUBLIC_ORIGIN','').startswith('https://') else ''))
         if path.startswith('/api/'):
             if not self.session():
                 return self.send(401, {'error': '请刷新页面后重试。'})
@@ -543,8 +599,35 @@ class Handler(BaseHTTPRequestHandler):
                 return self.send(200,'\n'.join(json.dumps(x,ensure_ascii=False) for x in output)+('\n' if output else ''),'application/x-ndjson; charset=utf-8')
             if path == '/api/jobs':
                 return self.send(200, self.studio.jobs())
+            if path.startswith('/api/jobs/') and path.endswith('/saved-audio'):
+                identity=path.strip('/').split('/')[2]
+                try:
+                    _,_,poem=self.studio.preview_poem(identity,{})
+                    batch=self.studio.auditions.find(identity,poem)
+                except (OSError,ValueError):
+                    batch=None
+                return self.send(200,{'batch':batch})
+            if path.startswith('/api/audio-batches/'):
+                parts=path.strip('/').split('/')
+                try:
+                    if len(parts)==3:
+                        return self.send(200,self.studio.auditions.get(parts[2]))
+                    if len(parts)==5 and parts[4] in ('audio','timeline'):
+                        folder=self.studio.auditions.selected(parts[2],parts[3])
+                        if parts[4]=='audio':
+                            return self.send_audition_audio(folder/'robot_16k.wav')
+                        timing=folder/'text_timeline.json'
+                        if not timing.is_file():timing=folder/'face_timeline.json'
+                        return self.send(200,timing.read_bytes())
+                except (ValueError,OSError):
+                    return self.send(404,{'error':'音频或对应时间轴还不可用。'})
+                return self.send(404,{'error':'不存在的音频接口。'})
             if path.startswith('/api/performances/'):
-                row=self.studio.performance_service().get_workflow(path.rsplit('/',1)[-1])
+                service=self.studio.performance_service()
+                try:
+                    row=getattr(service,'get_playable_workflow',service.get_workflow)(path.rsplit('/',1)[-1])
+                except (OSError,ValueError):
+                    return self.send(409,{'error':'已保存的排演无法重新载入，请重新选择音频制作预览。'})
                 return self.send(200,row) if row else self.send(404,{'error':'展示任务不存在。'})
             identity = path.removeprefix('/api/jobs/')
             if len(identity) == 32 and all(c in '0123456789abcdef' for c in identity):
@@ -571,9 +654,11 @@ class Handler(BaseHTTPRequestHandler):
             if not self.valid_host():return self.send(403,{'error':'访问地址无效。'})
             return self.login(raw_body)
         session = self.session()
-        if (not self.valid_host() or not session or (origin is not None and origin not in expected)
-                or not secrets.compare_digest(self.headers.get('X-CSRF-Token', ''), self.studio.tokens.get(session, 'invalid'))):
-            return self.send(403, {'error': '请求未通过本机会话校验，请刷新网页。'})
+        if not self.valid_host() or (origin is not None and origin not in expected):
+            return self.send(403, {'error': '访问来源未通过校验。'})
+        if not session or not secrets.compare_digest(
+                self.headers.get('X-CSRF-Token', ''), self.studio.tokens.get(session, 'invalid')):
+            return self.send(403, {'code': 'session_expired', 'error': '请求未通过本机会话校验，请刷新网页。'})
         if self.path in ('/api/robot/check','/api/robot/play','/api/robot/stop'):
             data={}
             try:
@@ -596,6 +681,17 @@ class Handler(BaseHTTPRequestHandler):
                 return self.send(202,{'id':self.studio.next_workshop(self.path.split('/')[3])})
             except (ValueError,TypeError,KeyError,AttributeError,OverflowError) as exc:
                 return self.send(400,{'error':str(exc) or '下一轮未启动。'})
+        if self.path.startswith('/api/jobs/') and self.path.endswith('/audio-batch'):
+            try:
+                from performance.cangwu_audio import enabled
+                if not enabled(): raise ValueError('苍梧音频筛选还未配置。')
+                identity=self.path.strip('/').split('/')[2]
+                data=json.loads(raw_body)
+                if not isinstance(data,dict): raise ValueError('音频请求格式无效。')
+                _,_,poem=self.studio.preview_poem(identity,data)
+                return self.send(202,self.studio.auditions.start(identity,poem))
+            except (ValueError,TypeError) as e:
+                return self.send(400,{'error':str(e)})
         if self.path.startswith('/api/jobs/') and self.path.endswith('/preview'):
             try:
                 data=json.loads(raw_body)

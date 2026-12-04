@@ -236,6 +236,20 @@ def _ensure_audio(
 ) -> tuple[Path, Path, str]:
     wav_path = audio_dir / "robot_16k.wav"
     timeline_path = audio_dir / "face_timeline.json"
+    from . import cangwu_audio
+    if voice_engine in ("auto", "xiamu", "native") and cangwu_audio.enabled():
+        if not 1 <= _spoken_line_count(poem_path) <= 12:
+            raise ValueError("苍梧夏木朗读当前支持 1–12 个非空诗句；没有切换到旧音色。")
+        if wav_path.is_file() and timeline_path.is_file():
+            report_file = audio_dir / "audio_report.json"
+            if (not report_file.is_file() or
+                    read_json(report_file).get("model_revision") != cangwu_audio.MODEL_REVISION):
+                raise ValueError("已有音频不是苍梧新流程生成的，请使用新的音频目录。")
+            cangwu_audio._verify(audio_dir)
+        else:
+            cangwu_audio.produce(poem_path, audio_dir)
+        return wav_path, timeline_path, "xiamu-poetry (IndexTTS-2.5 / Cangwu CUDA / E1)"
+
     if voice_engine == "native":
         voice_engine = "xiamu"
     if voice_engine not in ("auto", "xiamu", "sapi", "mock"):
@@ -653,7 +667,10 @@ def run_live_pipeline(
             mark("poem", "done", f"{title} ({len(lines)} lines)")
 
             # Check reusable verified package before audio/plan/build unless overwrite=True
-            if not overwrite:
+            from .cangwu_audio import enabled as cangwu_enabled
+            # The web cache is revision-specific. A generic poem-text match could reuse
+            # a verified package built with SAPI or an earlier summer-wood checkpoint.
+            if not overwrite and not (voice_engine in ("auto", "xiamu", "native") and cangwu_enabled()):
                 matched = find_reusable_program(
                     title,
                     lines,

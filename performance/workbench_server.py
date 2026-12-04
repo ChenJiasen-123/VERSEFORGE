@@ -124,7 +124,7 @@ class Studio:
         self.server_ref = server_ref or []
         self.preview_embedding_origins = tuple(preview_embedding_origins)
 
-        self.lock = threading.Lock()
+        self.lock = threading.RLock()
         self.pool = ThreadPoolExecutor(max_workers=2)
         self.tokens: dict[str, str] = {}
         self.live_jobs: dict[str, dict] = {}
@@ -418,6 +418,35 @@ class Studio:
             row = db.execute("SELECT payload FROM workflows WHERE id=?", (wf_id,)).fetchone()
         return json.loads(row["payload"]) if row else None
 
+    def get_playable_workflow(self, identity: str) -> dict | None:
+        """Rebind a persisted render to the active preview server after a restart."""
+        from urllib.parse import parse_qs, urlencode, urlsplit
+        from .program import file_hash
+
+        row = self.get_workflow(identity)
+        if not row or row.get("status") != "completed" or not row.get("program_id") or not row.get("program_dir"):
+            return row
+        old = urlsplit(row.get("preview_url") or "")
+        mode = "robot" if parse_qs(old.query).get("mode") == ["robot"] else "local"
+        with self.lock:
+            directory = Path(row["program_dir"]).resolve()
+            directory.relative_to(self.programs_root)
+            identity_hash = row["program_id"]
+            if file_hash(directory / "program_manifest.json") != identity_hash:
+                raise ValueError("排演节目包校验失败，未播放。")
+            server = self._preview_server
+            if server is None:
+                self.ensure_preview_server(directory)
+            elif identity_hash not in server.catalog.snapshots:
+                self.ensure_preview_server(directory)
+            if self._preview_server is not None:
+                try:
+                    self._preview_server.catalog.get(identity_hash)
+                except KeyError as exc:
+                    raise ValueError("找不到通过校验的排演节目包。") from exc
+            url = self.preview_url() + "?" + urlencode({"id":identity_hash,"mode":mode})
+        return {**row,"preview_url":url}
+
     def start_production_workflow(
         self,
         *,
@@ -571,6 +600,7 @@ class Studio:
                 body_profile=Path(options.get("body_profile") or self.config.get("body_profile") or DEFAULT_BODY_PROFILE),
                 genre=genre or "modern",
                 voice_engine=voice_engine,
+                audio_dir=options.get("audio_dir"),
                 env_file=DEFAULT_ENV_FILE,
                 overwrite=overwrite,
                 mode=mode,

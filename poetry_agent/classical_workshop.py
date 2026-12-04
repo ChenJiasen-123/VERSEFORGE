@@ -60,6 +60,17 @@ class Calls:
                 if text.startswith('```'):text='\n'.join(text.splitlines()[1:]).removesuffix('```').strip()
                 value,normalization=decode_panel_json(text)
                 if normalization:row['json_normalization']=normalization
+                source_check=(payload.get('tool_observations') or {}).get('allusion_source_verification')
+                if purpose in ('calibrated_panel_substance','calibrated_panel_craft') and source_check=='not_provided' and isinstance(value,dict):
+                    techniques=value.get('technique_review')
+                    adjusted=[]
+                    if isinstance(techniques,list):
+                        for index,technique in enumerate(techniques):
+                            if isinstance(technique,dict) and technique.get('source_status')=='verified':
+                                technique['source_status']='pending'
+                                technique['source_basis']='本轮未提供已核典源证据；原说法仅作线索，出处待核。'
+                                adjusted.append(index)
+                    if adjusted:row['allusion_status_normalization']={'indices':adjusted,'from':'verified','to':'pending'}
                 errors=validator(value)
                 if purpose=='vfse_v2_pairwise_poem' and isinstance(value,dict):
                     for number in (1,2):
@@ -136,7 +147,7 @@ def editorial_evidence(value,poem):
     return errors
 
 def assess(poem,plan,prompt,transport,config,selection):
-    context=checks(poem,task_data(plan),prompt)
+    context={**checks(poem,task_data(plan),prompt),'allusion_source_verification':'not_provided'}
     def validate_review(value,source):
         errors=editorial_evidence(value,source)
         rhythm=value.get('rhythm_review',{})
@@ -154,7 +165,11 @@ def assess(poem,plan,prompt,transport,config,selection):
                 if t['source_status'] not in ('not_applicable','verified','pending'):errors.append('典源状态无效')
                 if t['source_status']=='verified':errors.append('本轮未提供已核典源证据，典源必须保留pending')
         return errors
-    review,meta=judge_calibrated(transport,{**config,'classical_context':context},selection,{'topic':prompt,'requirements':plan['requirements']},{'title':poem['title'],'text':'\n'.join(poem['lines'])},cache_variant=hashlib.sha256(json.dumps(poem,ensure_ascii=False).encode()).hexdigest(),extra_validator=validate_review)
+    source_policy='本轮未提供已核典源证据。涉及典源一律写 source_status=pending（待核）；普通手法用 not_applicable。不要写 verified，也不要在评语中宣称出处已核实。指出可观察的表达作用，典源等待核不影响其余文学评审。'
+    panel_prompts=dict(config['classical_panel_prompts'])
+    for key in ('PANEL_V2_SUBSTANCE_SYSTEM','PANEL_V2_CRAFT_SYSTEM'):
+        panel_prompts[key]+='\n'+source_policy
+    review,meta=judge_calibrated(transport,{**config,'classical_panel_prompts':panel_prompts,'classical_context':context},selection,{'topic':prompt,'requirements':plan['requirements']},{'title':poem['title'],'text':'\n'.join(poem['lines'])},cache_variant=hashlib.sha256(json.dumps(poem,ensure_ascii=False).encode()).hexdigest(),extra_validator=validate_review)
     return {'review':review,'meta':meta}
 
 def candidate(poem,identity,prompt):

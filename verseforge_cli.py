@@ -186,27 +186,34 @@ def _cmd_studio(args: argparse.Namespace, cfg: dict, console: ConsoleProgressRep
     requested_port=int(cfg["studio_port"])
     bind_port=requested_port
     cache_path=ROOT/'var/console-server.json'
-    if not _port_free(requested_port):
-        from urllib.request import urlopen
-        try:
-            cached=json.loads(cache_path.read_text(encoding='utf-8'))
-        except Exception:
-            cached={}
-        ports=[requested_port]
-        if type(cached.get('port')) is int and 1<=cached['port']<=65535 and cached['port']!=requested_port:
-            ports.append(cached['port'])
+    from urllib.request import urlopen
+    from performance.cangwu_audio import enabled as cangwu_enabled
+    backend = 'cangwu-xiamu-e1' if cangwu_enabled() else None
+    try:
+        cached=json.loads(cache_path.read_text(encoding='utf-8'))
+    except Exception:
+        cached={}
+    ports=[requested_port]
+    cp=cached.get('port')
+    if type(cp) is int and 1<=cp<=65535 and cp!=requested_port:
+        ports.insert(0,cp)
+    if not args.database:
         for candidate_port in ports:
+            if not candidate_port: continue
             try:
                 with urlopen(f'http://127.0.0.1:{candidate_port}/health',timeout=2) as response:
                     existing=json.load(response)
             except Exception:
                 continue
-            if existing.get('console_protocol')=='gen08-showcase-2' and not args.database:
-                url=f'http://127.0.0.1:{candidate_port}/'
-                console.info('studio','控制台已运行：'+url)
-                if cfg.get('auto_open',True) and cfg.get('window_mode')!='none' and os.environ.get('VF_NO_GUI')!='1':
-                    open_app_window(url,title='VERSEFORGE · 创作与排演控制台',window_mode=cfg.get('window_mode','app'))
-                return 0
+            if existing.get('console_protocol')!='gen08-showcase-2': continue
+            if backend and existing.get('audio_backend')!=backend: continue
+            url=f'http://127.0.0.1:{candidate_port}/'
+            description='控制台已运行（苍梧 · 夏木 E1）：' if backend else '控制台已运行：'
+            console.info('studio',description+url)
+            if cfg.get('auto_open',True) and cfg.get('window_mode')!='none' and os.environ.get('VF_NO_GUI')!='1':
+                open_app_window(url,title='VERSEFORGE · 创作与排演控制台',window_mode=cfg.get('window_mode','app'))
+            return 0
+    if not _port_free(requested_port):
         bind_port=0
         console.info('studio','原端口已有其他或旧版服务，新控制台将使用空闲端口。')
     server = make_server(bind_port, database=args.database)

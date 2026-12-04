@@ -98,4 +98,4 @@ Write-Output "  CMD 垫片：$ShimPath"
 foreach ($pf in $ProfileTargets) {
     Write-Output "  PowerShell Profile：$pf"
 }
-Write-Output '请重新打开终端，运行 verseforge；默认打开古典诗歌创作与逐轮评审台。'
+Write-Output '请重新打开终端，运行 verseforge；默认打开 Gen08 现代诗／古代诗创作与排演控制台。'

@@ -38,12 +38,28 @@ class TerminalCommandTests(unittest.TestCase):
             root=Path(folder);(root/'var').mkdir()
             (root/'var/console-server.json').write_text('{"port":12345}',encoding='utf-8')
             args=build_parser().parse_args(['studio','--no-open']);cfg=load_config();cfg['auto_open']=False
-            manager=MagicMock();manager.__enter__.return_value=io.BytesIO(b'{"application":"VERSEFORGE"}')
-            second=MagicMock();second.__enter__.return_value=io.BytesIO(b'{"console_protocol":"gen08-showcase-2"}')
-            with patch('verseforge_cli.ROOT',root),patch('verseforge_cli._port_free',return_value=False), \
-                 patch('urllib.request.urlopen',side_effect=[manager,second]),patch('verseforge_cli.make_server') as make:
-                self.assertEqual(_cmd_studio(args,cfg,ConsoleProgressReporter()),0)
-                make.assert_not_called()
+            for cached_has_cangwu in (False, True):
+                with self.subTest(cached_has_cangwu=cached_has_cangwu):
+                    def health(url, timeout):
+                        response = b'{"console_protocol":"gen08-showcase-2"}'
+                        if cached_has_cangwu and ':12345/' in url:
+                            response = b'{"console_protocol":"gen08-showcase-2","audio_backend":"cangwu-xiamu-e1"}'
+                        return io.BytesIO(response)
+
+                    server=MagicMock()
+                    server.server_port=12345
+                    server.serve_forever.side_effect=KeyboardInterrupt
+                    with patch('verseforge_cli.ROOT',root), \
+                         patch('performance.cangwu_audio.enabled',return_value=True), \
+                         patch('verseforge_cli._port_free',return_value=False), \
+                         patch('urllib.request.urlopen',side_effect=health) as request, \
+                         patch('verseforge_cli.make_server',return_value=server) as make:
+                        self.assertEqual(_cmd_studio(args,cfg,ConsoleProgressReporter()),0)
+                        self.assertIn(':12345/health',request.call_args_list[0].args[0])
+                        if cached_has_cangwu:
+                            make.assert_not_called()
+                        else:
+                            make.assert_called_once_with(0,database=None)
 
     def test_default_command_serves_classical_workshop_outside_checkout(self):
         with socket.socket() as listener:

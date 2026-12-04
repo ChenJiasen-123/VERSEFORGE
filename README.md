@@ -12,6 +12,7 @@
 
 ```powershell
 verseforge                         # Gen08 创作与排演 ALL-IN-ONE 控制台
+verseforge --single                # 现代诗只生成一首，跳过 21 首候选面板
 verseforge studio --no-open        # 仅启动服务，手动打开 http://127.0.0.1:8765/
 verseforge workbench               # 原有遗传创作、3D与机器人工作台
 verseforge workbench --mock        # 原有工作台离线模拟

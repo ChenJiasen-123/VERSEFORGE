@@ -1,0 +1,968 @@
+{
+  "schema_version": "1.0",
+  "name": "poem_recitation_action_set",
+  "robot": "EII61 B1 humanoid",
+  "ros_domain_id": 100,
+  "body": {
+    "topic": "/body_action",
+    "message_type": "em_msgs/msg/MotorAction",
+    "convert": false,
+    "channels": [
+      "L1",
+      "L2",
+      "L3",
+      "L4",
+      "neck",
+      "waist",
+      "R1",
+      "R2",
+      "R3",
+      "R4"
+    ],
+    "range": [
+      0.0,
+      1.0
+    ],
+    "default": [
+      0.0,
+      0.11,
+      1.0,
+      0.23,
+      0.5,
+      0.5,
+      0.0,
+      0.01,
+      1.0,
+      0.06
+    ],
+    "neck_filter_alpha": 0.22
+  },
+  "head": {
+    "offset_topic": "/head_node/choreo_offset",
+    "offset_message_type": "std_msgs/msg/Float32MultiArray",
+    "offset_layout": [
+      "yaw",
+      "pitch",
+      "tilt"
+    ],
+    "offset_range": [
+      -0.45,
+      0.45
+    ],
+    "autonomous_control": true,
+    "requires_head_node_patch": true,
+    "neutral": 0.5,
+    "yaw_pitch_filter_alpha": 0.18
+  },
+  "audio": {
+    "directory": "/tmp/epic_tts",
+    "volume_percent": 80,
+    "voice": "zh-CN-YunjianNeural",
+    "normal_name_file": "poem_normal_20.wav"
+  },
+  "default_sequence": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22
+  ],
+  "total_duration_sec": 161.0,
+  "forms": [
+    {
+      "id": 1,
+      "key": "READY",
+      "title": "第一式 · 垂手定乾坤",
+      "normal_name": "垂手起势",
+      "description": "双臂微开、身体放松，用于开场或段落之间的过渡。",
+      "handler": "static_global_head",
+      "duration_sec": 7.0,
+      "audio_file": "poem_epic_01.wav",
+      "head_profile": [
+        0.5,
+        0.5,
+        0.5
+      ],
+      "body": {
+        "mode": "enter_hold_return",
+        "pose": [
+          0.18,
+          0.35,
+          0.95,
+          0.65,
+          0.52,
+          0.46,
+          0.18,
+          0.35,
+          0.95,
+          0.65
+        ]
+      },
+      "head": {
+        "controller": "global_pchip"
+      }
+    },
+    {
+      "id": 2,
+      "key": "CROSS",
+      "title": "第二式 · 双臂锁山河",
+      "normal_name": "双手交叠胸前",
+      "description": "双手在胸前交叠，身体略向一侧，适合诗句起句、收敛情绪。",
+      "handler": "static_global_head",
+      "duration_sec": 7.0,
+      "audio_file": "poem_epic_02.wav",
+      "head_profile": [
+        0.5,
+        0.5,
+        0.05
+      ],
+      "body": {
+        "mode": "enter_hold_return",
+        "pose": [
+          0.0,
+          0.68,
+          0.9,
+          1.0,
+          0.55,
+          0.43,
+          0.0,
+          0.64,
+          0.84,
+          0.97
+        ]
+      },
+      "head": {
+        "controller": "global_pchip"
+      }
+    },
+    {
+      "id": 3,
+      "key": "RAISE_R",
+      "title": "第三式 · 一柱擎天裂苍穹",
+      "normal_name": "右手高举",
+      "description": "右手举到最高，左臂完全垂下，颈轴明显右转，形成大幅不对称造型。",
+      "handler": "static_global_head",
+      "duration_sec": 7.0,
+      "audio_file": "poem_epic_03.wav",
+      "head_profile": [
+        0.05,
+        0.5,
+        0.5
+      ],
+      "body": {
+        "mode": "enter_hold_return",
+        "pose": [
+          0.0,
+          0.5,
+          0.0,
+          0.5,
+          0.72,
+          0.66,
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "head": {
+        "controller": "global_pchip"
+      }
+    },
+    {
+      "id": 4,
+      "key": "OPEN",
+      "title": "第四式 · 双翼开天吞万里",
+      "normal_name": "双手展开",
+      "description": "双臂最大幅度向两侧展开，胸腔打开，适合放句、开阔意境。",
+      "handler": "static_global_head",
+      "duration_sec": 7.0,
+      "audio_file": "poem_epic_04.wav",
+      "head_profile": [
+        0.5,
+        0.5,
+        0.95
+      ],
+      "body": {
+        "mode": "enter_hold_return",
+        "pose": [
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          0.5,
+          0.4,
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "head": {
+        "controller": "global_pchip"
+      }
+    },
+    {
+      "id": 5,
+      "key": "SIDE",
+      "title": "第五式 · 回眸一笑倾九州",
+      "normal_name": "侧头微笑",
+      "description": "双臂舒展，颈轴大幅侧转并微笑，适合温柔、含蓄的诗句。",
+      "handler": "static_global_head",
+      "duration_sec": 7.0,
+      "audio_file": "poem_epic_05.wav",
+      "head_profile": [
+        0.05,
+        0.5,
+        0.5
+      ],
+      "body": {
+        "mode": "enter_hold_return",
+        "pose": [
+          0.98,
+          0.96,
+          1.0,
+          1.0,
+          0.78,
+          0.62,
+          0.92,
+          0.94,
+          1.0,
+          1.0
+        ]
+      },
+      "head": {
+        "controller": "global_pchip"
+      }
+    },
+    {
+      "id": 6,
+      "key": "SPEAK",
+      "title": "第六式 · 一言既出震山河",
+      "normal_name": "朗诵舒展",
+      "description": "双臂大开展示，身体侧倾，作为朗诵主姿态。",
+      "handler": "static_global_head",
+      "duration_sec": 7.0,
+      "audio_file": "poem_epic_06.wav",
+      "head_profile": [
+        0.05,
+        0.5,
+        0.5
+      ],
+      "body": {
+        "mode": "enter_hold_return",
+        "pose": [
+          1.0,
+          0.98,
+          1.0,
+          1.0,
+          0.74,
+          0.64,
+          0.9,
+          0.92,
+          1.0,
+          1.0
+        ]
+      },
+      "head": {
+        "controller": "global_pchip"
+      }
+    },
+    {
+      "id": 7,
+      "key": "RAISE_L",
+      "title": "第七式 · 左臂托起日和月",
+      "normal_name": "左手高举",
+      "description": "左手举高、右臂垂下、颈轴明显左转，头部转向举起的左手。",
+      "handler": "static_global_head",
+      "duration_sec": 7.0,
+      "audio_file": "poem_epic_07.wav",
+      "head_profile": [
+        0.95,
+        0.5,
+        0.5
+      ],
+      "body": {
+        "mode": "enter_hold_return",
+        "pose": [
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          0.15,
+          0.34,
+          0.0,
+          0.5,
+          0.0,
+          0.5
+        ]
+      },
+      "head": {
+        "controller": "global_pchip"
+      }
+    },
+    {
+      "id": 8,
+      "key": "PALMS",
+      "title": "第八式 · 双手捧起满天星",
+      "normal_name": "双手托举",
+      "description": "双臂前上方托起，像捧月/托物，适合抒情、祝愿。",
+      "handler": "static_global_head",
+      "duration_sec": 7.0,
+      "audio_file": "poem_epic_08.wav",
+      "head_profile": [
+        0.5,
+        0.05,
+        0.5
+      ],
+      "body": {
+        "mode": "enter_hold_return",
+        "pose": [
+          0.92,
+          0.92,
+          0.9,
+          1.0,
+          0.5,
+          0.46,
+          0.92,
+          0.92,
+          0.9,
+          1.0
+        ]
+      },
+      "head": {
+        "controller": "global_pchip"
+      }
+    },
+    {
+      "id": 9,
+      "key": "PRESS",
+      "title": "第九式 · 抚胸一腔热血燃",
+      "normal_name": "抚胸",
+      "description": "左手收至胸前、右臂垂下，身体微侧，适合内敛、深情的句子。",
+      "handler": "static_global_head",
+      "duration_sec": 7.0,
+      "audio_file": "poem_epic_09.wav",
+      "head_profile": [
+        0.5,
+        0.5,
+        0.05
+      ],
+      "body": {
+        "mode": "enter_hold_return",
+        "pose": [
+          0.15,
+          0.6,
+          0.9,
+          0.95,
+          0.44,
+          0.54,
+          0.0,
+          0.5,
+          0.0,
+          0.5
+        ]
+      },
+      "head": {
+        "controller": "global_pchip"
+      }
+    },
+    {
+      "id": 10,
+      "key": "GONG",
+      "title": "第十式 · 拱手礼敬八方雄",
+      "normal_name": "拱手",
+      "description": "双臂前伸合拢，像拱手/抱拳，适合开场致意或收尾。",
+      "handler": "static_global_head",
+      "duration_sec": 7.0,
+      "audio_file": "poem_epic_10.wav",
+      "head_profile": [
+        0.5,
+        0.5,
+        0.05
+      ],
+      "body": {
+        "mode": "enter_hold_return",
+        "pose": [
+          0.0,
+          0.58,
+          0.8,
+          1.0,
+          0.52,
+          0.46,
+          0.0,
+          0.58,
+          0.8,
+          1.0
+        ]
+      },
+      "head": {
+        "controller": "global_pchip"
+      }
+    },
+    {
+      "id": 11,
+      "key": "SWEEP",
+      "title": "第十一式 · 云手横扫千军阵，收势定乾坤",
+      "normal_name": "云手横扫（含收势）",
+      "description": "右手、左手各横扫一次，随后 2.5 秒慢收、0.4 秒快速落回默认位；共 14 秒。",
+      "handler": "sweep_full",
+      "duration_sec": 14.0,
+      "audio_file": "poem_epic_11.wav",
+      "head_profile": [
+        0.5,
+        0.5,
+        0.5
+      ],
+      "body": {
+        "mode": "keyframes",
+        "pose": [
+          0.15,
+          0.55,
+          0.85,
+          0.9,
+          0.64,
+          0.76,
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "head": {
+        "controller": "global_pchip_sweep"
+      }
+    },
+    {
+      "id": 12,
+      "key": "DEFAULT_FORM",
+      "title": "第十二式 · 收势归元定乾坤",
+      "normal_name": "默认归位",
+      "description": "第十二式：默认站立位，作为整套动作的最终归位。",
+      "handler": "static_global_head",
+      "duration_sec": 7.0,
+      "audio_file": "poem_epic_12.wav",
+      "head_profile": [
+        0.5,
+        0.5,
+        0.5
+      ],
+      "body": {
+        "mode": "enter_hold_return",
+        "pose": [
+          0.0,
+          0.11,
+          1.0,
+          0.23,
+          0.5,
+          0.5,
+          0.0,
+          0.01,
+          1.0,
+          0.06
+        ]
+      },
+      "head": {
+        "controller": "global_pchip"
+      }
+    },
+    {
+      "id": 13,
+      "key": "NOD",
+      "title": "第十三式 · 颔首定乾坤",
+      "normal_name": "颔首点头",
+      "description": "第十三式：双手维持静止，头部微微点头。",
+      "handler": "nod",
+      "duration_sec": 7.0,
+      "audio_file": "poem_epic_13.wav",
+      "head_profile": [
+        0.5,
+        0.5,
+        0.5
+      ],
+      "body": {
+        "mode": "hold_no_return",
+        "pose": [
+          0.18,
+          0.35,
+          0.95,
+          0.65,
+          0.52,
+          0.46,
+          0.18,
+          0.35,
+          0.95,
+          0.65
+        ]
+      },
+      "head": {
+        "type": "nod",
+        "pitch_center": 0.5,
+        "pitch_low": 0.25,
+        "cycles": 2,
+        "keyframes": [
+          [
+            0.5,
+            0.5
+          ],
+          [
+            2.0,
+            0.25
+          ],
+          [
+            3.5,
+            0.5
+          ],
+          [
+            5.0,
+            0.25
+          ],
+          [
+            6.5,
+            0.5
+          ],
+          [
+            7.0,
+            0.5
+          ]
+        ],
+        "controller": "nod"
+      }
+    },
+    {
+      "id": 14,
+      "key": "TURN_LEFT",
+      "title": "第十四式 · 左转撼山河",
+      "normal_name": "左转",
+      "description": "第十四式：双手静止，腰部左转，头部同时左转到最大。",
+      "handler": "turn_left",
+      "duration_sec": 7.0,
+      "audio_file": "poem_epic_14.wav",
+      "head_profile": [
+        0.5,
+        0.5,
+        0.5
+      ],
+      "body": {
+        "mode": "keyframes",
+        "pose": [
+          0.18,
+          0.35,
+          0.95,
+          0.65,
+          0.5,
+          0.24,
+          0.18,
+          0.35,
+          0.95,
+          0.65
+        ]
+      },
+      "head": {
+        "type": "body_neck_turn",
+        "tilt": 0.14,
+        "nod_amplitude": 0.25,
+        "nod_cycles": 2,
+        "waist_track": [
+          0.46,
+          0.24
+        ],
+        "neck_track": [
+          0.52,
+          0.1
+        ],
+        "controller": "body_neck_turn"
+      }
+    },
+    {
+      "id": 15,
+      "key": "TURN_RIGHT",
+      "title": "第十五式 · 右转扫六合",
+      "normal_name": "右转",
+      "description": "第十五式：双手静止，腰部右转，头部同时右转到最大。",
+      "handler": "turn_right",
+      "duration_sec": 7.0,
+      "audio_file": "poem_epic_15.wav",
+      "head_profile": [
+        0.5,
+        0.5,
+        0.5
+      ],
+      "body": {
+        "mode": "keyframes",
+        "pose": [
+          0.18,
+          0.35,
+          0.95,
+          0.65,
+          0.5,
+          0.76,
+          0.18,
+          0.35,
+          0.95,
+          0.65
+        ]
+      },
+      "head": {
+        "type": "body_neck_turn",
+        "tilt": -0.14,
+        "nod_amplitude": 0.25,
+        "nod_cycles": 2,
+        "waist_track": [
+          0.24,
+          0.76
+        ],
+        "neck_track": [
+          0.1,
+          0.9
+        ],
+        "controller": "body_neck_turn"
+      }
+    },
+    {
+      "id": 16,
+      "key": "SIDE_FACE_NOD",
+      "title": "第十六式 · 左右回眸动九州",
+      "normal_name": "左右侧脸点头",
+      "description": "第十六式：双手静止，左右侧脸并配合缓慢点头。",
+      "handler": "side_face_nod",
+      "duration_sec": 7.0,
+      "audio_file": "poem_epic_16.wav",
+      "head_profile": [
+        0.5,
+        0.5,
+        0.5
+      ],
+      "body": {
+        "mode": "keyframes",
+        "pose": [
+          0.18,
+          0.35,
+          0.95,
+          0.65,
+          0.52,
+          0.46,
+          0.18,
+          0.35,
+          0.95,
+          0.65
+        ]
+      },
+      "head": {
+        "type": "body_neck_sideface",
+        "tilt": 0.1,
+        "nod_amplitude": 0.18,
+        "nod_cycles": 2,
+        "neck_keyframes": [
+          [
+            0.0,
+            0.9
+          ],
+          [
+            0.5,
+            0.9
+          ],
+          [
+            2.0,
+            0.1
+          ],
+          [
+            3.0,
+            0.1
+          ],
+          [
+            4.3,
+            0.9
+          ],
+          [
+            5.3,
+            0.9
+          ],
+          [
+            6.3,
+            0.52
+          ],
+          [
+            7.0,
+            0.52
+          ]
+        ],
+        "controller": "body_neck_sideface"
+      }
+    },
+    {
+      "id": 17,
+      "key": "RAISE_LEFT_FAST_RETURN",
+      "title": "第十七式 · 左臂擎天缓落",
+      "normal_name": "左臂快速抬起缓落",
+      "description": "第十七式：左手快速抬起，再缓慢回到默认位。",
+      "handler": "raise_fast_return_left",
+      "duration_sec": 7.0,
+      "audio_file": "poem_epic_17.wav",
+      "head_profile": [
+        0.95,
+        0.5,
+        0.5
+      ],
+      "body": {
+        "mode": "keyframes",
+        "pose": [
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          0.15,
+          0.34,
+          0.0,
+          0.5,
+          0.0,
+          0.5
+        ]
+      },
+      "head": {
+        "controller": "global_pchip"
+      }
+    },
+    {
+      "id": 18,
+      "key": "RAISE_RIGHT_FAST_RETURN",
+      "title": "第十八式 · 右臂擎天缓落",
+      "normal_name": "右臂快速抬起缓落",
+      "description": "第十八式：右手快速抬起，再缓慢回到默认位。",
+      "handler": "raise_fast_return_right",
+      "duration_sec": 7.0,
+      "audio_file": "poem_epic_18.wav",
+      "head_profile": [
+        0.05,
+        0.5,
+        0.5
+      ],
+      "body": {
+        "mode": "keyframes",
+        "pose": [
+          0.0,
+          0.5,
+          0.0,
+          0.5,
+          0.72,
+          0.66,
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "head": {
+        "controller": "global_pchip"
+      }
+    },
+    {
+      "id": 19,
+      "key": "RAISE_BOTH_FAST_RETURN",
+      "title": "第十九式 · 双臂擎天缓落",
+      "normal_name": "双臂快速抬起缓落",
+      "description": "第十九式：双手快速抬起，再缓慢回到默认位。",
+      "handler": "raise_fast_return_both",
+      "duration_sec": 7.0,
+      "audio_file": "poem_epic_19.wav",
+      "head_profile": [
+        0.5,
+        0.5,
+        0.5
+      ],
+      "body": {
+        "mode": "keyframes",
+        "pose": [
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          0.5,
+          0.44,
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "head": {
+        "controller": "global_pchip"
+      }
+    },
+    {
+      "id": 20,
+      "key": "WAVE_OUT",
+      "title": "第二十式 · 双手自内向外摆",
+      "normal_name": "双手自内向外摆",
+      "description": "第二十式：双手从胸前向内收，再向两侧外摆两次。",
+      "handler": "wave_out",
+      "duration_sec": 7.0,
+      "audio_file": "poem_normal_20.wav",
+      "head_profile": [
+        0.5,
+        0.5,
+        0.5
+      ],
+      "body": {
+        "mode": "keyframes",
+        "pose": [
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          0.5,
+          0.44,
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "head": {
+        "type": "sine_nod",
+        "center": 0.425,
+        "amplitude": 0.075,
+        "cycles": 3,
+        "pitch_range": [
+          0.35,
+          0.5
+        ],
+        "controller": "sine_nod"
+      }
+    },
+    {
+      "id": 21,
+      "key": "QUICK_LEFT_FACE",
+      "title": "第二十一式 · 疾转左顾定乾坤",
+      "normal_name": "快速左转回正",
+      "description": "第二十一式：快速左转头、左转腰，再缓慢恢复正面。",
+      "handler": "quick_left_face",
+      "duration_sec": 7.0,
+      "audio_file": "poem_epic_21.wav",
+      "head_profile": [
+        0.5,
+        0.5,
+        0.5
+      ],
+      "body": {
+        "mode": "keyframes",
+        "pose": [
+          0.18,
+          0.35,
+          0.95,
+          0.65,
+          0.1,
+          0.24,
+          0.18,
+          0.35,
+          0.95,
+          0.65
+        ]
+      },
+      "head": {
+        "type": "quick_face",
+        "tilt": 0.3,
+        "chin": 0.0,
+        "waist_track": [
+          0.5,
+          0.05
+        ],
+        "neck_track": [
+          0.5,
+          0.05
+        ],
+        "controller": "quick_face"
+      }
+    },
+    {
+      "id": 22,
+      "key": "QUICK_RIGHT_FACE",
+      "title": "第二十二式 · 疾转右盼定乾坤",
+      "normal_name": "快速右转回正",
+      "description": "第二十二式：快速右转头、右转腰，再缓慢恢复正面。",
+      "handler": "quick_right_face",
+      "duration_sec": 7.0,
+      "audio_file": "poem_epic_22.wav",
+      "head_profile": [
+        0.5,
+        0.5,
+        0.5
+      ],
+      "body": {
+        "mode": "keyframes",
+        "pose": [
+          0.18,
+          0.35,
+          0.95,
+          0.65,
+          0.95,
+          0.95,
+          0.18,
+          0.35,
+          0.95,
+          0.65
+        ]
+      },
+      "head": {
+        "type": "quick_face",
+        "tilt": -0.3,
+        "chin": 0.0,
+        "waist_track": [
+          0.5,
+          0.95
+        ],
+        "neck_track": [
+          0.5,
+          0.95
+        ],
+        "controller": "quick_face"
+      }
+    }
+  ],
+  "safety": {
+    "body_min": 0.0,
+    "body_max": 1.0,
+    "head_servo_min": 0.05,
+    "head_servo_max": 0.95,
+    "quick_turn_tilt": 0.3,
+    "turn_tilt": 0.14,
+    "sideface_tilt": 0.1
+  },
+  "runtime": {
+    "entrypoint": "runtime/poem_body_head_gallery.py",
+    "invocation": "python3 runtime/poem_body_head_gallery.py --forms <comma-separated ids>",
+    "requires_ros_env": true,
+    "ros_setup": [
+      "/opt/ros/humble/setup.bash",
+      "/opt/nezhahal/install/setup.bash"
+    ],
+    "audio_dir": "/tmp/epic_tts",
+    "head_node_patch": "head_node_patch/patched"
+  },
+  "agent": {
+    "cli": "agent/poem_agent.py",
+    "commands": [
+      "list",
+      "play",
+      "stop",
+      "status"
+    ],
+    "json_input": true
+  }
+}

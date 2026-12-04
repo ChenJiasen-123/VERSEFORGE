@@ -10,10 +10,11 @@ import unittest
 import wave
 
 from performance.body_program import compile_body_program
+from performance.mouth_program import build_mouth_input, compile_mouth_program
 from performance.preview_server import PreviewSnapshot, ProgramCatalog, make_preview_server, parse_range, waveform_peaks
 
 
-def create_program(root, title='三轨测试'):
+def create_program(root, title='三轨测试', mouth=None):
     root.mkdir()
     (root / 'audio').mkdir()
     (root / 'tracks').mkdir()
@@ -24,13 +25,19 @@ def create_program(root, title='三轨测试'):
     body_input = {'clips': [], 'neck_owner': 'face'}
     anchors = {'program.start': 0, 'program.end': 1, 'line.1.start': 0}
     body = compile_body_program(body_input, anchors, 1)
+    timeline = {'anchors': anchors, 'face': {'duration': 1, 'onsets': [0], 'cues': []}, 'body': body_input}
     assets = {
         'poem.json': poem,
-        'timeline.json': {'anchors': anchors, 'face': {'duration': 1, 'onsets': [0], 'cues': []}, 'body': body_input},
+        'timeline.json': timeline,
         'face_presets.json': {'neutral': [.5] * 32, 'presets': []},
         'tracks/face.json': {'frames': [{'t': i / 30, 'positions': [.5] * 32} for i in range(31)]},
         'tracks/body.json': body,
     }
+    tracks = {'face': 'tracks/face.json', 'body': 'tracks/body.json'}
+    if mouth is not None:
+        timeline['mouth'] = mouth
+        assets['tracks/mouth.json'] = compile_mouth_program(mouth, 1, 30)
+        tracks['mouth'] = 'tracks/mouth.json'
     for name, data in assets.items():
         (root / name).write_text(json.dumps(data, ensure_ascii=False), encoding='utf-8')
     manifest = {'schema': 'vf-robot-program-1', 'title': poem['title'], 'duration_s': 1, 'fps': 30,
@@ -38,7 +45,7 @@ def create_program(root, title='三轨测试'):
                 'audio': {'path': 'audio/robot.wav', 'sample_rate': 16000, 'duration_s': 1,
                           'pcm_sha256': hashlib.sha256(pcm).hexdigest()},
                 'hardware': {'reviewed_for_hardware': False, 'body_enabled': False},
-                'tracks': {'face': 'tracks/face.json', 'body': 'tracks/body.json'},
+                'tracks': tracks,
                 'assets': {p.relative_to(root).as_posix(): hashlib.sha256(p.read_bytes()).hexdigest()
                            for p in root.rglob('*') if p.is_file()}}
     (root / 'program_manifest.json').write_text(json.dumps(manifest), encoding='utf-8')
@@ -85,6 +92,7 @@ class PreviewServerTests(unittest.TestCase):
         self.assertEqual(data['poem']['lines'], ['一行诗'])
         self.assertEqual(len(data['program']['face']['frames']), 31)
         self.assertEqual(data['program']['body']['events'], [])
+        self.assertNotIn('mouth', data['program'])  # old packages predate mouth events
         self.assertEqual(len(data['waveform']['peaks']), 1200)
         self.assertEqual(set(data['waveform']['peaks']), {.5})
         self.assertEqual(data['audio_url'], '/api/audio')
@@ -92,6 +100,20 @@ class PreviewServerTests(unittest.TestCase):
         self.assertNotIn(b'SECRET_MUST_NOT_LEAK', raw)
         self.assertNotIn('path', data['program']['audio'])
         self.assertEqual(headers['X-Content-Type-Options'], 'nosniff')
+
+    def test_optional_mouth_track_is_exposed_without_local_paths(self):
+        with tempfile.TemporaryDirectory() as temp:
+            folder = Path(temp) / 'program'
+            mouth = build_mouth_input(['一行诗'], {'line.1.start': 0}, None, 1.0)
+            create_program(folder, title='口型节目', mouth=mouth)
+            snapshot = PreviewSnapshot(folder)
+            exposed = snapshot.payload['program']['mouth']
+            self.assertEqual(exposed['schema_version'], 'vf-mouth-program-1')
+            self.assertEqual(exposed['events'][0]['char'], '一')
+            self.assertTrue(exposed['events'][0]['final'])
+            raw = snapshot.json_bytes
+            self.assertNotIn(str(folder).encode(), raw)
+            self.assertIn(b'"mouth"', raw)
 
     def test_audio_full_head_and_single_seek_ranges(self):
         status, headers, full = self.request('/api/audio')
@@ -246,6 +268,13 @@ class PreviewServerTests(unittest.TestCase):
             listing = catalog.refresh()
             self.assertEqual(len(listing['programs']), 1)
             self.assertEqual(catalog.get().payload['program']['title'], '第一个新节目')
+
+            second_dir = root / 'second'
+            create_program(second_dir, title='第二个新节目')
+            second_id = catalog.set_default(second_dir)
+            refreshed = catalog.refresh()
+            self.assertEqual(refreshed['default_id'], second_id)
+            self.assertEqual(catalog.get().payload['program']['title'], '第二个新节目')
 
 
 if __name__ == '__main__':

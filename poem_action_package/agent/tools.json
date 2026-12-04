@@ -1,0 +1,49 @@
+[
+  {
+    "name": "poem_list_actions",
+    "description": "列出诗歌朗诵动作集的 22 式动作、编号、时长和 handler。",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "details": {
+          "type": "boolean",
+          "description": "true 时返回完整 manifest（包含所有姿态和关键帧）"
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "poem_play_actions",
+    "description": "执行诗歌朗诵动作。可播放全部、单个或多个招式。调用会阻塞到播放结束。",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "all": {
+          "type": "boolean",
+          "description": "true 时播放全部 1-22 式"
+        },
+        "forms": {
+          "type": "array",
+          "items": {"type": "integer", "minimum": 1, "maximum": 22},
+          "description": "要播放的招式编号列表；与 all 二选一"
+        },
+        "dry_run": {
+          "type": "boolean",
+          "description": "只校验编号和时长，不执行动作"
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "poem_stop_actions",
+    "description": "停止当前播放，并把身体回到默认位、头部偏移清零。",
+    "parameters": {"type": "object", "properties": {}, "additionalProperties": false}
+  },
+  {
+    "name": "poem_status",
+    "description": "返回最近一次播放的状态、编号、耗时和日志路径。",
+    "parameters": {"type": "object", "properties": {}, "additionalProperties": false}
+  }
+]

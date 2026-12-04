@@ -1,0 +1,21 @@
+#!/usr/bin/env bash
+# 恢复 head_node 原始文件并重启容器
+set -euo pipefail
+HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+CONTAINER="${1:-nezhahal-nx}"
+BASE="/opt/nezhahal/install/head_node_py/lib/python3.10/site-packages/head_node_py"
+TS="$(date +%Y%m%d-%H%M%S)"
+BACKUP="/tmp/head_node_backup_${TS}"
+docker exec "$CONTAINER" mkdir -p "$BACKUP/core"
+docker exec "$CONTAINER" cp "$BASE/core/manager.py" "$BACKUP/manager.py"
+docker exec "$CONTAINER" cp "$BASE/head_node_main.py" "$BACKUP/head_node_main.py"
+docker cp "$HERE/head_node_patch/original/manager.py" "$CONTAINER:$BASE/core/manager.py"
+docker cp "$HERE/head_node_patch/original/head_node_main.py" "$CONTAINER:$BASE/head_node_main.py"
+docker restart "$CONTAINER" >/dev/null
+for i in $(seq 1 60); do
+  st="$(docker inspect -f '{{.State.Health.Status}}' "$CONTAINER" 2>/dev/null || echo unknown)"
+  echo "  wait ${i}: ${st}"
+  [ "$st" = "healthy" ] && break
+  sleep 2
+done
+echo "[restore] done; backup of patched version: ${BACKUP}"

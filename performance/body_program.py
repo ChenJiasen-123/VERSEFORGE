@@ -171,9 +171,18 @@ def compile_body_program(program: dict, anchors: dict[str, float], duration_s: f
             compiled.append({"t": t, "kind": "action", "duration_s": duration,
                              "action_name": name, "action_id": ident})
         elif kind == "pose":
-            compiled.append({"t": t, "kind": "pose", "duration_s":
-                             _number(clip.get("duration_s"), "pose duration", minimum=0.001),
-                             "positions": _positions(clip.get("positions"), p, owner), "action_id": ident})
+            item = {
+                "t": t,
+                "kind": "pose",
+                "duration_s": _number(clip.get("duration_s"), "pose duration", minimum=0.001),
+                "positions": _positions(clip.get("positions"), p, owner),
+                "action_id": ident,
+            }
+            for meta_key in ("form_group", "form_id", "form_name"):
+                meta_val = clip.get(meta_key)
+                if isinstance(meta_val, str) and meta_val.strip():
+                    item[meta_key] = meta_val.strip()
+            compiled.append(item)
         elif kind == "gesture":
             prepare = _positions(clip.get("prepare", p["neutral"]), p, owner)
             peak = _positions(clip.get("peak"), p, owner)

@@ -9,10 +9,21 @@ if (-not (Test-Path -LiteralPath $CliPath)) {
     throw "未找到 verseforge_cli.py：$CliPath"
 }
 
-if (-not (Get-Command python -ErrorAction SilentlyContinue)) { throw '需要 Python 3.11+。请从 python.org 安装，并勾选 Add Python to PATH。' }
-$PythonExe = (Get-Command python -ErrorAction Stop).Source
+$PreferredPythons = @(
+    (Join-Path $env:LOCALAPPDATA 'Programs\Python\Python314\python.exe'),
+    (Join-Path $env:LOCALAPPDATA 'Programs\Python\Python313\python.exe'),
+    (Join-Path $env:LOCALAPPDATA 'Programs\Python\Python312\python.exe')
+)
+$PythonExe = $PreferredPythons | Where-Object { $_ -and (Test-Path -LiteralPath $_) } | Select-Object -First 1
+if (-not $PythonExe) {
+    $PythonCmd = Get-Command python -ErrorAction SilentlyContinue
+    if (-not $PythonCmd) { throw '需要 Python 3.11+。请从 python.org 安装，并勾选 Add Python to PATH。' }
+    $PythonExe = $PythonCmd.Source
+}
 & $PythonExe -c "import sys; sys.exit(0 if sys.version_info >= (3, 11) else 1)"
 if ($LASTEXITCODE -ne 0) { throw '需要 Python 3.11 或更新版本，请安装 Python 并勾选 Add Python to PATH。' }
+$ActionPackageDir = Join-Path $RepoRoot 'poem_action_package'
+$HasActionPackage = Test-Path -LiteralPath $ActionPackageDir
 $ShimDir = Join-Path $HOME '.local\bin'
 $ShimPath = Join-Path $ShimDir 'verseforge.cmd'
 
@@ -59,17 +70,20 @@ if ($LASTEXITCODE -ne 0) {
 if ($LASTEXITCODE -ne 0) { throw '命令入口检查失败，尚未修改终端命令。' }
 
 New-Item -ItemType Directory -Path $ShimDir -Force | Out-Null
-$cmdContent = "@echo off`r`nset PYTHONUTF8=1`r`n`"$PythonExe`" -u `"$CliPath`" %*`r`nexit /b %ERRORLEVEL%`r`n"
+$cmdActionLine = if ($HasActionPackage) { "if not defined VF_POEM_ACTION_PACKAGE set `"VF_POEM_ACTION_PACKAGE=$ActionPackageDir`"`r`n" } else { '' }
+$cmdContent = "@echo off`r`nset PYTHONUTF8=1`r`n$cmdActionLine`"$PythonExe`" -u `"$CliPath`" %*`r`nexit /b %ERRORLEVEL%`r`n"
 [System.IO.File]::WriteAllText($ShimPath, $cmdContent, [System.Text.UTF8Encoding]::new($false))
 
 $QuotedPython = $PythonExe.Replace("'", "''")
 $QuotedCli = $CliPath.Replace("'", "''")
+$QuotedActionPackage = $ActionPackageDir.Replace("'", "''")
+$psActionLine = if ($HasActionPackage) { "`r`n    if (-not `$env:VF_POEM_ACTION_PACKAGE) { `$env:VF_POEM_ACTION_PACKAGE = '$QuotedActionPackage' }" } else { '' }
 $psBlock = @"
 $MarkerStart
 function global:verseforge {
     `$prevEncoding = [Console]::OutputEncoding
     [Console]::OutputEncoding = [System.Text.UTF8Encoding]::new(`$false)
-    `$env:PYTHONUTF8 = '1'
+    `$env:PYTHONUTF8 = '1'$psActionLine
     try {
         & '$QuotedPython' -u '$QuotedCli' @args
     } finally {
@@ -88,6 +102,9 @@ foreach ($pf in $ProfileTargets) {
     [System.IO.File]::WriteAllText($pf, $prefix + $psBlock + "`r`n", [System.Text.UTF8Encoding]::new($true))
 }
 
+if ($HasActionPackage -and -not [Environment]::GetEnvironmentVariable('VF_POEM_ACTION_PACKAGE', 'User')) {
+    [Environment]::SetEnvironmentVariable('VF_POEM_ACTION_PACKAGE', $ActionPackageDir, 'User')
+}
 $UserPath = [string][Environment]::GetEnvironmentVariable('Path', 'User')
 if ($ShimDir -notin ($UserPath -split ';')) {
     [Environment]::SetEnvironmentVariable('Path', ($UserPath.TrimEnd(';') + ';' + $ShimDir).TrimStart(';'), 'User')

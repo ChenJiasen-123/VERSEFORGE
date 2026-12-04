@@ -1,34 +1,239 @@
 const $=id=>document.getElementById(id);let csrf='',job=null,busy=false,configured=false;
-let autoPreviewJobId='',autoPreviewKey='',previewEpoch=0,activePerformance=null,activePreviewSpec={},candidateFilterJob='',candidateFilter=8,candidateFilterTouched=false,robotConnected=false,robotStopRequested=false;
-function engineSettings(reset=true){const modern=$('style-mode').value==='g08_original';if(reset)$('polish-enabled').checked=!modern;$('engine-note').textContent=modern?'Gen01、Gen02、Gen04–Gen08 每代各 3 首，共 21 首候选；Gen03 缺失。默认不打磨。':'使用陈嘉森最新的古诗流程；默认双席评审与一轮打磨，收到你的意见后再继续。';$('generate').textContent=modern?'生成 21 首候选':$('polish-enabled').checked?'创作并打磨':'创作古典诗歌';}
-$('style-mode').onchange=()=>engineSettings();$('polish-enabled').onchange=()=>engineSettings(false);engineSettings();
+let autoPreviewJobId='',autoPreviewKey='',previewEpoch=0,activePerformance=null,activePreviewProgram=null,activePreviewSpec={},candidateFilterJob='',candidateFilter=8,candidateFilterTouched=false,robotConnected=false,robotStopRequested=false;
+$('single-poem').checked=new URLSearchParams(location.search).get('single')==='1';
+function engineSettings(reset=true){const modern=$('style-mode').value==='g08_original',single=$('single-poem').checked;if(reset)$('polish-enabled').checked=!modern;$('engine-note').textContent=modern?(single?'使用 Gen08 只生成一首，直接查看稿件并制作排演。':'Gen01、Gen02、Gen04–Gen08 每代各 3 首，共 21 首候选；Gen03 缺失。默认不打磨。'):'使用陈嘉森最新的古诗流程；默认双席评审与一轮打磨，收到你的意见后再继续。';$('generate').textContent=modern?(single?'生成一首':'生成 21 首候选'):$('polish-enabled').checked?'创作并打磨':'创作古典诗歌';}
+$('single-poem').onchange=()=>engineSettings(false);$('style-mode').onchange=()=>engineSettings();$('polish-enabled').onchange=()=>engineSettings(false);engineSettings();
 function phaseLabel(state){return {queued:'等待创作',planning:'审题与构思',expanding:'Gen08 扩写',writing:'生成候选',checking:'要求核对',panel_reviewing:'双席评审',panel_revising:'古诗打磨',panel_comparing:'改稿对照',completed:'创作已保存',failed:'创作未完成'}[state]||state;}
 function renderTimeline(x){$('creation-progress').hidden=false;const root=$('creation-timeline');root.replaceChildren();for(const event of x.timeline||[]){const li=document.createElement('li');const time=document.createElement('time');time.textContent=new Date(event.created*1000).toLocaleTimeString('zh-CN');const label=document.createElement('span');label.textContent=phaseLabel(event.state);li.append(time,label);root.append(li);}}
-function renderCandidates(x){const r=x.result;const root=$('poems');root.replaceChildren();$('results').hidden=false;const success=r.candidates.filter(c=>c.poem).length;$('checks').textContent='已生成 '+success+' / 21 首。Gen08 使用本地最终复验原版；选择稿件后可查看对应排演。';const filters=element('div',undefined,'candidate-filters');filters.setAttribute('aria-label','按训练代筛选候选');const grid=element('div',undefined,'candidate-grid');if(candidateFilterJob!==x.id){candidateFilterJob=x.id;candidateFilter=8;candidateFilterTouched=false;}const selectedGen=candidateFilterTouched?candidateFilter:x.status==='completed'?8:0;for(const gen of [0,1,2,4,5,6,7,8]){const b=element('button',gen?'Gen'+String(gen).padStart(2,'0'):'全部 21 首');b.type='button';b.setAttribute('aria-pressed',gen===selectedGen);b.onclick=()=>{candidateFilter=gen;candidateFilterTouched=true;for(const btn of filters.children)btn.setAttribute('aria-pressed',btn===b);for(const card of grid.children)card.hidden=!!gen&&Number(card.dataset.generation)!==gen;};filters.append(b);}for(const c of r.candidates){const card=element('article',undefined,'card candidate-card');card.dataset.generation=c.generation;card.hidden=c.generation!==selectedGen;const selected=c.id===r.selected_candidate_id;card.append(element('h3',c.id+(selected?' · 当前稿件':'')));if(c.poem){card.append(element('h4',c.poem.title),element('pre',c.poem.lines.join('\n')));const actions=element('div',undefined,'toolbar');const adopt=element('button',selected?'已选此稿':'采用此稿');adopt.disabled=x.status!=='completed'||selected;adopt.onclick=async()=>{try{render(await api('/api/jobs/'+x.id+'/select',{candidate_id:c.id}));}catch(e){err(e.message);}};const preview=element('button','查看排演');preview.disabled=x.status!=='completed';preview.onclick=()=>startPreview({candidate_id:c.id});actions.append(adopt,preview);card.append(actions);for(const issue of c.checks?.issues||[])card.append(element('p',issue,'small'));}else card.append(element('p',c.error||'这份候选未完成'));grid.append(card);}root.append(filters,grid);if(r.expansion){const details=element('details');details.append(element('summary','本题共享的 Gen08 扩写'),element('p',r.expansion.formatted));root.append(details);}}
-function resetStage(){previewEpoch++;activePerformance=null;autoPreviewKey='';$('stage-frame').removeAttribute('src');$('stage-frame').hidden=true;$('stage-link').hidden=true;$('stage-progress').hidden=true;$('retry-preview').hidden=true;$('play-robot').disabled=true;$('stage-logs').replaceChildren();$('stage-status').textContent='完成创作后可查看当前稿件的声音、面部表情与三维动作。';}
-function maybeAutoPreview(x){if(x.id!==autoPreviewJobId||x.status!=='completed'||!x.result?.poem)return;const key=x.id+JSON.stringify(x.result.poem);if(key===autoPreviewKey)return;autoPreviewKey=key;startPreview({});}
-async function startPreview(spec){if(!job||job.status!=='completed')return;const epoch=++previewEpoch;activePreviewSpec=spec;activePerformance=null;$('play-robot').disabled=true;$('retry-preview').hidden=true;$('stage-status').textContent='正在为这份稿件准备朗读、面部表情与三维动作…';$('stage-progress').value=0;$('stage-progress').hidden=false;$('stage-frame').removeAttribute('src');$('stage-frame').hidden=true;$('stage-link').hidden=true;try{const w=await api('/api/jobs/'+job.id+'/preview',spec);if(epoch!==previewEpoch)return;pollPerformance(w.id,epoch);}catch(e){if(epoch===previewEpoch){$('stage-status').textContent=e.message;$('retry-preview').hidden=false;}}}
-async function pollPerformance(id,epoch){try{const w=await api('/api/performances/'+id);if(epoch!==previewEpoch)return;$('stage-heading').textContent='时间轴与三维排演'+(w.candidate_id&&w.candidate_id!=='selected'?' · '+w.candidate_id:'');$('stage-progress').value=w.percent||0;$('stage-status').textContent=w.status==='completed'?'排演已就绪；下方展示台可播放、拖动时间轴并查看面部与动作。':w.status==='failed'?(w.error_report?.summary||'排演制作未完成，请重试。'):'正在制作排演 · '+(w.logs?.at(-1)||w.stage);$('stage-logs').replaceChildren(...(w.logs||[]).map(line=>element('li',line)));if(w.preview_url){const url=new URL(w.preview_url);if(url.protocol!=='http:'||!['127.0.0.1','localhost'].includes(url.hostname))throw Error('展示台地址无效');if($('stage-frame').getAttribute('src')!==url.href)$('stage-frame').src=url.href;$('stage-frame').hidden=false;$('stage-link').href=url.href;$('stage-link').hidden=false;}if(w.status==='completed'){activePerformance=w;$('play-robot').disabled=false;$('stage-progress').hidden=true;}else if(w.status==='failed'){$('retry-preview').hidden=false;$('stage-progress').hidden=true;}else setTimeout(()=>pollPerformance(id,epoch),1000);}catch(e){if(epoch===previewEpoch){$('stage-status').textContent=e.message;$('retry-preview').hidden=false;}}}
+function renderCandidates(x){const r=x.result;const root=$('poems');root.replaceChildren();$('results').hidden=false;const success=r.candidates.filter(c=>c.poem).length;$('checks').textContent='已生成 '+success+' / 21 首。Gen08 使用本地最终复验原版；选择稿件后可查看对应排演。';const filters=element('div',undefined,'candidate-filters');filters.setAttribute('aria-label','按训练代筛选候选');const grid=element('div',undefined,'candidate-grid');if(candidateFilterJob!==x.id){candidateFilterJob=x.id;candidateFilter=8;candidateFilterTouched=false;}const selectedGen=candidateFilterTouched?candidateFilter:x.status==='completed'?8:0;for(const gen of [0,1,2,4,5,6,7,8]){const b=element('button',gen?'Gen'+String(gen).padStart(2,'0'):'全部 21 首');b.type='button';b.setAttribute('aria-pressed',gen===selectedGen);b.onclick=()=>{candidateFilter=gen;candidateFilterTouched=true;for(const btn of filters.children)btn.setAttribute('aria-pressed',btn===b);for(const card of grid.children)card.hidden=!!gen&&Number(card.dataset.generation)!==gen;};filters.append(b);}for(const c of r.candidates){const card=element('article',undefined,'card candidate-card');card.dataset.generation=c.generation;card.hidden=c.generation!==selectedGen;const selected=c.id===r.selected_candidate_id;card.append(element('h3',c.id+(selected?' · 当前稿件':'')));if(c.poem){card.append(element('h4',c.poem.title),element('pre',c.poem.lines.join('\n')));const actions=element('div',undefined,'toolbar');const adopt=element('button',selected?'已选此稿':'采用此稿');adopt.disabled=x.status!=='completed'||selected;adopt.onclick=async()=>{try{render(await api('/api/jobs/'+x.id+'/select',{candidate_id:c.id}));}catch(e){err(e.message);}};const preview=element('button','查看排演');preview.disabled=x.status!=='completed';preview.onclick=()=>requestPreview({candidate_id:c.id});actions.append(adopt,preview);card.append(actions);for(const issue of c.checks?.issues||[])card.append(element('p',issue,'small'));}else card.append(element('p',c.error||'这份候选未完成'));grid.append(card);}root.append(filters,grid);if(r.expansion){const details=element('details');details.append(element('summary','本题共享的 Gen08 扩写'),element('p',r.expansion.formatted));root.append(details);}}
+let audioSelector=false,audioSelectionEpoch=0,audioSelection=null;
+function audioPoemKey(spec){
+  return spec.candidate_id!==undefined?'candidate:'+String(spec.candidate_id):
+    spec.version_index!==undefined?'version:'+String(spec.version_index):'selected:'+JSON.stringify(job?.result?.human_review?.poem??job?.result?.selected_candidate_id??'');
+}
+function resetAudioSelector(){
+  audioSelectionEpoch++;
+  audioSelection=null;
+  $('audio-selector').hidden=true;
+  $('audio-options').replaceChildren();
+}
+function requestPreview(spec,{batch=null,error='',scroll=true}={}){
+  if(!job||job.status!=='completed')return;
+  if(!audioSelector){startPreview(spec);return;}
+  const key=audioPoemKey(spec);
+  if(audioSelection&&audioSelection.jobId===job.id&&audioSelection.key===key){
+    if(batch && !audioSelection.batchId && updateAudioBatch(audioSelection,batch))pollAudioBatch(audioSelection);
+    if(scroll)$('audio-selector').scrollIntoView({block:'nearest'});
+    return;
+  }
+  resetStage();
+  const current={jobId:job.id,key,poemSpec:{...spec},epoch:audioSelectionEpoch,batchId:null,submitting:false,chosen:null};
+  audioSelection=current;
+  $('audio-selector').hidden=false;
+  $('audio-target').textContent=spec.candidate_id!==undefined?'稿件：'+spec.candidate_id:
+    spec.version_index!==undefined?'版本：'+(spec.version_index===0?'原稿':'第 '+spec.version_index+' 轮修改稿'):'稿件：当前采用版';
+  $('audio-status').textContent='点击下方按钮后才会开始生成试听音频。';
+  $('audio-generate').hidden=false;
+  $('audio-generate').disabled=false;
+  $('audio-poll-retry').hidden=true;
+  if(batch && updateAudioBatch(current,batch))pollAudioBatch(current);
+  if(error)$('audio-status').textContent='判断已保存。'+error;
+  if(scroll)$('audio-selector').scrollIntoView({block:'nearest'});
+}
+async function restoreSavedAudition(x){
+  if(!audioSelector||!x.result?.human_review?.poem||!['original','candidate','merge'].includes(x.result.human_review.decision))return;
+  try{
+    const {batch}=await api('/api/jobs/'+encodeURIComponent(x.id)+'/saved-audio');
+    if(job?.id===x.id&&!audioSelection&&batch)requestPreview({},{batch,scroll:false});
+  }catch{}
+}
+function selectorCurrent(current){
+  return audioSelection===current&&current.epoch===audioSelectionEpoch&&job?.id===current.jobId;
+}
+function clearChosenAudio(selector){
+  if(!selector)return;
+  selector.chosen=null;
+  if(!selector.cards)return;
+  for(const [,row] of selector.cards){
+    row.use.disabled=false;
+    row.use.textContent='使用此音频';
+  }
+}
+function candidateMediaUrl(raw){
+  if(typeof raw!=='string'||!raw)return null;
+  try{
+    const url=new URL(raw,location.href);
+    return url.origin===location.origin&&['http:','https:'].includes(url.protocol)?url.href:null;
+  }catch{return null;}
+}
+function renderAudioCandidates(current,candidates){
+  const root=$('audio-options');
+  const cards=current.cards??=new Map();
+  const timelineLabels={character:'逐字时间轴',char:'逐字时间轴',word:'词级时间轴',segment:'分段时间轴',char_estimate:'逐字估算时间轴',line:'逐句时间轴',estimated:'估算时间轴',approximate:'估算时间轴',precise:'逐字时间轴',none:'未提供细粒度时间轴'};
+  for(const candidate of candidates){
+    if(candidate.id==null)continue;
+    const id=String(candidate.id);
+    const url=candidateMediaUrl(candidate.audio_url);
+    let row=cards.get(id);
+    if(!row){
+      if(!url)continue;
+      const card=element('article',undefined,'audio-option');
+      const meta=element('p','','small');
+      const player=element('audio');
+      player.controls=true;
+      player.preload='none';
+      player.src=url;
+      player.setAttribute('aria-label','试听 '+id);
+      player.onplay=()=>{for(const other of root.querySelectorAll('audio'))if(other!==player)other.pause();};
+      const use=element('button','使用此音频');
+      use.type='button';
+      const link=element('a','查看字符时间轴');
+      link.target='_blank';link.rel='noopener';link.hidden=true;
+      row={meta,player,use,link,endpointId:candidate.id,source:url,pendingSource:null};
+      player.onpause=player.onended=()=>{
+        if(row.pendingSource&&row.pendingSource!==row.source){
+          row.source=row.pendingSource;
+          player.src=row.source;
+          row.pendingSource=null;
+        }
+      };
+      use.onclick=()=>{
+        if(!selectorCurrent(current)||!current.batchId||current.chosen===id)return;
+        current.chosen=id;
+        for(const audio of root.querySelectorAll('audio'))audio.pause();
+        for(const [otherId,other] of cards){
+          const chosen=otherId===id;
+          other.use.disabled=chosen;
+          other.use.textContent=chosen?'已选择此音频':'使用此音频';
+        }
+        $('stage-frame').src='about:blank';
+        $('stage-frame').removeAttribute('src');
+        $('stage-frame').hidden=true;
+        $('stage-link').hidden=true;
+        $('stage-status').textContent='已选择音频 '+id+'，正在生成节目并载入时间轴…';
+        startPreview({...current.poemSpec,audio_batch_id:current.batchId,audio_candidate_id:row.endpointId});
+      };
+      card.append(element('h3',id),meta,player,use,link);
+      cards.set(id,row);
+      root.append(card);
+    }else if(url&&url!==row.source){
+      row.pendingSource=url;
+      if(row.player.paused||row.player.ended)row.player.onpause();
+    }else if(url===row.source){
+      row.pendingSource=null;
+    }
+    row.endpointId=candidate.id;
+    const duration=candidate.duration_s!=null&&Number.isFinite(Number(candidate.duration_s))?Number(candidate.duration_s).toFixed(1)+' 秒':'';
+    const level=timelineLabels[candidate.timeline_level]||'时间轴精度未标注';
+    const text=[duration,level].filter(Boolean).join(' · ');
+    if(row.meta.textContent!==text)row.meta.textContent=text;
+    const timeline=candidateMediaUrl(candidate.timeline_url);
+    if(timeline){if(row.link.href!==timeline)row.link.href=timeline;row.link.hidden=false;}
+    const chosen=id===current.chosen;
+    row.use.disabled=chosen;
+    row.use.textContent=chosen?'已选择此音频':'使用此音频';
+  }
+  return cards.size;
+}
+function updateAudioBatch(current,batch){
+  if(!selectorCurrent(current))return false;
+  if(batch.id!=null)current.batchId=batch.id;
+  $('audio-poll-retry').hidden=true;
+  const count=renderAudioCandidates(current,Array.isArray(batch.candidates)?batch.candidates:[]);
+  if(batch.status==='completed'){
+    $('audio-status').textContent=count?'试听并选择一个版本，再制作三维排演。':'本批次没有可试听的音频。';
+    $('audio-generate').hidden=count>0;
+    $('audio-generate').disabled=count>0;
+    return false;
+  }
+  if(batch.status==='failed'){
+    const error=typeof batch.error==='string'&&batch.error?batch.error:'试听音频生成失败。';
+    $('audio-status').textContent=error+(count?' 已完成的 '+count+' 个版本仍可试听和使用。':' 可手动重新生成。');
+    $('audio-generate').hidden=false;
+    $('audio-generate').disabled=false;
+    return false;
+  }
+  $('audio-status').textContent=count?'已有 '+count+' 个版本可试听和使用；其余音频仍在生成。':'正在生成试听音频，请稍候…';
+  return true;
+}
+
+async function pollAudioBatch(current){
+  if(!selectorCurrent(current)||!current.batchId)return;
+  try{
+    const batch=await api('/api/audio-batches/'+encodeURIComponent(current.batchId));
+    if(updateAudioBatch(current,batch))setTimeout(()=>pollAudioBatch(current),1200);
+  }catch(e){
+    if(!selectorCurrent(current))return;
+    $('audio-status').textContent='暂时无法查询试听进度：'+e.message;
+    $('audio-poll-retry').hidden=false;
+  }
+}
+$('audio-generate').onclick=async()=>{
+  const current=audioSelection;
+  if(!current||!selectorCurrent(current)||current.submitting)return;
+  current.submitting=true;
+  current.batchId=null;
+  current.chosen=null;
+  current.cards=new Map();
+  $('audio-options').replaceChildren();
+  $('audio-generate').disabled=true;
+  $('audio-poll-retry').hidden=true;
+  $('audio-status').textContent='正在提交试听生成请求…';
+  try{
+    const batch=await api('/api/jobs/'+encodeURIComponent(current.jobId)+'/audio-batch',current.poemSpec);
+    if(!selectorCurrent(current))return;
+    if(!batch.id)throw Error('请求未返回试听批次编号。');
+    if(updateAudioBatch(current,batch))setTimeout(()=>pollAudioBatch(current),1200);
+  }catch(e){
+    if(!selectorCurrent(current))return;
+    $('audio-status').textContent=e.message;
+    $('audio-generate').disabled=false;
+  }finally{current.submitting=false;}
+};
+$('audio-poll-retry').onclick=()=>{
+  const current=audioSelection;
+  if(!current||!current.batchId)return;
+  $('audio-poll-retry').hidden=true;
+  pollAudioBatch(current);
+};
+
+function resetStage(){resetAudioSelector();previewEpoch++;activePerformance=null;activePreviewProgram=null;autoPreviewKey='';$('stage-frame').removeAttribute('src');$('stage-frame').hidden=true;$('stage-link').hidden=true;$('stage-progress').hidden=true;$('retry-preview').hidden=true;$('play-robot').disabled=true;$('stage-logs').replaceChildren();$('stage-status').textContent='完成创作后可查看当前稿件的声音、面部表情与三维动作。';}
+function maybeAutoPreview(x){if(audioSelector)return;if(x.id!==autoPreviewJobId||x.status!=='completed'||!x.result?.poem)return;const key=x.id+JSON.stringify(x.result.poem);if(key===autoPreviewKey)return;autoPreviewKey=key;startPreview({});}
+async function startPreview(spec){if(!job||job.status!=='completed')return;const epoch=++previewEpoch;activePreviewSpec=spec;activePerformance=null;activePreviewProgram=null;$('play-robot').disabled=true;$('retry-preview').hidden=true;$('stage-status').textContent=spec.audio_candidate_id?'正在载入已选音频 '+spec.audio_candidate_id+' 的朗读、面部表情与三维动作…':'正在为这份稿件准备朗读、面部表情与三维动作…';$('stage-progress').value=0;$('stage-progress').hidden=false;$('stage-frame').src='about:blank';$('stage-frame').removeAttribute('src');$('stage-frame').hidden=true;$('stage-link').hidden=true;try{const w=await api('/api/jobs/'+job.id+'/preview',spec);if(epoch!==previewEpoch)return;pollPerformance(w.id,epoch);}catch(e){if(epoch===previewEpoch){clearChosenAudio(audioSelection);$('stage-status').textContent=e.message;$('retry-preview').hidden=false;}}}
+async function pollPerformance(id,epoch){try{const w=await api('/api/performances/'+id);if(epoch!==previewEpoch)return;$('stage-heading').textContent='时间轴与三维排演'+(w.candidate_id&&w.candidate_id!=='selected'?' · '+w.candidate_id:'');$('stage-progress').value=w.percent||0;$('stage-status').textContent=w.status==='completed'?'排演已就绪；下方展示台可播放、拖动时间轴并查看面部与动作。':w.status==='failed'?(w.error_report?.summary||'排演制作未完成，请重试。'):'正在制作排演 · '+(w.logs?.at(-1)||w.stage);$('stage-logs').replaceChildren(...(w.logs||[]).map(line=>element('li',line)));if(w.preview_url){const url=new URL(w.preview_url);if(url.protocol!=='http:'||!['127.0.0.1','localhost'].includes(url.hostname))throw Error('展示台地址无效');if($('stage-frame').getAttribute('src')!==url.href)$('stage-frame').src=url.href;$('stage-frame').hidden=false;$('stage-link').href=url.href;$('stage-link').hidden=false;}if(w.status==='completed'){activePerformance=w;$('play-robot').disabled=!activePreviewProgram;$('stage-progress').hidden=true;}else if(w.status==='failed'){clearChosenAudio(audioSelection);$('retry-preview').hidden=false;$('stage-progress').hidden=true;}else setTimeout(()=>pollPerformance(id,epoch),1000);}catch(e){if(epoch===previewEpoch){clearChosenAudio(audioSelection);$('stage-status').textContent=e.message;$('retry-preview').hidden=false;}}}
 $('retry-preview').onclick=()=>startPreview(activePreviewSpec);
+window.addEventListener('message',event=>{const frame=$('stage-frame');if(!frame||event.source!==frame.contentWindow||event.data?.type!=='vf-preview-program')return;const pid=event.data.program_id;if(typeof pid==='string'&&/^[0-9a-f]{64}$/.test(pid)&&/^[0-9a-f]{64}$/.test(event.data.audio_pcm_sha256||'')){activePreviewProgram={program_id:pid,audio_pcm_sha256:event.data.audio_pcm_sha256,title:String(event.data.title||''),duration_s:Number(event.data.duration_s)||0};$('play-robot').disabled=false;if(!$('robot-status').textContent||$('robot-status').textContent.startsWith('将推送时间轴当前节目')||$('robot-status').textContent.startsWith('播放任务结束')){const durText=activePreviewProgram.duration_s?activePreviewProgram.duration_s.toFixed(1)+'s · ':'';$('robot-status').textContent='将推送时间轴当前节目：'+(activePreviewProgram.title||'当前排演')+' · '+durText+pid.slice(0,8);}}else if(pid===null){activePreviewProgram=null;$('play-robot').disabled=true;}});
 function robotCredentials(){return {host:$('robot-host').value.trim(),port:Number($('robot-port').value),user:$('robot-user').value.trim(),password:$('robot-password').value};}
 $('check-robot').onclick=async()=>{const b=$('check-robot');b.disabled=true;$('robot-status').textContent='正在检查 SSH 连接…';try{const r=await api('/api/robot/check',robotCredentials());showRobotConnection(r);$('robot-status').textContent='已连接 '+r.user+'@'+r.host+':'+r.port;}catch(e){$('robot-status').textContent=e.message;}finally{$('robot-password').value='';b.disabled=false;}};
-$('play-robot').onclick=async()=>{if(!activePerformance)return;const b=$('play-robot');b.disabled=true;$('robot-status').textContent='正在部署并请求机器人播放…';try{const r=await api('/api/robot/play',{...robotCredentials(),performance_id:activePerformance.id});robotStopRequested=false;$('stop-status').textContent='';showRobotConnection(r.robot_connection);pollRobot(r.id);}catch(e){$('robot-status').textContent=e.message;b.disabled=false;}finally{$('robot-password').value='';}};
-async function pollRobot(id){try{const w=await api('/api/performances/'+id);$('robot-status').textContent=w.status==='completed'?'播放任务结束；'+(w.signal_verification?.dispatched_verified?'已收到信号回执。':'请核对机器人实际表现。'):w.status==='stopped'?'本次播放任务已取消；停止请求已发送。':w.status==='failed'?(w.error_report?.summary||'机器人播放未完成'):(w.logs?.at(-1)||'等待机器人回执…');if(['completed','failed','stopped'].includes(w.status)){if(robotStopRequested)$('stop-status').textContent='播放任务已结束，请核对机器人停止状态。';$('play-robot').disabled=!activePerformance;return;}setTimeout(()=>pollRobot(id),1000);}catch(e){$('robot-status').textContent=e.message;$('play-robot').disabled=!activePerformance;}}
-async function api(path,data){const r=await fetch(path,{method:data?'POST':'GET',headers:{'Content-Type':'application/json','X-CSRF-Token':csrf},body:data?JSON.stringify(data):undefined});const x=await r.json();if(!r.ok)throw Error(x.error||'请求失败');return x;}
+$('play-robot').onclick=async()=>{if(!activePreviewProgram)return;const target={...activePreviewProgram};const b=$('play-robot');b.disabled=true;$('robot-status').textContent='正在部署并请求机器人播放…';for(const a of document.querySelectorAll('#audio-options audio'))a.pause();try{const frame=$('stage-frame');frame.contentWindow.postMessage({type:'vf-preview-pause'},new URL(frame.src).origin);const r=await api('/api/robot/play',{...robotCredentials(),performance_id:activePerformance?.id||'',program_id:target.program_id,audio_pcm_sha256:target.audio_pcm_sha256});robotStopRequested=false;$('stop-status').textContent='';showRobotConnection(r.robot_connection);pollRobot(r.id);}catch(e){$('robot-status').textContent=e.message;b.disabled=!activePreviewProgram;}finally{$('robot-password').value='';}};
+async function pollRobot(id){try{const w=await api('/api/performances/'+id);$('robot-status').textContent=w.status==='completed'?'播放任务结束；'+(w.signal_verification?.dispatched_verified?'已收到信号回执。':'请核对机器人实际表现。'):w.status==='stopped'?'本次播放任务已取消；停止请求已发送。':w.status==='failed'?(w.error_report?.summary||'机器人播放未完成'):(w.logs?.at(-1)||'等待机器人回执…');if(['completed','failed','stopped'].includes(w.status)){if(robotStopRequested)$('stop-status').textContent='播放任务已结束，请核对机器人停止状态。';$('play-robot').disabled=!activePreviewProgram;return;}setTimeout(()=>pollRobot(id),1000);}catch(e){$('robot-status').textContent=e.message;$('play-robot').disabled=!activePreviewProgram;}}
+async function api(path,data,retry=true){
+ const r=await fetch(path,{method:data?'POST':'GET',headers:{'Content-Type':'application/json','X-CSRF-Token':csrf},body:data?JSON.stringify(data):undefined,cache:'no-store'});
+ const x=await r.json();
+ if(data&&retry&&r.status===403&&x.code==='session_expired'){
+  const s=await api('/api/session');csrf=s.csrf;configured=s.configured;audioSelector=s.audio_selector===true;
+  showRobotConnection(s.robot_connection);
+  return api(path,data,false);
+ }
+ if(!r.ok)throw Error(x.error||'请求失败');return x;
+}
 function err(e=''){$('error').hidden=!e;$('error').textContent=e;}
-function lock(v,text=''){busy=v;for(const id of ['style-mode','expansion-enabled','polish-enabled'])$(id).disabled=v;$('status').textContent=text;for(const id of ['generate','new'])$(id).disabled=v||!configured;}
+function lock(v,text=''){busy=v;for(const id of ['style-mode','single-poem','expansion-enabled','polish-enabled'])$(id).disabled=v;$('status').textContent=text;for(const id of ['generate','new'])$(id).disabled=v||!configured;}
 function text(p){return p.title+'\n\n'+p.lines.join('\n');}
-function render(x){const changed=job?.id!==x.id;job=x;renderTimeline(x);if(changed&&x.status==='completed')openJobChat(x.id);const r=x.result||{};if(r.mode==='generation_showcase'){renderCandidates(x);maybeAutoPreview(x);return;}if(r.mode==='workshop'){renderWorkshop(x);maybeAutoPreview(x);return;}const root=$('poems');root.replaceChildren();$('results').hidden=false;
+function render(x){const changed=job?.id!==x.id;job=x;renderTimeline(x);if(changed&&x.status==='completed')openJobChat(x.id);const r=x.result||{};if(r.mode==='generation_showcase'){renderCandidates(x);maybeAutoPreview(x);return;}if(r.mode==='workshop'){renderWorkshop(x);if(changed)restoreSavedAudition(x);maybeAutoPreview(x);return;}const root=$('poems');root.replaceChildren();$('results').hidden=false;
 const poems=r.sides?Object.entries(r.sides).map(([k,v])=>[k==='original'?'原模型 · 历史作品':'Qwen · 历史作品',v.draft]):[['原模型 · '+(r.style_engine?.mode==='g08_classical'?'Gen08 古代诗歌':r.style_engine?.mode==='g08_original'?'Gen08 现代诗歌':'历史流程'),r.poem]];
-for(const [label,p] of poems){if(!p)continue;const card=document.createElement('article');card.className='card';const h=document.createElement('h3');h.textContent=label+(r.delivery_status==='pending_rhythm'?' · 待核稿':'');const title=document.createElement('h4');title.textContent=p.title;const body=document.createElement('pre');body.textContent=p.lines.join('\n');card.append(h,title,body);const preview=document.createElement('button');preview.textContent='查看时间轴与三维排演';preview.onclick=()=>startPreview({});card.append(preview);root.append(card);}
+for(const [label,p] of poems){if(!p)continue;const card=document.createElement('article');card.className='card';const h=document.createElement('h3');h.textContent=label+(r.delivery_status==='pending_rhythm'?' · 待核稿':'');const title=document.createElement('h4');title.textContent=p.title;const body=document.createElement('pre');body.textContent=p.lines.join('\n');card.append(h,title,body);const preview=document.createElement('button');preview.textContent='查看时间轴与三维排演';preview.onclick=()=>requestPreview({});card.append(preview);root.append(card);}
 if(!poems.some(x=>x[1]))err(r.message||x.error||'没有得到作品');else err();
 const c=r.checks||{};const m=c.final_meter?.report;let msg='';if(m)msg={pass:'基本谱检查通过；不等于完整格律认证。',failed:'基本谱发现冲突，作品待修改。',unknown:'平仄或韵部仍有待核项。'}[m.status]||'';else if(r.task?.genre&&r.task.genre!=='modern')msg='本次未完成自动格律核验。';if(c.requirements_confirmed===false)msg+=' 部分题目要求待核对。';if(c.reference_overlap?.matches?.length)msg+=' 与参考原作存在文字重合，不能直接作为原创采用，需重新创作。';$('checks').replaceChildren();if(r.rhythm_verification)$('checks').append(rhythmView(r.rhythm_verification));else $('checks').textContent=msg;$('status').textContent='已保存';maybeAutoPreview(x);}
 async function history(){const rows=await api('/api/jobs');$('history').replaceChildren();for(const r of rows){const b=document.createElement('button');b.textContent=(r.title||r.prompt.slice(0,40))+' · '+new Date(r.created*1000).toLocaleString('zh-CN');b.onclick=async()=>{if(busy||chatBusy)return;try{const x=await api('/api/jobs/'+r.id);$('prompt').value=x.prompt;$('preference').value=x.request?.preference||'';$('style-mode').value=x.request?.style_mode==='g08_original'?'g08_original':'g08_classical';$('expansion-enabled').checked=x.request?.expansion_enabled??true;$('polish-enabled').checked=x.request?.polish??($('style-mode').value==='g08_classical');engineSettings(false);resetStage();renderTimeline(x);if(x.status==='completed')render(x);else if(x.status==='failed')err(x.error);else poll(x.id);}catch(e){err(e.message);}};$('history').append(b);}}
 async function poll(id){lock(true,'正在创作');try{const x=await api('/api/jobs/'+id);renderTimeline(x);if(x.result?.mode==='generation_showcase')render(x);if(x.status==='completed'||x.status==='failed'){lock(false);if(x.status==='completed')render(x);else err(x.error);await history();return;}const n=x.result?.candidates?.length;lock(true,n!==undefined?'已完成 '+n+' / 21 个候选':phaseLabel(x.status));setTimeout(()=>poll(id),1500);}catch(e){lock(false);err(e.message);}}
-$('compose-form').onsubmit=async e=>{e.preventDefault();if(busy)return;err();resetStage();lock(true,'正在提交');try{const modern=$('style-mode').value==='g08_original';const x=await api('/api/jobs',{prompt:$('prompt').value,preference:$('preference').value,genre:modern?'modern':'auto',mode:modern?'generation_showcase':'workshop',style_mode:$('style-mode').value,expansion_enabled:$('expansion-enabled').checked,polish:$('polish-enabled').checked});autoPreviewJobId=x.id;autoPreviewKey='';$('results').hidden=true;renderTimeline({timeline:[{state:'queued',created:Date.now()/1000}]});poll(x.id);}catch(e){lock(false);err(e.message);}};
+$('compose-form').onsubmit=async e=>{e.preventDefault();if(busy)return;err();resetStage();lock(true,'正在提交');try{const modern=$('style-mode').value==='g08_original';const x=await api('/api/jobs',{prompt:$('prompt').value,preference:$('preference').value,genre:modern?'modern':'auto',mode:modern?($('single-poem').checked?'single':'generation_showcase'):'workshop',style_mode:$('style-mode').value,expansion_enabled:$('expansion-enabled').checked,polish:$('polish-enabled').checked});autoPreviewJobId=x.id;autoPreviewKey='';$('results').hidden=true;renderTimeline({timeline:[{state:'queued',created:Date.now()/1000}]});poll(x.id);}catch(e){lock(false);err(e.message);}};
 $('new').onclick=()=>{if(busy)return;job=null;resetChat();resetStage();$('creation-progress').hidden=true;$('results').hidden=true;$('prompt').value='';$('status').textContent='';err();$('prompt').focus();};
 $('download').onclick=()=>{if(!job)return;const r=job.result;let body='# '+job.prompt+'\n\n';if(r.sides){for(const [k,v]of Object.entries(r.sides))body+='## '+k+'\n'+text(v.draft)+'\n\n';}else if(r.mode==='generation_showcase'){for(const c of r.candidates)body+='## '+c.id+'\n'+(c.poem?text(c.poem):c.error||'未完成')+'\n\n';}else if(r.mode==='workshop'){body+=workshopMarkdown(job);}else if(r.poem)body+=text(r.poem);const u=URL.createObjectURL(new Blob([body],{type:'text/plain;charset=utf-8'}));const a=document.createElement('a');a.href=u;a.download='诗歌候选与创作记录.md';a.click();setTimeout(()=>URL.revokeObjectURL(u),1000);};
-(async()=>{try{const s=await api('/api/session');csrf=s.csrf;configured=s.configured;showRobotConnection(s.robot_connection);$('connection').textContent=configured?'原模型已连接':'模型未配置';lock(false);await history();await chatHistory();}catch(e){err(e.message);}})();
+(async()=>{try{const s=await api('/api/session');csrf=s.csrf;configured=s.configured;audioSelector=s.audio_selector===true;showRobotConnection(s.robot_connection);$('connection').textContent=configured?'原模型已连接':'模型未配置';lock(false);await history();await chatHistory();
+const savedJob=new URLSearchParams(location.search).get('job');
+if(savedJob&&/^[0-9a-f]{32}$/.test(savedJob))render(await api('/api/jobs/'+savedJob));
+}catch(e){err(e.message);}})();
 
 let conversation=null,chatBusy=false,chatEpoch=0;
 function chatError(message=''){$('chat-error').hidden=!message;$('chat-error').textContent=message;}
@@ -47,9 +252,11 @@ const source=report.meter?.report?.rule_source;if(source){const p=document.creat
 
 function element(tag,content,cls){const e=document.createElement(tag);if(content!==undefined)e.textContent=content;if(cls)e.className=cls;return e;}
 function panelDetails(version){const details=element('details');details.append(element('summary','展开评审意见与核验报告'));const review=version.panel?.review;for(const [key,label]of [['substance','情味与表达'],['craft','语言与手法']]){const r=review?.split_raw?.[key];if(!r)continue;details.append(element('h4',label),element('p',r.overall_notes));if(r.rhythm_review){details.append(element('p','本席韵律检查：'+r.rhythm_review.status+'；'+r.rhythm_review.basis.join('；')),element('p','改稿保护：'+r.rhythm_review.revision_constraints.join('；')));}for(const t of r.technique_review||[]){details.append(element('p','手法 · '+t.name+'「'+t.quote+'」：'+t.mechanism+'；作用：'+t.effect+'；典源：'+t.source_status+' '+t.source_basis));}for(const s of r.suggestions||[])details.append(element('p','「'+s.quote+'」：'+s.problem+'；建议：'+s.suggestion+'；保留：'+s.preserve));if(!r.suggestions?.length)details.append(element('p','本席未要求修改。'));}if(!review)details.append(element('p','该版本评审未完成，不能当作通过。'));if(version.checks){details.append(rhythmView(version.checks.rhythm));for(const issue of version.checks.shape_issues||[])details.append(element('p','格式问题：'+issue));for(const hit of version.checks.reference_overlap?.matches||[])details.append(element('p','原作重合待审：「'+hit.matched_text+'」—《'+hit.title+'》'));}return details;}
-function renderWorkshop(x){const r=x.result;const root=$('poems');root.replaceChildren();$('results').hidden=false;$('checks').replaceChildren();if(!r.original){err(r.panel_error||'尚未生成原稿');return;}let selected=r.human_review?.selected_index??(r.recommended_index||Math.max(0,r.versions.length-1));let choice=r.human_review?.decision||'';const grid=element('div',undefined,'grid');const left=element('article',undefined,'card');left.append(element('h3','原稿'),element('h4',r.original.title));left.append(element('pre',r.original.lines.join('\n')),panelDetails(r.versions[0]));const originalPreview=element('button','预览原稿排演');originalPreview.onclick=()=>startPreview({version_index:0});left.append(originalPreview);grid.append(left);const right=element('article',undefined,'card');const select=element('select');select.setAttribute('aria-label','对照候选版本');r.versions.forEach((v,i)=>{const o=element('option',(i===0?'原稿':'第'+i+'轮修改稿')+(i===r.recommended_index?' · 评审团推荐':''));o.value=i;select.append(o);});select.value=selected;const candidateBox=element('div');right.append(element('h3','候选稿 · 最终由你判断'),select,candidateBox);function show(){selected=Number(select.value);candidateBox.replaceChildren();const v=r.versions[selected];candidateBox.append(element('h4',v.poem.title),element('pre',v.poem.lines.join('\n')),panelDetails(v));if(selected===0)candidateBox.append(element('p','评审团尚未推荐替换原稿；无需为修改而另造一版。','small'));if(selected!==r.recommended_index)candidateBox.append(element('p','这版未被评审团推荐，但你可以选择采用。','small'));}select.onchange=show;show();const preview=element('button','预览右侧稿排演');preview.onclick=()=>startPreview({version_index:selected});right.append(preview);grid.append(right);root.append(grid);
+function renderWorkshop(x){const r=x.result;const root=$('poems');root.replaceChildren();$('results').hidden=false;$('checks').replaceChildren();if(!r.original){err(r.panel_error||'尚未生成原稿');return;}let selected=r.human_review?.selected_index??(r.recommended_index||Math.max(0,r.versions.length-1));let choice=r.human_review?.decision||'';const grid=element('div',undefined,'grid');const left=element('article',undefined,'card');left.append(element('h3','原稿'),element('h4',r.original.title));left.append(element('pre',r.original.lines.join('\n')),panelDetails(r.versions[0]));const originalPreview=element('button','预览原稿排演');originalPreview.onclick=()=>requestPreview({version_index:0});left.append(originalPreview);grid.append(left);const right=element('article',undefined,'card');const select=element('select');select.setAttribute('aria-label','对照候选版本');r.versions.forEach((v,i)=>{const o=element('option',(i===0?'原稿':'第'+i+'轮修改稿')+(i===r.recommended_index?' · 评审团推荐':''));o.value=i;select.append(o);});select.value=selected;const candidateBox=element('div');right.append(element('h3','候选稿 · 最终由你判断'),select,candidateBox);function show(){selected=Number(select.value);candidateBox.replaceChildren();const v=r.versions[selected];candidateBox.append(element('h4',v.poem.title),element('pre',v.poem.lines.join('\n')),panelDetails(v));if(selected===0)candidateBox.append(element('p','评审团尚未推荐替换原稿；无需为修改而另造一版。','small'));if(selected!==r.recommended_index)candidateBox.append(element('p','这版未被评审团推荐，但你可以选择采用。','small'));}select.onchange=show;show();const preview=element('button','预览右侧稿排演');preview.onclick=()=>requestPreview({version_index:selected});right.append(preview);grid.append(right);root.append(grid);
 const process=element('details');process.append(element('summary','查看打磨记录（'+r.rounds.length+'轮）'));for(const row of r.rounds){const p=element('p','第'+row.round+'轮：'+(row.recommended?'推荐替换':'未推荐替换')+'；'+(row.edit?.change_notes||''));process.append(p);if(row.rhythm_guard)process.append(element('p','改稿韵律保护：'+row.rhythm_guard.status+'；'+row.rhythm_guard.reason));for(const a of row.edit?.accepted_suggestions||[])process.append(element('p','采纳：'+(typeof a==='string'?a:JSON.stringify(a))));for(const a of row.edit?.declined_suggestions||[])process.append(element('p','保留原写法：'+(typeof a==='string'?a:JSON.stringify(a))));for(const d of row.comparison?.details||[])process.append(element('p','交换顺序比较：'+d.symmetric_verdict+'；'+d.rationale_ab+'；'+d.rationale_ba));}root.append(process);
-const review=element('section',undefined,'human-review');review.append(element('h3','你的判断'),element('p','文学质量与韵律状态分别记录。选择保留不代表已经合律，也不会触发训练。','small'));const toolbar=element('div',undefined,'toolbar');const buttons={};const merge=element('textarea');merge.setAttribute('aria-label','合并改定作品');merge.hidden=choice!=='merge';merge.value=r.human_review?.decision==='merge'?text(r.human_review.poem):text(r.versions[selected].poem);for(const [key,label]of [['original','保留原稿'],['candidate','采用右侧稿'],['merge','合并改定'],['rewrite','全部打回']]){const b=element('button',label);b.type='button';b.setAttribute('aria-pressed',choice===key);b.onclick=()=>{choice=key;for(const [k,btn]of Object.entries(buttons))btn.setAttribute('aria-pressed',k===key);merge.hidden=key!=='merge';if(key==='merge'&&!merge.value)merge.value=text(r.versions[selected].poem);};buttons[key]=b;toolbar.append(b);}review.append(toolbar,merge);const label=element('label','评语：哪些意见有用，哪些改坏了？');const comment=element('textarea');comment.setAttribute('aria-label','你的评审意见');comment.value=r.human_review?.comment||'';comment.placeholder='可以只写最关键的取舍；不是必须填满。';const save=element('button','保存判断','primary');const saved=element('span',r.human_review?'你的判断已保存；可继续修改。':'尚未审定','small');save.type='button';save.onclick=async()=>{if(!choice&&!comment.value.trim()){err('可以选择保留或打回，也可以直接写修改意见后保存。');return;}if(!choice)choice='revise';let poem=null;if(choice==='merge'){const lines=merge.value.trim().split('\n');const title=lines.shift();while(lines[0]==='')lines.shift();poem={title,lines};}try{save.disabled=true;const updated=await api('/api/jobs/'+x.id+'/review',{decision:choice,selected_index:selected,poem,comment:comment.value});render(updated);await history();err();}catch(e){err(e.message);save.disabled=false;}};review.append(label,comment,element('div',undefined,'toolbar'));review.lastChild.append(save,saved);const next=element('button','按我的意见继续下一轮');next.type='button';next.disabled=!r.human_review;next.onclick=async()=>{if(busy)return;if(comment.value!==(r.human_review?.comment||'')||choice!==r.human_review?.decision||(choice==='candidate'&&selected!==r.human_review?.selected_index)||(choice==='merge'&&merge.value.trim()!==text(r.human_review.poem).trim())){err('请先保存刚修改的判断、稿件和评语。');return;}try{next.disabled=true;const y=await api('/api/jobs/'+x.id+'/iterate',{});poll(y.id);}catch(e){next.disabled=false;err(e.message);}};review.append(next,element('p','每轮交稿后暂停；保存你的意见，再由你启动下一轮。','small'));root.append(review);
+const review=element('section',undefined,'human-review');review.append(element('h3','你的判断'),element('p','文学质量与韵律状态分别记录。选择保留不代表已经合律，也不会触发训练。','small'));const toolbar=element('div',undefined,'toolbar');const buttons={};const merge=element('textarea');merge.setAttribute('aria-label','合并改定作品');merge.hidden=choice!=='merge';merge.value=r.human_review?.decision==='merge'?text(r.human_review.poem):text(r.versions[selected].poem);for(const [key,label]of [['original','保留原稿'],['candidate','采用右侧稿'],['merge','合并改定'],['rewrite','全部打回']]){const b=element('button',label);b.type='button';b.setAttribute('aria-pressed',choice===key);b.onclick=()=>{choice=key;for(const [k,btn]of Object.entries(buttons))btn.setAttribute('aria-pressed',k===key);merge.hidden=key!=='merge';if(key==='merge'&&!merge.value)merge.value=text(r.versions[selected].poem);};buttons[key]=b;toolbar.append(b);}review.append(toolbar,merge);const label=element('label','评语：哪些意见有用，哪些改坏了？');const comment=element('textarea');comment.setAttribute('aria-label','你的评审意见');comment.value=r.human_review?.comment||'';comment.placeholder='可以只写最关键的取舍；不是必须填满。';const save=element('button','保存判断','primary');const saved=element('span',r.human_review?'你的判断已保存；可继续修改。':'尚未审定','small');save.type='button';save.onclick=async()=>{if(!choice&&!comment.value.trim()){err('可以选择保留或打回，也可以直接写修改意见后保存。');return;}if(!choice)choice='revise';let poem=null;if(choice==='merge'){const lines=merge.value.trim().split('\n');const title=lines.shift();while(lines[0]==='')lines.shift();poem={title,lines};}try{save.disabled=true;const updated=await api('/api/jobs/'+x.id+'/review',{decision:choice,selected_index:selected,poem,comment:comment.value});render(updated);
+if(['original','candidate','merge'].includes(choice))requestPreview({},{batch:updated.audio_batch,error:updated.audio_batch_error});
+await history();err();}catch(e){err(e.message);save.disabled=false;}};review.append(label,comment,element('div',undefined,'toolbar'));review.lastChild.append(save,saved);const next=element('button','按我的意见继续下一轮');next.type='button';next.disabled=!r.human_review;next.onclick=async()=>{if(busy)return;if(comment.value!==(r.human_review?.comment||'')||choice!==r.human_review?.decision||(choice==='candidate'&&selected!==r.human_review?.selected_index)||(choice==='merge'&&merge.value.trim()!==text(r.human_review.poem).trim())){err('请先保存刚修改的判断、稿件和评语。');return;}try{next.disabled=true;const y=await api('/api/jobs/'+x.id+'/iterate',{});poll(y.id);}catch(e){next.disabled=false;err(e.message);}};review.append(next,element('p','每轮交稿后暂停；保存你的意见，再由你启动下一轮。','small'));root.append(review);
 if(r.panel_error)err('本轮有评审未完成，稿件已保留。仍可在下方保存修改意见，再继续下一轮。详细原因：'+r.panel_error);else err();$('status').textContent='第'+(r.iteration_number||1)+'轮 · 原模型 '+r.model+' · 已保存 '+r.versions.length+' 个版本 · 等你评审 · 未训练权重';}
 function workshopMarkdown(x){const r=x.result;let out='';for(let i=0;i<r.versions.length;i++){const v=r.versions[i];out+='## '+(i===0?'原稿':'第'+i+'轮修改稿')+(i===r.recommended_index?'（评审团推荐）':'')+'\n\n'+text(v.poem)+'\n\n';out+='韵律状态：'+v.checks.rhythm.summary+'\n\n';if(v.panel)out+='评审意见：'+v.panel.review.overall_notes+'\n\n';}if(r.human_review)out+='## 你的判断\n\n'+r.human_review.decision+'\n'+r.human_review.comment+'\n';return out;}
 

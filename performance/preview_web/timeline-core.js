@@ -108,6 +108,26 @@
     return index < 0 ? null : frames[index];
   }
 
+  // Mouth events are authored per character and must be strictly time ordered.
+  // Only an interval [t, t + duration_s) is active; gaps and the exact end are
+  // reported as inactive so the caller clears its highlight instead of guessing.
+  function sampleMouth(events, t) {
+    finite(t, 'time');
+    if (!Array.isArray(events)) throw new TypeError('mouth events must be an array');
+    let previousStart = -Infinity;
+    for (const event of events) {
+      const start = finite(event.t, 'event time');
+      const duration = finite(event.duration_s, 'event duration');
+      if (duration < 0) throw new TypeError('mouth event duration must not be negative');
+      if (start < previousStart) throw new TypeError('mouth events must be ordered by start time');
+      previousStart = start;
+    }
+    const index = precedingIndex(events, t, event => event.t);
+    if (index < 0) return { index: -1, event: null };
+    const event = events[index];
+    return t < event.t + event.duration_s ? { index: index, event: event } : { index: -1, event: null };
+  }
+
   function lineAt(onsets, lineEnd, t) {
     finite(t, 'time');
     if (!Array.isArray(onsets) || !onsets.length) return { index: -1, speaking: false };
@@ -131,6 +151,6 @@
       String(hundredths % 100).padStart(2, '0');
   }
 
-  return Object.freeze({ BODY_CHANNELS, sampleBody, sampleFace, lineAt, formatTime,
+  return Object.freeze({ BODY_CHANNELS, sampleBody, sampleFace, sampleMouth, lineAt, formatTime,
     interpolationFraction, motionDuration });
 }));

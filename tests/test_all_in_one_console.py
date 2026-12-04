@@ -85,6 +85,35 @@ class AllInOneConsoleTests(unittest.TestCase):
         self.assertNotIn('password',call)
         status,_,_=self.request('POST','/api/jobs/'+identity+'/preview',{'candidate_id':'Gen03-1'})
         self.assertEqual(status,400)
+    def test_preview_rebuilds_when_mouth_pipeline_changes(self):
+        job=self.create();identity=job['id']
+        performance=FakePerformance();self.server.studio.performance=performance
+        self.assertEqual(self.request('POST','/api/jobs/'+identity+'/preview',{})[0],202)
+        self.assertEqual(self.request('POST','/api/jobs/'+identity+'/preview',{})[0],202)
+        self.assertEqual(len(performance.calls),1)
+        with patch('web_server.MOUTH_PIPELINE_REVISION','updated-mouth-code'):
+            self.assertEqual(self.request('POST','/api/jobs/'+identity+'/preview',{})[0],202)
+            self.assertEqual(self.request('POST','/api/jobs/'+identity+'/preview',{})[0],202)
+        self.assertEqual(len(performance.calls),2)
+        self.assertEqual(performance.calls[0]['poem'],performance.calls[1]['poem'])
+
+    def test_single_modern_request_uses_one_gen08_poem_without_showcase(self):
+        poem={'title':'单首','lines':['山间只有一条路','我沿着它回家']}
+        with patch('web_server.run_studio',return_value={'poem':poem,'style_engine':{'mode':'g08_original'}}) as single,patch('poetry_agent.generation_showcase.run_generation_showcase') as showcase:
+            self.server.studio.runner=single
+            status,data,_=self.request('POST','/api/jobs',{'prompt':'回家','genre':'modern','mode':'single','style_mode':'g08_original','expansion_enabled':True,'polish':False})
+            self.assertEqual(status,202)
+            for _ in range(100):
+                _,job,_=self.request('GET','/api/jobs/'+data['id'])
+                if job['status'] in ('completed','failed'):break
+                time.sleep(.01)
+            self.assertEqual(job['status'],'completed')
+            self.assertEqual(job['result']['poem'],poem)
+            self.assertNotIn('candidates',job['result'])
+            self.assertEqual(single.call_args.kwargs['candidate_count'],1)
+            self.assertEqual(single.call_args.kwargs['style_mode'],'g08_original')
+            showcase.assert_not_called()
+
     def test_classical_defaults_keep_one_upstream_polishing_round_and_expansion(self):
         kwargs={}
         def workshop(prompt,preference,**options):kwargs.update(options);return {'poem':{'title':'测试','lines':['山高月小']}}
@@ -180,6 +209,38 @@ class AllInOneConsoleTests(unittest.TestCase):
             self.assertIn('frame-ancestors '+origin,response.getheader('Content-Security-Policy'))
             self.assertIsNone(response.getheader('X-Frame-Options'));conn.close()
         finally:preview.shutdown();preview.server_close();thread.join()
+
+    def test_robot_play_uses_exact_timeline_program_id_when_switched(self):
+        from performance.program import file_hash
+        from tests.test_preview_server import create_program
+
+        progs_root=self.root/'programs'
+        progs_root.mkdir(parents=True,exist_ok=True)
+        first_dir=progs_root/'first-program'
+        second_dir=progs_root/'second-program'
+        create_program(first_dir,title='旧排演音频')
+        create_program(second_dir,title='时间轴新选中音频')
+        second_id=file_hash(second_dir/'program_manifest.json')
+        second_pcm=json.loads((second_dir/'program_manifest.json').read_text(encoding='utf-8'))['audio']['pcm_sha256']
+
+        service=FakePerformance();service.programs_root=progs_root
+        service.rows['wf-old']={'id':'wf-old','job_id':'job-old','candidate_id':'selected','status':'completed','program_dir':str(first_dir)}
+        self.server.studio.performance=service
+        runner=MagicMock();runner.return_value.stdout='VERSEFORGE_SSH_READY'
+        credentials={'host':'192.0.2.10','user':'robot','port':22,'password':'fixture-password'}
+        with patch('performance.robot_connection.ParamikoRunner',return_value=runner):
+            self.request('POST','/api/robot/check',credentials)
+        with patch('performance.robot_connection.RobotDeployer.prepare_playback',return_value={'status':'ok'}):
+            status,result,_=self.request('POST','/api/robot/play',{**credentials,'password':'','performance_id':'wf-old','program_id':second_id,'audio_pcm_sha256':second_pcm})
+            self.assertEqual(status,202,result)
+            self.assertEqual(service.calls[-1]['existing_program_dir'],second_dir.resolve())
+            bad_status,_,_=self.request('POST','/api/robot/play',{**credentials,'password':'','performance_id':'wf-old','program_id':'0'*64})
+            self.assertEqual(bad_status,400)
+            calls=len(service.calls)
+            bad_status,error,_=self.request('POST','/api/robot/play',{**credentials,'password':'','performance_id':'wf-old','program_id':second_id,'audio_pcm_sha256':'0'*64})
+            self.assertEqual(bad_status,400)
+            self.assertIn('时间轴音频与待发送音频不一致',error['error'])
+            self.assertEqual(len(service.calls),calls)
 
 
 if __name__=='__main__':unittest.main()

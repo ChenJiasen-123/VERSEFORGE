@@ -103,6 +103,9 @@ class PreviewSnapshot:
             raise ValueError('Preview PCM differs from program')
         public_program = {name: copy.deepcopy(program[name]) for name in
                           ('schema', 'title', 'duration_s', 'fps', 'body_sha256', 'face', 'body', 'hardware')}
+        if program.get('mouth') is not None:
+            # Old packages predate mouth events; the client treats them as absent.
+            public_program['mouth'] = copy.deepcopy(program['mouth'])
         public_program['audio'] = {key: program['audio'][key] for key in
                                    ('sample_rate', 'duration_s', 'pcm_sha256')}
         self.payload = {
@@ -113,8 +116,8 @@ class PreviewSnapshot:
             'audio_url': '/api/audio', 'program_id': self.program_id,
         }
         self.json_bytes = json.dumps(self.payload, ensure_ascii=False, allow_nan=False).encode('utf-8')
-        if len(self.json_bytes) > 2 * 1024 * 1024:
-            raise ValueError('Preview program JSON exceeds 2 MiB')
+        if len(self.json_bytes) > 16 * 1024 * 1024:
+            raise ValueError('Preview program JSON exceeds 16 MiB')
 
 
 class ProgramCatalog:
@@ -133,6 +136,46 @@ class ProgramCatalog:
         except (OSError, ValueError, KeyError, TypeError):
             pass  # A generic preview can start before the first valid program exists.
 
+    def _directory_sig(self, directory: Path, asset_names=()) -> tuple:
+        names = ['program_manifest.json', *sorted(asset_names)]
+        sig = []
+        for rel in names:
+            target = (directory / rel)
+            st = target.stat()
+            sig.append((rel, st.st_mtime_ns, st.st_size))
+        return tuple(sig)
+
+    def set_default(self, directory: Path) -> str | None:
+        resolved = Path(directory).resolve()
+        if any(part.is_symlink() for part in [resolved, *resolved.parents]):
+            return None
+        with self.lock:
+            manifest_path = resolved / 'program_manifest.json'
+            snapshot = None
+            if manifest_path.is_file() and not manifest_path.is_symlink():
+                try:
+                    identity = file_hash(manifest_path)
+                    cached = self.snapshots.get(identity)
+                    if cached is not None:
+                        asset_names = getattr(cached, '_asset_names', ())
+                        if self._directory_sig(resolved, asset_names) == getattr(cached, '_dir_sig', None):
+                            snapshot = cached
+                except OSError:
+                    snapshot = None
+            if snapshot is None:
+                snapshot = PreviewSnapshot(resolved)
+                try:
+                    manifest = json.loads(manifest_path.read_text(encoding='utf-8'))
+                    asset_names = tuple(manifest.get('assets', {}).keys())
+                    snapshot._asset_names = asset_names
+                    snapshot._dir_sig = self._directory_sig(resolved, asset_names)
+                except (OSError, ValueError, TypeError):
+                    pass
+                self.snapshots[snapshot.program_id] = snapshot
+            self.default_directory = resolved
+            self.default_id = snapshot.program_id
+            return snapshot.program_id
+
     def refresh(self):
         entries = {}
         candidates = [self.default_directory]
@@ -145,16 +188,33 @@ class ProgramCatalog:
                 if any(part.is_symlink() for part in [directory, *directory.parents]):
                     continue
                 try:
-                    validated = load_program(directory)
-                    identity = file_hash(directory / 'program_manifest.json')
+                    manifest_path = directory / 'program_manifest.json'
+                    if not manifest_path.is_file() or manifest_path.is_symlink():
+                        continue
+                    identity = file_hash(manifest_path)
                     snapshot = self.snapshots.get(identity)
-                    if snapshot is None:
+                    if snapshot is not None:
+                        asset_names = getattr(snapshot, '_asset_names', None)
+                        dir_sig = getattr(snapshot, '_dir_sig', None)
+                        if asset_names is None or dir_sig is None or self._directory_sig(directory, asset_names) != dir_sig:
+                            load_program(directory)
+                            manifest = json.loads(manifest_path.read_text(encoding='utf-8'))
+                            asset_names = tuple(manifest.get('assets', {}).keys())
+                            snapshot._asset_names = asset_names
+                            snapshot._dir_sig = self._directory_sig(directory, asset_names)
+                    else:
                         snapshot = PreviewSnapshot(directory)
+                        identity = snapshot.program_id
+                        manifest = json.loads(manifest_path.read_text(encoding='utf-8'))
+                        asset_names = tuple(manifest.get('assets', {}).keys())
+                        snapshot._asset_names = asset_names
+                        snapshot._dir_sig = self._directory_sig(directory, asset_names)
                         self.snapshots[identity] = snapshot
+                    meta = snapshot.payload['program']
                     entries[identity] = {
-                        'id': identity, 'title': validated['title'],
-                        'duration_s': validated['duration_s'], 'fps': validated['fps'],
-                        'reviewed_for_hardware': bool(validated.get('hardware', {}).get('reviewed_for_hardware')),
+                        'id': identity, 'title': meta['title'],
+                        'duration_s': meta['duration_s'], 'fps': meta['fps'],
+                        'reviewed_for_hardware': bool(meta.get('hardware', {}).get('reviewed_for_hardware')),
                     }
                     if self.default_id is None:
                         self.default_id = identity

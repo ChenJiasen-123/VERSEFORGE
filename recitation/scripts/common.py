@@ -45,8 +45,8 @@ def validate_plan(plan):
     if plan.get('voice', voice['id']) != voice['id']:
         raise ValueError('This pipeline has one fixed voice: xiamu-poetry')
     lines = plan.get('lines', [])
-    if not 1 <= len(lines) <= 12:
-        raise ValueError('A plan must contain 1–12 lines')
+    if not 1 <= len(lines) <= 64:
+        raise ValueError('A plan must contain 1–64 lines')
     for line in lines:
         text = line.get('spoken', line.get('text', ''))
         if not isinstance(text, str) or not text.strip() or len(text) > 240:

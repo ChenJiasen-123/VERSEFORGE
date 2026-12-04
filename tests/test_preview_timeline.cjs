@@ -19,6 +19,8 @@ test('native body10 order and browser UMD export', () => {
   vm.runInNewContext(fs.readFileSync(require.resolve('../performance/preview_web/timeline-core.js'), 'utf8'), context);
   assert.equal(typeof context.VFTimeline.sampleBody, 'function');
   assert.equal(typeof context.VFTimeline.sampleFace, 'function');
+  assert.equal(typeof context.VFTimeline.sampleMouth, 'function');
+  assert.equal(typeof context.VFTimeline.formatTime, 'function');
 });
 
 test('body uses actual HAL interpolation duration then holds target', () => {
@@ -96,6 +98,44 @@ test('unknown starting pose cannot be interpolated; completed target becomes kno
   const known = core.sampleBody([action, afterAction], profile, 3);
   assert.equal(known.unknownAction, false);
   close(known.positions[0], 0.6);
+});
+
+test('mouth lookup is half-open on the authored interval and never invents a hold', () => {
+  const events = [
+    { t: 0.5, duration_s: 0.2, char: '床', final: 'uang2', open: 0.6 },
+    { t: 0.7, duration_s: 0.2, char: '前', final: 'ian2', open: 0.3 },
+    { t: 1.1, duration_s: 0.2, char: '明', final: 'ing2', open: 0.45 },
+  ];
+  assert.deepEqual(core.sampleMouth(events, 0.5), { index: 0, event: events[0] });
+  assert.deepEqual(core.sampleMouth(events, 0.69), { index: 0, event: events[0] });
+  assert.deepEqual(core.sampleMouth(events, 0.7), { index: 1, event: events[1] });
+  // 0.9–1.1 is an authored gap: no clip is active even though index 1 is the predecessor.
+  assert.deepEqual(core.sampleMouth(events, 0.9), { index: -1, event: null });
+  assert.deepEqual(core.sampleMouth(events, 1.1), { index: 2, event: events[2] });
+  // Exact interval end and beyond are inactive.
+  assert.deepEqual(core.sampleMouth(events, 1.3), { index: -1, event: null });
+  assert.deepEqual(core.sampleMouth(events, 999), { index: -1, event: null });
+  assert.deepEqual(core.sampleMouth(events, 0), { index: -1, event: null });
+  assert.deepEqual(core.sampleMouth([], 1), { index: -1, event: null });
+});
+
+test('mouth lookup is deterministic across seeks and refuses unordered or malformed rows', () => {
+  const events = [
+    { t: 0.5, duration_s: 0.2, char: '床', final: 'uang2', open: 0.6 },
+    { t: 1.1, duration_s: 0.2, char: '明', final: 'ing2', open: 0.45 },
+  ];
+  const before = JSON.stringify(events);
+  const first = core.sampleMouth(events, 0.55);
+  core.sampleMouth(events, 5);
+  core.sampleMouth(events, 0);
+  assert.deepEqual(core.sampleMouth(events, 0.55), first);
+  assert.equal(JSON.stringify(events), before);
+  assert.ok(Object.isFrozen(core));
+  assert.throws(() => core.sampleMouth([events[1], events[0]], 0), /ordered/);
+  assert.throws(() => core.sampleMouth([{ t: 0.5 }], 0.6), /finite/);
+  assert.throws(() => core.sampleMouth([{ t: 0.5, duration_s: -1 }], 0.6), /negative/);
+  assert.throws(() => core.sampleMouth(null, 0.6), /array/);
+  assert.throws(() => core.sampleMouth([], NaN), /finite/);
 });
 
 test('face lookup returns preceding frame across seeks and preserves exact timestamps', () => {

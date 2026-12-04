@@ -57,3 +57,48 @@ python run_program.py build --project examples/program-qiuye-expressive.json --o
 python -m unittest discover -s tests -p test_program_planner.py -v
 python -m unittest discover -s tests -p test_program_plan_project.py -v
 ```
+
+## 22 式诗朗诵动作包（body/head，不含口型）
+
+外部 `poem_action_package` 提供 22 式身体与头部动作。VERSEFORGE 只读取它的
+`manifest/actions.json`，把每一式展开成本地时间轴：
+
+- 身体关键帧 → 原生 10 通道 `pose` 事件，继续走现有 HAL 编译与速度/限位校验；
+- 头部关键帧 `[yaw, pitch, tilt]` → 独立的 `tracks/head.json`。构建时默认只把
+  `pitch/tilt` 叠加到 32 通道表情帧的 26/27（云台）；28（neck_yaw）与身体第 4
+  通道是同一根颈部电机，当前冻结在中性值，避免双写抢控；本版只驱动云台
+  pitch/tilt，不驱动偏航。不新增机器人端 ROS 话题；
+- 口型/嘴部通道 12–25 完全由 `performance/mouth_program.py` 独立生成。动作包
+  清单里若混有 `lip` / `mouth` / `jaw` / `viseme` 字段，加载器会剥离并记录到
+  `dropped_lip_fields`，绝不导入时间轴；构建时还会断言 0–25 通道逐位不变，
+  因此朗诵时口型仍按音频与文本对齐。
+
+启用方式（包目录或 `manifest/actions.json` 均可）：
+
+```powershell
+# 单次
+python run_live_pipeline.py --work-dir var/robot-live-20261205 --form-catalog third_party/poem_action_package --mode simulate --fast
+
+# 写入 CLI 配置，后续 verseforge 启动自动使用
+verseforge config --set form_catalog=third_party/poem_action_package
+```
+
+也可以用环境变量 `VF_POEM_ACTION_PACKAGE` 指向包目录。未配置时现有 LLM 上肢
+编排保持不变；配置后 `run_live_pipeline` 使用确定性的 22 式选式（按诗句起点
+分配，避免额外 API 花费），表情与口型仍复用已有时间轴。
+
+先检查包结构，不会连接机器人：
+
+```powershell
+python -m performance.form_catalog third_party/poem_action_package
+```
+
+构建产物除原有 face/body/mouth 轨道外，多一个 `tracks/head.json`，并在
+`timeline.json` 的 `head`、`body.head_offsets` 中留下可审计记录。头部偏移
+默认增益 `head_offset_gain=0.20`；身体幅度 `form_gain=1.0`，但未审核硬件
+（`reviewed_for_hardware=false`）会逐通道自动钳制到相对中性 ±0.05，不会用
+`gain=1.0` 硬闯限位。审核通过后才按 profile 的 limits 使用原始幅度。
+当前只驱动云台 pitch/tilt，28（neck_yaw）保持冻结。
+
+注意：仓库不内置 22 式参数，也不把测试夹具当作真实动作包。真实包缺失时命令
+会明确报错，不会用假动作冒充。

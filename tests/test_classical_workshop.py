@@ -28,6 +28,30 @@ class WorkshopTests(unittest.TestCase):
    self.assertEqual(r['rounds'][0]['comparison']['consistent_wins_b'],1)
    self.assertEqual(len(r['versions']),2);self.assertTrue(Path(d,'api-calls.jsonl').exists())
    self.assertIn('你负责情味',c.requests[2][0]);self.assertNotIn('平淡温和的日常抒情小品',c.requests[3][0])
+ def test_unverified_allusion_stays_pending_without_discarding_review(self):
+  class UnverifiedClient(Client):
+   def complete(self,system,user,**kwargs):
+    response=super().complete(system,user,**kwargs)
+    value=json.loads(response['content'])
+    if 'technique_review' in value:
+     value['technique_review']=[{'name':'用典','quote':ORIGINAL['lines'][0],
+       'mechanism':'以雨声带出人情','effect':'将叙事落到声响',
+       'source_status':'verified','source_basis':'未经工具核实的模型推断'}]
+    return {'content':json.dumps(value,ensure_ascii=False)}
+  with tempfile.TemporaryDirectory() as d:
+   client=UnverifiedClient([PLAN,ORIGINAL,panel('substance',ORIGINAL,False),panel('craft',ORIGINAL,False)])
+   result=run_workshop('写五言绝句',client=client,directory=d,max_rounds=0)
+   self.assertNotEqual(result['status'],'partial')
+   self.assertEqual(result['poem'],ORIGINAL)
+   self.assertEqual(len(client.requests),4)
+   passes=result['versions'][0]['panel']['review']['split_raw']
+   for seat in passes.values():
+    self.assertEqual(seat['technique_review'][0]['source_status'],'pending')
+    self.assertIn('出处待核',seat['technique_review'][0]['source_basis'])
+   rows=[json.loads(line) for line in Path(d,'api-calls.jsonl').read_text(encoding='utf8').splitlines()]
+   self.assertEqual(rows[-1]['allusion_status_normalization']['to'],'pending')
+   self.assertEqual(json.loads(rows[-1]['response']['content'])['technique_review'][0]['source_status'],'verified')
+
  def test_position_flip_retains_original_but_keeps_rejected_draft(self):
   with tempfile.TemporaryDirectory() as d:
    r=run_workshop('写五言绝句',client=Client(outputs('2')),directory=d)

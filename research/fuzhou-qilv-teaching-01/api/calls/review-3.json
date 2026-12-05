@@ -1,0 +1,49 @@
+{
+  "request_sha256": "8457c855429d3ecb42f55cb28b29bb740b1a04f08bd2963ba8f1051cb49c9d12",
+  "request": {
+    "system": "只读给定律诗正文，独立检查颔联（3、4句）、颈联（5、6句）的对仗。不看作者构思、拟用手法或旧评分。\n逐联检查词语在该句中的实际作用、句法组织及意义关系，不仅数相同字数。名词能作动词，典语可整体成分相对，流水对可以上下承接；不机械要求逐字词性或意义完全相反。\n句法可通而稍宽，与句法不成立、生造搭配要区分；不为求工改坏表达。对仗不证明全诗表意、用典、格律皆通过。\n返回一个JSON：{\"status\":\"pass|revise|uncertain\",\"couplets\":[{\"lines\":[3,4],\"upper\":\"给定上句原文\",\"lower\":\"给定下句原文\",\"verdict\":\"supported|partial|unsupported|uncertain\",\"syntax\":\"实际句法如何相对或哪里不称\",\"meaning\":\"两句怎样相映或承接\",\"evidence\":[{\"upper_quote\":\"上句连续原文\",\"lower_quote\":\"下句连续原文\",\"relation\":\"该处实际对法或问题\"}],\"problem\":\"具体问题或无\"},同结构的[5,6]联],\"reason\":\"整体依据\"}。\n完整覆盖两联，不能把未见证据的所谓破格、借对当成自动豁免。整体pass须两联均supported；无把握uncertain。",
+    "user": {
+      "passages": {
+        "p1": "榕阴送客海云平",
+        "p2": "负笈东溟趁晓晴",
+        "p3": "鲲岛青灯参旧说",
+        "p4": "闽江短烛候新声",
+        "p5": "嘤鸣不必同栖树",
+        "p6": "丽泽何曾限一城",
+        "p7": "异日归来休笑我",
+        "p8": "重开旧卷待君评"
+      }
+    },
+    "settings": {
+      "thinking": "disabled",
+      "max_tokens": 6000
+    },
+    "model": "deepseek-flash"
+  },
+  "response": {
+    "content": "{\"status\":\"pass\",\"couplets\":[{\"lines\":[3,4],\"upper\":\"鲲岛青灯参旧说\",\"lower\":\"闽江短烛候新声\",\"verdict\":\"supported\",\"syntax\":\"七言各为“处所+器物+动词+宾语”结构：鲲岛/闽江（地名）对青灯/短烛（物象）对参/候（动词）对旧说/新声（偏正宾语），句法组织一致，节奏同为2-2-1-2。\",\"meaning\":\"上句写于鲲岛青灯下参研旧学，下句写于闽江短烛前等候新声，一南一北、一旧一新，相映成对。\",\"evidence\":[{\"upper_quote\":\"鲲岛\",\"lower_quote\":\"闽江\",\"relation\":\"地名对地名\"},{\"upper_quote\":\"青灯\",\"lower_quote\":\"短烛\",\"relation\":\"偏正物象相对\"},{\"upper_quote\":\"参旧说\",\"lower_quote\":\"候新声\",\"relation\":\"动宾结构相对，旧/新反义相映\"}],\"problem\":\"无\"},{\"lines\":[5,6],\"upper\":\"嘤鸣不必同栖树\",\"lower\":\"丽泽何曾限一城\",\"verdict\":\"supported\",\"syntax\":\"两句均为“主语+副词+动词+宾语”的申说句式：嘤鸣/丽泽为主语性短语，不必/何曾为副词性修饰，同栖树/限一城为动宾结构，句法相称。\",\"meaning\":\"上句说嘤鸣不必同栖一树，下句说丽泽何曾限于一城，均表达求友讲习不必同处一地，意义相承而互为补充。\",\"evidence\":[{\"upper_quote\":\"不必\",\"lower_quote\":\"何曾\",\"relation\":\"副词性否定词相对\"},{\"upper_quote\":\"同栖树\",\"lower_quote\":\"限一城\",\"relation\":\"动宾结构相对，树/城为处所宾语\"}],\"problem\":\"无\"}],\"reason\":\"两联句法组织相称，词性作用与意义关系均能成对，未见生造搭配或句法不成立之处。\"}",
+    "usage": {
+      "prompt_tokens": 430,
+      "completion_tokens": 466,
+      "total_tokens": 896,
+      "prompt_tokens_details": {
+        "cached_tokens": 128
+      },
+      "prompt_cache_hit_tokens": 128,
+      "prompt_cache_miss_tokens": 302
+    },
+    "request_settings": {
+      "max_tokens": 6000,
+      "response_format": "json_object",
+      "thinking": "disabled",
+      "temperature": "service_default"
+    },
+    "provider": {
+      "id": "a42b051f-f647-4755-ae53-1a09a3c1d1b0",
+      "model": "deepseek-flash",
+      "created": 1795957606,
+      "started_utc": "2026-11-29T13:06:46.129155+00:00",
+      "base_url": "https://api.deepseek.com"
+    }
+  }
+}

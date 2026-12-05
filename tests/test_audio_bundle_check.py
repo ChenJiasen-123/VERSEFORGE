@@ -1,5 +1,7 @@
 import hashlib
 import json
+import subprocess
+import sys
 from pathlib import Path
 import tempfile
 import unittest
@@ -9,6 +11,32 @@ from scripts.fetch_gpu_audio import check_timeline
 
 
 class AudioBundleCheckTests(unittest.TestCase):
+    def test_new_gain_and_ctc_method_are_in_remote_download_inventory(self):
+        from scripts.fetch_gpu_audio import REMOTE_INDEX
+        take=self.root/'work/requests/20261205-014722'
+        take.mkdir(parents=True)
+        for name in ['full.wav','full_out.wav','full_lufs.wav']:
+            (take/name).write_bytes((self.root/'full.wav').read_bytes())
+        for name in ['gen_timeline_ctc.py','gen_timeline_request.py']:
+            (self.root/name).write_text('# method snapshot',encoding='utf-8')
+        output=subprocess.check_output([sys.executable,'-c',REMOTE_INDEX,str(self.root),'20261205-014722'])
+        inventory={row['local']:row for row in json.loads(output)['files']}
+        self.assertTrue({'full_out.wav','full_lufs.wav','method/gen_timeline_ctc.py',
+                         'method/gen_timeline_request.py'} <= set(inventory))
+        for row in inventory.values():
+            self.assertEqual(row['sha256'],hashlib.sha256(Path(row['remote']).read_bytes()).hexdigest())
+
+    def test_new_gain_is_preferred_and_missing_outputs_are_reported(self):
+        self.assertIn('full_out.wav or full_lufs.wav', check_timeline(self.root)['missing'])
+        (self.root/'full_out.wav').write_bytes((self.root/'full.wav').read_bytes())
+        result=check_timeline(self.root)
+        self.assertEqual(result['preferred_output'], 'full_out.wav')
+        self.assertNotIn('full_out.wav or full_lufs.wav', result['missing'])
+
+    def test_numeric_ctc_segment_index_is_checked(self):
+        self.timeline['chars'][0]['seg_index']={'index':0}
+        self.assertTrue(any('invalid CTC segment index' in s for s in self.check()['issues']))
+
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory()
         self.addCleanup(self.temp.cleanup)

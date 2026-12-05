@@ -286,12 +286,14 @@ def character_timeline(text, lines, duration, *, audio_sha256=None):
         if not previous - .002 <= start < end:
             raise ValueError("Character timings must increase and have positive spans")
         rows.append({"char": ch, "line_index": line_index, "char_index": char_index,
-                     "start_s": start, "end_s": end})
+                     "start_s": start, "end_s": end,
+                     **{k: row[k] for k in ("estimated", "seg_index", "pause_after_s") if k in row}})
         previous = end
     level = text.get("confidence") or "estimated"
     if not isinstance(level, str) or not level:
         raise ValueError("Character timeline confidence must be a nonempty string")
-    return {"confidence": level, "chars": rows}
+    return {"confidence": level, "chars": rows,
+            **{k: text[k] for k in ("pauses", "estimated_chars", "pipeline_revision", "human_verified") if k in text}}
 
 
 def project_text_timeline(project, timeline, base, lines, duration, audio_path):
@@ -623,7 +625,9 @@ def build_program(project_path, output, *, overwrite=False):
         "mouth_sha256": file_hash(Path(__file__).resolve().with_name("mouth_program.py")),
         "form_catalog": str(Path(form_catalog_manifest).resolve()) if form_catalog_manifest else None,
         "form_catalog_sha256": file_hash(Path(form_catalog_manifest).resolve()) if form_catalog_manifest else None,
-        "physical_sync_verified": False, "source_audio_sha256": file_hash(source(project["audio"]))}
+        "physical_sync_verified": False, "source_audio_sha256": file_hash(source(project["audio"])),
+        "audio_pipeline_revision": project.get("audio_pipeline_revision"),
+        "text_timeline_sha256": file_hash(source(project["text_timeline"])) if project.get("text_timeline") else None}
     if form_catalog_manifest:
         result["provenance"]["motion_reference"] = {
             "catalog_forms": len(catalog.forms),

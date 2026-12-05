@@ -1,0 +1,49 @@
+{
+  "request_sha256": "8457c855429d3ecb42f55cb28b29bb740b1a04f08bd2963ba8f1051cb49c9d12",
+  "request": {
+    "system": "只读给定律诗正文，独立检查颔联（3、4句）、颈联（5、6句）的对仗。不看作者构思、拟用手法或旧评分。\n逐联检查词语在该句中的实际作用、句法组织及意义关系，不仅数相同字数。名词能作动词，典语可整体成分相对，流水对可以上下承接；不机械要求逐字词性或意义完全相反。\n句法可通而稍宽，与句法不成立、生造搭配要区分；不为求工改坏表达。对仗不证明全诗表意、用典、格律皆通过。\n返回一个JSON：{\"status\":\"pass|revise|uncertain\",\"couplets\":[{\"lines\":[3,4],\"upper\":\"给定上句原文\",\"lower\":\"给定下句原文\",\"verdict\":\"supported|partial|unsupported|uncertain\",\"syntax\":\"实际句法如何相对或哪里不称\",\"meaning\":\"两句怎样相映或承接\",\"evidence\":[{\"upper_quote\":\"上句连续原文\",\"lower_quote\":\"下句连续原文\",\"relation\":\"该处实际对法或问题\"}],\"problem\":\"具体问题或无\"},同结构的[5,6]联],\"reason\":\"整体依据\"}。\n完整覆盖两联，不能把未见证据的所谓破格、借对当成自动豁免。整体pass须两联均supported；无把握uncertain。",
+    "user": {
+      "passages": {
+        "p1": "榕阴送客海云平",
+        "p2": "负笈东溟趁晓晴",
+        "p3": "鲲岛青灯参旧说",
+        "p4": "闽江短烛候新声",
+        "p5": "嘤鸣不必同栖树",
+        "p6": "丽泽何曾限一城",
+        "p7": "异日归来休笑我",
+        "p8": "重开旧卷待君评"
+      }
+    },
+    "settings": {
+      "thinking": "disabled",
+      "max_tokens": 6000
+    },
+    "model": "deepseek-flash"
+  },
+  "response": {
+    "content": "{\"status\":\"revise\",\"couplets\":[{\"lines\":[3,4],\"upper\":\"鲲岛青灯参旧说\",\"lower\":\"闽江短烛候新声\",\"verdict\":\"supported\",\"syntax\":\"名词性偏正短语“鲲岛青灯”对“闽江短烛”（地点+灯烛），动宾“参旧说”对“候新声”（动词+偏正宾语），两句均为主谓结构而主语省略，句法平行。\",\"meaning\":\"上句言在鲲岛灯下参研旧说，下句言在闽江烛前等候新声；一参一候，旧说对新声，彼此映照。\",\"evidence\":[{\"upper_quote\":\"鲲岛青灯\",\"lower_quote\":\"闽江短烛\",\"relation\":\"地名+灯烛类偏正短语相对，结构工整。\"},{\"upper_quote\":\"参旧说\",\"lower_quote\":\"候新声\",\"relation\":\"动词+偏正宾语相对，“参”与“候”、“旧”与“新”意义相映。\"}],\"problem\":\"无\"},{\"lines\":[5,6],\"upper\":\"嘤鸣不必同栖树\",\"lower\":\"丽泽何曾限一城\",\"verdict\":\"supported\",\"syntax\":\"“嘤鸣”对“丽泽”均为主谓或名词性紧缩结构作话题；“不必”对“何曾”为副词性偏正相对；“同栖树”对“限一城”为动宾相对；整体句法平行。\",\"meaning\":\"上句说鸣声相和不必同栖一树，下句说丽泽相滋何曾限在一城；两句共同表达不必同处一地而可声气相通，意义相承。\",\"evidence\":[{\"upper_quote\":\"嘤鸣不必\",\"lower_quote\":\"丽泽何曾\",\"relation\":\"主谓话题+否定副词相对，句法位置一致。\"},{\"upper_quote\":\"同栖树\",\"lower_quote\":\"限一城\",\"relation\":\"动宾结构相对，“同栖”与“限”动作义相映，数量/范围词“一城”对“树”稍宽但可通。\"}],\"problem\":\"无\"}],\"reason\":\"两联均句法平行、意义相映，未见生造搭配或对仗不成立之处，故判supported；整体因两联皆通过而应可，但输出格式要求两联均supported方为整体pass，此处两联均supported，应改status为pass？按用户规则整体pass须两联均supported，现两联均supported，故status应为pass。更正：status应为pass。\"}",
+    "usage": {
+      "prompt_tokens": 430,
+      "completion_tokens": 553,
+      "total_tokens": 983,
+      "prompt_tokens_details": {
+        "cached_tokens": 256
+      },
+      "prompt_cache_hit_tokens": 256,
+      "prompt_cache_miss_tokens": 174
+    },
+    "request_settings": {
+      "max_tokens": 6000,
+      "response_format": "json_object",
+      "thinking": "disabled",
+      "temperature": "service_default"
+    },
+    "provider": {
+      "id": "093b2fac-401c-417c-ad3c-028efd475c25",
+      "model": "deepseek-flash",
+      "created": 1795958638,
+      "started_utc": "2026-11-29T13:23:57.726799+00:00",
+      "base_url": "https://api.deepseek.com"
+    }
+  }
+}

@@ -198,6 +198,15 @@ tts.infer(
 
 ## 换一首诗
 
+自动节目入口现在会先读取本教程、`configs/recitation-lessons.json` 中的历史反馈、认可版逐句参数、固定音色配置及音高基准，调用编排模型生成方案，再进行第二轮文字复核。每次调用携带这些资料，不代表修改模型权重或获得跨请求的永久记忆。来源哈希、应用要点和两轮记录保存在输出旁的 `.learning.json`，不记录密钥。
+
+```bash
+python recitation/scripts/plan_recitation.py --poem new-poem.json --out delivery.json --env-file .env
+python recitation/scripts/produce_program_audio.py --poem new-poem.json --plan delivery.json --out var/new-reading
+```
+
+`produce_program_audio.py` 未指定 `--plan` 时也会先调用上述学习与复核步骤，需要配置 DeepSeek；显式传入方案或回放认可素材不新增规划调用。不会在缺少配置时悄悄退回八句同参数的方案。规划结果保留语义分组、重音和收尾意图，但语音模型实际执行的是 `spoken`、参考片段及数值参数，文字复核不等于音频听评通过。
+
 复制 `configs/jianggan.json` 到工作目录，替换文字并删除每句的 `approved_audio`、`reuse_approved` 字段，避免复用示例诗句。保留固定 `voice`，逐句选择自己的高低音区和已有表达参考。
 
 最小方案：

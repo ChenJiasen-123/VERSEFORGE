@@ -25,12 +25,12 @@ if not request:
 root=(requests/request).resolve()
 assert root.parent==requests.resolve()
 files=[]
-for name in ['full.wav','full_lufs.wav','manifest.json','timeline_chars.json','text_timeline.json','bundle.json','checksums.txt']:
+for name in ['full.wav','full_out.wav','full_lufs.wav','manifest.json','timeline_chars.json','text_timeline.json','bundle.json','checksums.txt']:
     p=root/name
     if p.is_file():
         assert p.resolve().parent==root
         files.append((p,name))
-for name in ['gen_timeline_request.py','recitation.py','bundle_audio.py','README.md','HANDOFF.md','USAGE_RULES.md','recitation_request.sample.json']:
+for name in ['gen_timeline_ctc.py','download_w2v2_zh.py','gen_timeline_request.py','recitation.py','bundle_audio.py','README.md','HANDOFF.md','USAGE_RULES.md','recitation_request.sample.json']:
     p=base/name
     packaged=base/'recitation-package-20261205'/name
     if name.endswith('.md') and packaged.is_file():p=packaged
@@ -47,6 +47,10 @@ def check_timeline(folder):
         duration=audio.getnframes()/audio.getframerate()
     results={'audio_seconds':duration,'timelines':[],
              'missing':[n for n in ['manifest.json','timeline_chars.json'] if not (folder/n).is_file()]}
+    results['output_audio_files']=[n for n in ['full_out.wav','full_lufs.wav'] if (folder/n).is_file()]
+    results['preferred_output']=next(iter(results['output_audio_files']),None)
+    if not results['output_audio_files']:
+        results['missing'].append('full_out.wav or full_lufs.wav')
     for name in ['timeline_chars.json','text_timeline.json']:
         p=folder/name
         if not p.is_file():continue
@@ -78,6 +82,8 @@ def check_timeline(folder):
                     row=chars[cursor]
                     if 'seg' in row and (type(row['seg']) is not int or row['seg']!=seg_index):
                         issues.append(f'character {cursor+1}: invalid segment index')
+                    if 'seg_index' in row and (type(row['seg_index']) is not int or row['seg_index']!=seg_index):
+                        issues.append(f'character {cursor+1}: invalid CTC segment index')
                     if seg_index<len(segments):
                         bounds=segments[seg_index]
                         if (isinstance(row.get('start_s'),(int,float)) and isinstance(row.get('end_s'),(int,float))
@@ -85,6 +91,7 @@ def check_timeline(folder):
                             issues.append(f'character {cursor+1}: outside its generation segment')
                     cursor+=1
         results['timelines'].append({'file':name,'characters':len(chars),'issues':issues,
+                                    'estimated_characters':sum(bool(row.get('estimated')) for row in chars),
                                     'acoustic_accuracy_verified':False})
     return results
 

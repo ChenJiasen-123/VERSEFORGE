@@ -1,0 +1,43 @@
+{
+  "request_sha256": "528fd2db387dc8dfa5a9874c91598affea2b96af4e2c011f54b84555e41129e0",
+  "request": {
+    "system": "只读给定律诗正文，独立检查颔联（3、4句）、颈联（5、6句）的对仗。不看作者构思、拟用手法或旧评分。\n逐联检查词语在该句中的实际作用、句法组织及意义关系，不仅数相同字数。名词能作动词，典语可整体成分相对，流水对可以上下承接；不机械要求逐字词性或意义完全相反。\n句法可通而稍宽，与句法不成立、生造搭配要区分；不为求工改坏表达。对仗不证明全诗表意、用典、格律皆通过。\n返回一个JSON：{\"status\":\"pass|revise|uncertain\",\"couplets\":[{\"lines\":[3,4],\"upper\":\"给定上句原文\",\"lower\":\"给定下句原文\",\"verdict\":\"supported|partial|unsupported|uncertain\",\"syntax\":\"实际句法如何相对或哪里不称\",\"meaning\":\"两句怎样相映或承接\",\"evidence\":[{\"upper_quote\":\"上句连续原文\",\"lower_quote\":\"下句连续原文\",\"relation\":\"该处实际对法或问题\"}],\"problem\":\"具体问题或无\"},同结构的[5,6]联],\"reason\":\"整体依据\"}。\n完整覆盖两联，不能把未见证据的所谓破格、借对当成自动豁免。整体pass须两联均supported；无把握uncertain。",
+    "user": {
+      "passages": {
+        "p1": "暮云低锁送行舟",
+        "p2": "闽雨初收入海流",
+        "p3": "万里风涛悬榻外",
+        "p4": "一灯书卷夜窗幽",
+        "p5": "嘤鸣已共青山远",
+        "p6": "丽泽应随碧浪浮",
+        "p7": "他日归来重剪烛",
+        "p8": "相携旧卷话瀛洲"
+      }
+    },
+    "settings": {
+      "thinking": "disabled",
+      "max_tokens": 6000
+    },
+    "model": "deepseek-v4-pro"
+  },
+  "response": {
+    "content": "{\n  \"status\": \"revise\",\n  \"couplets\": [\n    {\n      \"lines\": [3, 4],\n      \"upper\": \"万里风涛悬榻外\",\n      \"lower\": \"一灯书卷夜窗幽\",\n      \"verdict\": \"partial\",\n      \"syntax\": \"上句“万里风涛”为偏正名词短语作主语，“悬”为谓语，“榻外”为处所宾语；下句“一灯书卷”为并列名词短语作主语，“夜窗幽”为主谓结构作谓语，缺少动词，结构不称。\",\n      \"meaning\": \"两句均写景，但上句气势宏大，下句转向近景书斋，缺乏直接呼应。\",\n      \"evidence\": [\n        {\n          \"upper_quote\": \"万里风涛\",\n          \"lower_quote\": \"一灯书卷\",\n          \"relation\": \"“万里”对“一灯”数量词相对，“风涛”对“书卷”名词相对，结构工整，但“万里”为空间广延，“一灯”为数量，且“风涛”为自然意象，“书卷”为人文意象，稍宽。\"\n        },\n        {\n          \"upper_quote\": \"悬榻外\",\n          \"lower_quote\": \"夜窗幽\",\n          \"relation\": \"“悬榻”为动宾，“夜窗”为偏正；“外”方位词，“幽”形容词，词性不同，句法功能不对应。\"\n        }\n      ],\n      \"problem\": \"下句“夜窗幽”结构为“名词+形容词”，与上句“悬榻外”（动词+名词+方位词）不相对，且全句缺少谓语动词，节奏不谐。\"\n    },\n    {\n      \"lines\": [5, 6],\n      \"upper\": \"嘤鸣已共青山远\",\n      \"lower\": \"丽泽应随碧浪浮\",\n      \"verdict\": \"supported\",\n      \"syntax\": \"“嘤鸣”对“丽泽”，均为名词；“已共”对“应随”，副词+介词结构；“青山远”对“碧浪浮”，名词+形容词/动词，结构对称。\",\n      \"meaning\": \"上句言友声已随青山远去，下句言恩泽应随碧浪漂浮，均表达一种渐远或随波的意象，含惜别之情。\",\n      \"evidence\": [\n        {\n          \"upper_quote\": \"嘤鸣\",\n          \"lower_quote\": \"丽泽\",\n          \"relation\": \"均为名词，“嘤鸣”出自《诗经》指朋友同气相求，“丽泽”出自《易经》指朋友讲习，均用典，意义相关。\"\n        },\n        {\n          \"upper_quote\": \"已共青山远\",\n          \"lower_quote\": \"应随碧浪浮\",\n          \"relation\": \"“已共”对“应随”，均为副词+动词；“青山远”对“碧浪浮”，均为名词+动词/形容词，结构一致，“远”与“浮”均为动词性，作补语。\"\n        }\n      ],\n      \"problem\": \"无\"\n    }\n  ],\n  \"reason\": \"颈联（5、6句）对仗基本工整，但颔联（3、4句）下句“夜窗幽”结构不称，且整句缺少动词，与上句的动宾结构不匹配，故整体判为revise。\"\n}",
+    "usage": {
+      "prompt_tokens": 424,
+      "completion_tokens": 744,
+      "total_tokens": 1168,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "prompt_cache_hit_tokens": 0,
+      "prompt_cache_miss_tokens": 424
+    },
+    "request_settings": {
+      "max_tokens": 6000,
+      "response_format": "json_object",
+      "thinking": "disabled",
+      "temperature": "service_default"
+    },
+    "provider": {}
+  }
+}

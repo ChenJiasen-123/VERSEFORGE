@@ -10,7 +10,7 @@ from poetry_agent.expression_review import review_expression
 from poetry_agent.parallelism_review import review_parallelism
 from poetry_agent.reading_sources import select_registered_readings
 from poetry_agent.context_review import apply_review,body_hash
-from poetry_agent.classical_revision_loop import run_revision_loop
+from poetry_agent.classical_revision_loop import run_revision_loop,IncompleteReview
 from poetry_agent.classical_creation import poem_system
 from poetry_agent.structural_repair import duplicated_terminal_proposal
 from classical_diction import SYSTEM as DICTION_SYSTEM,validate_diction,passes_diction
@@ -47,6 +47,14 @@ def finalize_classical(topic,initial_poem,sources,reading_cards,client,directory
     adapter=Adapter()
     def review(poem):
         sha=body_hash(poem['lines'])
+        completed={}
+        def stage(name,action):
+            try:value=action()
+            except (ValueError,KeyError,TypeError,RuntimeError):
+                store.save('reviews/'+sha+'/partial.json',completed)
+                raise IncompleteReview(name,completed) from None
+            store.save('reviews/'+sha+'/'+name+'-'+str(counter['calls'])+'.json',value)
+            return value
         expected=[len(s) for s in task_target(task)['tones']]
         actual=[len(re.findall(r'[\u4e00-\u9fff]',s)) for s in poem['lines']]
         if expected!=actual:
@@ -56,28 +64,33 @@ def finalize_classical(topic,initial_poem,sources,reading_cards,client,directory
                     'technique_review':{**pending,'methods':[],'evidence':[],'allusion_used':False},
                     'reading_review':{**pending,'decisions':[],'source_cards':{}},
                     'meter_review':{**pending,'status':'failed'}}
-        content=safe_review(topic['prompt'],poem,topic['requirements'],adapter,reference_sources=sources)
+        content=stage('content',lambda:safe_review(topic['prompt'],poem,topic['requirements'],adapter,reference_sources=sources))
         passages={f'p{i}':s for i,s in enumerate(poem['lines'],1)}
-        raw=adapter.complete(DICTION_SYSTEM,json.dumps({'title':poem['title'],'passages':passages},ensure_ascii=False),thinking='disabled',max_tokens=8192)
-        diction=validate_diction(json.loads(raw['content']),passages)
+        def read_diction():
+            raw=adapter.complete(DICTION_SYSTEM,json.dumps({'title':poem['title'],'passages':passages},ensure_ascii=False),thinking='disabled',max_tokens=8192)
+            return validate_diction(json.loads(raw['content']),passages)
+        diction=stage('content',read_diction)
         content={**content,'body_sha256':sha,'diction_review':diction,
                  'status':'pass' if content['confirmed'] and passes_diction(diction) else 'failed'}
         expected=[len(s) for s in task_target(task)['tones']]
         actual=[len(re.findall(r'[\u4e00-\u9fff]',s)) for s in poem['lines']]
         content['structural_errors']=[] if expected==actual else [{'expected_line_lengths':expected,'actual_line_lengths':actual}]
         if content['structural_errors']:content['status']='failed'
-        technique=review_technique(topic['prompt'],poem,sources,adapter,allusion_required=topic.get('allusion_required',False))
-        expression=review_expression(topic['prompt'],poem,sources,adapter)
+        completed['content_review']=content
+        technique=stage('technique',lambda:review_technique(topic['prompt'],poem,sources,adapter,allusion_required=topic.get('allusion_required',False)))
+        completed['technique_review']=technique
+        expression=stage('content',lambda:review_expression(topic['prompt'],poem,sources,adapter))
         content.update(require_expression_review=True,expression_review=expression)
         if expression['status']!='pass':content['status']='failed'
         if reading_material_directory is None:
-            reading=select_registered_readings(poem,reading_cards,adapter,verify_context=True)
+            reading=stage('reading',lambda:select_registered_readings(poem,reading_cards,adapter,verify_context=True))
         else:
             from poetry_agent.snapshot_readings import select_snapshot_readings
-            reading=select_snapshot_readings(poem,reading_material_directory,adapter,registered_cards=reading_cards)
+            reading=stage('reading',lambda:select_snapshot_readings(poem,reading_material_directory,adapter,registered_cards=reading_cards))
         reading.update(genre=task.genre,reviewer_kind='assistant',
                        review_origin=reading.get('review_origin',
                            'automatic API selection and independent context check of registered source cards'))
+        completed['reading_review']=reading
         profile={'qijue':task.qijue_pattern,'wujue':task.wujue_pattern,'wulv':task.lushi_pattern,
                  'qilv':task.lushi_pattern,'ci':task.ci_profile}[task.genre]
         policy=topic.get('meter_policy') or {}
@@ -93,7 +106,7 @@ def finalize_classical(topic,initial_poem,sources,reading_cards,client,directory
             meter=apply_review(poem,profile,reading,genre=task.genre)
             meter={**meter,'status':meter['basic_target_check']['status']}
         if task.genre in ('wulv','qilv'):
-            parallelism=review_parallelism(poem,adapter)
+            parallelism=stage('meter',lambda:review_parallelism(poem,adapter))
             meter.update(parallelism_review=parallelism,parallelism_status=parallelism['status'])
             if parallelism['status']!='pass':meter['status']='failed'
         known=known_checks(poem,task,meter_policy=topic.get('meter_policy'))

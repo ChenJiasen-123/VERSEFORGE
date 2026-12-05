@@ -1,10 +1,58 @@
 import hashlib,json,tempfile,unittest
 from pathlib import Path
 from poetry_agent.historical_sources import extract_sections
-from poetry_agent.snapshot_readings import snapshot_cards,select_snapshot_readings
+from poetry_agent.snapshot_readings import snapshot_cards,select_snapshot_readings,sense_passages,usable_sense_quote
 
 
 class SnapshotTests(unittest.TestCase):
+    def test_part_of_speech_or_orphan_citation_is_not_a_sense(self):
+        for text in ('〈副〉','〈名〉','拼音：chóng','词义区段摘录：。——《说文》'):
+            self.assertFalse(usable_sense_quote(text))
+        for text in ('再次，另一次，重新，又','鸟叫，喻寻求志趣相投的朋友','归，返也。——《广雅》'):
+            self.assertTrue(usable_sense_quote(text))
+    def test_given_sense_id_retrieves_exact_publisher_text_before_independent_review(self):
+        with tempfile.TemporaryDirectory() as d:
+            self.material(d)
+            class Client:
+                calls=0
+                def complete(self,system,user,**kwargs):
+                    self.calls+=1;payload=json.loads(user)
+                    if self.calls==1:
+                        entry=payload['cases'][0]['entries'][0]
+                        sid=next(k for k,v in entry['sense_passages'].items() if '里面' in v)
+                        value={'choices':[{'id':'1-1','card_id':entry['id'],'sense_id':sid,
+                            'basis':'中','rationale':'当前方位'}]}
+                    else:
+                        assert payload['proposals'][0]['sense_quote']=='里面；中央。'
+                        value={'checks':[{'id':'1-1','character':'中','verdict':'supported','reason':'本句方位可通'}]}
+                    return {'content':json.dumps(value)}
+            result=select_snapshot_readings({'lines':['中']},d,Client())
+            self.assertEqual(result['status'],'pass')
+            self.assertEqual(result['decisions'][0]['sense'],'里面；中央。')
+            self.assertEqual(sense_passages({'source_quote':'  甲\n\n乙。\n'}),{'s1':'甲','s2':'乙。'})
+            self.assertEqual(sense_passages({'source_quote':'拼音：zhōng 韵部：东\n里面。'}),{'s1':'里面。'})
+
+    def test_fabricated_local_quote_is_withheld_without_discarding_other_positions(self):
+        with tempfile.TemporaryDirectory() as d:
+            self.material(d)
+            class Client:
+                calls=0
+                def complete(self,system,user,**kwargs):
+                    self.calls+=1;payload=json.loads(user)
+                    if self.calls==1:
+                        cid=payload['cases'][0]['entries'][0]['id']
+                        value={'choices':[{'id':f'1-{j}','card_id':cid,
+                            'sense_quote':'里面' if j==1 else '捏造的释义','basis':'中','rationale':'方位'} for j in (1,2)]}
+                    else:
+                        assert len(payload['proposals'])==1
+                        value={'checks':[{'id':'1-1','character':'中','verdict':'supported','reason':'有据'}]}
+                    return {'content':json.dumps(value)}
+            c=Client();result=select_snapshot_readings({'lines':['中中']},d,c)
+            self.assertEqual(result['status'],'unknown')
+            self.assertEqual(len(result['decisions']),1)
+            self.assertEqual(result['rejected_proposals'][0]['id'],'1-2')
+            self.assertEqual(c.calls,2)
+
     def material(self,directory):
         html='<p>拼音：zhōng 韵部：东</p><p>里面；中央。</p>'.encode()
         stem=Path(directory)/'U4E2D';stem.with_suffix('.html').write_bytes(html)

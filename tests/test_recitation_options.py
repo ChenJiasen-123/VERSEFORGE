@@ -53,6 +53,8 @@ class RecitationOptionsTests(unittest.TestCase):
         self.assertEqual(request['voice'], 'dongqing')
         self.assertEqual(request['overrides']['duration_factor'], 1.5)
         self.assertEqual(request['overrides']['emo_alpha'], .6)
+        self.assertEqual(request['overrides']['gain'], .75)
+        self.assertNotIn('loudness_lufs', request['overrides'])
         self.assertEqual(request['overrides']['segments'][0], {'text': '春风来了', 'gap': .06})
         self.assertNotIn('spk_audio_prompt', request['overrides'])
         self.assertEqual({v['id'] for v in public_options()['voices']}, {'xiamu', 'dongqing'})
@@ -61,7 +63,7 @@ class RecitationOptionsTests(unittest.TestCase):
         for value in [{'voice': 'unknown'}, {'voice': []}, {'model_dir': '/tmp/other'},
                       {'spk_audio_prompt': '/secret'}, {'candidate_count': True},
                       {'candidate_count': 4}, {'emo_alpha': float('nan')},
-                      {'emo_alpha': 2}, {'duration_factor': 1.1}, {'loudness_lufs': 0}]:
+                      {'emo_alpha': 2}, {'duration_factor': 1.1}, {'gain': 2}, {'gain': float('nan')}, {'loudness_lufs': -23}]:
             with self.subTest(value=value), self.assertRaises(ValueError):
                 normalize_options(value)
 
@@ -71,6 +73,32 @@ class AudioSettingsRoutesTests(unittest.TestCase):
     tearDown = console_tests.AllInOneConsoleTests.tearDown
     request = console_tests.AllInOneConsoleTests.request
     create = console_tests.AllInOneConsoleTests.create
+
+    def test_saved_import_restores_dongqing_without_generating_audio(self):
+        from performance.audio_auditions import write, fingerprint
+        from performance.recitation_options import PIPELINE_REVISION
+        job = self.create()
+        poem = {'title': '录音', 'lines': ['海风吹来']}
+        batch_id = 'b'*32
+        root = self.server.studio.auditions.root/batch_id
+        root.mkdir(parents=True)
+        candidate = next(fake_batch(poem, root))
+        report_path = root/'cand001/audio_report.json'
+        report = json.loads(report_path.read_text())
+        report['voice'] = 'dongqing'
+        report_path.write_text(json.dumps(report))
+        write(root/'batch.json', {'id': batch_id, 'job_id': job['id'], 'status': 'completed',
+                                 'poem_sha256': fingerprint(poem), 'candidates': [candidate],
+                                 'pipeline_revision': PIPELINE_REVISION,
+                                 'settings': normalize_options({'voice': 'dongqing'})})
+        self.server.studio.update(job['id'], 'completed', {'source': 'user_import', 'poem': poem,
+                                                         'imported_audio_batch_id': batch_id})
+        with patch('performance.audio_auditions.render_configured_batch') as renderer:
+            status, body, _ = self.request('GET', '/api/jobs/'+job['id']+'/saved-audio')
+            self.assertEqual(status, 200)
+            self.assertEqual(body['batch']['id'], batch_id)
+            self.assertEqual(body['batch']['settings']['voice'], 'dongqing')
+            renderer.assert_not_called()
 
     def wait_batch(self, identity):
         deadline = time.monotonic() + 20

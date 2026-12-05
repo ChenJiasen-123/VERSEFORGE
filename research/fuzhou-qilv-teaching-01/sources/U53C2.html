@@ -1,0 +1,512 @@
+﻿
+
+<!DOCTYPE html>
+
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head><meta http-equiv="X-UA-Compatible" content="IE=10;IE=11" /><meta name="viewport" content="width=device-width,initial-scale=1.0" /><meta http-equiv="Cache-Control" content="no-transform" /><meta name="keywords" content="古诗,诗词,格律校验,平水韵,词林正韵,词谱,对仗,对联,诗话,词话,搜韵,韵典" /><title>
+	平水韵 十三覃 参
+</title><link rel="stylesheet" type="text/css" href="pa28.css" />
+    <style>
+        span.highlighted
+        {
+	        background-color: #FDE4D0;
+	        border: 2px solid #F79646;
+	        padding: 1px;
+	        margin: 1px;
+        }
+    </style>
+    <script type="text/javascript" src="https://api.sou-yun.cn/js/tabpane.js"></script>
+    <script type="text/javascript" src="/Scripts/lib.37.js"></script>
+    <script type="text/javascript" src="https://apps.bdimg.com/libs/jquery/1.7.1/jquery.min.js"></script>
+    <script type="text/javascript">
+        $(document).ready(function () {
+            Init();
+            setupAllTabs();
+            
+        });
+
+        function Go() {
+            var rc = document.getElementById("RhymeCategory");
+            if (rc.selectedIndex > 0) {
+                window.location = "/QR.aspx?ct=" + rc.options[rc.selectedIndex].value;
+            }
+        }
+
+        function DisplayItem(index, noScroll) {
+            var prefix = "item_";
+            var items = document.getElementsByTagName("div");
+            for (var i = 0; i < items.length; i++) {
+                if (items[i].id.indexOf(prefix) == 0) {
+                    if (index == items[i].id.substr(prefix.length)) {
+                        items[i].style.display = "";
+                    }
+                    else {
+                        items[i].style.display = "none";
+                    }
+                }
+            }
+        }
+
+        function ShowCoupletWord(index) {
+            var key = $('#aItem_' + index).text();
+            if (key.indexOf('（') > 0) {
+                key = key.substr(0, key.indexOf('（'));
+            }
+
+            var url = "https://api.sou-yun.cn/api/CoupletWords?id=" + encodeURI(key);
+            $.getJSON(url).done(function (data) {
+                if (data) {
+                    var html = "<div class='poemTitle'><span class='label'>“" + key + "”对语参考</span><span class='inlineComment2'>（根据历代律诗自动整理）</span></div><div style='margin: 1rem 0; line-height:1.8em;'>";
+                    html += "<div class='tipContainer' style='margin: 1rem 0;'>點擊" + "<a href='QueryCoupletWord.aspx?fromQR=1&key=" + encodeURI(key) + "' target='_blank'> 查看更多可與“" + key + "”對仗的詞彙</a>。</div>";
+                    $.each(data, function (index, word) {
+                        html += "<div class='inline'><a class='expand' target='_blank' href='/Query.aspx?type=CoupletWord&key=" + key + "," + word + "'>" + word + "</a></div>";
+                    });
+
+                    html += '</div>';
+                    $('#extension').html(html);
+                    $('#extension').fadeIn(500);
+                }
+                else {
+                    $('#extension').fadeOut(500);
+                }
+            });
+        }
+
+        function DisplayComment(index) {
+            var item = document.getElementById("comment_" + index);
+            var image = document.getElementById("comment_icon_" + index);
+            if (item.style.display == "none") {
+                item.style.display = "";
+                image.src = "images/opened.png";
+            }
+            else {
+                item.style.display = "none";
+                image.src = "images/closed.png";
+            }
+        }
+
+        function DisplayWord(index) {
+            var url = apiHome + "Word?disableHydcd=true&id=" + index;
+            GetJSON(url, function (data) {
+                if (data && data.Words) {
+                    $("#wordContent").html(data.Words[0].Html);
+                    ShowCoupletWord(index);
+                }
+            });
+        }
+
+        function Init() {
+            var items = document.getElementsByTagName("div");
+            for (var i = 0; i < items.length; i++) {
+                if (items[i].id.indexOf("comment_") == 0) {
+                    DisplayComment(items[i].id.substr(8));
+                }
+            }
+
+            for (var i = 0; i < items.length; i++) {
+                if (items[i].id.indexOf("item_") == 0) {
+                    var index = items[i].id.substr(5);
+                    DisplayItem(index, true);
+                    break;
+                }
+            }
+        }
+
+        function InitForMobile() {
+            var rhymeChars = $('#rhymeChars');
+            if (rhymeChars.length) {
+                ScrollTo('rhymeCharDetail');
+                var rhymeCharLink = $('#rhymeCharLink');
+                rhymeCharLink.attr('href', 'javascript: SwitchRhymeCharPanel()');
+            }
+            else if (GetURLParameter("ct") || GetURLParameter("qtype") == "Category")
+            {
+                ScrollTo('main');
+            }
+            SyncQrMobileAds();
+        }
+
+        function SyncQrMobileAds() {
+            var top = document.getElementById('qrAdTop');
+            var hasChars = document.getElementById('rhymeChars');
+            var divs = document.getElementsByTagName('div');
+            var mobile = [], other = [], i, el;
+            for (i = 0; i < divs.length; i++) {
+                el = divs[i];
+                if (!el || el.id !== 'qrAdBottom') continue;
+                if (insideId(el, 'MobileQR') || insideId(el, 'rhymeCharDetail')) mobile.push(el);
+                else other.push(el);
+            }
+            if (!top && !mobile.length && !other.length) return;
+            if (top) top.style.display = hasChars ? 'none' : '';
+            for (i = 0; i < other.length; i++) other[i].style.display = 'none';
+            for (i = 0; i < mobile.length; i++) mobile[i].style.display = hasChars ? '' : 'none';
+        }
+
+        function insideId(el, id) {
+            var n = el;
+            while (n) {
+                if (n.id === id) return true;
+                n = n.parentNode;
+            }
+            return false;
+        }
+
+        function SwitchRhymeCharPanel() {
+            var rhymeChars = $('#rhymeChars');
+            if (rhymeChars.length == 0)
+            {
+                return;
+            }
+
+            rhymeChars.slideToggle();
+        }
+
+        function ScrollTo(anchor) {
+            $('html, body').animate({
+                scrollTop: $("#" + anchor).offset().top
+            }, 500);
+        }
+
+        function ExpandRhymeChars(rareCharPanelId) {
+            $('#' + rareCharPanelId).toggle();
+            $('#' + rareCharPanelId + "Link").hide();
+        }
+    </script>
+</head>
+<body class="grey">
+    
+
+
+
+<div class="bar" style="min-height: 6.2em; padding-top: 0.5em;">
+	
+    <div id="Menu1_Bar" class="wrapper" style="position: relative; line-height: 1.9em;">
+		
+        <a href="/index.aspx">
+            <img src='/images/publish.png' class="sLogoImg" style="border: 0px; float: left; padding: 1.2rem 1rem 1rem 0;" /></a>
+        <span class='mLabel navLink'>阅读</span>
+        <a id="Menu1_HyperLink3" class="navLink" href="/PoemIndex.aspx">综合</a>
+        <a id="Menu1_PoemComment" class="navLink" href="/PoemComment.aspx">诗话</a>
+        <a id="Menu1_CiComment" class="navLink" href="/CiComment.aspx">词话</a>
+        <a id="Menu1_eBookLink" class="navLink" href="https://cnkgraph.com/Book" target="_blank">古籍检索</a>
+        <a id="Menu1_YjlhLink" class="navLink" href="https://cnkgraph.com/Category" target="_blank">类书集成</a>
+        <span class='mLabel navLink' style="margin-left: 1.5rem;">查询</span>
+        <a id="Menu1_PoemLink" class="navLink" href="/QueryPoem.aspx">诗词</a>
+        <a id="Menu1_AllusionLink" class="navLink" href="/AllusionsIndex.aspx?sort=People">典故词汇</a>
+        <a id="Menu1_HyperLink1" class="navLink" href="/QueryCoupletWord.aspx">对仗词汇</a>
+        <a id="Menu1_CiTuneLink" class="navLink" href="/QueryCiTune.aspx">词谱</a>
+        <a id="Menu1_QuTuneLink" class="navLink" href="/QueryQuTune.aspx">曲谱</a>
+        <a id="Menu1_PoemGeoLink" class="navLink" href="/PoemGeo.aspx">诗词地图</a>
+        <a id="Menu1_LoginLink" class="navLink" href="/login.aspx"><font color="DarkRed">登录</font></a>
+        
+        <br />
+        <span class='mLabel navLink'>韵典</span>
+        <a id="Menu1_RhymeDictLink" class="curNavLink navLink" href="/QR.aspx">平水韵</a>
+        <a id="Menu1_CiRhymeLink" class="navLink" href="/QR.aspx?ci=*">词林正韵</a>
+        <a id="Menu1_ZYQRLink" class="navLink" href="/zyqr.aspx">中原音韵</a>
+        <a id="Menu1_TongYunLink" class="navLink" href="/mqr.aspx">中华通韵</a>
+        <span class='mLabel navLink' style="margin-left: 1rem;">校注</span>
+        <a id="Menu1_PoemValidationLink" class="navLink" href="/AnalyzePoem.aspx">律诗校验</a>
+        <a id="Menu1_CiValidationLink" class="navLink" href="/AnalyzeCi.aspx">词格校验</a>
+        <a id="Menu1_QuValidationLink" class="navLink" href="/AnalyzeQu.aspx">曲格校验</a>
+        <a id="Menu1_CoupletValidationLink" class="navLink" href="AnalyzeCouplet.aspx">对联校验</a>
+        <a id="Menu1_LabelingLink" class="navLink" href="/Labeling.aspx">自动笺注</a>
+        <br />
+        <span class='mLabel navLink'>课堂</span>
+        <a id="Menu1_LuCourse" class="navLink" href="/CourseIndex.aspx?type=律绝">律绝创作</a>
+        <a id="Menu1_CiCourse" class="navLink" href="/CourseIndex.aspx?type=填词">填词入门</a>
+        <a id="Menu1_FocuseCourse" class="navLink" href="/CourseIndex.aspx?type=公开课">公开课</a>
+        <a id="Menu1_HyperLink2" class="navLink" href="/CourseIndex.aspx?type=近体诗">学习指南</a>
+        <span class='mLabel navLink' style="margin-left: 1rem;">其它</span>
+        <a id="Menu1_STConvertLink" class="navLink" href="/STConvert.aspx">简繁转换</a>
+        <a id="Menu1_PoetGroupLink4" class="navLink" href="/PoetGroup.aspx">诗社</a>
+        <a id="Menu1_BookStoreLink" class="navLink" href="https://weidian.com/?userid=332208122" target="_blank">诗词书店</a>
+        
+        
+        
+    
+	</div>
+
+</div>
+
+<script>
+    function Logout() {
+        document.cookie = "jt=;Max-age=-99999";
+        localStorage.removeItem('works');
+        location.href = '/';
+    }
+</script>
+<!-- Global site tag (gtag.js) - Google Analytics -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-THLRK7E3FF"></script>
+<script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag() { dataLayer.push(arguments); }
+    gtag('js', new Date());
+
+    gtag('config', 'G-THLRK7E3FF');
+</script>
+
+    <div class='' id="headPanel">
+        <div class='wrapper' style='display:flex;justify-content:space-between;'>
+                <div style='margin: 1.5rem 0 1rem 0; line-height: 2em;'>
+                <form name="QueryForm" method="post" action="/QR.aspx" id="QueryForm">
+<input type="hidden" name="__VIEWSTATE" id="__VIEWSTATE" value="/wEPDwULLTE0NjY5MzE3ODVkZLfNnOpz7qgpJy5m0iEKPR36jYEOL90mCqSeSvttG2Pi" />
+
+<input type="hidden" name="__VIEWSTATEGENERATOR" id="__VIEWSTATEGENERATOR" value="0261F981" />
+                    输入韵字：<input name="KeywordTextBox" type="text" maxlength="10" id="KeywordTextBox" style="margin-right: 0.8em;" /><input type="submit" name="QueryInputChars" value=" 查询 " id="QueryInputChars" style="border-radius: 12px; padding: 2px 4px;" />
+                    　或选择<select id='RhymeCategory' name='RhymeCategory' onchange='javascript: Go()' style='width: 100px;background-color: white;'> <option selected='' value=''>韵部</option> <option value='东'>一东</option> <option value='冬'>二冬</option> <option value='江'>三江</option> <option value='支'>四支</option> <option value='微'>五微</option> <option value='鱼'>六鱼</option> <option value='虞'>七虞</option> <option value='齐'>八齐</option> <option value='佳'>九佳</option> <option value='灰'>十灰</option> <option value='真'>十一真</option> <option value='文'>十二文</option> <option value='元'>十三元</option> <option value='寒'>十四寒</option> <option value='删'>十五删</option> <option value='先'>一先</option> <option value='萧'>二萧</option> <option value='肴'>三肴</option> <option value='豪'>四豪</option> <option value='歌'>五歌</option> <option value='麻'>六麻</option> <option value='阳'>七阳</option> <option value='庚'>八庚</option> <option value='青'>九青</option> <option value='蒸'>十蒸</option> <option value='尤'>十一尤</option> <option value='侵'>十二侵</option> <option value='覃'>十三覃</option> <option value='盐'>十四盐</option> <option value='咸'>十五咸</option> <option value='董'>一董</option> <option value='肿'>二肿</option> <option value='讲'>三讲</option> <option value='纸'>四纸</option> <option value='尾'>五尾</option> <option value='语'>六语</option> <option value='麌'>七麌</option> <option value='荠'>八荠</option> <option value='蟹'>九蟹</option> <option value='贿'>十贿</option> <option value='轸'>十一轸</option> <option value='吻'>十二吻</option> <option value='阮'>十三阮</option> <option value='旱'>十四旱</option> <option value='潸'>十五潸</option> <option value='铣'>十六铣</option> <option value='筱'>十七筱</option> <option value='巧'>十八巧</option> <option value='皓'>十九皓</option> <option value='哿'>二十哿</option> <option value='马'>二十一马</option> <option value='养'>二十二养</option> <option value='梗'>二十三梗</option> <option value='迥'>二十四迥</option> <option value='有'>二十五有</option> <option value='寝'>二十六寝</option> <option value='感'>二十七感</option> <option value='俭'>二十八俭</option> <option value='豏'>二十九豏</option> <option value='送'>一送</option> <option value='宋'>二宋</option> <option value='绛'>三绛</option> <option value='寘'>四寘</option> <option value='未'>五未</option> <option value='御'>六御</option> <option value='遇'>七遇</option> <option value='霁'>八霁</option> <option value='泰'>九泰</option> <option value='卦'>十卦</option> <option value='队'>十一队</option> <option value='震'>十二震</option> <option value='问'>十三问</option> <option value='愿'>十四愿</option> <option value='翰'>十五翰</option> <option value='谏'>十六谏</option> <option value='霰'>十七霰</option> <option value='啸'>十八啸</option> <option value='效'>十九效</option> <option value='号'>二十号</option> <option value='个'>二十一个</option> <option value='祃'>二十二祃</option> <option value='漾'>二十三漾</option> <option value='敬'>二十四敬</option> <option value='径'>二十五径</option> <option value='宥'>二十六宥</option> <option value='沁'>二十七沁</option> <option value='勘'>二十八勘</option> <option value='艳'>二十九艳</option> <option value='陷'>三十陷</option> <option value='屋'>一屋</option> <option value='沃'>二沃</option> <option value='觉'>三觉</option> <option value='质'>四质</option> <option value='物'>五物</option> <option value='月'>六月</option> <option value='曷'>七曷</option> <option value='黠'>八黠</option> <option value='屑'>九屑</option> <option value='药'>十药</option> <option value='陌'>十一陌</option> <option value='锡'>十二锡</option> <option value='职'>十三职</option> <option value='缉'>十四缉</option> <option value='合'>十五合</option> <option value='叶'>十六叶</option> <option value='洽'>十七洽</option> </select>
+                </form>
+                <div style="margin-top: 1rem;">
+	
+                    <a href="QR.aspx" class="expand">总目</a><a class="expand" href="QR.aspx?tone=1">平声</a><a class="expand" href="QR.aspx?tone=2">上声</a><a class="expand" href="QR.aspx?tone=3">去声</a><a class="expand" href="QR.aspx?tone=4">入声</a><a href="MultiSpellsChars.aspx" class="expand">多音字</a><a href="%e5%b9%b3%e6%b0%b4%e9%9f%b5.doc">下载平水韵表</a>
+                
+</div>
+                
+                </div>
+                <div style="width:720px;height:65px;margin: 1.5em  ">
+	<div>
+		
+    
+    <div>
+			
+        <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-0414285907866387"
+     crossorigin="anonymous"></script>
+<!-- 平水韵广告位（电脑） -->
+<ins class="adsbygoogle"
+     style="display:inline-block;width:728px;height:65px"
+     data-ad-client="ca-pub-0414285907866387"
+     data-ad-slot="9534357478"></ins>
+<script>
+     (adsbygoogle = window.adsbygoogle || []).push({});
+</script>
+    
+		</div>
+
+	</div>
+
+</div>
+        </div>
+    </div>
+    <div class='' id="main">
+        <div class='wrapper'>
+                
+            
+            <div style="overflow-y: hidden; border-bottom: solid 1px lightgrey;overflow-x: hidden;">
+	
+                <div style='min-width: 1240px; overflow: hidden;'>
+                    <a href='QR.aspx?ct=%e8%a6%83' id='rhymeCharLink' class='squareLabel' style='color: white; margin-right: 0.3em;'>韵字</a>
+                    <a href='QR.aspx?ct=%e8%a6%83&amp;pt=WuJue' class='list'>五絶<span class='inlineComment2'> 396</span></a><a href='QR.aspx?ct=%e8%a6%83&amp;pt=QiJue' class='list'>七絶<span class='inlineComment2'> 3487</span></a><a href='QR.aspx?ct=%e8%a6%83&amp;pt=WuLv' class='list'>五律<span class='inlineComment2'> 1541</span></a><a href='QR.aspx?ct=%e8%a6%83&amp;pt=QiLv' class='list'>七律<span class='inlineComment2'> 3621</span></a><a href='QR.aspx?ct=%e8%a6%83&amp;pt=WuPai' class='list'>五排<span class='inlineComment2'> 149</span></a><a href='QR.aspx?ct=%e8%a6%83&amp;pt=QiPai' class='list'>七排<span class='inlineComment2'> 51</span></a><a href='QR.aspx?ct=%e8%a6%83&amp;pt=Ci' class='list'>詞<span class='inlineComment2'> 147</span></a><a href='QR.aspx?ct=%e8%a6%83&amp;pt=SiYan' class='list'>四言<span class='inlineComment2'> 7</span></a><a href='QR.aspx?ct=%e8%a6%83&amp;pt=LiuYan' class='list'>六言<span class='inlineComment2'> 98</span></a><a href='QR.aspx?ct=%e8%a6%83&amp;pt=GuFeng' class='list'>古體<span class='inlineComment2'> 482</span></a><a href='QR.aspx?ct=%e8%a6%83&amp;pt=YueFu' class='list'>樂府<span class='inlineComment2'> 23</span></a><a href='QR.aspx?ct=%e8%a6%83&amp;pt=Sao' class='list'>騷<span class='inlineComment2'> 4</span></a><a href='QR.aspx?ct=%e8%a6%83&amp;pt=Jie' class='list'>偈<span class='inlineComment2'> 39</span></a><a href='QR.aspx?ct=%e8%a6%83&amp;pt=Qu' class='list'>曲<span class='inlineComment2'> 5</span></a><a href='QR.aspx?ct=%e8%a6%83&amp;pt=Fu' class='list'>辭賦<span class='inlineComment2'> 1</span></a><a href='QR.aspx?ct=%e8%a6%83&amp;pt=Zan' class='list'>贊<span class='inlineComment2'> 10</span></a><a href='QR.aspx?ct=%e8%a6%83&amp;pt=Others' class='list'>其他<span class='inlineComment2'> 23</span></a><a href='QR.aspx?ct=%e8%a6%83&amp;pt=Lian' class='list'>聯<span class='inlineComment2'> 47</span></a>
+                </div>
+            
+</div>
+            
+            <table id="CharTable" cellpadding="2" border="0" width="100%">
+	<tr align="left" valign="top">
+		<td width="30%"><div class='box'>
+<div class="char"><span class="rhymeName">十三覃</span><span class="comment">平声</span>　<a href="#" onclick="OW(&quot;QR.aspx?ct=%e8%a6%83&amp;c=%e5%8d%97&quot;)">南</a> <a href="#" onclick="OW(&quot;QR.aspx?ct=%e8%a6%83&amp;c=%e4%b8%89&quot;)">三</a> <a href="#" onclick="OW(&quot;QR.aspx?ct=%e8%a6%83&amp;c=%e8%b0%88&quot;)">谈</a> <a href="#" onclick="OW(&quot;QR.aspx?ct=%e8%a6%83&amp;c=%e9%85%a3&quot;)">酣</a> <a href="#" onclick="OW(&quot;QR.aspx?ct=%e8%a6%83&amp;c=%e6%bd%ad&quot;)">潭</a> <a href="#" onclick="OW(&quot;QR.aspx?ct=%e8%a6%83&amp;c=%e5%a0%aa&quot;)">堪</a> <a href="#" onclick="OW(&quot;QR.aspx?ct=%e8%a6%83&amp;c=%e5%ba%b5&quot;)">庵</a> <a href="#" onclick="OW(&quot;QR.aspx?ct=%e8%a6%83&amp;c=%e7%94%98&quot;)">甘</a> <a href="#" onclick="OW(&quot;QR.aspx?ct=%e8%a6%83&amp;c=%e5%8f%82&quot;)"><span class='highlighted'>参</span></a> <span class="rhymeComment">[参考]</span><a href="#" onclick="OW(&quot;QR.aspx?ct=%e8%a6%83&amp;c=%e5%b2%9a&quot;)">岚</a> <a href="#" onclick="OW(&quot;QR.aspx?ct=%e8%a6%83&amp;c=%e6%83%ad&quot;)">惭</a> <a href="#" onclick="OW(&quot;QR.aspx?ct=%e8%a6%83&amp;c=%e8%93%9d&quot;)">蓝</a> <a href="#" onclick="OW(&quot;QR.aspx?ct=%e8%a6%83&amp;c=%e6%8e%a2&quot;)">探</a> <a href="#" onclick="OW(&quot;QR.aspx?ct=%e8%a6%83&amp;c=%e9%aa%96&quot;)">骖</a> <a href="#" onclick="OW(&quot;QR.aspx?ct=%e8%a6%83&amp;c=%e8%b0%99&quot;)">谙</a> <a href="#" onclick="OW(&quot;QR.aspx?ct=%e8%a6%83&amp;c=%e9%be%9b&quot;)">龛</a> <a href="#" onclick="OW(&quot;QR.aspx?ct=%e8%a6%83&amp;c=%e5%90%ab&quot;)">含</a> <a href="#" onclick="OW(&quot;QR.aspx?ct=%e8%a6%83&amp;c=%e7%94%b7&quot;)">男</a> <a href="#" onclick="OW(&quot;QR.aspx?ct=%e8%a6%83&amp;c=%e6%b6%b5&quot;)">涵</a> <a href="#" onclick="OW(&quot;QR.aspx?ct=%e8%a6%83&amp;c=%e8%9a%95&quot;)">蚕</a> <a href="#" onclick="OW(&quot;QR.aspx?ct=%e8%a6%83&amp;c=%e8%b4%aa&quot;)">贪</a> <a href="#" onclick="OW(&quot;QR.aspx?ct=%e8%a6%83&amp;c=%e6%af%b5&quot;)">毵</a> <a href="#" onclick="OW(&quot;QR.aspx?ct=%e8%a6%83&amp;c=%e7%b0%aa&quot;)">簪</a> <a href="#" onclick="OW(&quot;QR.aspx?ct=%e8%a6%83&amp;c=%e6%98%99&quot;)">昙</a> <a href="#" onclick="OW(&quot;QR.aspx?ct=%e8%a6%83&amp;c=%e8%80%bd&quot;)">耽</a> <a href="#" onclick="OW(&quot;QR.aspx?ct=%e8%a6%83&amp;c=%e8%a6%83&quot;)">覃</a> <a href="#" onclick="OW(&quot;QR.aspx?ct=%e8%a6%83&amp;c=%e5%87%bd&quot;)">函</a> <span class="rhymeComment">[包函]</span><a href="#" onclick="OW(&quot;QR.aspx?ct=%e8%a6%83&amp;c=%e6%9f%91&quot;)">柑</a> <a href="#" onclick="OW(&quot;QR.aspx?ct=%e8%a6%83&amp;c=%e6%a5%a0&quot;)">楠</a> <a href="#" onclick="OW(&quot;QR.aspx?ct=%e8%a6%83&amp;c=%e6%86%a8&quot;)">憨</a> <a href="#" onclick="OW(&quot;QR.aspx?ct=%e8%a6%83&amp;c=%e6%8b%85&quot;)">担</a> <span class="rhymeComment">[负也]</span><a href="#" onclick="OW(&quot;QR.aspx?ct=%e8%a6%83&amp;c=%e9%ac%96&quot;)">鬖</a> <a href="#" onclick="OW(&quot;QR.aspx?ct=%e8%a6%83&amp;c=%e7%af%ae&quot;)">篮</a> <a href="#" onclick="OW(&quot;QR.aspx?ct=%e8%a6%83&amp;c=%e8%b0%ad&quot;)">谭</a> <a href="#" onclick="OW(&quot;QR.aspx?ct=%e8%a6%83&amp;c=%e8%81%83&quot;)">聃</a> <a href="#" onclick="OW(&quot;QR.aspx?ct=%e8%a6%83&amp;c=%e6%88%a1&quot;)">戡</a> <a href="#" onclick="OW(&quot;QR.aspx?ct=%e8%a6%83&amp;c=%e6%83%94&quot;)">惔</a> <span class="rhymeComment">[火烧]</span><a href="#" onclick="OW(&quot;QR.aspx?ct=%e8%a6%83&amp;c=%e7%9c%88&quot;)">眈</a> <a href="#" onclick="OW(&quot;QR.aspx?ct=%e8%a6%83&amp;c=%e6%b9%9b&quot;)">湛</a> <span class="rhymeComment">[与耽同]</span><a href="#" onclick="OW(&quot;QR.aspx?ct=%e8%a6%83&amp;c=%e7%94%94&quot;)">甔</a> <a href="#" onclick="OW(&quot;QR.aspx?ct=%e8%a6%83&amp;c=%e5%a9%aa&quot;)">婪</a> <a href="#" onclick="OW(&quot;QR.aspx?ct=%e8%a6%83&amp;c=%e7%af%b8&quot;)">篸</a> <a href="#" onclick="OW(&quot;QR.aspx?ct=%e8%a6%83&amp;c=%e9%a9%94&quot;)">驔</a> <a href="#" onclick="OW(&quot;QR.aspx?ct=%e8%a6%83&amp;c=%e8%ab%b5&quot;)">諵</a> <a href="#" onclick="OW(&quot;QR.aspx?ct=%e8%a6%83&amp;c=%e9%a6%a3&quot;)">馣</a> <a href="#" onclick="OW(&quot;QR.aspx?ct=%e8%a6%83&amp;c=%e5%84%8b&quot;)">儋</a> <a href="#" onclick="OW(&quot;QR.aspx?ct=%e8%a6%83&amp;c=%e8%9f%ab&quot;)">蟫</a> <a href="#" onclick="OW(&quot;QR.aspx?ct=%e8%a6%83&amp;c=%e8%9a%b6&quot;)">蚶</a> <a href="#" onclick="OW(&quot;QR.aspx?ct=%e8%a6%83&amp;c=%e9%95%a1&quot;)">镡</a> <a href="#" onclick="OW(&quot;QR.aspx?ct=%e8%a6%83&amp;c=%e9%9f%bd&quot;)">韽</a> <a href="#" onclick="OW(&quot;QR.aspx?ct=%e8%a6%83&amp;c=%e7%9b%a6&quot;)">盦</a> <a href="#" onclick="OW(&quot;QR.aspx?ct=%e8%a6%83&amp;c=%e9%86%b0&quot;)">醰</a> <a href="#" onclick="OW(&quot;QR.aspx?ct=%e8%a6%83&amp;c=%e5%9d%9b&quot;)">坛</a> <a href="#" onclick="OW(&quot;QR.aspx?ct=%e8%a6%83&amp;c=%e5%b5%81&quot;)">嵁</a> <a href="#" onclick="OW(&quot;QR.aspx?ct=%e8%a6%83&amp;c=%e7%97%b0&quot;)">痰</a> <a href="#" onclick="OW(&quot;QR.aspx?ct=%e8%a6%83&amp;c=%e6%b3%94&quot;)">泔</a> <a href="#" onclick="OW(&quot;QR.aspx?ct=%e8%a6%83&amp;c=%e5%96%91&quot;)">喑</a> <a href="#" onclick="OW(&quot;QR.aspx?ct=%e8%a6%83&amp;c=%e9%83%af&quot;)">郯</a> <a href="#" onclick="OW(&quot;QR.aspx?ct=%e8%a6%83&amp;c=%e9%b9%8c&quot;)">鹌</a> <a href="#" onclick="OW(&quot;QR.aspx?ct=%e8%a6%83&amp;c=%e9%94%ac&quot;)">锬</a> <a href="#" onclick="OW(&quot;QR.aspx?ct=%e8%a6%83&amp;c=%e9%8c%be&quot;)">錾</a> <a href="#" onclick="OW(&quot;QR.aspx?ct=%e8%a6%83&amp;c=%e4%b3%ba&quot;)">䳺</a> <a href="#" onclick="OW(&quot;QR.aspx?ct=%e8%a6%83&amp;c=%e5%a3%9c&quot;)">壜</a> <a href="#" onclick="OW(&quot;QR.aspx?ct=%e8%a6%83&amp;c=%e5%bc%87&quot;)">弇</a> <a href="#" onclick="OW(&quot;QR.aspx?ct=%e8%a6%83&amp;c=%e8%a4%b4&quot;)">褴</a> <a href="#" onclick="OW(&quot;QR.aspx?ct=%e8%a6%83&amp;c=%e4%a4%b4&quot;)">䤴</a> <a href="#" onclick="OW(&quot;QR.aspx?ct=%e8%a6%83&amp;c=%e8%b0%bd&quot;)">谽</a> <a href="#" onclick="OW(&quot;QR.aspx?ct=%e8%a6%83&amp;c=%e5%aa%85&quot;)">媅</a> <a href="#" onclick="OW(&quot;QR.aspx?ct=%e8%a6%83&amp;c=%e9%82%af&quot;)">邯</a> <a href="#" onclick="OW(&quot;QR.aspx?ct=%e8%a6%83&amp;c=%e5%9d%8d&quot;)">坍</a> <a href="#" onclick="OW(&quot;QR.aspx?ct=%e8%a6%83&amp;c=%e9%a4%a4&quot;)">餤</a> <a href="#" onclick="OW(&quot;QR.aspx?ct=%e8%a6%83&amp;c=%e7%87%82&quot;)">燂</a> <a href="#" onclick="OW(&quot;QR.aspx?ct=%e8%a6%83&amp;c=%e9%90%95&quot;)">鐕</a> <a href="#" onclick="OW(&quot;QR.aspx?ct=%e8%a6%83&amp;c=%e7%94%9d&quot;)">甝</a> <a href="#" onclick="OW(&quot;QR.aspx?ct=%e8%a6%83&amp;c=%e5%95%bd&quot;)">啽</a> <a href="#" onclick="OW(&quot;QR.aspx?ct=%e8%a6%83&amp;c=%e9%85%96&quot;)">酖</a> <a href="#" onclick="OW(&quot;QR.aspx?ct=%e8%a6%83&amp;c=%e8%97%ab&quot;)">藫</a> <a href="#" onclick="OW(&quot;QR.aspx?ct=%e8%a6%83&amp;c=%e8%8b%b7&quot;)">苷</a> <a href="#" onclick="OW(&quot;QR.aspx?ct=%e8%a6%83&amp;c=%e5%82%aa&quot;)">傪</a> <a href="#" onclick="OW(&quot;QR.aspx?ct=%e8%a6%83&amp;c=%e6%b8%b0&quot;)">渰</a> <span class="rhymeComment">[与淹同]</span><a href="#" onclick="OW(&quot;QR.aspx?ct=%e8%a6%83&amp;c=%e9%a2%94&quot;)">颔</a> <a href="#" onclick="OW(&quot;QR.aspx?ct=%e8%a6%83&amp;c=%e5%aa%95&quot;)">媕</a> <a href="#" onclick="OW(&quot;QR.aspx?ct=%e8%a6%83&amp;c=%e6%be%b9&quot;)">澹</a> <a href="#" onclick="OW(&quot;QR.aspx?ct=%e8%a6%83&amp;c=%e5%9d%a9&quot;)">坩</a> <a href="#" onclick="OW(&quot;QR.aspx?ct=%e8%a6%83&amp;c=%e5%94%85&quot;)">唅</a> <a href="#" onclick="OW(&quot;QR.aspx?ct=%e8%a6%83&amp;c=%e4%a3%bb&quot;)">䣻</a> <a href="#" onclick="OW(&quot;QR.aspx?ct=%e8%a6%83&amp;c=%e3%9f%8f&quot;)">㟏</a> <a href="#" onclick="OW(&quot;QR.aspx?ct=%e8%a6%83&amp;c=%e7%bd%88&quot;)">罈</a> <a href="#" onclick="OW(&quot;QR.aspx?ct=%e8%a6%83&amp;c=%e4%86%b1&quot;)">䆱</a> <a href="#" onclick="OW(&quot;QR.aspx?ct=%e8%a6%83&amp;c=%e8%9c%ac&quot;)">蜬</a> <a href="#" onclick="OW(&quot;QR.aspx?ct=%e8%a6%83&amp;c=%e9%97%87&quot;)">闇</a> <span class="rhymeComment">[治丧庐也]</span><a href="#" onclick="OW(&quot;QR.aspx?ct=%e8%a6%83&amp;c=%e8%88%91&quot;)">舑</a> <a href="#" onclick="OW(&quot;QR.aspx?ct=%e8%a6%83&amp;c=%e3%bd%8e&quot;)">㽎</a> <a href="#" onclick="OW(&quot;QR.aspx?ct=%e8%a6%83&amp;c=%e6%ac%a6&quot;)">欦</a> <a href="#" onclick="OW(&quot;QR.aspx?ct=%e8%a6%83&amp;c=%e8%8d%a8&quot;)">荨</a> <a href="#" onclick="OW(&quot;QR.aspx?ct=%e8%a6%83&amp;c=%e5%80%93&quot;)">倓</a> <a href="#" onclick="OW(&quot;QR.aspx?ct=%e8%a6%83&amp;c=%e4%b0%90&quot;)">䰐</a> <a href="#" onclick="OW(&quot;QR.aspx?ct=%e8%a6%83&amp;c=%e5%8e%82&quot;)">厂</a> <span class="rhymeComment">[同庵]</span><a href="#" onclick="OW(&quot;QR.aspx?ct=%e8%a6%83&amp;c=%e9%a6%a0&quot;)">馠</a> <a href="#" onclick="OW(&quot;QR.aspx?ct=%e8%a6%83&amp;c=%e7%96%b3&quot;)">疳</a> <a href="#" onclick="OW(&quot;QR.aspx?ct=%e8%a6%83&amp;c=%e8%85%a4&quot;)">腤</a> <a href="#" onclick="OW(&quot;QR.aspx?ct=%e8%a6%83&amp;c=%e5%95%89&quot;)">啉</a> <a href="#" onclick="OW(&quot;QR.aspx?ct=%e8%a6%83&amp;c=%e8%8e%ae&quot;)">莮</a> <a href="#" onclick="OW(&quot;QR.aspx?ct=%e8%a6%83&amp;c=%e4%9f%83&quot;)">䟃</a> <a href="#" onclick="OW(&quot;QR.aspx?ct=%e8%a6%83&amp;c=%e5%84%96&quot;)">儖</a> <a href="#" onclick="OW(&quot;QR.aspx?ct=%e8%a6%83&amp;c=%e6%b5%9b&quot;)">浛</a> <a href="#" onclick="OW(&quot;QR.aspx?ct=%e8%a6%83&amp;c=%e7%ad%a8&quot;)">筨</a> <a href="#" onclick="OW(&quot;QR.aspx?ct=%e8%a6%83&amp;c=%e4%88%84&quot;)">䈄</a> <a href="#" onclick="OW(&quot;QR.aspx?ct=%e8%a6%83&amp;c=%e4%8a%bb&quot;)">䊻</a> <a href="#" onclick="OW(&quot;QR.aspx?ct=%e8%a6%83&amp;c=%e3%b4%82&quot;)">㴂</a> <a href="#" onclick="OW(&quot;QR.aspx?ct=%e8%a6%83&amp;c=%e4%a8%84&quot;)">䨄</a> <a href="#" onclick="OW(&quot;QR.aspx?ct=%e8%a6%83&amp;c=%e8%98%ab&quot;)">蘫</a> <a href="#" onclick="OW(&quot;QR.aspx?ct=%e8%a6%83&amp;c=%e4%91%99&quot;)">䑙</a> <a href="#" onclick="OW(&quot;QR.aspx?ct=%e8%a6%83&amp;c=%e3%98%b1&quot;)">㘱</a> <span style="display: none;" id="R1709f3b0464f493189fad5663e55a9f0"><a href="#" onclick="OW(&quot;QR.aspx?ct=%e8%a6%83&amp;c=%e6%ad%9b&quot;)">歛</a> <a href="#" onclick="OW(&quot;QR.aspx?ct=%e8%a6%83&amp;c=%e6%b7%a6&quot;)">淦</a> <a href="#" onclick="OW(&quot;QR.aspx?ct=%e8%a6%83&amp;c=%e6%83%8f&quot;)">惏</a> <a href="#" onclick="OW(&quot;QR.aspx?ct=%e8%a6%83&amp;c=%e6%86%9b&quot;)">憛</a> <a href="#" onclick="OW(&quot;QR.aspx?ct=%e8%a6%83&amp;c=%e8%87%9c&quot;)">臜</a> <a href="#" onclick="OW(&quot;QR.aspx?ct=%e8%a6%83&amp;c=%e4%90%b6&quot;)">䐶</a> <a href="#" onclick="OW(&quot;QR.aspx?ct=%e8%a6%83&amp;c=%e5%99%a1&quot;)">噡</a> <a href="#" onclick="OW(&quot;QR.aspx?ct=%e8%a6%83&amp;c=%e7%97%b7&quot;)">痷</a> <a href="#" onclick="OW(&quot;QR.aspx?ct=%e8%a6%83&amp;c=%e8%a3%ba&quot;)">裺</a> <a href="#" onclick="OW(&quot;QR.aspx?ct=%e8%a6%83&amp;c=%e5%b5%85&quot;)">嵅</a> <a href="#" onclick="OW(&quot;QR.aspx?ct=%e8%a6%83&amp;c=%e8%82%a3&quot;)">肣</a> <a href="#" onclick="OW(&quot;QR.aspx?ct=%e8%a6%83&amp;c=%e4%89%a1&quot;)">䉡</a> <a href="#" onclick="OW(&quot;QR.aspx?ct=%e8%a6%83&amp;c=%e7%ac%92&quot;)">笒</a> <a href="#" onclick="OW(&quot;QR.aspx?ct=%e8%a6%83&amp;c=%e5%9f%ae&quot;)">埮</a> <a href="#" onclick="OW(&quot;QR.aspx?ct=%e8%a6%83&amp;c=%e7%a4%9b&quot;)">礛</a> <a href="#" onclick="OW(&quot;QR.aspx?ct=%e8%a6%83&amp;c=%e4%bd%84&quot;)">佄</a> <a href="#" onclick="OW(&quot;QR.aspx?ct=%e8%a6%83&amp;c=%e5%96%92&quot;)">喒</a> <a href="#" onclick="OW(&quot;QR.aspx?ct=%e8%a6%83&amp;c=%e9%86%88&quot;)">醈</a> <a href="#" onclick="OW(&quot;QR.aspx?ct=%e8%a6%83&amp;c=%e7%92%bc&quot;)">璼</a> <a href="#" onclick="OW(&quot;QR.aspx?ct=%e8%a6%83&amp;c=%e9%9f%be&quot;)">韾</a> <a href="#" onclick="OW(&quot;QR.aspx?ct=%e8%a6%83&amp;c=%e9%a1%83&quot;)">顃</a> <a href="#" onclick="OW(&quot;QR.aspx?ct=%e8%a6%83&amp;c=%e4%a5%81&quot;)">䥁</a> <a href="#" onclick="OW(&quot;QR.aspx?ct=%e8%a6%83&amp;c=%e3%a4%8c&quot;)">㤌</a> <a href="#" onclick="OW(&quot;QR.aspx?ct=%e8%a6%83&amp;c=%e4%86%be&quot;)">䆾</a> <a href="#" onclick="OW(&quot;QR.aspx?ct=%e8%a6%83&amp;c=%e7%8e%b5&quot;)">玵</a> <a href="#" onclick="OW(&quot;QR.aspx?ct=%e8%a6%83&amp;c=%e5%8e%bd&quot;)">厽</a> <a href="#" onclick="OW(&quot;QR.aspx?ct=%e8%a6%83&amp;c=%e3%b5%85&quot;)">㵅</a> <a href="#" onclick="OW(&quot;QR.aspx?ct=%e8%a6%83&amp;c=%e4%97%9d&quot;)">䗝</a> <a href="#" onclick="OW(&quot;QR.aspx?ct=%e8%a6%83&amp;c=%e6%9a%94&quot;)">暔</a> <a href="#" onclick="OW(&quot;QR.aspx?ct=%e8%a6%83&amp;c=%e5%a7%8f&quot;)">姏</a> <a href="#" onclick="OW(&quot;QR.aspx?ct=%e8%a6%83&amp;c=%e3%9e%a9&quot;)">㞩</a> <a href="#" onclick="OW(&quot;QR.aspx?ct=%e8%a6%83&amp;c=%e5%bc%8e&quot;)">弎</a> <a href="#" onclick="OW(&quot;QR.aspx?ct=%e8%a6%83&amp;c=%e5%a9%92&quot;)">婒</a> <a href="#" onclick="OW(&quot;QR.aspx?ct=%e8%a6%83&amp;c=%e9%8b%a1&quot;)">鋡</a> <a href="#" onclick="OW(&quot;QR.aspx?ct=%e8%a6%83&amp;c=%e7%81%86&quot;)">灆</a> <a href="#" onclick="OW(&quot;QR.aspx?ct=%e8%a6%83&amp;c=%e3%bd%8d&quot;)">㽍</a> <a href="#" onclick="OW(&quot;QR.aspx?ct=%e8%a6%83&amp;c=%e5%ac%a0&quot;)">嬠</a> <a href="#" onclick="OW(&quot;QR.aspx?ct=%e8%a6%83&amp;c=%e7%82%b6&quot;)">炶</a> <a href="#" onclick="OW(&quot;QR.aspx?ct=%e8%a6%83&amp;c=%e3%b0%ab&quot;)">㰫</a> <a href="#" onclick="OW(&quot;QR.aspx?ct=%e8%a6%83&amp;c=%e6%87%a2&quot;)">懢</a> <a href="#" onclick="OW(&quot;QR.aspx?ct=%e8%a6%83&amp;c=%e8%90%bb&quot;)">萻</a> <a href="#" onclick="OW(&quot;QR.aspx?ct=%e8%a6%83&amp;c=%e6%a9%9d&quot;)">橝</a> <a href="#" onclick="OW(&quot;QR.aspx?ct=%e8%a6%83&amp;c=%e7%95%98&quot;)">畘</a> <a href="#" onclick="OW(&quot;QR.aspx?ct=%e8%a6%83&amp;c=%e5%aa%a3&quot;)">媣</a> <a href="#" onclick="OW(&quot;QR.aspx?ct=%e8%a6%83&amp;c=%e8%91%bb&quot;)">葻</a> <a href="#" onclick="OW(&quot;QR.aspx?ct=%e8%a6%83&amp;c=%e3%bd%91&quot;)">㽑</a> <a href="#" onclick="OW(&quot;QR.aspx?ct=%e8%a6%83&amp;c=%e9%84%b5&quot;)">鄵</a> <a href="#" onclick="OW(&quot;QR.aspx?ct=%e8%a6%83&amp;c=%e7%b7%82&quot;)">緂</a> <a href="#" onclick="OW(&quot;QR.aspx?ct=%e8%a6%83&amp;c=%e3%b3%a9&quot;)">㳩</a> <a href="#" onclick="OW(&quot;QR.aspx?ct=%e8%a6%83&amp;c=%e7%9e%ab&quot;)">瞫</a> <a href="#" onclick="OW(&quot;QR.aspx?ct=%e8%a6%83&amp;c=%e4%87%9e&quot;)">䇞</a> <a href="#" onclick="OW(&quot;QR.aspx?ct=%e8%a6%83&amp;c=%e4%b5%87&quot;)">䵇</a> <a href="#" onclick="OW(&quot;QR.aspx?ct=%e8%a6%83&amp;c=%e6%a2%92&quot;)">梒</a> <a href="#" onclick="OW(&quot;QR.aspx?ct=%e8%a6%83&amp;c=%e3%a8%bb&quot;)">㨻</a> <a href="#" onclick="OW(&quot;QR.aspx?ct=%e8%a6%83&amp;c=%e3%9b%ba&quot;)">㛺</a> <a href="#" onclick="OW(&quot;QR.aspx?ct=%e8%a6%83&amp;c=%e5%98%be&quot;)">嘾</a> <a href="#" onclick="OW(&quot;QR.aspx?ct=%e8%a6%83&amp;c=%e8%ac%b2&quot;)">謲</a> <a href="#" onclick="OW(&quot;QR.aspx?ct=%e8%a6%83&amp;c=%e7%93%ad&quot;)">瓭</a> <a href="#" onclick="OW(&quot;QR.aspx?ct=%e8%a6%83&amp;c=%e3%91%a3&quot;)">㑣</a> <a href="#" onclick="OW(&quot;QR.aspx?ct=%e8%a6%83&amp;c=%e3%b6%b0&quot;)">㶰</a> <a href="#" onclick="OW(&quot;QR.aspx?ct=%e8%a6%83&amp;c=%e4%b3%bb&quot;)">䳻</a> <a href="#" onclick="OW(&quot;QR.aspx?ct=%e8%a6%83&amp;c=%e3%9c%9e&quot;)">㜞</a> <a href="#" onclick="OW(&quot;QR.aspx?ct=%e8%a6%83&amp;c=%e3%98%9b&quot;)">㘛</a> <a href="#" onclick="OW(&quot;QR.aspx?ct=%e8%a6%83&amp;c=%e7%8a%99&quot;)">犙</a> <a href="#" onclick="OW(&quot;QR.aspx?ct=%e8%a6%83&amp;c=%e4%b6%83&quot;)">䶃</a> <a href="#" onclick="OW(&quot;QR.aspx?ct=%e8%a6%83&amp;c=%e4%a3%9f&quot;)">䣟</a> <a href="#" onclick="OW(&quot;QR.aspx?ct=%e8%a6%83&amp;c=%e8%81%b8&quot;)">聸</a> <a href="#" onclick="OW(&quot;QR.aspx?ct=%e8%a6%83&amp;c=%e4%97%9e&quot;)">䗞</a> <a href="#" onclick="OW(&quot;QR.aspx?ct=%e8%a6%83&amp;c=%e8%85%a9&quot;)">腩</a> <a href="#" onclick="OW(&quot;QR.aspx?ct=%e8%a6%83&amp;c=%e3%93%a7&quot;)">㓧</a> <a href="#" onclick="OW(&quot;QR.aspx?ct=%e8%a6%83&amp;c=%e3%b4%b7&quot;)">㴷</a> <a href="#" onclick="OW(&quot;QR.aspx?ct=%e8%a6%83&amp;c=%e4%8c%a0&quot;)">䌠</a> <a href="#" onclick="OW(&quot;QR.aspx?ct=%e8%a6%83&amp;c=%e4%9c%96&quot;)">䜖</a> <a href="#" onclick="OW(&quot;QR.aspx?ct=%e8%a6%83&amp;c=%e9%9b%b8&quot;)">雸</a> <a href="#" onclick="OW(&quot;QR.aspx?ct=%e8%a6%83&amp;c=%e9%b3%b9&quot;)">鳹</a> <a href="#" onclick="OW(&quot;QR.aspx?ct=%e8%a6%83&amp;c=%e4%8e%8f&quot;)">䎏</a> <a href="#" onclick="OW(&quot;QR.aspx?ct=%e8%a6%83&amp;c=%e4%85%96&quot;)">䅖</a> <a href="#" onclick="OW(&quot;QR.aspx?ct=%e8%a6%83&amp;c=%e9%a2%8c&quot;)">颌</a> <a href="#" onclick="OW(&quot;QR.aspx?ct=%e8%a6%83&amp;c=%e3%b0%ab&quot;)">㰫</a> <a href="#" onclick="OW(&quot;QR.aspx?ct=%e8%a6%83&amp;c=%e6%92%8d&quot;)">撍</a> <a href="#" onclick="OW(&quot;QR.aspx?ct=%e8%a6%83&amp;c=%e3%96%a4&quot;)">㖤</a> <a href="#" onclick="OW(&quot;QR.aspx?ct=%e8%a6%83&amp;c=%e3%b7%8b&quot;)">㷋</a> <a href="#" onclick="OW(&quot;QR.aspx?ct=%e8%a6%83&amp;c=%e4%a8%ac&quot;)">䨬</a> <a href="#" onclick="OW(&quot;QR.aspx?ct=%e8%a6%83&amp;c=%e3%9a%ae&quot;)">㚮</a> <a href="#" onclick="OW(&quot;QR.aspx?ct=%e8%a6%83&amp;c=%e4%ab%ae&quot;)">䫮</a> <a href="#" onclick="OW(&quot;QR.aspx?ct=%e8%a6%83&amp;c=%e4%9c%99&quot;)">䜙</a> <a href="#" onclick="OW(&quot;QR.aspx?ct=%e8%a6%83&amp;c=%e6%ac%bf&quot;)">欿</a> <a href="#" onclick="OW(&quot;QR.aspx?ct=%e8%a6%83&amp;c=%e9%a0%95&quot;)">頕</a> <a href="#" onclick="OW(&quot;QR.aspx?ct=%e8%a6%83&amp;c=%e3%bc%a8&quot;)">㼨</a> <a href="#" onclick="OW(&quot;QR.aspx?ct=%e8%a6%83&amp;c=%e5%84%91&quot;)">儑</a> <a href="#" onclick="OW(&quot;QR.aspx?ct=%e8%a6%83&amp;c=%e6%92%96&quot;)">撖</a> <a href="#" onclick="OW(&quot;QR.aspx?ct=%e8%a6%83&amp;c=%e6%84%96&quot;)">愖</a> <a href="#" onclick="OW(&quot;QR.aspx?ct=%e8%a6%83&amp;c=%e8%90%b3&quot;)">萳</a> <a href="#" onclick="OW(&quot;QR.aspx?ct=%e8%a6%83&amp;c=%e5%a8%a2&quot;)">娢</a> <a href="#" onclick="OW(&quot;QR.aspx?ct=%e8%a6%83&amp;c=%e6%99%97&quot;)">晗</a> <a href="#" onclick="OW(&quot;QR.aspx?ct=%e8%a6%83&amp;c=%e3%93%93&quot;)">㓓</a> <a href="#" onclick="OW(&quot;QR.aspx?ct=%e8%a6%83&amp;c=%e4%98%b6&quot;)">䘶</a> <a href="#" onclick="OW(&quot;QR.aspx?ct=%e8%a6%83&amp;c=%e6%b1%b5&quot;)">汵</a> <a href="#" onclick="OW(&quot;QR.aspx?ct=%e8%a6%83&amp;c=%e3%a4%b7&quot;)">㤷</a> <br /><span class="charType">其它僻字：</span><br /><span class="large"><a href="#" onclick="OW(&quot;QR.aspx?ct=%e8%a6%83&amp;c=%f0%a7%bd%bc&quot;)">𧽼</a> <a href="#" onclick="OW(&quot;QR.aspx?ct=%e8%a6%83&amp;c=%f0%a9%88%a3&quot;)">𩈣</a> <a href="#" onclick="OW(&quot;QR.aspx?ct=%e8%a6%83&amp;c=%f0%a7%ae%b3&quot;)">𧮳</a> <a href="#" onclick="OW(&quot;QR.aspx?ct=%e8%a6%83&amp;c=%f0%a1%96%93&quot;)">𡖓</a> <a href="#" onclick="OW(&quot;QR.aspx?ct=%e8%a6%83&amp;c=%f0%a8%9d%b8&quot;)">𨝸</a> <a href="#" onclick="OW(&quot;QR.aspx?ct=%e8%a6%83&amp;c=%f0%a1%aa%b6&quot;)">𡪶</a> <a href="#" onclick="OW(&quot;QR.aspx?ct=%e8%a6%83&amp;c=%f0%a0%bf%91&quot;)">𠿑</a> <a href="#" onclick="OW(&quot;QR.aspx?ct=%e8%a6%83&amp;c=%f0%a1%a1%96&quot;)">𡡖</a> <a href="#" onclick="OW(&quot;QR.aspx?ct=%e8%a6%83&amp;c=%f0%a9%88%bb&quot;)">𩈻</a> <a href="#" onclick="OW(&quot;QR.aspx?ct=%e8%a6%83&amp;c=%f0%a4%af%8c&quot;)">𤯌</a> <a href="#" onclick="OW(&quot;QR.aspx?ct=%e8%a6%83&amp;c=%f0%a7%82%87&quot;)">𧂇</a> <a href="#" onclick="OW(&quot;QR.aspx?ct=%e8%a6%83&amp;c=%f0%a2%aa%88&quot;)">𢪈</a> <a href="#" onclick="OW(&quot;QR.aspx?ct=%e8%a6%83&amp;c=%f0%a9%91%9f&quot;)">𩑟</a> <a href="#" onclick="OW(&quot;QR.aspx?ct=%e8%a6%83&amp;c=%f0%a5%b0%a8&quot;)">𥰨</a> <a href="#" onclick="OW(&quot;QR.aspx?ct=%e8%a6%83&amp;c=%f0%a3%b5%b7&quot;)">𣵷</a> <a href="#" onclick="OW(&quot;QR.aspx?ct=%e8%a6%83&amp;c=%f0%a9%94%9e&quot;)">𩔞</a> </span></span><a href="javascript: ExpandRhymeChars(&quot;R1709f3b0464f493189fad5663e55a9f0&quot;)" style="margin-left: 1em; font-size: small; font-style: italic;" id="R1709f3b0464f493189fad5663e55a9f0Link">[更多…]</a><br /></div>
+</div></td><td id="TableCell1"><div id="ShowRhymeControl_MenuPanel" class="title lightBottomLine" style="margin: 1rem 0;">
+			
+
+<div class="inline"><a id="ShowRhymeControl_ExplainLink" class="expand" href="/QR.aspx?ct=%e8%a6%83&amp;c=%e5%8f%82&amp;qtype=1">释义</a></div>
+<div class="inline"><span class="inlineComment2">组词：</span><a id="ShowRhymeControl_WordStarsWithLink" href="/QR.aspx?ct=%e8%a6%83&amp;c=%e5%8f%82&amp;qtype=2" style="margin-right: 1rem;">词首</a><a id="ShowRhymeControl_WordEndsWithLink" href="/QR.aspx?ct=%e8%a6%83&amp;c=%e5%8f%82&amp;qtype=3" style="margin-right: 1rem;">词末</a></div>
+<div class="inline"><span class="inlineComment2">用韵：</span><a id="ShowRhymeControl_ClauseEndsWithLink" href="/QR.aspx?ct=%e8%a6%83&amp;c=%e5%8f%82&amp;qtype=4">句末</a></div>
+<div class="inline"><a id="ShowRhymeControl_ClauseMiddleLink" class="expand" href="CharInClause.aspx?c=%e5%8f%82" target="_blank">句中</a></div>
+<div class="inline"><span class="inlineComment2">对仗：</span><a href="QueryCoupletWord.aspx?fromQR=1&amp;key=%e5%8f%82" target="_blank" style="margin-right: 1rem;">对语</a></div>
+<div class="inline"><span class="inlineComment2">用典：</span><a id="ShowRhymeControl_AllusionEndsWithLink" class="expand" href="/QR.aspx?ct=%e8%a6%83&amp;c=%e5%8f%82&amp;qtype=5">典故词末</a></div>
+<div class="inline"><a id="ShowRhymeControl_PwyfLink" class="expand" onclick="OW(&quot;/QR.aspx?ct=%e8%a6%83&amp;c=%e5%8f%82&amp;qtype=7&quot;)" href="#">佩文韵府</a></div>
+<div class="inline"><a id="ShowRhymeControl_SortDictLink" class="expand" href="https://cnkgraph.com/Category/Search?Key=参" target="_blank">类书</a></div>
+
+		</div>
+
+
+<div id="ShowRhymeControl_CharContentPanel">
+			<div style='padding-top: 0.4em;'><div class='tab-pane-noCookie' ><div class='tab-page'><span class='tab'>漢語字典</span><div style='padding-bottom: 0.8em; line-heigh: 1.8rem;'><span class='label'>多音字辨析：</span><br /><a href='#' onclick='OW("QR.aspx?ci=&amp;ct=%e8%a6%83&amp;c=%e5%8f%82")'>参 覃韻</a>，平声 (cān，sān)：音骖。《集韵》谋度也，閒厕也。又《玉篇》相谒也。<br /><a href='#' onclick='OW("QR.aspx?ci=&amp;ct=%e4%be%b5&amp;c=%e5%8f%82")'>参 侵韻</a>，平声 (cēn，shēn)：音森。《说文》商星也。又音嵾。《广韵》同嵾。嵾嵯，不齐貌。<br /><a href='#' onclick='OW("QR.aspx?ci=&amp;ct=%e5%8b%98&amp;c=%e5%8f%82")'>参 勘韻</a>，去声：音掺。曲名。又参鼓，亦作掺鼓。<br /><a href='#' onclick='OW("QR.aspx?ci=&amp;ct=%e6%84%9f&amp;c=%e5%8f%82")'>参 感韻</a>，上声 (sǎn)：音糁。杂也。《韵会》与糁同。<br /></div><span class="leadChar">参</span><span class="label">繁体或异体字：</span><span class="leadChar">參葠蓡</span><hr class='small' /><span class='label'>拼音：</span>cān&nbsp;&nbsp;<span class='label'>韵部：</span>覃<br />參<br /><span class='charType'>〈动〉</span><br /><ul>
+(本义见{shēn}音)<li>加入<ul><li class='example'>参水浸于盂内。——<span class='label'>宋应星</span>《天工开物》</li>
+</ul></li>
+又如：参选(参加选拔);参纂(参加编纂)
+<li>参与(亦作“参予”“参豫”。预闻而参议其事)<ul><li class='example'>与之参国政。——《晋书·唐彬传》</li>
+</ul></li>
+又如：参决(参与决定计划);参定(参与决定);参事(参与计议国事)
+<li>领悟；琢磨<ul><li class='example'>或者此时参悟了，也未可定。——《红楼梦》</li>
+</ul></li>
+又如：参悟(领悟);参禅(佛教禅宗的修行方法。通过静心思虑，排除杂念来参悟佛教的“妙谛”)
+<li>检验<ul><li class='example'>无参验而必之者，愚也。——《韩非子·显学》</li>
+</ul></li>
+<li>进见，拜见(以一定的礼节进见)<ul><li class='example'>拜了佛祖金身，参了罗汉。——《西游记》</li>
+</ul></li>
+又如：参承(参拜侍候。表示恭敬);参请(参拜请教)
+<li>参考，参照(参考并对照) 。如：参酌(参考衡量，以定取舍);参变(参考而有所变通)</li>
+<li>弹劾，封建时代指向皇帝告发官吏罪状<ul><li class='example'>他怕京官老爷们写信给御史参他。——《老残游记》</li>
+</ul></li>
+又如：参劾(纠弹官吏的失职);参奏(向皇帝提出对官吏的弹劾)
+</ul>
+<hr class='small' /><span class='label'>拼音：</span>cēn&nbsp;&nbsp;<span class='label'>韵部：</span>侵<br />參<br /><ul>
+<li>〔～差（cī）〕长短不齐，如“～～不齐”、“～～错落”。</li>
+</ul>
+<hr class='small' /><span class='label'>拼音：</span>sān&nbsp;&nbsp;<span class='label'>韵部：</span>覃<br />參<br /><ul>
+<li>古同“<span class="name">叁</span>”，三的大写。</li>
+</ul>
+<hr class='small' /><span class='label'>拼音：</span>shēn&nbsp;&nbsp;<span class='label'>韵部：</span>侵<br />參、葠、蓡<br /><span class='charType'>〈名〉</span><br /><ul>
+<li>星名，二十八宿之一<ul><li class='example'>迁实沈于大厦，主参。——《左传》</li>
+</ul></li>
+又如：参横月落(天快亮);参井(参星与井星)
+<li>人参、党参的通称。多指人参 。如：参茸</li>
+</ul>
+</div><div class='tab-page'><span class='tab'>康熙字典</span><span class='leadChar'>參</span><span class='label'>古文：</span><span class='leadChar'>𠫰朁</span><br /><hr class='small' /><ul><li class='spell'>《<a href='https://cnkgraph.com/Book/929' target='_blank'>唐韻</a>》《集韻》《<a href='https://cnkgraph.com/Book/2257' target='_blank'>韻會</a>》《正韻》𠀤倉含切，音驂。 <span class='comment'>(覃韻)</span></li><li class='explain'>《<a href='https://cnkgraph.com/Book/2256' target='_blank'>集韻</a>》謀度也，閒厠也。又《<a href='https://cnkgraph.com/Book/2556' target='_blank'>玉篇</a>》相謁也。《<a href='https://cnkgraph.com/Book/844' target='_blank'>廣韻</a>》參，承也，覲也。又《增韻》干與也，參錯也。又《<a href='https://cnkgraph.com/Book/2257' target='_blank'>韻會</a>》三相參爲參，五相伍爲伍。《<a href='https://cnkgraph.com/Book/950' target='_blank'>易·繫辭</a>》參伍以變。《<a href='https://cnkgraph.com/Book/2257' target='_blank'>韻會</a>》左傳，自參以上。周禮，設其參。皆謂三相參列也。後世參軍，參謀，參知政事，蓋取此義。又星名。《<a href='https://cnkgraph.com/Book/2401' target='_blank'>前漢·天文志</a>》參爲白虎三星，直者是爲衡石。《註》參三星者，白虎宿中，東西直似稱衡也。</li><li class='spell'>又《<a href='https://cnkgraph.com/Book/929' target='_blank'>唐韻</a>》所今切《<a href='https://cnkgraph.com/Book/2256' target='_blank'>集韻</a>》《韻會》《<a href='https://cnkgraph.com/Book/922' target='_blank'>正韻</a>》疏簪切，𠀤音森。 <span class='comment'>(侵韻)</span></li><li class='explain'>《<a href='https://cnkgraph.com/Book/4259' target='_blank'>說文</a>》商星也。本作曑，从晶㐱聲。《徐》曰其上晶與星同義也。今文作參。又《<a href='https://cnkgraph.com/Book/2257' target='_blank'>韻會</a>》叢立貌。《束皙·補亡詩》參參其穡。《<a href='https://cnkgraph.com/Book/2254' target='_blank'>論語</a>》立則見其參於前。又姓。《<a href='https://cnkgraph.com/Book/844' target='_blank'>廣韻</a>》祝融之後。又人參。藥名。本作薓。</li><li class='spell'>又《<a href='https://cnkgraph.com/Book/929' target='_blank'>唐韻</a>》楚簪切《<a href='https://cnkgraph.com/Book/2256' target='_blank'>集韻</a>》《韻會》初簪切，𠀤音嵾。 <span class='comment'>(侵韻)</span></li><li class='explain'>《<a href='https://cnkgraph.com/Book/844' target='_blank'>廣韻</a>》同嵾。嵾嵳，不齊貌。《<a href='https://cnkgraph.com/Book/2291' target='_blank'>詩·周南</a>》參差荇菜。又《張衡·思𤣥賦》長余佩之參參。《註》長貌。</li><li class='spell'>又《<a href='https://cnkgraph.com/Book/929' target='_blank'>唐韻</a>》《集韻》《<a href='https://cnkgraph.com/Book/2257' target='_blank'>韻會</a>》《正韻》𠀤桑感切，音糝。 <span class='comment'>(感韻)</span></li><li class='explain'>雜也。《<a href='https://cnkgraph.com/Book/2257' target='_blank'>韻會</a>》與糝同。《<a href='https://cnkgraph.com/Book/164' target='_blank'>周禮·天官·司裘註</a>》大射，大侯九十，參七十，干五十。</li><li class='spell'>又《<a href='https://cnkgraph.com/Book/922' target='_blank'>正韻</a>》七紺切，音摻。 <span class='comment'>(勘韻)</span></li><li class='explain'>曲名。又參鼓，亦作摻鼓。又與三通。《<a href='https://cnkgraph.com/Book/164' target='_blank'>周禮·冬官考工記</a>》𠬅分去一。</li><li class='note'><span class='label'>考證：</span>〔《<a href='https://cnkgraph.com/Book/2401' target='_blank'>前漢·天文志</a>》參爲白虎三星，直者爲衡石。〕</li><li class='note'>謹照原文爲字上增是字。〔《張衡·思元賦》長金佩之參參。〕</li><li class='note'>謹照原文金佩改余佩。</li></ul></div><div class='tab-page'><span class='tab'>説文解字</span><span class='leadChar'>参</span>　　<span class='xlarge'>𠻝</span> 曑或省。<br /><hr class='small' />
+<p><span class='label'>清代 段玉裁《說文解字注》</span></p><p style='line-height: 1.8em;'><span class='xlarge example'>商星也。</span>商當作晉。許氏記憶之誤也。左傳。子産曰。后帝遷閼伯於商丘。主辰。商人是因。故辰爲商星。遷實沈於大夏。主參。唐人是因。以服事夏商。及成王滅唐而封叔虞。故參爲晉星。依此則商當爲晉明矣。或云此以篆文曑連商句絶。釋爲星也。夫苟氾釋爲星。安用商字。參商之云。起於漢時辭章。聯綴不倫。許君何取。此於曟舉國語農祥釋之。於參舉晉星釋之。一重民事。一重分野也。召南傳曰。參、伐也。漢人參伐統𧦝伐。故毛以伐釋參。<span class='xlarge example'>从晶。㐱聲。</span>㐱聲疑後人竄改。當作㐱象形。唐風傳曰。三星、參也。天官書、天文志皆云。參爲白虎三星。直者是爲衡石。葢彡者、象三星。其外則象其畛域與。今隸變爲參。用爲參兩、參差字。所今切。七部。<span class='xlarge example'>或省。</span>卽今用參兩、參差字也。凡槮篸驂字用爲聲。</p>
+<p><span class='label'>宋代 徐鉉 徐鍇 注釋</span></p><p style='line-height: 1.8em;'>臣鉉等曰：㐱非聲，未詳。</p>
+<span class='leadChar'>朁</span>　　<br /><hr class='small' />
+<p><span class='label'>清代 段玉裁《說文解字注》</span></p><p style='line-height: 1.8em;'><span class='xlarge example'>曾也。</span>釋言、大雅傳、小雅箋同。八部曰。曾者、䛐之舒也。曾之言乃也。詳八部。<span class='xlarge example'>从曰。兓聲。</span>七感切。古音在七部。<span class='xlarge example'>詩曰。朁不畏朙。</span>大雅文。今民勞、十月之交、爾雅字皆作憯。憯之本義痛也。</p>
+<p><span class='label'>宋代 徐鉉 徐鍇 注釋</span></p><p style='line-height: 1.8em;'>臣鉉等曰：今俗有绀字，蓋朁之譌。</p>
+</div></div></div>
+		</div>
+<div id="extension"></div>
+
+
+</td>
+	</tr>
+</table>
+            
+        </div>
+        <br />
+    </div>
+    <div>
+	
+    <script>
+        var isPc = true;
+        var isInWechatBrowser = false;
+        var popupad = {
+            lastPopupTimestamp: GetCookie("lpt") || 0,
+            currentAd: null,
+            displayedAds: [],
+            AppendImage: function (ad) {
+                if (ad) {
+                    var image = new Image();
+                    image.src = ad.ImageUrl;
+                    image.style.maxWidth = '95vw';
+                    image.style.maxHeight = '80vh';
+                    image.style.borderRadius = '12px';
+                    setTimeout(function () {
+                        $('#popupImg').append(image);
+                        $('#adsPanel').slideDown(500);
+                        document.body.style.overflow = 'hidden'
+
+                        SetLongLifeCookie('lpt', Date.now())
+                    }, 1000);
+                }
+            },
+            ClickAd: function () {
+                this.HideAds()
+                var link = isInWechatBrowser && this.currentAd.LinkUrlInWechat ? this.currentAd.LinkUrlInWechat : this.currentAd.LinkUrl
+                window.location = link;
+            },
+            HideAds: function () {
+                if (this.currentAd) {
+                    this.displayedAds = this.displayedAds.filter(x => x.split('.')[0] != this.currentAd.Id).concat(this.currentAd.Id + '.' + Date.now())
+                    SetLongLifeCookie('displayedPAIDs', this.displayedAds);
+                    $('#adsPanel').slideToggle();
+                    document.body.style.overflow = 'auto'
+                }
+            },
+            fetchAds: function () {
+                var url = apiHome + 'popupAds';
+                GetJSON(url, data => {
+                    //console.log(data)
+                    if (data) {
+                        var ads = []
+                        for (var ad of data) {
+                            if (isPc && !ad.IsPCEnabled) {
+                                continue;
+                            }
+
+                            if (this.lastPopupTimestamp > 0 && ad.IntervalDays && ad.IntervalDays * 24 * 3600 * 1000 + this.lastPopupTimestamp < Date.now()) {
+                                continue;
+                            }
+
+                            var item = this.displayedAds.find(x => x.split('.')[0] == ad.Id)
+
+                            if (item && ad.IntervalDays > 0) {
+                                var lpt = item.split('.')[1]
+                                if (Date.now() - lpt < ad.IntervalDays * 24 * 3600 * 1000)
+                                    continue;
+                            }
+                            if (ad.EnablePaths && ad.EnablePaths.length > 0) {
+                                for (var i = 0; i < ad.EnablePaths.length; i++) {
+                                    var regex = new RegExp(ad.EnablePaths[i], "i")
+                                    if (regex.test(location.pathname)) {
+                                        ads.push(ad)
+                                        break;
+                                    }
+                                }
+                            } else {
+                                ads.push(ad);
+                            }
+                        }
+
+                        if (ads.length > 0) {
+                            this.currentAd = ads[Math.floor(Math.random() * ads.length)];
+                            this.AppendImage(this.currentAd);
+                        }
+                    }
+                })
+            },
+            init: function () {
+                // 一天内最多弹一次
+                if (Date.now() - this.lastPopupTimestamp < 3600 * 24 * 1000) return;
+
+                var displayedPAIDsCookie = GetCookie("displayedPAIDs");
+                if (displayedPAIDsCookie) {
+                    this.displayedAds = displayedPAIDsCookie.split(',');
+                }
+
+                this.fetchAds()
+            }
+        }
+
+        $().ready(function () {
+            popupad.init()
+        })
+
+    </script>
+    <div id="adsPanel" class="lrFS fsComment" style="z-index: 10; display: none;">
+        <div class="shade"></div>
+        <div style="display: flex; flex: 1; justify-content: center; align-items: center; height: 100vh; padding: 20px;">
+            <div id="advImgPanel" style="z-index: 1; display: flex; flex-direction: column; align-items: center;">
+                <a href="javascript: popupad.HideAds()">
+                    <div class="popupad-close"></div>
+                </a>
+                <div style="height: 5vh; border: 3px solid #dfddbf8c; z-index: -1"></div>
+                <a href="javascript: popupad.ClickAd()" id="popupImg"></a>
+            </div>
+        </div>
+    </div>
+
+    <style>
+        .popupad-close {
+            background: #dfddbf8c;
+            color: white;
+            border-radius: 50%;
+            line-height: 30px;
+            text-align: center;
+            height: 30px;
+            width: 30px;
+            font-size: 24px;
+        }
+
+            .popupad-close::before {
+                content: "\2716";
+            }
+    </style>
+
+</div>
+
+<div style='line-height: 1.3em; padding-top: 6px; border-top: 1px solid #e5e5e5;' id="pageFooter">
+<div class='wrapper' style="text-align: left; vertical-align: top;">
+
+<p style='font-size: small;'><a href="https://beian.mps.gov.cn/#/query/webSearch?code=44010402003275" rel="noreferrer" target="_blank" class="expand">粤公网安备44010402003275</a><a href="https://beian.miit.gov.cn" target="_blank" class="expand"><span class="inlineComment2">粤ICP备17077571号</span></a><a href="about.aspx" class="expand">关于本站</a><a href="mailto:cozychen@hotmail.com" class="expand">联系我们</a><span class="inlineComment2">客服：+86 136 0901 3320</span></p>
+</div>
+</div>
+
+</body>
+</html>

@@ -5,6 +5,8 @@ Clients cannot submit model paths, reference paths or shell arguments.
 """
 import math
 
+PIPELINE_REVISION = 'gpu-ctc-v3-gain-1'
+
 VOICES = {
     'xiamu': {'label': '夏木 · 柔情', 'model': 'IndexTTS-2.5 · e1 微调',
               'emotion': '温柔', 'speed': '中', 'revision': 'xiamu-e1'},
@@ -15,14 +17,14 @@ EMOTIONS = {'力量': 'turn', '温柔': 'opening', '舒缓': 'closing',
             '明朗': 'development', '轻快': 'development', '自定': 'self'}
 SPEEDS = {'快': 1.4, '中': 1.65, '慢': 1.9}
 DEFAULTS = {'voice': 'xiamu', 'emotion': '温柔', 'speed': '中', 'candidate_count': 1,
-            'emo_alpha': .8, 'duration_factor': None, 'loudness_lufs': -23.0}
+            'emo_alpha': .8, 'duration_factor': None, 'gain': .75}
 
 
 def public_options():
     return {'voices': [{'id': key, **value} for key, value in VOICES.items()],
             'emotions': list(EMOTIONS), 'speeds': SPEEDS, 'defaults': dict(DEFAULTS),
             'limits': {'emo_alpha': [0, 1], 'duration_factor': [1.4, 1.9],
-                       'loudness_lufs': [-30, -16], 'candidate_count': [1, 3]}}
+                       'gain': [0, 1], 'candidate_count': [1, 3]}}
 
 
 def normalize_options(value):
@@ -35,7 +37,7 @@ def normalize_options(value):
     if type(result['candidate_count']) is not int or not 1 <= result['candidate_count'] <= 3:
         raise ValueError('试听数量只能是 1–3 条。')
     for key, low, high in [('emo_alpha', 0, 1), ('duration_factor', 1.4, 1.9),
-                           ('loudness_lufs', -30, -16)]:
+                           ('gain', 0, 1)]:
         val = result[key]
         if val is None and key == 'duration_factor':
             continue
@@ -52,5 +54,5 @@ def request_payload(lines, options):
             'emotion': options['emotion'], 'speed': options['speed'],
             'overrides': {'emo_alpha': options['emo_alpha'],
                           'duration_factor': options['duration_factor'],
-                          'loudness_lufs': options['loudness_lufs'],
+                          'gain': options['gain'],
                           'segments': [{'text': line, 'gap': gap} for line in lines]}}

@@ -1,0 +1,89 @@
+{
+  "request_sha256": "4c951a3973a35a3ee779e2c25d56be6d8f333052aa2cd434c936f5c0476fc816",
+  "request": {
+    "system": "把已成立的表达关系重构为可重新写作的构思。保留原题与典源关系，放开旧稿的句序、场景细节与韵脚，重新比较表达路径。experience说明体验；movement说明关系如何展开，不规定第几句；perspective说明感知位置；present_detail提出可替换的当下切口，不把它当题定事实；allusion_load说明原典承载什么、本诗续写什么；omit说明省去什么；risk说明风险。不写诗句，不按旧稿的镜头顺序复述。只返回JSON {\"plan\":{\"experience\":\"\",\"movement\":\"\",\"perspective\":\"\",\"source_id\":null,\"source_ids\":[],\"allusion_load\":\"\",\"omit\":\"\",\"present_detail\":\"\",\"risk\":\"\"}}。source_id/source_ids须保留给定已成立的全部典源，可重组分工与主次。",
+    "user": {
+      "original_prompt": "收到病中友人寄来的一幅画，画里满是春色。写七绝一首。本轮为多典凝练专项：让至少两个典故共同参与表达，典故各有作用，语言凝练典雅；不逐句重讲典源故事，具体感受与组织方式由你探索。",
+      "supported_relation": {
+        "experience": "收到一函满是春色的画，暖意及于病中故人；由此遥想对方如维摩般空室卧疾，借画中春色卧游，而忆及前尘。全诗由收画、暖人、遥想病室、卧游忆旧四层推进，关系可感。",
+        "relation": "诗人收到病中友人所寄春色满纸的画，暖意及于故人；又设想友人如维摩空室卧疾，借画卧游而忆前尘。",
+        "source_id": "weimo_wenji",
+        "source_relation": "维摩空室卧疾对应友人病中空室，诗人遥想其境，以问疾关系压缩相访。",
+        "compression": "省去问疾者入舍、问答等情节，只以\"空室\"点出病居。",
+        "source_relations": [
+          {
+            "source_id": "weimo_wenji",
+            "source_quote": "即以神力空其室内，除去所有及诸侍者；唯置一床，以疾而卧。",
+            "anchor_ids": [
+              "p3"
+            ],
+            "relation": "“维摩”“空室”指涉病卧与相访语境，与友人病中处对应。",
+            "compression": "省略维摩示疾、文殊问疾的叙事，只留病室意象作压缩背景。"
+          },
+          {
+            "source_id": "woyou",
+            "source_quote": "老疾倶至，名山恐難徧覩，唯當澄懷觀道，臥以游之。",
+            "anchor_ids": [
+              "p4"
+            ],
+            "relation": "“卧游”直接取典，言友人虽病卧仍可借画中山水神游，回应所寄春色。",
+            "compression": "省去宗炳著画于室、抚琴令山响的细节，仅以卧游概括身限而神游的画中体验。"
+          }
+        ],
+        "source_ids": [
+          "weimo_wenji",
+          "woyou"
+        ]
+      },
+      "sources": {
+        "weimo_wenji": {
+          "title": "《维摩诘所说经·文殊师利问疾品第五》问疾段",
+          "url": "https://www.shidianguji.com/book/JS0146/chapter/JS0146_8",
+          "text": "尔时长者维摩诘心念：“今文殊师利与大众俱来！”即以神力空其室内，除去所有及诸侍者；唯置一床，以疾而卧。文殊师利既入其舍，见其室空，无诸所有，独寝一床。时维摩诘言：“善来文殊师利！不来相而来，不见相而见。”",
+          "scope": "经文中文殊前往问疾，维摩诘空室卧床相迎。可借维摩、空室、问疾等压缩病居与相访关系；不把普通病友等同菩萨，不擅称其病为众生病，也不把未曾面访写成原题已发生的事实。隔画相访可作为诗的新转换，须由正文建立。",
+          "evidence_kind": "primary_text_contiguous_passage_with_paragraph_spacing_normalized",
+          "verified_on": "2026-11-29"
+        },
+        "woyou": {
+          "title": "《宋书·隐逸传·宗炳》卧游段",
+          "url": "https://zh.wikisource.org/wiki/宋書/卷93",
+          "text": "好山水，愛遠遊，西陟荊、巫，南登衡岳，因而結宇衡山，欲懷尚平之志。有疾還江陵，嘆曰：「老疾倶至，名山恐難徧覩，唯當澄懷觀道，臥以游之。」凡所游履，皆圖之於室，謂人曰：「撫琴動操，欲令衆山皆響。」",
+          "scope": "宗炳因老疾难遍览名山，将曾游山水绘于室中，澄怀卧游。可承担身受限而观看或精神仍能游历的关系，不等于病已经痊愈。史传未说宗炳收到病友寄来的画；收画、寄画、双方共享春色属于新诗的转换。",
+          "evidence_kind": "primary_text_transcription",
+          "verified_on": "2026-11-29"
+        }
+      }
+    },
+    "settings": {
+      "thinking": "disabled",
+      "max_tokens": 4000
+    },
+    "model": "deepseek-flash"
+  },
+  "response": {
+    "content": "{\"plan\":{\"experience\":\"收到病中友人所寄满纸春色的画，暖意首先落在对友人病居的牵挂上；再由画中春色设想友人虽卧病空室，仍能借画神游，并在游赏中牵动对往日同游的回忆。\",\"movement\":\"先写收画与春色入眼，次写暖意及于病中故人，再转入遥想友人空室卧疾、以画代游，最后落到卧游之中忆及前尘；由实收到遥想，由眼前画境推向双方共有的旧游记忆。\",\"perspective\":\"从诗人展画时的当下感知出发，目光由画中春色移向远方病室，再化为友人卧床观画的想象视角，最终回到诗人对旧游的追忆。\",\"source_id\":\"woyou\",\"source_ids\":[\"weimo_wenji\",\"woyou\"],\"allusion_load\":\"维摩典承载病居空室、相访问疾的关系，但省去入舍问答，只以空室卧疾作为友人病中处境的压缩背景；宗炳典承载身受限而借画卧游、精神仍能游历的路径，并可由卧游自然引出对前尘的回忆。两典分工为：维摩定病室与遥想关系，卧游定观画神游与忆旧的动作。\",\"omit\":\"省去文殊入舍问答、维摩示疾的具体情节，也省去宗炳图山水于室、抚琴令山响的细节；不把友人直称为维摩或菩萨，不将病等同于众生病，不虚构双方已经面访。\",\"present_detail\":\"以“满纸春色”作为收画后的当下切口，可替换为画中具体春物如花枝、山色或烟水，只要保持由画入春、由春及人的感知顺序。\",\"risk\":\"需防止把维摩典写成已经发生的面访，或把友人直接比作维摩而过度坐实；卧游须由画中春色与病卧关系自然建立，不能只堆典名；忆前尘须有画境触发，避免游离于收画主线。\"}}",
+    "usage": {
+      "prompt_tokens": 1393,
+      "completion_tokens": 471,
+      "total_tokens": 1864,
+      "prompt_tokens_details": {
+        "cached_tokens": 128
+      },
+      "prompt_cache_hit_tokens": 128,
+      "prompt_cache_miss_tokens": 1265
+    },
+    "request_settings": {
+      "max_tokens": 4000,
+      "response_format": "json_object",
+      "thinking": "disabled",
+      "temperature": "service_default"
+    },
+    "provider": {
+      "id": "9137301f-0ed5-4eea-a2c8-d343a356f2d7",
+      "model": "deepseek-flash",
+      "created": 1795940903,
+      "started_utc": "2026-11-29T08:28:23.364243+00:00",
+      "base_url": "https://api.deepseek.com"
+    }
+  }
+}

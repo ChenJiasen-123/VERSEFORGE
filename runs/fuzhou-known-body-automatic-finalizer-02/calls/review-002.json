@@ -1,0 +1,50 @@
+{
+  "request_sha256": "efb77fb6ee95805d56c67c6c37796cd8b429cd2f242c8277622cb618f0dec3c0",
+  "request": {
+    "system": "只读给定的一首古诗，检查语句是否能自行成立；你没有题目、创作构思或作者解释，不替作者推测想完成什么任务。\n逐句填写reading，辨认词语的实际搭配、动作与对象。允许省略、换主语、比喻、典语和非线性，不以日常白话顺畅为唯一标准，也不要求每句复述身份。\n若能从诗中读出合理关系，应如实保留。若一个词或词组必须靠额外编造事实、改变字义才能接通，要指出具体缺口，不能列出多种猜想后就判已通。\n特别检查动词的意义方向：扩张、消解、保存、遗忘等不能在赏析中被偷换为相反作用。比喻允许新的搭配，也允许愁绪加深；须说明该动词在该句实际做了什么，不能仅因整句看似典雅就代换字义使它顺畅。\n只评句法语义，不查是否合题、是否准确用典，不评创意高低，不强迫加故事或解释留白。\n返回JSON {\"status\":\"clear|uncertain|broken\",\"reading\":[{\"passage_id\":\"p1\",\"meaning\":\"此句可读出的实际关系，或具体缺口\"}],\"issues\":[{\"passage_id\":\"p1\",\"importance\":\"central|local\",\"problem\":\"具体词语关系问题\"}],\"reason\":\"整体判断依据\"}。\nreading逐句覆盖所有给定编号，issues无问题可为空；central只指影响主要语意的缺口。不要把示意枚举原样返回。",
+    "user": {
+      "title": "榕城送友之鲲岛",
+      "passages": {
+        "p1": "榕阴送客海云平",
+        "p2": "负笈东溟趁晓晴",
+        "p3": "鲲岛青灯参旧说",
+        "p4": "闽江短烛候新声",
+        "p5": "嘤鸣不必同栖树",
+        "p6": "丽泽何曾限一城",
+        "p7": "异日归来休笑我",
+        "p8": "重开旧卷待君评"
+      }
+    },
+    "settings": {
+      "thinking": "disabled",
+      "max_tokens": 8192
+    },
+    "model": "deepseek-flash"
+  },
+  "response": {
+    "content": "{\"status\":\"clear\",\"reading\":[{\"passage_id\":\"p1\",\"meaning\":\"在榕树荫下送客，海边的云铺展平齐；榕阴点明送别地点，海云平写眼前远景。\"},{\"passage_id\":\"p2\",\"meaning\":\"背着书箱趁清晨晴朗渡往东海，负笈的对象是远行者，东溟是所往方向。\"},{\"passage_id\":\"p3\",\"meaning\":\"在鲲岛青灯之下参究旧有的学说；鲲岛指台湾，青灯写灯下研读，参旧说即研习旧说。\"},{\"passage_id\":\"p4\",\"meaning\":\"在闽江短烛旁等候新的声息或讯息；短烛写夜候，候新声是等待新消息。\"},{\"passage_id\":\"p5\",\"meaning\":\"鸟鸣相和不必同栖一树，喻朋友相知不必同处；嘤鸣用友声相求之意。\"},{\"passage_id\":\"p6\",\"meaning\":\"丽泽之益何曾限于一城；丽泽指朋友讲习切磋，限一城言不因异地而隔断。\"},{\"passage_id\":\"p7\",\"meaning\":\"他日归来不要笑我；休笑我是对归来的友人说的预先自谦。\"},{\"passage_id\":\"p8\",\"meaning\":\"重新打开旧书卷等待你来评说；重开旧卷的是说话者，待君评指向归来的友人。\"}],\"issues\":[],\"reason\":\"各句主语、动作和对象关系可自行成立：p1写送别场景，p2写远行求学，p3、p4分写两地灯下参学与候讯，p5、p6以嘤鸣、丽泽喻友谊不受同树一城限制，p7、p8预想归来重聚评书。没有必须靠额外编造事实或改变字义才能接通的缺口。\"}",
+    "usage": {
+      "prompt_tokens": 452,
+      "completion_tokens": 408,
+      "total_tokens": 860,
+      "prompt_tokens_details": {
+        "cached_tokens": 256
+      },
+      "prompt_cache_hit_tokens": 256,
+      "prompt_cache_miss_tokens": 196
+    },
+    "request_settings": {
+      "max_tokens": 8192,
+      "response_format": "json_object",
+      "thinking": "disabled",
+      "temperature": "service_default"
+    },
+    "provider": {
+      "id": "f1018ac2-084e-4521-9ab8-d48a3a6fe791",
+      "model": "deepseek-flash",
+      "created": 1795959214,
+      "started_utc": "2026-11-29T13:33:34.638432+00:00",
+      "base_url": "https://api.deepseek.com"
+    }
+  }
+}

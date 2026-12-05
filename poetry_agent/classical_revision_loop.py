@@ -5,6 +5,14 @@ from .classical_delivery import submission_gate
 from .context_review import body_hash
 
 
+class IncompleteReview(ValueError):
+    """A later stage failed; keep earlier actual judgments for targeted repair."""
+    def __init__(self,stage,completed_reviews):
+        super().__init__('review stage incomplete: '+stage)
+        self.stage=stage
+        self.completed_reviews=copy.deepcopy(completed_reviews)
+
+
 def revision_target(issues,reviews=None):
     if (reviews or {}).get('content_review',{}).get('structural_errors'):
         return 'repair_structure'
@@ -41,6 +49,13 @@ def run_revision_loop(initial_poem, *, review, revise, max_rounds=4,
         except (ValueError,KeyError,TypeError,RuntimeError) as exc:
             gate={'status':'internal_revision_required','issues':['review:incomplete'],
                   'poem':None,'failure_type':type(exc).__name__,'failure_message':str(exc)[:200]}
+            if isinstance(exc,IncompleteReview):
+                gate['issues']=[exc.stage+':review_incomplete']
+                gate['review_feedback']=exc.completed_reviews
+                for name in ('content','technique','reading','meter'):
+                    completed=exc.completed_reviews.get(name+'_review')
+                    if completed and completed.get('status')!='pass':
+                        gate['issues'].append(name+':not_passed')
         history.append({'round':number,'poem':copy.deepcopy(poem),'gate':gate})
         if gate['status']=='ready_to_submit':
             fallback={'poem':copy.deepcopy(poem),'reviews':copy.deepcopy(reviews),'gate':copy.deepcopy(gate)}

@@ -67,6 +67,13 @@ def inspect_resources():
     return {"voice": voice["id"], "engine": voice["engine"], "ready": not missing, "missing": missing}
 
 
+def learned_plan(poem_path, out):
+    from plan_recitation import create_plan
+    from poetry_agent.client import DeepSeekClient, load_env
+    load_env(REPO / '.env')
+    return create_plan(poem_path, DeepSeekClient(), out / 'delivery-plan.json')
+
+
 def speech_bounds(path):
     with wave.open(str(path), "rb") as stream:
         if stream.getnchannels() != 1 or stream.getsampwidth() != 2 or stream.getcomptype() != "NONE":
@@ -131,13 +138,15 @@ def produce(poem_path, output, *, plan_path=None, replay=False, device="cpu", th
         if not poem_path:
             raise ValueError("--poem or --plan is required")
         poem = source_poem(poem_path)
-        plan = native_plan(poem)
-    if replay and not all(line.get("approved_audio") for line in plan["lines"]):
+        plan = None
+    if replay and (plan is None or not all(line.get("approved_audio") for line in plan["lines"])):
         raise ValueError("Replay requires an explicitly approved take for every line")
     out = Path(output).resolve()
     if out.exists() and any(out.iterdir()):
         raise ValueError("Audio output directory must be empty; existing recordings are never overwritten")
     out.mkdir(parents=True, exist_ok=True)
+    if plan is None:
+        plan = learned_plan(poem_path, out)
     plan_file = out / "native-plan.json"
     dump(plan_file, plan)
     command = [sys.executable, str(ROOT / "scripts/synthesize.py"), "--plan", str(plan_file),

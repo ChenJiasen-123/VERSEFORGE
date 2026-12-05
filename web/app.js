@@ -41,10 +41,17 @@ function requestPreview(spec,{batch=null,error='',scroll=true}={}){
   if(scroll)$('audio-selector').scrollIntoView({block:'nearest'});
 }
 async function restoreSavedAudition(x){
-  if(!audioSelector||!x.result?.human_review?.poem||!['original','candidate','merge'].includes(x.result.human_review.decision))return;
+  const imported=!!x.result?.imported_audio_batch_id;
+  if(!audioSelector||(!imported&&(!x.result?.human_review?.poem||!['original','candidate','merge'].includes(x.result.human_review.decision))))return;
   try{
     const {batch}=await api('/api/jobs/'+encodeURIComponent(x.id)+'/saved-audio');
-    if(job?.id===x.id&&!audioSelection&&batch)requestPreview({},{batch,scroll:false});
+    if(job?.id===x.id&&!audioSelection&&batch){
+      if(imported&&batch.settings&&audioSettingsSchema){
+        for(const [id,key] of [['audio-voice','voice'],['audio-emotion','emotion'],['audio-speed','speed'],['audio-count','candidate_count'],['audio-alpha','emo_alpha'],['audio-gain','gain']])$(id).value=batch.settings[key];
+        $('audio-factor').value=batch.settings.duration_factor??'';audioSettingsChanged();
+      }
+      requestPreview({},{batch,scroll:false});
+    }
   }catch{}
 }
 function selectorCurrent(current){
@@ -69,7 +76,7 @@ function candidateMediaUrl(raw){
 function renderAudioCandidates(current,candidates){
   const root=$('audio-options');
   const cards=current.cards??=new Map();
-  const timelineLabels={character:'逐字时间轴',char:'逐字时间轴',word:'词级时间轴',segment:'分段时间轴',char_estimate:'逐字估算时间轴',line:'逐句时间轴',estimated:'估算时间轴',approximate:'估算时间轴',precise:'逐字时间轴',none:'未提供细粒度时间轴'};
+  const timelineLabels={ctc:'CTC 字级对齐',character:'逐字时间轴',char:'逐字时间轴',word:'词级时间轴',segment:'分段时间轴',char_estimate:'逐字估算时间轴',line:'逐句时间轴',estimated:'估算时间轴',approximate:'估算时间轴',precise:'逐字时间轴',none:'未提供细粒度时间轴'};
   for(const candidate of candidates){
     if(candidate.id==null)continue;
     const id=String(candidate.id);
@@ -124,8 +131,8 @@ function renderAudioCandidates(current,candidates){
     }
     row.endpointId=candidate.id;
     const duration=candidate.duration_s!=null&&Number.isFinite(Number(candidate.duration_s))?Number(candidate.duration_s).toFixed(1)+' 秒':'';
-    const level=timelineLabels[candidate.timeline_level]||'时间轴精度未标注';
-    const chosenSettings=candidate.settings;const settingsText=chosenSettings?[(audioSettingsSchema?.voices.find(v=>v.id===chosenSettings.voice)?.label||chosenSettings.voice),chosenSettings.emotion,chosenSettings.speed+'速'].join(' · '):'';const text=[settingsText,duration,level].filter(Boolean).join(' · ');
+    const level=(timelineLabels[candidate.timeline_level]||'时间轴精度未标注')+(candidate.timeline_level==='ctc'?' · 估计字 '+(candidate.estimated_chars||0):'');
+    const chosenSettings=candidate.settings;const settingsText=chosenSettings?[(audioSettingsSchema?.voices.find(v=>v.id===chosenSettings.voice)?.label||chosenSettings.voice),chosenSettings.emotion,chosenSettings.speed+'速', '音量 '+Math.round(chosenSettings.gain*100)+'%'].join(' · '):'';const text=[settingsText,duration,level].filter(Boolean).join(' · ');
     if(row.meta.textContent!==text)row.meta.textContent=text;
     const timeline=candidateMediaUrl(candidate.timeline_url);
     if(timeline){if(row.link.href!==timeline)row.link.href=timeline;row.link.hidden=false;}
@@ -172,7 +179,7 @@ let audioSettingsSchema=null;
 function readAudioSettings(){
   return {voice:$('audio-voice').value,emotion:$('audio-emotion').value,speed:$('audio-speed').value,
     candidate_count:Number($('audio-count').value),emo_alpha:Number($('audio-alpha').value),
-    duration_factor:$('audio-factor').value===''?null:Number($('audio-factor').value),loudness_lufs:Number($('audio-lufs').value)};
+    duration_factor:$('audio-factor').value===''?null:Number($('audio-factor').value),gain:Number($('audio-gain').value)};
 }
 function audioSettingsChanged(){
   const voice=audioSettingsSchema?.voices.find(v=>v.id===$('audio-voice').value);
@@ -184,9 +191,9 @@ function setupAudioSettings(schema){
   for(const [id,items] of [['audio-voice',schema.voices.map(v=>[v.id,v.label])],['audio-emotion',schema.emotions.map(x=>[x,x])],['audio-speed',Object.keys(schema.speeds).map(x=>[x,x])]]){
     $(id).replaceChildren(...items.map(([value,label])=>{const o=document.createElement('option');o.value=value;o.textContent=label;return o;}));
   }
-  for(const [id,key] of [['audio-voice','voice'],['audio-emotion','emotion'],['audio-speed','speed'],['audio-count','candidate_count'],['audio-alpha','emo_alpha'],['audio-lufs','loudness_lufs']])$(id).value=schema.defaults[key];
+  for(const [id,key] of [['audio-voice','voice'],['audio-emotion','emotion'],['audio-speed','speed'],['audio-count','candidate_count'],['audio-alpha','emo_alpha'],['audio-gain','gain']])$(id).value=schema.defaults[key];
   $('audio-voice').onchange=()=>{const v=schema.voices.find(v=>v.id===$('audio-voice').value);$('audio-emotion').value=v.emotion;$('audio-speed').value=v.speed;$('audio-factor').value='';audioSettingsChanged();};
-  for(const id of ['audio-emotion','audio-speed','audio-count','audio-alpha','audio-factor','audio-lufs'])$(id).onchange=audioSettingsChanged;
+  for(const id of ['audio-emotion','audio-speed','audio-count','audio-alpha','audio-factor','audio-gain'])$(id).onchange=audioSettingsChanged;
   audioSettingsChanged();
 }
 $('audio-generate').onclick=async()=>{
@@ -245,7 +252,7 @@ function render(x){const changed=job?.id!==x.id;job=x;renderTimeline(x);if(chang
 const poems=r.sides?Object.entries(r.sides).map(([k,v])=>[k==='original'?'原模型 · 历史作品':'Qwen · 历史作品',v.draft]):[[r.source==='user_import'?'你的诗稿 · 现有录音':'原模型 · '+(r.style_engine?.mode==='g08_classical'?'Gen08 古代诗歌':r.style_engine?.mode==='g08_original'?'Gen08 现代诗歌':'历史流程'),r.poem]];
 for(const [label,p] of poems){if(!p)continue;const card=document.createElement('article');card.className='card';const h=document.createElement('h3');h.textContent=label+(r.delivery_status==='pending_rhythm'?' · 待核稿':'');const title=document.createElement('h4');title.textContent=p.title;const body=document.createElement('pre');body.textContent=p.lines.join('\n');card.append(h,title,body);const preview=document.createElement('button');preview.textContent='查看时间轴与三维排演';preview.onclick=()=>requestPreview({});card.append(preview);root.append(card);}
 if(!poems.some(x=>x[1]))err(r.message||x.error||'没有得到作品');else err();
-const c=r.checks||{};const m=c.final_meter?.report;let msg='';if(m)msg={pass:'基本谱检查通过；不等于完整格律认证。',failed:'基本谱发现冲突，作品待修改。',unknown:'平仄或韵部仍有待核项。'}[m.status]||'';else if(r.task?.genre&&r.task.genre!=='modern')msg='本次未完成自动格律核验。';if(c.requirements_confirmed===false)msg+=' 部分题目要求待核对。';if(c.reference_overlap?.matches?.length)msg+=' 与参考原作存在文字重合，不能直接作为原创采用，需重新创作。';$('checks').replaceChildren();if(r.rhythm_verification)$('checks').append(rhythmView(r.rhythm_verification));else $('checks').textContent=msg;$('status').textContent='已保存';maybeAutoPreview(x);}
+const c=r.checks||{};const m=c.final_meter?.report;let msg='';if(m)msg={pass:'基本谱检查通过；不等于完整格律认证。',failed:'基本谱发现冲突，作品待修改。',unknown:'平仄或韵部仍有待核项。'}[m.status]||'';else if(r.task?.genre&&r.task.genre!=='modern')msg='本次未完成自动格律核验。';if(c.requirements_confirmed===false)msg+=' 部分题目要求待核对。';if(c.reference_overlap?.matches?.length)msg+=' 与参考原作存在文字重合，不能直接作为原创采用，需重新创作。';$('checks').replaceChildren();if(r.rhythm_verification)$('checks').append(rhythmView(r.rhythm_verification));else $('checks').textContent=msg;$('status').textContent='已保存';if(changed&&r.imported_audio_batch_id)restoreSavedAudition(x);maybeAutoPreview(x);}
 async function history(){const rows=await api('/api/jobs');$('history').replaceChildren();for(const r of rows){const b=document.createElement('button');b.textContent=(r.title||r.prompt.slice(0,40))+' · '+new Date(r.created*1000).toLocaleString('zh-CN');b.onclick=async()=>{if(busy||chatBusy)return;try{const x=await api('/api/jobs/'+r.id);$('prompt').value=x.prompt;$('preference').value=x.request?.preference||'';$('style-mode').value=x.request?.style_mode==='g08_original'?'g08_original':'g08_classical';$('expansion-enabled').checked=x.request?.expansion_enabled??true;$('polish-enabled').checked=x.request?.polish??($('style-mode').value==='g08_classical');engineSettings(false);resetStage();renderTimeline(x);if(x.status==='completed')render(x);else if(x.status==='failed')err(x.error);else poll(x.id);}catch(e){err(e.message);}};$('history').append(b);}}
 async function poll(id){lock(true,'正在创作');try{const x=await api('/api/jobs/'+id);renderTimeline(x);if(x.result?.mode==='generation_showcase')render(x);if(x.status==='completed'||x.status==='failed'){lock(false);if(x.status==='completed')render(x);else err(x.error);await history();return;}const n=x.result?.candidates?.length;lock(true,n!==undefined?'已完成 '+n+' / 21 个候选':phaseLabel(x.status));setTimeout(()=>poll(id),1500);}catch(e){lock(false);err(e.message);}}
 $('compose-form').onsubmit=async e=>{e.preventDefault();if(busy)return;err();resetStage();lock(true,'正在提交');try{const modern=$('style-mode').value==='g08_original';const x=await api('/api/jobs',{prompt:$('prompt').value,preference:$('preference').value,genre:modern?'modern':'auto',mode:modern?($('single-poem').checked?'single':'generation_showcase'):'workshop',style_mode:$('style-mode').value,expansion_enabled:$('expansion-enabled').checked,polish:$('polish-enabled').checked});autoPreviewJobId=x.id;autoPreviewKey='';$('results').hidden=true;renderTimeline({timeline:[{state:'queued',created:Date.now()/1000}]});poll(x.id);}catch(e){lock(false);err(e.message);}};

@@ -34,9 +34,10 @@ class NativeProgramAudioTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as folder:
             poem = Path(folder) / "poem.json"
             poem.write_text(json.dumps({"title": "新诗", "lines": ["出门犹怯露"]}), encoding="utf-8")
-            with patch.object(audio.subprocess, "run", side_effect=RuntimeError("stop before model load")) as run:
+            with patch.object(audio, "learned_plan", side_effect=lambda path, out: audio.native_plan(audio.source_poem(path))) as planner, patch.object(audio.subprocess, "run", side_effect=RuntimeError("stop before model load")) as run:
                 with self.assertRaisesRegex(RuntimeError, "stop before model load"):
                     audio.produce(poem, Path(folder) / "out")
+            planner.assert_called_once()
             command = run.call_args.args[0]
             self.assertEqual(Path(command[1]).name, "synthesize.py")
             self.assertIn("--fresh", command)

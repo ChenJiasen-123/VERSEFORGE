@@ -1,0 +1,50 @@
+{
+  "request_sha256": "abf322a535f41a55ac710d565aa9f9394202eb784b520b7e773618a519699b68",
+  "request": {
+    "system": "只读给定的一首古诗，检查语句是否能自行成立；你没有题目、创作构思或作者解释，不替作者推测想完成什么任务。\n逐句填写reading，辨认词语的实际搭配、动作与对象。允许省略、换主语、比喻、典语和非线性，不以日常白话顺畅为唯一标准，也不要求每句复述身份。\n若能从诗中读出合理关系，应如实保留。若一个词或词组必须靠额外编造事实、改变字义才能接通，要指出具体缺口，不能列出多种猜想后就判已通。\n只评句法语义，不查是否合题、是否准确用典，不评创意高低，不强迫加故事或解释留白。\n返回JSON {\"status\":\"clear|uncertain|broken\",\"reading\":[{\"passage_id\":\"p1\",\"meaning\":\"此句可读出的实际关系，或具体缺口\"}],\"issues\":[{\"passage_id\":\"p1\",\"importance\":\"central|local\",\"problem\":\"具体词语关系问题\"}],\"reason\":\"整体判断依据\"}。\nreading逐句覆盖所有给定编号，issues无问题可为空；central只指影响主要语意的缺口。不要把示意枚举原样返回。",
+    "user": {
+      "title": "榕城送友之鲲岛",
+      "passages": {
+        "p1": "闽江烟树听嘤鸣",
+        "p2": "君向沧波问学程",
+        "p3": "出谷迁乔求友处",
+        "p4": "望洋观海破愁城",
+        "p5": "异乡风物初经眼",
+        "p6": "孤枕潮声夜到明",
+        "p7": "他日高谈须痛饮",
+        "p8": "云帆遥认笑相迎"
+      }
+    },
+    "settings": {
+      "thinking": "disabled",
+      "max_tokens": 6000
+    },
+    "model": "deepseek-flash"
+  },
+  "response": {
+    "content": "{\"status\":\"clear\",\"reading\":[{\"passage_id\":\"p1\",\"meaning\":\"在闽江烟树之间听见鸟鸣（嘤鸣），写送别之地的听觉景象\"},{\"passage_id\":\"p2\",\"meaning\":\"你（君）向着沧波去询问/探求学程，写友人往海岛求学\"},{\"passage_id\":\"p3\",\"meaning\":\"出谷迁乔、求友之处，用典指迁居高就并寻求同道\"},{\"passage_id\":\"p4\",\"meaning\":\"望洋观海以破愁城，观海使愁苦之城被打破\"},{\"passage_id\":\"p5\",\"meaning\":\"异乡风物初次映入眼中，写初到异地所见\"},{\"passage_id\":\"p6\",\"meaning\":\"孤枕上听潮声直到天明，写夜宿听潮、孤枕难眠\"},{\"passage_id\":\"p7\",\"meaning\":\"他日高谈之时须痛饮，期待将来重逢畅谈痛饮\"},{\"passage_id\":\"p8\",\"meaning\":\"远远认取云帆而笑相迎，写期待他日归帆相见\"}],\"issues\":[],\"reason\":\"八句句法语义各自可通：p3用典但可读为出谷迁乔求友，p4望洋观海与破愁城搭配合理，p5异乡风物作主语被初经眼，p6孤枕潮声夜到明可通。整体无必须编造事实才能接通的缺口。\"}",
+    "usage": {
+      "prompt_tokens": 394,
+      "completion_tokens": 317,
+      "total_tokens": 711,
+      "prompt_tokens_details": {
+        "cached_tokens": 256
+      },
+      "prompt_cache_hit_tokens": 256,
+      "prompt_cache_miss_tokens": 138
+    },
+    "request_settings": {
+      "max_tokens": 6000,
+      "response_format": "json_object",
+      "thinking": "disabled",
+      "temperature": "service_default"
+    },
+    "provider": {
+      "id": "a39f286c-2183-4131-b874-00384c9a9c04",
+      "model": "deepseek-flash",
+      "created": 1795944177,
+      "started_utc": "2026-11-29T09:22:57.118619+00:00",
+      "base_url": "https://api.deepseek.com"
+    }
+  }
+}

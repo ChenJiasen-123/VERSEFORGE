@@ -10,6 +10,7 @@ from datetime import datetime, timezone
 import getpass
 import hashlib
 import json
+import math
 import os
 from pathlib import Path
 import re
@@ -177,7 +178,7 @@ def _create_poem_from_topic(
     elif genre == "wulv":
         task_kwargs["lushi_pattern"] = "zeqi_shoubuping"
     elif genre == "qilv":
-        task_kwargs["lushi_pattern"] = "pingqi_shouru"
+        task_kwargs["lushi_pattern"] = "ping_rhyme"
     task = Task(**task_kwargs)
     result = compose(task, client, aesthetic=aesthetic)
     poem_obj = result.get("poem") or {}
@@ -243,13 +244,14 @@ def _ensure_audio(
             raise ValueError("苍梧夏木朗读当前支持 1–64 个非空诗句；没有切换到旧音色。")
         if wav_path.is_file() and timeline_path.is_file():
             report_file = audio_dir / "audio_report.json"
+            from .recitation_options import PIPELINE_REVISION
             if (not report_file.is_file() or
-                    read_json(report_file).get("model_revision") != cangwu_audio.MODEL_REVISION):
-                raise ValueError("已有音频不是苍梧新流程生成的，请使用新的音频目录。")
+                    read_json(report_file).get("pipeline_revision") != PIPELINE_REVISION):
+                raise ValueError("已有音频不是新版 CTC + gain 流程，请重新生成试听。")
             cangwu_audio._verify(audio_dir)
         else:
             cangwu_audio.produce(poem_path, audio_dir)
-        return wav_path, timeline_path, "xiamu-poetry (IndexTTS-2.5 / Cangwu CUDA / E1)"
+        return wav_path, timeline_path, read_json(audio_dir / "audio_report.json")["voice"]+" (IndexTTS-2.5 / GPU / CTC v3 + gain)"
 
     if voice_engine == "native":
         voice_engine = "xiamu"
@@ -490,6 +492,9 @@ def _build_project_file(
         payload["form_catalog"] = str(form_catalog_path.resolve())
         if head_offset_gain is not None:
             payload["head_offset_gain"] = float(head_offset_gain)
+    audio_report = timeline_path.resolve().parent / "audio_report.json"
+    if audio_report.is_file():
+        payload["audio_pipeline_revision"] = read_json(audio_report).get("pipeline_revision")
     character_timeline_path = timeline_path.resolve().parent / "text_timeline.json"
     if character_timeline_path.is_file():
         payload["text_timeline"] = str(character_timeline_path)
@@ -550,7 +555,7 @@ def find_reusable_program(
             continue
         if loaded.get("body_sha256") not in candidate_hashes:
             continue
-        if not _uses_current_mouth(loaded):
+        if not _uses_current_audio_pipeline(loaded) or not _uses_current_mouth(loaded):
             continue
         if form_catalog_sha256 and not _uses_form_catalog(loaded, form_catalog_sha256):
             continue
@@ -560,6 +565,12 @@ def find_reusable_program(
         if not clean_title or not pkg_title or clean_title == pkg_title or pkg_title.startswith(clean_title) or clean_title in pkg_title:
             return candidate_dir, loaded
     return None
+
+
+def _uses_current_audio_pipeline(program: dict) -> bool:
+    from .cangwu_audio import enabled
+    from .recitation_options import PIPELINE_REVISION
+    return not enabled() or program.get("provenance", {}).get("audio_pipeline_revision") == PIPELINE_REVISION
 
 
 def _uses_current_mouth(program: dict) -> bool:
@@ -720,7 +731,10 @@ def run_live_pipeline(
             original_out = program_out
             suffix = 0
             while (program_out / "program_manifest.json").is_file() and not overwrite:
-                if _uses_form_catalog(load_program(program_out), catalog_sha256):
+                cached_program = load_program(program_out)
+                if (_uses_form_catalog(cached_program, catalog_sha256)
+                        and _uses_current_mouth(cached_program)
+                        and _uses_current_audio_pipeline(cached_program)):
                     break
                 suffix += 1
                 program_out = original_out.with_name(f"{original_out.name}-forms-{suffix}")
@@ -817,7 +831,7 @@ def run_live_pipeline(
                         candidate_existing = load_program(program_out)
                         audio_matches = (candidate_existing.get("provenance") or {}).get("source_audio_sha256") == wav_sha
                         catalog_matches = catalog_sha256 is None or _uses_form_catalog(candidate_existing, catalog_sha256)
-                        if audio_matches and catalog_matches and _uses_current_mouth(candidate_existing):
+                        if audio_matches and catalog_matches and _uses_current_audio_pipeline(candidate_existing) and _uses_current_mouth(candidate_existing):
                             reusable_existing = candidate_existing
                     except (OSError, ValueError, KeyError, TypeError):
                         reusable_existing = None

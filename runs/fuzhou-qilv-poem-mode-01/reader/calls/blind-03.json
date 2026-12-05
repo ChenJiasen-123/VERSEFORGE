@@ -1,0 +1,49 @@
+{
+  "request_sha256": "8a0e700a3150321a889eac35027e92a56741221b7bd5c2664c1ca9ed6ec20f5a",
+  "request": {
+    "system": "只读给定律诗正文，独立检查颔联（3、4句）、颈联（5、6句）的对仗。不看作者构思、拟用手法或旧评分。\n逐联检查词语在该句中的实际作用、句法组织及意义关系，不仅数相同字数。名词能作动词，典语可整体成分相对，流水对可以上下承接；不机械要求逐字词性或意义完全相反。\n句法可通而稍宽，与句法不成立、生造搭配要区分；不为求工改坏表达。对仗不证明全诗表意、用典、格律皆通过。\n返回一个JSON：{\"status\":\"pass|revise|uncertain\",\"couplets\":[{\"lines\":[3,4],\"upper\":\"给定上句原文\",\"lower\":\"给定下句原文\",\"verdict\":\"supported|partial|uncertain\",\"syntax\":\"实际句法如何相对或哪里不称\",\"meaning\":\"两句怎样相映或承接\",\"evidence\":[{\"upper_quote\":\"上句连续原文\",\"lower_quote\":\"下句连续原文\",\"relation\":\"该处实际对法或问题\"}],\"problem\":\"具体问题或无\"},同结构的[5,6]联],\"reason\":\"整体依据\"}。\n完整覆盖两联，不能把未见证据的所谓破格、借对当成自动豁免。整体pass须两联均supported；无把握uncertain。",
+    "user": {
+      "passages": {
+        "p1": "闽江烟树听嘤鸣",
+        "p2": "君向沧波问学程",
+        "p3": "出谷迁乔求友处",
+        "p4": "望洋观海破愁城",
+        "p5": "异乡风物初经眼",
+        "p6": "孤枕潮声夜到明",
+        "p7": "他日高谈须痛饮",
+        "p8": "云帆遥认笑相迎"
+      }
+    },
+    "settings": {
+      "thinking": "disabled",
+      "max_tokens": 6000
+    },
+    "model": "deepseek-flash"
+  },
+  "response": {
+    "content": "{\"status\":\"uncertain\",\"couplets\":[{\"lines\":[3,4],\"upper\":\"出谷迁乔求友处\",\"lower\":\"望洋观海破愁城\",\"verdict\":\"partial\",\"syntax\":\"上句连动+动宾+处所（出谷、迁乔、求友处）；下句连动+动宾+动宾（望洋、观海、破愁城），结构大体相称，但“处”为名词性处所词，与“破愁城”动宾结构在句末收束上不完全对应。\",\"meaning\":\"上句以出谷迁乔喻求学求友，下句以望洋观海喻开阔胸襟、破除愁闷，事类相承而意义有递进。\",\"evidence\":[{\"upper_quote\":\"出谷迁乔\",\"lower_quote\":\"望洋观海\",\"relation\":\"皆连动结构，动宾相对，较工。\"},{\"upper_quote\":\"求友处\",\"lower_quote\":\"破愁城\",\"relation\":\"上为动宾+处所名词，下为动宾，句末结构不称。\"}],\"problem\":\"“求友处”与“破愁城”末三字结构不同，一为处所短语，一为动宾短语，对仗偏宽。\"},{\"lines\":[5,6],\"upper\":\"异乡风物初经眼\",\"lower\":\"孤枕潮声夜到明\",\"verdict\":\"unsupported\",\"syntax\":\"上句“异乡风物”为主语，“初经眼”为谓语；下句“孤枕潮声”为主语，“夜到明”为谓语，主谓结构可对。但“初”为时间副词修饰“经眼”，“夜”为时间名词作状语修饰“到明”，词性与句法功能不完全一致。\",\"meaning\":\"上句写异乡风物初见，下句写孤枕听潮至天明，一昼一夜、一见一闻，意义相映。\",\"evidence\":[{\"upper_quote\":\"异乡风物\",\"lower_quote\":\"孤枕潮声\",\"relation\":\"偏正名词短语相对，较工。\"},{\"upper_quote\":\"初经眼\",\"lower_quote\":\"夜到明\",\"relation\":\"“初”副词与“夜”名词不对，“经眼”动宾与“到明”动补亦不称。\"}],\"problem\":\"“初经眼”与“夜到明”句法结构和词性不对，对仗不成立。\"}],\"reason\":\"第3、4句整体可对但末三字结构偏宽，判partial；第5、6句“初经眼”与“夜到明”词性、句法不称，判unsupported。两联未能均supported，整体为uncertain。\"}",
+    "usage": {
+      "prompt_tokens": 428,
+      "completion_tokens": 587,
+      "total_tokens": 1015,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "prompt_cache_hit_tokens": 0,
+      "prompt_cache_miss_tokens": 428
+    },
+    "request_settings": {
+      "max_tokens": 6000,
+      "response_format": "json_object",
+      "thinking": "disabled",
+      "temperature": "service_default"
+    },
+    "provider": {
+      "id": "50606fcc-fdbd-4c16-a402-8676b71f1aff",
+      "model": "deepseek-flash",
+      "created": 1795944174,
+      "started_utc": "2026-11-29T09:22:53.796825+00:00",
+      "base_url": "https://api.deepseek.com"
+    }
+  }
+}

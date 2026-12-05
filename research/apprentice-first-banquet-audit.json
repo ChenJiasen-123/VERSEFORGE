@@ -1,0 +1,48 @@
+{
+  "scope": "新题三条初稿路径、两轮选亲本修改；不是完整遗传算法，也没有可交付定稿",
+  "failed_trial": "runs/apprentice-first-banquet-01/call-ledger.json",
+  "failure": "enabled/low writer hit output_length at the unchanged 6000-token cap; reverted production writer to thinking disabled",
+  "completed_trial": "runs/apprentice-first-banquet-02/result.json",
+  "actual": {
+    "poems": 5,
+    "revision_rounds": 2,
+    "calls": 18,
+    "tokens": 79313,
+    "elapsed_seconds": 79.906
+  },
+  "findings": [
+    "初稿0没有可辨用典，重建后仍主要是厨师听刀声的职业动作。审查却判后者通过，锚点要求执行不稳。",
+    "初稿1明确投桃报李，审查却牵入庖丁并要求补刀，混淆可选资料与正文实际用典。",
+    "第二轮重构用庖丁昔日戒难行直接解释典源，表达退化；不能因确有典名而当作提升。"
+  ],
+  "followup": "收紧实际锚点与典源归属的阅读说明，必须用保存的失败正文重读验证，不能以新增说明即宣称修好。",
+  "tests": "30 targeted unittest cases passed after restoring bounded non-thinking writer",
+  "delivery": "none; no complete contextual pronunciation audit or final submission review for these drafts",
+  "fixed_case_reread": {
+    "path": "runs/apprentice-anchor-reread-01/result.json",
+    "actual": {
+      "initial-1": {
+        "status": "revise",
+        "allusion_used": true,
+        "source_id": "taoli"
+      },
+      "revision-1": {
+        "status": "revise",
+        "allusion_used": true,
+        "source_id": "paoding"
+      }
+    },
+    "budget": {
+      "calls": 2,
+      "max_calls": 4,
+      "elapsed_seconds": 7.422,
+      "budget_seconds": 120,
+      "tokens": 7474,
+      "usage_known_calls": 2,
+      "usage_unknown_calls": 0,
+      "exhausted": false
+    },
+    "limitation": "two exposed fixed cases; not a blind generalization benchmark",
+    "assessment": "Corrected the explicit taoli source attribution, but did not solve the implicit-anchor problem: still claims paoding from generic bodily response, and invents a contradiction between sitting away from the stove and moving fingers. Do not count both revise verdicts as successful calibration."
+  }
+}

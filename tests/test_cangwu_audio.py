@@ -64,6 +64,7 @@ class CangwuAudioTests(unittest.TestCase):
                 "engine": "IndexTTS-2.5",
                 "audio_sha256": sha,
                 "model_revision": cangwu_audio.MODEL_REVISION,
+                "pipeline_revision": __import__("performance.recitation_options",fromlist=["PIPELINE_REVISION"]).PIPELINE_REVISION,
             }), encoding="utf-8")
             (audio_dir / "face_timeline.json").write_text(json.dumps({
                 "audio": wav.name,

@@ -1,0 +1,262 @@
+{
+  "request_sha256": "86dc2a330bf4b671b91cdd975f87c999164bf62bc59bbe1cdf2d364db3c33cda",
+  "request": {
+    "system": "创作一首可独立阅读的古典诗词。原题优先，给定构思只是起点。\n先把表达中心落实为全篇的人物、感知或思考关系，再让描写与手法参与推进。优先考察已有构思中的用典等进阶方式；典故省去背景，把篇幅留给此刻新增的关系。不复述原故事，不以典名数量充数。\n语句须凝练典雅而自然，不把大白话硬删成七字，也不为凑韵拼接词语。先确认全篇采用的格式，局部修辞与对仗服务表意。普通话声调不等于历史平仄；按词义读字，不选音凑谱。\n不照抄教学作品，不输出构思、赏析或审查结论。只返回JSON {\"title\":\"诗题\",\"lines\":[\"逐句正文\"]}。",
+    "user": {
+      "original_prompt": "七律一首：福州送友人远赴台湾留学。正文不得出现福州、台湾两个词语。",
+      "requirements": [
+        "七律一首，八句，每句七字",
+        "福州送友人远赴台湾留学，须使送别与求学的关系可辨",
+        "正文不得出现福州、台湾两个词语"
+      ],
+      "prewriting": {
+        "expression_center": "送别时把不舍压进对友人求学之路的设想，让远行本身成为值得走的路。",
+        "selected": [
+          {
+            "method": "多典合用加对面落笔",
+            "role": "嘤鸣承担相知相求、丽泽承担学友讲习，对面落笔让友人的新境回照此方",
+            "organization": "起于眼前送别与海路，转入设想友人到彼后灯下参学、得新友切磋；嘤鸣与丽泽分别压缩相知和讲习的背景，末联以归来共对旧卷接住两典，使分隔不成为断绝",
+            "source_ids": [
+              "famu",
+              "lize"
+            ]
+          }
+        ],
+        "choice_reason": "两典都直接切中送友求学：伐木写求友之声，丽泽写朋友讲习，合用可省去两段直白说明；对面落笔使牵挂落在对方新境而非自我抒情。",
+        "allusion_load": "嘤鸣、友声取《伐木》以鸟鸣求友引出人须友生，省去说明二人相知与友人此去需要同道；顺承其求友之意，续写在新境觅友切磋，不是背弃旧友。丽泽取《兑》象传两泽相丽与朋友讲习，省去学友相益的背景，为设想中的灯下参学提供关系。两典一写求友之声、一写讲习之益，由末联归来共评旧卷接住。"
+      },
+      "sources": {
+        "famu": {
+          "title": "《诗经·小雅·伐木》首章",
+          "url": "https://zh.wikisource.org/wiki/詩經/伐木",
+          "text": "伐木丁丁，鳥鳴嚶嚶。出自幽谷，遷于喬木。嚶其鳴矣，求其友聲。相彼鳥矣，猶求友聲。矧伊人矣，不求友生。神之聽之，終和且平。",
+          "scope": "由鸟鸣求友引向人须友生，迁乔与求友共同构成关系。可借嘤鸣、友声等压缩相知相求的背景，续写当前人际关系；不只作高升祝词，也不能把遇到新学友自动解释成背弃旧友。嘤鸣、迁乔、求友来自同一章，不按几个词重复计算多个典故。",
+          "evidence_kind": "primary_text_contiguous_stanza_with_line_spacing_normalized",
+          "verified_on": "2026-11-29"
+        },
+        "lize": {
+          "title": "《周易·兑》象传丽泽句",
+          "url": "https://zh.wikisource.org/w/index.php?title=周易/兌&oldid=2404993",
+          "text": "麗澤，兌；君子以朋友講習。",
+          "scope": "两泽相丽与朋友讲习相联，可压缩学友相益、彼此交流的背景。不是水流、两处湖泊一出现就已用典；丽泽是关系载体，不把它当作能随意接抽象动宾的万能雅词。两人分隔后的讲习方式是新诗的内容，须由正文建立。",
+          "evidence_kind": "primary_text_transcription",
+          "verified_on": "2026-11-29"
+        },
+        "xueji": {
+          "title": "《礼记·学记》独学无友句",
+          "url": "https://zh.wikisource.org/w/index.php?title=禮記/學記&oldid=11117416",
+          "text": "獨學而無友，則孤陋而寡聞；燕朋逆其師；燕辟廢其學。此六者，教之所由廢也。",
+          "scope": "独学无友与缺乏切磋相关，原章亦区分求友与不良交游。可承载共同进学、相观相益的背景；不等于离开一个旧友便无友可学，也不等于隔海分居就不可能切磋。",
+          "evidence_kind": "primary_text_transcription",
+          "verified_on": "2026-11-29"
+        },
+        "hebo": {
+          "title": "《庄子·秋水》河伯见海段",
+          "url": "https://zh.wikisource.org/wiki/莊子/秋水",
+          "text": "河伯欣然自喜，以（爲）天下之美，爲盡在己。順流而東行，至於北海，東面而視，不見水端，於是焉，河伯始旋其面目，望洋向若而歎",
+          "scope": "河伯从自喜到见海，认识自己见闻的局限。可迁移到求学或观看方式变化，不必强加诗中友人原先骄傲自满；北海是原典空间，不能把它说成台湾的实际地名。只写大海或望洋二字，不自动证明已完成原典的认识变化。",
+          "evidence_kind": "primary_text_transcription_retaining_parenthetical_variant",
+          "verified_on": "2026-11-29"
+        }
+      },
+      "metrical_target": {
+        "id": "ping_rhyme",
+        "genre": "qilv",
+        "tones": [
+          "PPZZZPP",
+          "ZZPPZZP",
+          "ZZPPPZZ",
+          "PPZZZPP",
+          "PPZZPPZ",
+          "ZZPPZZP",
+          "ZZPPPZZ",
+          "PPZZZPP"
+        ],
+        "rhyme_lines_1based": [
+          1,
+          2,
+          4,
+          6,
+          8
+        ],
+        "parallel_couplets_1based": [
+          [
+            3,
+            4
+          ],
+          [
+            5,
+            6
+          ]
+        ],
+        "source": "https://www.gongfa.com/wanglishilv.htm",
+        "search_excerpt_crosscheck": "https://www.ziyexing.com/files-2/wangli/shicigelv_08.htm",
+        "source_section": "第二章第三节律诗平仄、第四节中两联对仗",
+        "scope": "internal_reference_hint",
+        "limitations": [
+          "只核严格基本谱，不穷尽可平可仄、拗救、邻韵与特殊对仗格式",
+          "语境音义仍须核对；颔颈联词义及句法对仗不由平仄检查认证"
+        ],
+        "allowed_profiles": [
+          "ping_rhyme",
+          "ping_no_rhyme",
+          "ze_rhyme",
+          "ze_no_rhyme"
+        ],
+        "whole_poem_alternatives": [
+          {
+            "id": "ping_rhyme",
+            "basic_tones": [
+              "PPZZZPP",
+              "ZZPPZZP",
+              "ZZPPPZZ",
+              "PPZZZPP",
+              "PPZZPPZ",
+              "ZZPPZZP",
+              "ZZPPPZZ",
+              "PPZZZPP"
+            ],
+            "covered_tones": [
+              "XPXZZPP",
+              "XZPPZZP",
+              "XZXPPZZ",
+              "XPXZZPP",
+              "XPXZPPZ",
+              "XZPPZZP",
+              "XZXPPZZ",
+              "XPXZZPP"
+            ],
+            "rhyme_lines_1based": [
+              1,
+              2,
+              4,
+              6,
+              8
+            ]
+          },
+          {
+            "id": "ping_no_rhyme",
+            "basic_tones": [
+              "PPZZPPZ",
+              "ZZPPZZP",
+              "ZZPPPZZ",
+              "PPZZZPP",
+              "PPZZPPZ",
+              "ZZPPZZP",
+              "ZZPPPZZ",
+              "PPZZZPP"
+            ],
+            "covered_tones": [
+              "XPXZPPZ",
+              "XZPPZZP",
+              "XZXPPZZ",
+              "XPXZZPP",
+              "XPXZPPZ",
+              "XZPPZZP",
+              "XZXPPZZ",
+              "XPXZZPP"
+            ],
+            "rhyme_lines_1based": [
+              2,
+              4,
+              6,
+              8
+            ]
+          },
+          {
+            "id": "ze_rhyme",
+            "basic_tones": [
+              "ZZPPZZP",
+              "PPZZZPP",
+              "PPZZPPZ",
+              "ZZPPZZP",
+              "ZZPPPZZ",
+              "PPZZZPP",
+              "PPZZPPZ",
+              "ZZPPZZP"
+            ],
+            "covered_tones": [
+              "XZPPZZP",
+              "XPXZZPP",
+              "XPXZPPZ",
+              "XZPPZZP",
+              "XZXPPZZ",
+              "XPXZZPP",
+              "XPXZPPZ",
+              "XZPPZZP"
+            ],
+            "rhyme_lines_1based": [
+              1,
+              2,
+              4,
+              6,
+              8
+            ]
+          },
+          {
+            "id": "ze_no_rhyme",
+            "basic_tones": [
+              "ZZPPPZZ",
+              "PPZZZPP",
+              "PPZZPPZ",
+              "ZZPPZZP",
+              "ZZPPPZZ",
+              "PPZZZPP",
+              "PPZZPPZ",
+              "ZZPPZZP"
+            ],
+            "covered_tones": [
+              "XZXPPZZ",
+              "XPXZZPP",
+              "XPXZPPZ",
+              "XZPPZZP",
+              "XZXPPZZ",
+              "XPXZZPP",
+              "XPXZPPZ",
+              "XZPPZZP"
+            ],
+            "rhyme_lines_1based": [
+              2,
+              4,
+              6,
+              8
+            ]
+          }
+        ],
+        "instruction": "按原题选择允许的一整套格式，整首保持该套句序、粘对及韵位；不可逐句拼接不同格式。原题未指定时参考谱不锁定起式。P平Z仄，X仅表示当前覆盖的可平可仄位，不能据此省略核音。改稿也先确认全篇所采用格式，再修改局部；读音按句义，不选音凑谱。"
+      },
+      "scope": "Experimental compact projection of model-authored prewriting; omitted outline is not a verse-by-verse contract"
+    },
+    "settings": {
+      "thinking": "disabled",
+      "max_tokens": 6000
+    },
+    "model": "deepseek-v4-pro"
+  },
+  "response": {
+    "content": "{\n  \"title\": \"送友人赴台留学\",\n  \"lines\": [\n    \"暮云低锁送行舟\",\n    \"闽雨初收入海流\",\n    \"万里风涛悬榻外\",\n    \"一灯书卷夜窗幽\",\n    \"嘤鸣已共青山远\",\n    \"丽泽应随碧浪浮\",\n    \"他日归来重剪烛\",\n    \"相携旧卷话瀛洲\"\n  ]\n}",
+    "usage": {
+      "prompt_tokens": 2342,
+      "completion_tokens": 98,
+      "total_tokens": 2440,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "prompt_cache_hit_tokens": 0,
+      "prompt_cache_miss_tokens": 2342
+    },
+    "request_settings": {
+      "max_tokens": 6000,
+      "response_format": "json_object",
+      "thinking": "disabled",
+      "temperature": "service_default"
+    },
+    "provider": {
+      "id": "6c4bf707-e71f-4d20-a38b-25765cbebc8f",
+      "model": "deepseek-v4-pro",
+      "created": 1796004752,
+      "started_utc": "2026-11-30T02:12:31.730545+00:00",
+      "base_url": "https://api.deepseek.com"
+    }
+  }
+}

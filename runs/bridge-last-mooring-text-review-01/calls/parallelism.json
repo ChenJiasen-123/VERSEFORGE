@@ -1,0 +1,49 @@
+{
+  "request_sha256": "fbc6886a7c5c01cd3f20f556a14fc6242203a1814e145a03b6f080d1dbe69e83",
+  "request": {
+    "system": "只读给定律诗正文，独立检查颔联（3、4句）、颈联（5、6句）的对仗。不看作者构思、拟用手法或旧评分。\n逐联检查词语在该句中的实际作用、句法组织及意义关系，不仅数相同字数。名词能作动词，典语可整体成分相对，流水对可以上下承接；不机械要求逐字词性或意义完全相反。\n句法可通而稍宽，与句法不成立、生造搭配要区分；不为求工改坏表达。对仗不证明全诗表意、用典、格律皆通过。\n返回一个JSON：{\"status\":\"pass|revise|uncertain\",\"couplets\":[{\"lines\":[3,4],\"upper\":\"给定上句原文\",\"lower\":\"给定下句原文\",\"verdict\":\"supported|partial|unsupported|uncertain\",\"syntax\":\"实际句法如何相对或哪里不称\",\"meaning\":\"两句怎样相映或承接\",\"evidence\":[{\"upper_quote\":\"上句连续原文\",\"lower_quote\":\"下句连续原文\",\"relation\":\"该处实际对法或问题\"}],\"problem\":\"具体问题或无\"},同结构的[5,6]联],\"reason\":\"整体依据\"}。\n完整覆盖两联，不能把未见证据的所谓破格、借对当成自动豁免。整体pass须两联均supported；无把握uncertain。",
+    "user": {
+      "passages": {
+        "p1": "春流拍岸绿初生",
+        "p2": "驿路尘飞逐晓行",
+        "p3": "故缆长垂依断柳",
+        "p4": "闲篙静倚待新晴",
+        "p5": "喧阗尽向新堤去",
+        "p6": "寂历空余此岸情",
+        "p7": "莫问浮名宁作我",
+        "p8": "春潮解认旧篙声"
+      }
+    },
+    "settings": {
+      "thinking": "disabled",
+      "max_tokens": 6000
+    },
+    "model": "deepseek-flash"
+  },
+  "response": {
+    "content": "{\"status\":\"uncertain\",\"couplets\":[{\"lines\":[3,4],\"upper\":\"故缆长垂依断柳\",\"lower\":\"闲篙静倚待新晴\",\"verdict\":\"supported\",\"syntax\":\"上句状中+动补（故缆/长垂/依/断柳），下句亦状中+动补（闲篙/静倚/待/新晴）；主语中心均为器物名词（缆/篙），修饰语“故/闲”“长/静”相对，动词“垂/倚”相对，宾语“断柳/新晴”相对，句法组织平行。\",\"meaning\":\"上句写旧缆垂于断柳之侧，下句写闲篙倚待天晴，皆写舟具静置之态，一“依”一“待”相映，物态与期待相应。\",\"evidence\":[{\"upper_quote\":\"故缆长垂\",\"lower_quote\":\"闲篙静倚\",\"relation\":\"主语+状语+动词结构相对，器物名词对器物名词，状态修饰相对\"},{\"upper_quote\":\"依断柳\",\"lower_quote\":\"待新晴\",\"relation\":\"动宾结构相对，“依”对“待”为动作相对，“断柳”对“新晴”为物象对天候，宽而不失工\"}],\"problem\":\"“断柳”与“新晴”一为残败物象一为晴好天候，意义略宽，但句法成立、对法可通，不构成生造搭配。\"},{\"lines\":[5,6],\"upper\":\"喧阗尽向新堤去\",\"lower\":\"寂历空余此岸情\",\"verdict\":\"partial\",\"syntax\":\"上句“喧阗”作主语（或状语性名词），“尽向新堤去”为谓语；下句“寂历”作状语，“空余此岸情”为谓语。上句为“名词/状态词+副词+介宾+动词”，下句为“状态词+副词+动词+偏正宾语”，句法框架不完全平行：上句有介宾“向新堤”，下句无对应介宾而直接带宾语“此岸情”。\",\"meaning\":\"上句写喧闹人群尽向新堤而去，下句写此岸空余寂寥之情，一喧一寂、一去一留，意义相反相成，承接明显。\",\"evidence\":[{\"upper_quote\":\"喧阗尽向新堤去\",\"lower_quote\":\"寂历空余此岸情\",\"relation\":\"“喧阗”对“寂历”为状态词相对，意义相反；但下句“空余此岸情”为动宾，上句“尽向新堤去”为介宾+动词，句法成分不对等\"},{\"upper_quote\":\"尽向新堤去\",\"lower_quote\":\"空余此岸情\",\"relation\":\"“尽”对“空”副词相对，“向新堤去”对“余此岸情”一为位移介宾结构一为存留动宾结构，宽对可通但不够工整\"}],\"problem\":\"“向新堤去”与“余此岸情”句法结构不同（介宾位移 vs 动宾存留），虽意义相映，对仗只能算部分支持。\"}],\"reason\":\"第3、4句句法平行、词性大体相对，可判supported；第5、6句意义相反相成、副词与状态词相对，但上句介宾位移结构与下句动宾存留结构不对等，只能判partial。两联未均达supported，故整体为uncertain。\"}",
+    "usage": {
+      "prompt_tokens": 433,
+      "completion_tokens": 777,
+      "total_tokens": 1210,
+      "prompt_tokens_details": {
+        "cached_tokens": 128
+      },
+      "prompt_cache_hit_tokens": 128,
+      "prompt_cache_miss_tokens": 305
+    },
+    "request_settings": {
+      "max_tokens": 6000,
+      "response_format": "json_object",
+      "thinking": "disabled",
+      "temperature": "service_default"
+    },
+    "provider": {
+      "id": "ffcfbc59-1d8f-4cee-be93-31c67b65fca8",
+      "model": "deepseek-flash",
+      "created": 1795961852,
+      "started_utc": "2026-11-29T14:17:31.941339+00:00",
+      "base_url": "https://api.deepseek.com"
+    }
+  }
+}

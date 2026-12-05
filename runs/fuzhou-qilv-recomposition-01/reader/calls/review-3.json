@@ -1,0 +1,49 @@
+{
+  "request_sha256": "e006e4240d40be191f088fad442aabcaef8c07ff12d959e9461272369a5f4d93",
+  "request": {
+    "system": "只读给定律诗正文，独立检查颔联（3、4句）、颈联（5、6句）的对仗。不看作者构思、拟用手法或旧评分。\n逐联检查词语在该句中的实际作用、句法组织及意义关系，不仅数相同字数。名词能作动词，典语可整体成分相对，流水对可以上下承接；不机械要求逐字词性或意义完全相反。\n句法可通而稍宽，与句法不成立、生造搭配要区分；不为求工改坏表达。对仗不证明全诗表意、用典、格律皆通过。\n返回一个JSON：{\"status\":\"pass|revise|uncertain\",\"couplets\":[{\"lines\":[3,4],\"upper\":\"给定上句原文\",\"lower\":\"给定下句原文\",\"verdict\":\"supported|partial|unsupported|uncertain\",\"syntax\":\"实际句法如何相对或哪里不称\",\"meaning\":\"两句怎样相映或承接\",\"evidence\":[{\"upper_quote\":\"上句连续原文\",\"lower_quote\":\"下句连续原文\",\"relation\":\"该处实际对法或问题\"}],\"problem\":\"具体问题或无\"},同结构的[5,6]联],\"reason\":\"整体依据\"}。\n完整覆盖两联，不能把未见证据的所谓破格、借对当成自动豁免。整体pass须两联均supported；无把握uncertain。",
+    "user": {
+      "passages": {
+        "p1": "闽江潮满送行舟",
+        "p2": "负笈乘桴向海陬",
+        "p3": "故里嘤鸣求友久",
+        "p4": "他乡学侣足相投",
+        "p5": "离杯莫尽沧波阔",
+        "p6": "别梦应随海月流",
+        "p7": "记取今朝分袂处",
+        "p8": "归时共泛五湖舟"
+      }
+    },
+    "settings": {
+      "thinking": "disabled",
+      "max_tokens": 6000
+    },
+    "model": "deepseek-flash"
+  },
+  "response": {
+    "content": "{\"status\":\"revise\",\"couplets\":[{\"lines\":[3,4],\"upper\":\"故里嘤鸣求友久\",\"lower\":\"他乡学侣足相投\",\"verdict\":\"partial\",\"syntax\":\"上句“嘤鸣求友”为动宾结构（求友）带状语“久”；下句“学侣足相投”是主谓结构（学侣—相投），以“足”修饰。上下句整体一为动宾、一为主谓，句法组织不完全相对；“故里”与“他乡”方位短语对，“求友”与“相投”意义上可对，但“久”为时间副词/形容词作补语，“足”为程度副词修饰谓语，位置与作用不称。\",\"meaning\":\"两句都写交友：故乡久已嘤鸣求友，他乡学侣亦足相投合，意义相承相映。\",\"evidence\":[{\"upper_quote\":\"嘤鸣求友久\",\"lower_quote\":\"学侣足相投\",\"relation\":\"“求友”动宾对“相投”偏正/动词性短语，结构稍宽\"},{\"upper_quote\":\"故里\",\"lower_quote\":\"他乡\",\"relation\":\"方位处所短语相对\"},{\"upper_quote\":\"久\",\"lower_quote\":\"足\",\"relation\":\"上句时间补语对下句程度状语，词性与句法作用不称\"}],\"problem\":\"上下句句法结构（动宾 vs 主谓）及“久/足”作用不对应，对仗仅部分成立。\"},{\"lines\":[5,6],\"upper\":\"离杯莫尽沧波阔\",\"lower\":\"别梦应随海月流\",\"verdict\":\"supported\",\"syntax\":\"上句“离杯莫尽”为名词主语+否定副词+动词谓语，“沧波阔”为主谓结构作补足/宾语性成分；下句“别梦应随”为主语+副词+动词，“海月流”为宾语主谓结构。两句均为“名词主语+副词+动词+主谓短语”，句法组织相对。\",\"meaning\":\"上句劝莫尽离杯因沧波辽阔，下句言别梦应随海月而流，一劝一想象，送别之情相映。\",\"evidence\":[{\"upper_quote\":\"离杯\",\"lower_quote\":\"别梦\",\"relation\":\"偏正名词相对，皆送别意象\"},{\"upper_quote\":\"莫尽\",\"lower_quote\":\"应随\",\"relation\":\"否定副词+动词对肯定副词+动词，情态相对\"},{\"upper_quote\":\"沧波阔\",\"lower_quote\":\"海月流\",\"relation\":\"主谓短语相对，“沧波/海月”偏正名词，“阔/流”谓语\"}],\"problem\":\"无\"}],\"reason\":\"第5、6句句法结构相称、意义相映，对仗成立；第3、4句虽意义相关、部分词语可对，但整体句法一动宾一主谓，“久/足”作用不称，只能算部分成立，故整体需修改。\"}",
+    "usage": {
+      "prompt_tokens": 435,
+      "completion_tokens": 654,
+      "total_tokens": 1089,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "prompt_cache_hit_tokens": 0,
+      "prompt_cache_miss_tokens": 435
+    },
+    "request_settings": {
+      "max_tokens": 6000,
+      "response_format": "json_object",
+      "thinking": "disabled",
+      "temperature": "service_default"
+    },
+    "provider": {
+      "id": "76258416-874c-4370-a1e9-4be4497ade4d",
+      "model": "deepseek-flash",
+      "created": 1795944434,
+      "started_utc": "2026-11-29T09:27:14.152755+00:00",
+      "base_url": "https://api.deepseek.com"
+    }
+  }
+}

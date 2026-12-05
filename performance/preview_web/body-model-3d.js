@@ -11,6 +11,9 @@ let poseInputs=[],keys=[],lastKey='',previewEpoch=0,orbitControls,loadedAsset=fa
 let renderStyle='surface',kinematicNodes=[],kinematicHud=null,kinematicOutputs=[],materialBackup=new Map(),choreoButton=null;
 const zeroExpressive=()=>({waistX:0,waistZ:0,neckX:0,neckZ:0,leftPitch:0,rightPitch:0,leftLiftExtra:0,rightLiftExtra:0,leftBendExtra:0,rightBendExtra:0});
 let expressivePose=zeroExpressive();
+// Display-only gain. Never mutate the authored positions or exported robot clips.
+let displayGain=1;
+function displayPositions(values){return values.map((v,i)=>i===4?v:Math.max(0,Math.min(1,.5+(v-.5)*displayGain)));}
 function clearExpressivePose(){expressivePose=zeroExpressive();}
 const materials={
   white:new THREE.MeshPhysicalMaterial({name:'PearlWhiteShell',color:'#eff2f5',roughness:.16,metalness:.04,clearcoat:.88,clearcoatRoughness:.09,envMapIntensity:.95}),
@@ -549,9 +552,9 @@ function configureLighting(profile){
   light.shadow.mapSize.set(profile.shadowMapSize,profile.shadowMapSize);
 }
 function resize(){if(!renderer)return;const b=canvasBox();renderer.setSize(b.width,b.height,false);render();}
-function draw(values){last=values.slice();if(!ready||!visible)return;if(manual){setNote();return;}clearExpressivePose();const key=values.join(',');if(key!==lastKey||renderStyle==='skeleton'){lastKey=key;applyPose(values);render();}setNote();}
-function setNote(){if(visible)document.getElementById('body-calibration-note').textContent=manual?'三维手动组合调姿 · 不改变节目轨迹':'三维关节模型 · 组合姿态与深度待实机验证';}
-function setVisible(value){visible=value;if(wrap)wrap.hidden=!visible;if(visible){lastKey='';if(!manual){clearExpressivePose();applyPose(last);}resize();setNote();}}
+function draw(values){last=values.slice();if(!ready||!visible)return;if(manual){setNote();return;}clearExpressivePose();const pose=displayPositions(values),key=pose.join(',');if(key!==lastKey||renderStyle==='skeleton'){lastKey=key;applyPose(pose);render();}setNote();}
+function setNote(){if(visible)document.getElementById('body-calibration-note').textContent=manual?'三维手动组合调姿 · 不改变节目轨迹':displayGain===1?'三维关节模型 · 组合姿态与深度待实机验证':`动作展示 ${displayGain} 倍 · 仅放大模拟画面，不代表实机幅度`;}
+function setVisible(value){visible=value;if(wrap)wrap.hidden=!visible;if(visible){lastKey='';if(!manual){clearExpressivePose();applyPose(displayPositions(last));}resize();setNote();}}
 function currentPose(){return manual?poseInputs.map(i=>+i.value):last.slice();}
 function download(name,blob){const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
 function authoredClips(){
@@ -576,6 +579,10 @@ async function exportGLB(){
 }
 function controls(){
   const bar=document.createElement('div');bar.className='robot-3d-tools';
+  const gainLabel=document.createElement('label');gainLabel.textContent='动作展示 ';
+  const gainSelect=document.createElement('select');gainSelect.setAttribute('aria-label','模拟器动作展示倍数');
+  for(const gain of [1,3,6]){const option=document.createElement('option');option.value=String(gain);option.textContent=gain===1?'原始幅度':`${gain}倍（仅模拟）`;gainSelect.append(option);}
+  gainSelect.addEventListener('change',()=>{displayGain=Number(gainSelect.value);lastKey='';draw(last);});gainLabel.append(gainSelect);bar.append(gainLabel);
   let expandButton,faceButton;
   const syncExpandButton=()=>{
     if(!expandButton)return;

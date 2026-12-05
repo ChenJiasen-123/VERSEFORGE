@@ -1,0 +1,50 @@
+{
+  "request_sha256": "f6407f2a27b5c40feb36dce47351a459ce03e243512c2d127fa800175ad1f38d",
+  "request": {
+    "system": "只读给定的一首古诗，检查语句是否能自行成立；你没有题目、创作构思或作者解释，不替作者推测想完成什么任务。\n逐句填写reading，辨认词语的实际搭配、动作与对象。允许省略、换主语、比喻、典语和非线性，不以日常白话顺畅为唯一标准，也不要求每句复述身份。\n若能从诗中读出合理关系，应如实保留。若一个词或词组必须靠额外编造事实、改变字义才能接通，要指出具体缺口，不能列出多种猜想后就判已通。\n只评句法语义，不查是否合题、是否准确用典，不评创意高低，不强迫加故事或解释留白。\n返回JSON {\"status\":\"clear|uncertain|broken\",\"reading\":[{\"passage_id\":\"p1\",\"meaning\":\"此句可读出的实际关系，或具体缺口\"}],\"issues\":[{\"passage_id\":\"p1\",\"importance\":\"central|local\",\"problem\":\"具体词语关系问题\"}],\"reason\":\"整体判断依据\"}。\nreading逐句覆盖所有给定编号，issues无问题可为空；central只指影响主要语意的缺口。不要把示意枚举原样返回。",
+    "user": {
+      "title": "送友远赴鲲岛求学",
+      "passages": {
+        "p1": "闽江潮满送行舟",
+        "p2": "负笈乘桴向海陬",
+        "p3": "故里嘤鸣求友久",
+        "p4": "他乡学侣足相投",
+        "p5": "离杯莫尽沧波阔",
+        "p6": "别梦应随海月流",
+        "p7": "记取今朝分袂处",
+        "p8": "归时共泛五湖舟"
+      }
+    },
+    "settings": {
+      "thinking": "disabled",
+      "max_tokens": 6000
+    },
+    "model": "deepseek-flash"
+  },
+  "response": {
+    "content": "{\"status\":\"clear\",\"reading\":[{\"passage_id\":\"p1\",\"meaning\":\"闽江潮水涨满，为远行的船只送行；以潮满衬托送行场景。\"},{\"passage_id\":\"p2\",\"meaning\":\"背着书箱、乘着木筏（舟船）驶向海滨角落之地，指远赴他乡求学。\"},{\"passage_id\":\"p3\",\"meaning\":\"在故乡长久以来如鸟鸣求友般寻求志同道合者。\"},{\"passage_id\":\"p4\",\"meaning\":\"到了他乡，求学同伴足以相互投合。\"},{\"passage_id\":\"p5\",\"meaning\":\"离别之杯不要饮尽，因为沧波辽阔（前路遥远）；劝酒惜别。\"},{\"passage_id\":\"p6\",\"meaning\":\"别后的梦应当随着海上的月亮流转。\"},{\"passage_id\":\"p7\",\"meaning\":\"记住今天分手的地方。\"},{\"passage_id\":\"p8\",]]\"issues\":[],\"reason\":\"各句均能自行成立；送行、求学、惜别、叮嘱归期等关系清楚，无必须额外编造事实或改变字义才能接通的缺口。\"}",
+    "usage": {
+      "prompt_tokens": 398,
+      "completion_tokens": 241,
+      "total_tokens": 639,
+      "prompt_tokens_details": {
+        "cached_tokens": 256
+      },
+      "prompt_cache_hit_tokens": 256,
+      "prompt_cache_miss_tokens": 142
+    },
+    "request_settings": {
+      "max_tokens": 6000,
+      "response_format": "json_object",
+      "thinking": "disabled",
+      "temperature": "service_default"
+    },
+    "provider": {
+      "id": "3c1373f0-cd8e-4846-bc52-0cf0a5cb3cda",
+      "model": "deepseek-flash",
+      "created": 1795944438,
+      "started_utc": "2026-11-29T09:27:18.618855+00:00",
+      "base_url": "https://api.deepseek.com"
+    }
+  }
+}

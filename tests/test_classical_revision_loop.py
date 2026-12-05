@@ -1,9 +1,26 @@
 import unittest
 from unittest.mock import patch
-from poetry_agent.classical_revision_loop import run_revision_loop,revision_target
+from poetry_agent.classical_revision_loop import run_revision_loop,revision_target,IncompleteReview
 
 
 class RevisionLoopTests(unittest.TestCase):
+    def test_late_reading_failure_keeps_actual_failed_technique_for_revision(self):
+        feedback=[]
+        completed={'content_review':{'status':'pass'},
+            'technique_review':{'status':'revise','problem':'典故与当下没有建立联系'}}
+        def review(poem):raise IncompleteReview('reading',completed)
+        def revise(poem,**kwargs):feedback.append(kwargs);return poem
+        result=run_revision_loop({'title':'待核','lines':['旧稿']},review=review,revise=revise,max_rounds=2)
+        self.assertIsNone(result['poem'])
+        self.assertEqual(feedback[0]['target'],'rebuild_expression')
+        self.assertEqual(feedback[0]['feedback']['review_feedback'],completed)
+        self.assertIn('reading:review_incomplete',feedback[0]['feedback']['issues'])
+        self.assertIn('technique:not_passed',feedback[0]['feedback']['issues'])
+        self.assertNotIn('meter:not_passed',feedback[0]['feedback']['issues'])
+        completed['technique_review']['problem']='later mutation'
+        self.assertEqual(result['history'][0]['gate']['review_feedback']['technique_review']['problem'],
+                         '典故与当下没有建立联系')
+
     def test_clear_shape_error_gets_minimal_repair_before_concept_rebuild(self):
         self.assertEqual(revision_target(['content:not_passed','technique:not_passed'],
             {'content_review':{'structural_errors':[{'actual_line_lengths':[7,7,7,8]}]}}),'repair_structure')

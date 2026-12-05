@@ -22,46 +22,70 @@ result['segments']=[s['text'] for s in request['overrides']['segments']]
 print(json.dumps(result,ensure_ascii=False))
 '''
 
-# Measure the samples actually retained by recitation.py's trim_tail. This is
-# line-level measurement, not invented character/phoneme timestamps.
+# Describe immutable outputs; the CTC script owns the timing algorithm.
 MEASURE = r'''
-import array,hashlib,json,math,pathlib,sys,wave
-root=pathlib.Path(sys.argv[1]);request=json.loads((root/'request.json').read_text())
-take=root/'take';manifest=json.loads((take/'manifest.json').read_text())
-def pcm(p):
-    with wave.open(str(p)) as w:
-        assert w.getnchannels()==1 and w.getsampwidth()==2 and w.getframerate()==22050
-        rate=w.getframerate();frames=w.getnframes();data=array.array('h',w.readframes(frames))
-    if sys.byteorder!='little':data.byteswap()
-    return data,rate
-full,rate=pcm(take/'full.wav');offset=0;lines=[]
-for i,seg in enumerate(manifest['segments']):
-    samples,sr=pcm(take/f'seg{i:02d}.wav');frame=int(sr*.02)
-    levels=[math.sqrt(sum(x*x for x in samples[j:j+frame])/frame)/32768
-            for j in range(0,len(samples)-frame+1,frame)]
-    tail=[j for j,v in enumerate(levels) if v>10**(-50/20)]
-    kept=min(len(samples),(tail[-1]+1)*frame+int(sr*.06)) if tail else len(samples)
-    speech=[j for j,v in enumerate(levels) if v>10**(-45/20) and j*frame<kept]
-    if not speech:raise ValueError('No measured speech in a line')
-    lines.append({'text':seg['text'],'start_s':(offset+speech[0]*frame)/sr,
-                  'end_s':(offset+min(kept,(speech[-1]+1)*frame))/sr,
-                  'segment_start_s':offset/sr,'segment_end_s':(offset+kept)/sr})
-    offset+=kept
-    if i<len(manifest['segments'])-1:offset+=int(sr*seg['gap'])
-assert abs(offset-len(full))<=2,'Generated audio does not match retained segment lengths'
-stdout=(root/'generation.log').read_text(errors='replace').splitlines()
+import hashlib,json,pathlib,sys,wave
+root=pathlib.Path(sys.argv[1]);take=root/'take'
+with wave.open(str(take/'full.wav')) as w:duration=w.getnframes()/w.getframerate()
 actual=None
-for line in reversed(stdout):
+for line in reversed((root/'generation.log').read_text(errors='replace').splitlines()):
     try:
         data=json.loads(line)
         if isinstance(data,dict) and 'params' in data:actual=data;break
     except ValueError:pass
 if actual is None:raise ValueError('Missing generation receipt')
-paths=['full.wav','full_lufs.wav','manifest.json','timeline_chars.json']
-files={name:{'bytes':(take/name).stat().st_size,'sha256':hashlib.sha256((take/name).read_bytes()).hexdigest()}
-       for name in paths if (take/name).is_file()}
-print(json.dumps({'duration_s':len(full)/rate,'lines':lines,'actual':actual['params'],'files':files}))
+paths=['full.wav','full_out.wav','manifest.json','timeline_chars.json']
+files={name:{'bytes':(take/name).stat().st_size,'sha256':hashlib.sha256((take/name).read_bytes()).hexdigest()} for name in paths}
+print(json.dumps({'duration_s':duration,'actual':actual['params'],'files':files}))
 '''
+
+
+def publish_take(dest, lines, options, metadata, *, allow_reline=False):
+    """Validate gain, source binding and CTC, then publish a playable take."""
+    import array
+    from .ctc_timeline import adapt_ctc
+    from .recitation_options import PIPELINE_REVISION
+    actual = metadata['actual']
+    factor = options['duration_factor'] or SPEEDS[options['speed']]
+    if (actual.get('voice') != options['voice'] or abs(actual['duration_factor']-factor) > 1e-6
+            or abs(actual['emo_alpha']-options['emo_alpha']) > 1e-6
+            or abs(actual['gain']-options['gain']) > 1e-6):
+        raise ValueError('服务器实际生成参数与控制台选择不一致。')
+    manifest = json.loads((dest/'source_manifest.json').read_text(encoding='utf-8'))
+    source_lines = [s['text'] for s in manifest['segments']]
+    if source_lines != lines and not (allow_reline and ''.join(source_lines) == ''.join(lines)):
+        raise ValueError('服务器分段与所选诗稿不一致。')
+    def pcm(path):
+        with wave.open(str(path)) as stream:
+            fmt = (stream.getnchannels(), stream.getsampwidth(), stream.getframerate(), stream.getnframes())
+            values = array.array('h', stream.readframes(stream.getnframes()))
+        return fmt, values
+    raw_fmt, raw_pcm = pcm(dest/'source_full.wav')
+    out_fmt, out_pcm = pcm(dest/'source_full_out.wav')
+    if raw_fmt != out_fmt or raw_fmt[:3] != (1, 2, 22050):
+        raise ValueError('增益音频改变了采样格式或时长。')
+    if max(abs(y-options['gain']*x) for x,y in zip(raw_pcm,out_pcm)) > 2:
+        raise ValueError('增益音频不是所选倍率的原始波形。')
+    wav = dest/'robot_16k.wav'
+    convert_wav(dest/'source_full_out.wav', wav, gain=1.0, target_rate=16000)
+    with wave.open(str(wav)) as stream:duration=stream.getnframes()/stream.getframerate()
+    if not 0 < duration <= 180:raise ValueError('音频时长超出排演支持范围。')
+    sha=file_hash(wav);source_sha=metadata['files']['full.wav']['sha256']
+    raw_ctc=json.loads((dest/'source_timeline_chars.json').read_text(encoding='utf-8'))
+    text,face=adapt_ctc(raw_ctc,lines,duration,source_sha,sha)
+    report={'audio_sha256':sha,'voice':'xiamu-poetry' if options['voice']=='xiamu' else 'dongqing',
+        'engine':'IndexTTS-2.5','model_revision':VOICES[options['voice']]['revision'],
+        'pipeline_revision':PIPELINE_REVISION,'execution_backend':'gpu-recitation-ssh-cuda',
+        'duration_s':duration,'requested_settings':options,'actual_params':actual,
+        'source_audio_sha256':source_sha,'gain_audio_sha256':metadata['files']['full_out.wav']['sha256'],
+        'alignment_source_sha256':metadata['files']['timeline_chars.json']['sha256'],
+        'character_timing_status':'ctc_onset_not_human_verified','estimated_chars':text['estimated_chars']}
+    for name,data in [('text_timeline.json',text),('audio_report.json',report),('face_timeline.json',face)]:
+        (dest/name).write_text(json.dumps(data,ensure_ascii=False,indent=2),encoding='utf-8')
+    cw._verify(dest)
+    return {'duration_s':duration,'timeline_level':'ctc','audio_sha256':sha,'settings':options,
+            'model_label':VOICES[options['voice']]['model'],'pipeline_revision':PIPELINE_REVISION,
+            'estimated_chars':text['estimated_chars'],'character_timing_status':report['character_timing_status']}
 
 
 def render_configured_batch(poem, folder, settings):
@@ -101,52 +125,20 @@ def render_configured_batch(poem, folder, settings):
                     'PYTHONNOUSERSITE=1', python, '-c', GENERATE, tools+'/recitation.py', job+'/request.json',
                     job+'/take'])+' >'+shlex.quote(job+'/generation.log')+' 2>&1'
                 cw._exec(ssh, command, 630)
-                # Preserve the server's raw word-time estimate, but do not use
-                # it as precise mouth timing without a separate alignment gate.
+                # Default alignment is server v3 CTC; failure never falls back to Whisper.
                 cw._exec(ssh, shlex.join(['timeout', '-k', '5s', '180s', python,
-                    tools+'/gen_timeline_request.py', '--dir', job+'/take']), 195)
+                    tools+'/gen_timeline_ctc.py', '--dir', job+'/take']), 195)
                 metadata = json.loads(cw._exec(ssh, shlex.join(['python3', '-c', MEASURE, job]), 30))
-                if not 0 < metadata['duration_s'] <= 180 or [x['text'] for x in metadata['lines']] != lines:
-                    raise ValueError('服务器音频和逐句时间轴与所选诗稿不匹配。')
-                expected_factor = options['duration_factor'] or SPEEDS[options['speed']]
-                actual = metadata['actual']
-                if (actual.get('voice') != options['voice'] or abs(actual['duration_factor']-expected_factor) > 1e-6
-                        or abs(actual['emo_alpha']-options['emo_alpha']) > 1e-6
-                        or abs(actual['lufs']-options['loudness_lufs']) > 1e-6):
-                    raise ValueError('服务器实际生成参数与控制台选择不一致。')
                 dest = Path(folder)/cid
                 dest.mkdir()
                 for name, info in metadata['files'].items():
-                    if name not in ('full.wav', 'full_lufs.wav', 'manifest.json', 'timeline_chars.json') or not 0 < info['bytes'] < 32_000_000:
+                    if name not in ('full.wav', 'full_out.wav', 'manifest.json', 'timeline_chars.json') or not 0 < info['bytes'] < 32_000_000:
                         raise ValueError('Invalid generated audio artifact')
                     target = dest/('source_'+name)
                     sftp.get(job+'/take/'+name, str(target))
                     if target.stat().st_size != info['bytes'] or file_hash(target) != info['sha256']:
                         raise ValueError('返回文件校验失败。')
-                wav = dest/'robot_16k.wav'
-                convert_wav(dest/'source_full_lufs.wav', wav, gain=1.0, target_rate=16000)
-                with wave.open(str(wav)) as stream:
-                    duration = stream.getnframes()/stream.getframerate()
-                sha = file_hash(wav)
-                measured = metadata['lines']
-                timeline = {'audio': wav.name, 'duration': duration, 'lines': lines,
-                    'onsets': [x['start_s'] for x in measured],
-                    'ends': [min(x['end_s'], duration) for x in measured],
-                    'line_end': min(measured[-1]['end_s'], duration), 'cues': [],
-                    'measurement': {'method': 'retained segment PCM, -45dB/20ms line speech windows',
-                                    'lines': [{'line': x['text'], **x} for x in measured]}}
-                report = {'audio_sha256': sha, 'voice': 'xiamu-poetry' if options['voice']=='xiamu' else 'dongqing',
-                    'engine': 'IndexTTS-2.5', 'model_revision': VOICES[options['voice']]['revision'],
-                    'execution_backend': 'gpu-recitation-ssh-cuda', 'duration_s': duration,
-                    'requested_settings': options, 'actual_params': actual,
-                    'source_audio_sha256': metadata['files']['full.wav']['sha256'],
-                    'character_timing_status': 'server_asr_estimate_not_acoustically_verified'}
-                for name, data in [('audio_report.json', report), ('face_timeline.json', timeline)]:
-                    (dest/name).write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding='utf-8')
-                cw._verify(dest)
-                yield {'id': cid, 'duration_s': duration, 'timeline_level': 'line', 'audio_sha256': sha,
-                       'settings': options, 'model_label': VOICES[options['voice']]['model'],
-                       'character_timing_status': report['character_timing_status']}
+                yield {'id':cid, **publish_take(dest,lines,options,metadata)}
     finally:
         if remote:
             try:

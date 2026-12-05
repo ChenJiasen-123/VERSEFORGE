@@ -107,7 +107,7 @@ def _upload_plan(sftp, poem_path, plan_path, remote_path, *, replay):
         sftp.put(str(local), remote_path)
 
 
-def produce(poem_path, audio_dir, *, plan_path=None, replay=False):
+def _produce_legacy(poem_path, audio_dir, *, plan_path=None, replay=False):
     import paramiko
 
     cfg = json.loads(config_path().read_text(encoding="utf-8-sig"))
@@ -177,3 +177,24 @@ def produce(poem_path, audio_dir, *, plan_path=None, replay=False):
             except Exception:
                 pass
         ssh.close()
+
+
+def produce(poem_path, audio_dir, *, plan_path=None, replay=False):
+    """New console production defaults to native gain and CTC alignment."""
+    if replay or plan_path is not None:
+        return _produce_legacy(poem_path, audio_dir, plan_path=plan_path, replay=replay)
+    from .recitation_audio import render_configured_batch
+    poem = json.loads(Path(poem_path).read_text(encoding='utf-8-sig'))
+    poem = poem.get('poem', poem)
+    target = Path(audio_dir)
+    if target.exists() and any(target.iterdir()):
+        raise ValueError('Use a fresh audio directory; existing audio was not overwritten')
+    with tempfile.TemporaryDirectory(prefix='vf-ctc-audio-') as folder:
+        rows = list(render_configured_batch(poem, Path(folder), {}))
+        if len(rows) != 1:raise ValueError('Expected one default audio take')
+        stage = Path(folder)/rows[0]['id']
+        target.mkdir(parents=True, exist_ok=True)
+        paths = sorted(stage.iterdir(), key=lambda p:p.name=='face_timeline.json')
+        for path in paths:
+            if path.is_file():
+                with (target/path.name).open('xb') as stream:stream.write(path.read_bytes())

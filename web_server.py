@@ -37,6 +37,7 @@ MOUTH_PIPELINE_REVISION = hashlib.sha256(b'\0'.join(
         'performance/live_pipeline.py',
         'performance/audio_auditions.py',
         'performance/recitation_audio.py',
+        'performance/ctc_timeline.py',
         'performance/recitation_options.py',
         'performance/cangwu_audio.py',
         'performance/preview_server.py',
@@ -237,7 +238,8 @@ class Studio:
         key+=audition
         from performance.cangwu_audio import enabled as cangwu_audio_enabled
         if cangwu_audio_enabled():
-            key+=':cangwu-xiamu-e1-v2'
+            from performance.recitation_options import PIPELINE_REVISION
+            key+=':'+PIPELINE_REVISION
         service=self.performance_service()
         with self.lock,self.connect() as db:
             saved=db.execute('SELECT workflow_id FROM showcase_previews WHERE cache_key=?',(key,)).fetchone()
@@ -697,8 +699,13 @@ class Handler(BaseHTTPRequestHandler):
             if path.startswith('/api/jobs/') and path.endswith('/saved-audio'):
                 identity=path.strip('/').split('/')[2]
                 try:
-                    _,_,poem=self.studio.preview_poem(identity,{})
-                    batch=self.studio.auditions.find(identity,poem)
+                    result,_,poem=self.studio.preview_poem(identity,{})
+                    imported=result.get('imported_audio_batch_id')
+                    if imported:
+                        batch=self.studio.auditions.get(imported)
+                        self.studio.auditions.selected(imported,batch['candidates'][0]['id'],identity,poem)
+                    else:
+                        batch=self.studio.auditions.find(identity,poem)
                 except (OSError,ValueError):
                     batch=None
                 return self.send(200,{'batch':batch})

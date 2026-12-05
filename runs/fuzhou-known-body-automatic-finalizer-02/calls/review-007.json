@@ -1,0 +1,49 @@
+{
+  "request_sha256": "8457c855429d3ecb42f55cb28b29bb740b1a04f08bd2963ba8f1051cb49c9d12",
+  "request": {
+    "system": "只读给定律诗正文，独立检查颔联（3、4句）、颈联（5、6句）的对仗。不看作者构思、拟用手法或旧评分。\n逐联检查词语在该句中的实际作用、句法组织及意义关系，不仅数相同字数。名词能作动词，典语可整体成分相对，流水对可以上下承接；不机械要求逐字词性或意义完全相反。\n句法可通而稍宽，与句法不成立、生造搭配要区分；不为求工改坏表达。对仗不证明全诗表意、用典、格律皆通过。\n返回一个JSON：{\"status\":\"pass|revise|uncertain\",\"couplets\":[{\"lines\":[3,4],\"upper\":\"给定上句原文\",\"lower\":\"给定下句原文\",\"verdict\":\"supported|partial|unsupported|uncertain\",\"syntax\":\"实际句法如何相对或哪里不称\",\"meaning\":\"两句怎样相映或承接\",\"evidence\":[{\"upper_quote\":\"上句连续原文\",\"lower_quote\":\"下句连续原文\",\"relation\":\"该处实际对法或问题\"}],\"problem\":\"具体问题或无\"},同结构的[5,6]联],\"reason\":\"整体依据\"}。\n完整覆盖两联，不能把未见证据的所谓破格、借对当成自动豁免。整体pass须两联均supported；无把握uncertain。",
+    "user": {
+      "passages": {
+        "p1": "榕阴送客海云平",
+        "p2": "负笈东溟趁晓晴",
+        "p3": "鲲岛青灯参旧说",
+        "p4": "闽江短烛候新声",
+        "p5": "嘤鸣不必同栖树",
+        "p6": "丽泽何曾限一城",
+        "p7": "异日归来休笑我",
+        "p8": "重开旧卷待君评"
+      }
+    },
+    "settings": {
+      "thinking": "disabled",
+      "max_tokens": 6000
+    },
+    "model": "deepseek-flash"
+  },
+  "response": {
+    "content": "{\"status\":\"pass\",\"couplets\":[{\"lines\":[3,4],\"upper\":\"鲲岛青灯参旧说\",\"lower\":\"闽江短烛候新声\",\"verdict\":\"supported\",\"syntax\":\"两句均为\\\"地名（偏正）+ 名物（偏正）+ 动词 + 宾语（偏正）\\\"结构：鲲岛/闽江相对，青灯/短烛相对，参/候相对，旧说/新声相对；句法成分一一对应，组织相同。\",\"meaning\":\"上句写于鲲岛青灯下参究旧说，下句写于闽江短烛旁等候新声；一参一候，旧学与新声相映，空间与行为对举。\",\"evidence\":[{\"upper_quote\":\"鲲岛\",\"lower_quote\":\"闽江\",\"relation\":\"地名相对，皆偏正结构\"},{\"upper_quote\":\"青灯\",\"lower_quote\":\"短烛\",\"relation\":\"名物相对，皆偏正结构，意象相类而色/形不同\"},{\"upper_quote\":\"参旧说\",\"lower_quote\":\"候新声\",\"relation\":\"动宾相对，参/候为动词，旧说/新声为偏正宾语，旧与新相反相成\"}],\"problem\":\"无\"},{\"lines\":[5,6],\"upper\":\"嘤鸣不必同栖树\",\"lower\":\"丽泽何曾限一城\",\"verdict\":\"supported\",\"syntax\":\"两句均为\\\"动/形+名（主谓式短语）+ 副词 + 动词 + 宾语\\\"：嘤鸣/丽泽相对，不必/何曾相对，同栖树/限一城相对；句法组织一致。\",\"meaning\":\"上句言鸟鸣求友不必同栖一树，下句言丽泽相益何曾限于一城；以不必、何曾双重反诘，共同表达交友求学不拘同处一地之意，意义相承。\",\"evidence\":[{\"upper_quote\":\"嘤鸣\",\"lower_quote\":\"丽泽\",\"relation\":\"典语相对，嘤鸣喻求友，丽泽喻朋友讲习，皆整体作主语\"},{\"upper_quote\":\"不必\",\"lower_quote\":\"何曾\",\"relation\":\"副词相对，皆表否定性反诘\"},{\"upper_quote\":\"同栖树\",\"lower_quote\":\"限一城\",\"relation\":\"动宾相对，同栖/限为动词性，树/城为宾语，空间意象相对\"}],\"problem\":\"无\"}],\"reason\":\"两联句法组织一一对应，词性功能相称，意义相映或相承，均属工整对仗。\"}",
+    "usage": {
+      "prompt_tokens": 430,
+      "completion_tokens": 555,
+      "total_tokens": 985,
+      "prompt_tokens_details": {
+        "cached_tokens": 256
+      },
+      "prompt_cache_hit_tokens": 256,
+      "prompt_cache_miss_tokens": 174
+    },
+    "request_settings": {
+      "max_tokens": 6000,
+      "response_format": "json_object",
+      "thinking": "disabled",
+      "temperature": "service_default"
+    },
+    "provider": {
+      "id": "e6a6be92-c7b1-46a3-b5ce-8fc6b258612f",
+      "model": "deepseek-flash",
+      "created": 1795959249,
+      "started_utc": "2026-11-29T13:34:09.284831+00:00",
+      "base_url": "https://api.deepseek.com"
+    }
+  }
+}

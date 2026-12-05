@@ -58,8 +58,8 @@ def validate_plan(plan, voice_id=None):
     if plan_voice != voice['id']:
         raise ValueError(f'Plan voice {plan_voice} differs from selected voice {voice["id"]}')
     lines = plan.get('lines', [])
-    if not 1 <= len(lines) <= 64:
-        raise ValueError('A plan must contain 1–64 lines')
+    if not 1 <= len(lines) <= 30:
+        raise ValueError('A plan must contain 1–30 lines')
     for line in lines:
         text = line.get('spoken', line.get('text', ''))
         if not isinstance(text, str) or not text.strip() or len(text) > 240:

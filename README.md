@@ -8,7 +8,7 @@
 
 ### 一键安装终端命令（Windows）
 
-安装 Python 3.11+ 并加入 PATH 后，双击仓库根目录的 [`install-verseforge.cmd`](install-verseforge.cmd)。安装器检查入口、按需安装 PyYAML 和 Paramiko，并为 Windows PowerShell、PowerShell 7 和 CMD 注册 `verseforge`；无需管理员权限。安装结束后重新打开终端，在任意目录运行：
+下载或拉取 [ChenJiasen-123/VERSEFORGE](https://github.com/ChenJiasen-123/VERSEFORGE) 后，安装 Python 3.11+ 并加入 PATH，双击仓库根目录的 [`一键安装.cmd`](一键安装.cmd)（英文入口 [`install-verseforge.cmd`](install-verseforge.cmd) 也可用）。请保留完整仓库目录，安装器会使用同目录的最新源码，包括 b／p／m 闭唇口型。安装器检查入口、按需安装 PyYAML 和 Paramiko，并为 Windows PowerShell、PowerShell 7 和 CMD 注册 `verseforge`；无需管理员权限。安装结束后重新打开终端，在任意目录运行：
 
 ```powershell
 verseforge                         # Gen08 创作与排演 ALL-IN-ONE 控制台

@@ -13,6 +13,17 @@ from performance.robot_connection import DEFAULT_LOCAL_SDK
 from performance.robot_runtime import BODY_CHANNELS, DryRunTransport, play_program
 
 
+class MouthCacheVersionTests(unittest.TestCase):
+    def test_local_mode_is_required_for_new_program_reuse(self):
+        from performance.live_pipeline import _uses_current_mouth
+        from performance.mouth_program import BILABIAL_CLOSURE_MODE
+        self.assertTrue(_uses_current_mouth({"mouth": None}))
+        self.assertFalse(_uses_current_mouth({"mouth": {"bilabial_closure": True}}))
+        self.assertFalse(_uses_current_mouth({"mouth": {"bilabial_closure_mode": "old-mode"}}))
+        self.assertTrue(_uses_current_mouth({"mouth": {
+            "bilabial_closure": True, "bilabial_closure_mode": BILABIAL_CLOSURE_MODE}}))
+
+
 def _make_wav(path: Path, seconds: float = 30.0, rate: int = 16000) -> str:
     pcm = b"\0\0" * int(seconds * rate)
     with wave.open(str(path), "wb") as w:

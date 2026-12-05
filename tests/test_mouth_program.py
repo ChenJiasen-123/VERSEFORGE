@@ -4,15 +4,19 @@ import unittest
 
 from performance.mouth_program import (
     AUTHORING_SCHEMA,
+    BILABIALS,
     CALIBRATED_CHANNELS,
+    CLOSURE_SECONDS,
     DEFAULT_CHANNELS,
     FINALS,
+    MAX_CLOSURE_FRACTION,
     MOUTH_CHANNELS,
     PRESERVED_CHANNELS,
     SCHEMA,
     build_mouth_input,
     compile_mouth_program,
     final_from_syllable,
+    initial_from_syllable,
     overlay_mouth_frames,
     pinyin_for_char,
     validate_mouth_program,
@@ -320,10 +324,12 @@ class CompileAndValidateTests(unittest.TestCase):
 
 
 class BilabialClosureTests(unittest.TestCase):
+
     def program(self, pinyin, span=1.0):
         authoring = build_mouth_input(
             ["字"], {"line.1.start": .5}, None, 2.0,
             line_ends=[.5 + span], polyphones={"字": pinyin})
+        authoring.pop("bilabial_closure_mode")
         return authoring, compile_mouth_program(authoring, 2.0)
 
     def test_b_p_m_close_then_resume_final_without_changing_time(self):
@@ -501,6 +507,149 @@ class OverlayMouthFramesTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             overlay_mouth_frames([{"t": 0.0, "positions": [1.5] * 32}], program)
         self.assertEqual(overlay_mouth_frames([], program), 0)
+
+
+class LocalBilabialClosureTests(unittest.TestCase):
+    """b/p/m press the lips shut before the vowel opens."""
+
+    def test_invalid_mode_or_disabled_local_closure_is_rejected(self):
+        authoring = build_mouth_input(["妈"], {"line.1.start": 0.0}, None, 1.0,
+                                     polyphones={"妈": "ma1"})
+        program = compile_mouth_program(authoring, 1.0)
+        for edit in ({"bilabial_closure_mode": "unknown"}, {"bilabial_closure": False}):
+            with self.subTest(edit=edit):
+                bad_input = {**authoring, **edit}
+                with self.assertRaises(ValueError):
+                    compile_mouth_program(bad_input, 1.0)
+                bad_program = {**program, **edit}
+                with self.assertRaises(ValueError):
+                    validate_mouth_program(bad_program, 1.0)
+
+    READINGS = {"白": "bai2", "跑": "pao3", "妈": "ma1", "春": "chun1",
+                "啊": "a1", "安": "an1"}
+
+    def program(self, char, reading, span=0.5, calibrated_lips=False):
+        built = build_mouth_input(
+            [char], {"line.1.start": 0.0}, None, 1.0, line_ends=[span],
+            polyphones={char: reading}, calibrated_lips=calibrated_lips)
+        return compile_mouth_program(built, 1.0)
+
+    def test_initial_from_syllable(self):
+        cases = {"bai2": "b", "pao3": "p", "ma1": "m", "fan1": "f",
+                 "de2": "d", "zhong1": "zh", "shui3": "sh",
+                 "a1": "", "er2": "", "an1": "", "yi1": "",
+                 "wu3": "", "yu2": "", "huar1": "h", "mian2": "m"}
+        for syllable, expected in cases.items():
+            with self.subTest(syllable=syllable):
+                self.assertEqual(initial_from_syllable(syllable), expected)
+        self.assertEqual(BILABIALS, frozenset(("b", "p", "m")))
+
+    def test_only_bilabials_get_a_closure(self):
+        built = build_mouth_input(
+            ["白跑妈春安啊"], {"line.1.start": 0.0}, None, 2.4,
+            polyphones=self.READINGS)
+        program = compile_mouth_program(built, 2.4)
+        closure = {e["char"]: e["closure_s"] for e in program["events"]}
+        self.assertAlmostEqual(closure["白"], CLOSURE_SECONDS["b"])
+        self.assertAlmostEqual(closure["跑"], CLOSURE_SECONDS["p"])
+        self.assertAlmostEqual(closure["妈"], CLOSURE_SECONDS["m"])
+        self.assertGreater(closure["妈"], closure["白"])  # m keeps the murmur
+        for char in ("春", "安", "啊"):
+            self.assertEqual(closure[char], 0.0)
+        initials = {c["char"]: c["initial"] for c in built["clips"]}
+        self.assertEqual(initials["白"], "b")
+        self.assertEqual(initials["春"], "ch")
+        self.assertIsNone(initials["安"])
+
+    def test_lips_are_shut_at_the_front_of_a_bilabial_clip(self):
+        program = self.program("妈", "ma1")
+        rows = frames(31)
+        overlay_mouth_frames(rows, program)
+        # 0.5 s clip, 80 ms closure: frame 2 (66.7 ms) is inside the press.
+        pressed = rows[2]["positions"]
+        self.assertAlmostEqual(pressed[24], 0.0, places=6)
+        self.assertAlmostEqual(pressed[25], 0.0, places=6)
+        self.assertAlmostEqual(pressed[12], 0.14, places=6)
+        self.assertAlmostEqual(pressed[15], 0.14, places=6)
+        self.assertAlmostEqual(pressed[17], 0.46, places=6)
+        self.assertLess(pressed[12], 0.20)  # upper lip pressed below rest
+        # ...then the vowel opens and reaches the same peak as without a closure.
+        self.assertGreater(rows[4]["positions"][24], 0.3)
+        self.assertAlmostEqual(max(row["positions"][24] for row in rows), 0.76, places=6)
+        self.assertEqual(rows[0]["positions"], [0.5] * 32)
+        self.assertEqual(rows[15]["positions"], [0.5] * 32)
+
+    def test_open_vowel_without_bilabial_never_presses(self):
+        program = self.program("啊", "a1")
+        self.assertEqual(program["events"][0]["closure_s"], 0.0)
+        rows = frames(31)
+        overlay_mouth_frames(rows, program)
+        self.assertGreater(rows[1]["positions"][24], 0.0)
+        self.assertGreater(rows[2]["positions"][24], 0.3)
+        self.assertTrue(all(row["positions"][12] >= 0.20 - 1e-9 for row in rows))
+
+    def test_short_clip_keeps_most_of_the_vowel(self):
+        program = self.program("白", "bai2", span=0.10)
+        event = program["events"][0]
+        self.assertAlmostEqual(event["closure_s"], 0.10 * MAX_CLOSURE_FRACTION)
+        self.assertLess(event["closure_s"], CLOSURE_SECONDS["b"])
+        rows = [{"t": i / 30, "positions": [0.5] * 32} for i in range(31)]
+        overlay_mouth_frames(rows, program)
+        self.assertAlmostEqual(rows[1]["positions"][24], 0.0, places=6)  # still shut
+        self.assertGreater(rows[2]["positions"][24], 0.05)  # vowel still shows
+
+    def test_calibrated_lips_also_press(self):
+        program = self.program("跑", "pao3", calibrated_lips=True)
+        rows = frames(31)
+        overlay_mouth_frames(rows, program)
+        pressed = rows[2]["positions"]
+        for channel in (13, 16, 19):
+            self.assertLess(pressed[channel], 0.50)
+
+    def test_program_reports_and_validates_the_initial(self):
+        program = self.program("妈", "ma1")
+        event = program["events"][0]
+        self.assertEqual(event["initial"], "m")
+        self.assertGreater(event["closure_s"], 0)
+        validate_mouth_program(program, 1.0)
+        bad_initial = copy.deepcopy(program)
+        bad_initial["events"][0]["initial"] = "zz"
+        with self.assertRaises(ValueError):
+            validate_mouth_program(bad_initial, 1.0)
+        bad_span = copy.deepcopy(program)
+        bad_span["events"][0]["closure_s"] = 99.0
+        with self.assertRaises(ValueError):
+            validate_mouth_program(bad_span, 1.0)
+        built = build_mouth_input(["妈"], {"line.1.start": 0.0}, None, 1.0,
+                                  polyphones=self.READINGS)
+        built["clips"][0]["initial"] = "zz"
+        with self.assertRaises(ValueError):
+            compile_mouth_program(built, 1.0)
+
+    def test_old_programs_without_initial_still_overlay(self):
+        program = self.program("妈", "ma1")
+        legacy = copy.deepcopy(program)
+        for event in legacy["events"]:
+            event.pop("initial", None)
+            event.pop("closure_s", None)
+        validate_mouth_program(legacy, 1.0)
+        rows = frames(31)
+        overlay_mouth_frames(rows, legacy)  # no closure, never raises
+        self.assertGreater(rows[1]["positions"][24], 0.0)
+
+    def test_fractional_microsecond_boundaries_compile_to_valid_closure(self):
+        for pinyin in ("ba1", "pa1", "ma1"):
+            for start, end in ((11.8688125, 12.1610625), (18.685, 18.9849375)):
+                with self.subTest(pinyin=pinyin, start=start, end=end):
+                    authoring = build_mouth_input(
+                        ["字"], {"line.1.start": start}, None, 20.0,
+                        line_ends=[end], polyphones={"字": pinyin})
+                    program = compile_mouth_program(authoring, 20.0)
+                    validate_mouth_program(program, 20.0)
+                    event = program["events"][0]
+                    self.assertEqual(event["closure_s"],
+                                     round(min(CLOSURE_SECONDS[pinyin[0]],
+                                               event["duration_s"] * MAX_CLOSURE_FRACTION), 6))
 
 
 if __name__ == "__main__":

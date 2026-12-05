@@ -72,6 +72,11 @@ python -m unittest discover -s tests -p test_program_plan_project.py -v
   清单里若混有 `lip` / `mouth` / `jaw` / `viseme` 字段，加载器会剥离并记录到
   `dropped_lip_fields`，绝不导入时间轴；构建时还会断言 0–25 通道逐位不变，
   因此朗诵时口型仍按音频与文本对齐。
+- 口型单元先按韵母选形状（37 个韵母的 `final` 轨迹），再看声母：`b` / `p` /
+  `m` 会在该字片段开头先闭唇 60 ms（m 为 80 ms，保留鼻音阻塞感），随后才
+  张开到韵母。闭唇时长按片段长度钳制在 40% 以内，短字仍以韵母为主。
+  这解决了此前“只用韵母、b p m 不闭嘴”的问题；`initial` 与 `closure_s`
+  会写进 `tracks/mouth.json` 的每个事件，可逐字审计。
 
 启用方式（包目录或 `manifest/actions.json` 均可）：
 

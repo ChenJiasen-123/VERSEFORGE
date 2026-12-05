@@ -20,6 +20,11 @@ Pipeline: ``build_mouth_input`` (text -> per-character clips) ->
 ``overlay_mouth_frames`` (events -> 32-channel frames). Mouth channels are
 12..25; 20/22 are the smile axes owned by expression presets and are never
 written here.
+
+The reference tracks only describe finals, so a syllable spelled with a
+bilabial initial (b/p/m) keeps its lips *closed* for a short hold at the
+front of its clip before the vowel opens. Without it every character looked
+equally open and 报/妈/白 lost the press that makes those initials read.
 """
 from __future__ import annotations
 
@@ -38,9 +43,11 @@ CALIBRATED_CHANNELS = (12, 13, 14, 15, 16, 17, 18, 19, 21, 23, 24, 25)
 
 __all__ = [
     "SCHEMA", "AUTHORING_SCHEMA", "MOUTH_CHANNELS", "PRESERVED_CHANNELS",
-    "DEFAULT_CHANNELS", "CALIBRATED_CHANNELS", "FINALS",
-    "final_from_syllable", "pinyin_for_char", "build_mouth_input",
-    "compile_mouth_program", "overlay_mouth_frames", "validate_mouth_program",
+    "DEFAULT_CHANNELS", "CALIBRATED_CHANNELS", "FINALS", "BILABIALS",
+    "BILABIAL_CLOSURE_MODE",
+    "CLOSURE_SECONDS", "final_from_syllable", "initial_from_syllable",
+    "pinyin_for_char", "build_mouth_input", "compile_mouth_program",
+    "overlay_mouth_frames", "validate_mouth_program",
 ]
 
 _EPS = 1e-9
@@ -57,7 +64,7 @@ class _Pose(NamedTuple):
 
 # Base poses from oralmotion.py; uang_open follows live chuang/guang feedback.
 POSES = {
-    "closed": _Pose(0.0, 0.0, 0.0, 0.0),
+    "closed": _Pose(0.0, 0.0, 0.0, 0.0),  # legacy package playback
     "a": _Pose(.76, .30, .21, .02),
     "uang_open": _Pose(1.0, .30, .21, .02),
     "o": _Pose(.43, .11, .00, .58),
@@ -174,6 +181,13 @@ INITIALS = ("zh", "ch", "sh", "b", "p", "m", "f", "d", "t", "n", "l",
             "g", "k", "h", "j", "q", "x", "r", "z", "c", "s")
 # zhi/chi/shi/ri/zi/ci/si use an apical vowel that the 37 finals do not contain.
 APICAL_INITIALS = frozenset(("zh", "ch", "sh", "r", "z", "c", "s"))
+# Bilabials close the lips before the vowel. The reference tracks only describe
+# finals, so the closure is authored here as a short hold, not a new final.
+BILABIALS = frozenset(("b", "p", "m"))
+CLOSURE_SECONDS = {"b": .06, "p": .06, "m": .08}
+# A very short character span must not be swallowed by its own consonant.
+MAX_CLOSURE_FRACTION = .40
+BILABIAL_CLOSURE_MODE = "local-bpm-20261205-v1"
 # y/w spellings are not initials; restore the underlying final instead.
 ZERO_INITIAL = {
     "yi": "i", "ya": "ia", "ye": "ie", "yao": "iao", "you": "iu",
@@ -233,9 +247,9 @@ def _normalized_syllable(syllable):
 
 
 def _parse_core(syllable):
-    """Return (final, used_fallback) for a normalized syllable."""
+    """Return (initial, final, used_fallback) for a normalized syllable."""
     if syllable in ZERO_INITIAL:
-        return ZERO_INITIAL[syllable], False
+        return "", ZERO_INITIAL[syllable], False
     initial = ""
     rest = syllable
     for candidate in INITIALS:
@@ -246,28 +260,38 @@ def _parse_core(syllable):
         # Nonstandard y/w spelling: drop the glide and treat the rest as inferred.
         rest = syllable[1:]
         if rest in FINALS:
-            return rest, True
-        return "e", True
+            return "", rest, True
+        return "", "e", True
     if initial in ("j", "q", "x") and rest.startswith("u"):
         rest = "v" + rest[1:]  # ju -> jv, juan -> jvan, jun -> jvn
     rest = ABBREVIATIONS.get(rest, rest)
     if initial in APICAL_INITIALS and rest == "i":
-        return "e", True  # apical vowel: pronounceable approximation, marked
+        return initial, "e", True  # apical vowel: pronounceable approximation, marked
     if rest in FINALS:
-        return rest, False
-    return "e", True
+        return initial, rest, False
+    return initial, "e", True
+
+
+def _split_syllable(syllable):
+    """(initial, final, used_fallback): erhua and ê first, then the core parser."""
+    text = _normalized_syllable(syllable)
+    if "ê" in syllable.lower():
+        return "", "eh", False
+    if text.endswith("r") and len(text) > 2 and text != "er":
+        initial, trimmed, trimmed_fallback = _parse_core(text[:-1])
+        if trimmed in FINALS and not trimmed_fallback:
+            return initial, trimmed, False  # erhua: huar -> hua -> ua
+    return _parse_core(text)
 
 
 def _split_final(syllable):
-    """(final, used_fallback) with erhua and ê handled before the core parser."""
-    text = _normalized_syllable(syllable)
-    if "ê" in syllable.lower():
-        return "eh", False
-    if text.endswith("r") and len(text) > 2 and text != "er":
-        trimmed, trimmed_fallback = _parse_core(text[:-1])
-        if trimmed in FINALS and not trimmed_fallback:
-            return trimmed, False  # erhua: huar -> hua -> ua
-    return _parse_core(text)
+    """(final, used_fallback) for a numbered pinyin syllable."""
+    return _split_syllable(syllable)[1:]
+
+
+def initial_from_syllable(syllable: str) -> str:
+    """Return the onset consonant of a numbered pinyin syllable, '' if none."""
+    return _split_syllable(syllable)[0]
 
 
 def final_from_syllable(syllable: str) -> str:
@@ -335,43 +359,79 @@ def _track(final):
 
 def _target_pose(name, base, gain, calibrated_lips):
     """Copy of oralmotion.py:_target_pose; only mouth channels move."""
-    pose = POSES[name]
-    goals = {
-        24: pose.jaw, 25: pose.jaw,
-        12: .20 + pose.lip_height, 15: .20 + pose.lip_height,
-        17: .50 + pose.lip_height * .45,
-        18: pose.round * .58, 21: .20 + pose.spread, 23: .20 + pose.spread,
-    }
-    if calibrated_lips:
-        goals.update({13: .50 + pose.lip_height * .55, 14: pose.round,
-                      16: .20 + pose.lip_height * .55, 19: .20 + pose.lip_height * .55})
-    if name == "o_solo":
-        # Hardware candidate: small jaw, lowered upper sides, raised/protruded
-        # lower centre. Never depends on unverified corner translation.
-        goals = {12: .07, 15: .07, 17: .24, 18: .83, 24: pose.jaw, 25: pose.jaw}
+    if name == "lip_close":
+        # Bilabial press: no jaw, no spread, upper lip slightly down onto the
+        # lower lip with a little protrusion. Every axis is one the viseme
+        # table already writes, so no new channel is invented for closure.
+        goals = {12: .14, 15: .14, 17: .46, 18: .10, 24: .0, 25: .0}
+        if calibrated_lips:
+            goals.update({13: .44, 16: .17, 19: .17})
+    else:
+        pose = POSES[name]
+        goals = {
+            24: pose.jaw, 25: pose.jaw,
+            12: .20 + pose.lip_height, 15: .20 + pose.lip_height,
+            17: .50 + pose.lip_height * .45,
+            18: pose.round * .58, 21: .20 + pose.spread, 23: .20 + pose.spread,
+        }
+        if calibrated_lips:
+            goals.update({13: .50 + pose.lip_height * .55, 14: pose.round,
+                          16: .20 + pose.lip_height * .55, 19: .20 + pose.lip_height * .55})
+        if name == "o_solo":
+            # Hardware candidate: small jaw, lowered upper sides, raised/protruded
+            # lower centre. Never depends on unverified corner translation.
+            goals = {12: .07, 15: .07, 17: .24, 18: .83, 24: pose.jaw, 25: pose.jaw}
     out = list(base)
     for index, goal in goals.items():
         out[index] += (goal - base[index]) * gain
     return out
 
 
-def _stages(final, base, gain, calibrated_lips):
-    """[(start_fraction, end_fraction, left_vector, right_vector)] for one clip."""
+def _stages(final, base, gain, calibrated_lips, closure=0.0):
+    """[(start_fraction, end_fraction, left_vector, right_vector)] for one clip.
+
+    ``closure`` is the share of the clip spent on a bilabial closure hold. It is
+    carved out of the front of the clip and the final's own attack/hold/release
+    ratios are rescaled over what is left, so the vowel keeps its shape instead
+    of being shifted later or clipped.
+    """
     poses = [(x, _target_pose(name, base, gain, calibrated_lips))
              for x, name in _track(final)]
     attack, hold, _release = _PHASES[final]
-    stages = [(0.0, attack, base, poses[0][1])]
+    clamp = min(max(closure, 0.0), MAX_CLOSURE_FRACTION)
+    stages = []
+    opening = list(base)
+    if clamp > 0:
+        opening = _target_pose("lip_close", base, gain, calibrated_lips)
+        press = clamp * .65  # lips travel together, then hold the press
+        stages.append((0.0, press, base, opening))
+        stages.append((press, clamp, opening, opening))
+    attack_end = clamp + (1.0 - clamp) * attack
+    stages.append((clamp, attack_end, opening, poses[0][1]))
+    hold_end = clamp + (1.0 - clamp) * (attack + hold)
     span = poses[-1][0] - poses[0][0]
-    clock = attack
+    clock = attack_end
     if span > 0:
         for (x0, left), (x1, right) in zip(poses, poses[1:]):
-            width = (x1 - x0) / span * hold
+            width = (x1 - x0) / span * hold * (1.0 - clamp)
             stages.append((clock, clock + width, left, right))
             clock += width
     # A single-pose final keeps its pose for the whole hold fraction;
     # attack/hold/release always split the clip by the source ratios.
-    stages.append((attack + hold, 1.0, poses[-1][1], base))
+    stages.append((hold_end, 1.0, poses[-1][1], base))
     return stages
+
+
+def _closure_fraction(initial, span):
+    """Share of a clip's span spent with closed lips for a bilabial initial."""
+    if not isinstance(initial, str) or initial not in BILABIALS or span <= 0:
+        return 0.0
+    return min(CLOSURE_SECONDS[initial] / span, MAX_CLOSURE_FRACTION)
+
+
+def _closure_seconds(initial, span):
+    """Absolute bilabial closure in seconds, after the short-clip clamp."""
+    return round(_closure_fraction(initial, span) * span, 6)
 
 
 def _bilabial_initial(pinyin):
@@ -382,7 +442,7 @@ def _bilabial_initial(pinyin):
     return syllable[0] if len(syllable) > 1 and syllable[0] in "bpm" else None
 
 
-def _closure_seconds(span):
+def _legacy_closure_seconds(span):
     # Fit inside the existing character window. Long vowels cannot prolong the
     # consonant indefinitely; short syllables retain at least 75% for the final.
     return round(min(.080, span * .25), 6)
@@ -513,9 +573,9 @@ def build_mouth_input(lines, anchors, text, duration, *, line_ends=None,
             continue
         reading, source = _reading(char, polyphones)
         if reading is None:
-            final, fallback = "e", True
+            initial, final, fallback = "", "e", True
         else:
-            final, fallback = _split_final(reading)
+            initial, final, fallback = _split_syllable(reading)
         clips.append({
             "id": f"L{line_index + 1}C{char_index + 1}",
             "char": char,
@@ -524,12 +584,14 @@ def build_mouth_input(lines, anchors, text, duration, *, line_ends=None,
             "start_s": start,
             "end_s": end,
             "pinyin": reading,
+            "initial": initial or None,
             "final": final,
             "pinyin_confidence": "fallback" if (reading is None or fallback) else source,
         })
         previous_end = end
     return {"schema": AUTHORING_SCHEMA, "calibrated_lips": calibrated_lips,
-            "bilabial_closure": True, "intensity": intensity, "clips": clips}
+            "intensity": intensity, "bilabial_closure": True,
+            "bilabial_closure_mode": BILABIAL_CLOSURE_MODE, "clips": clips}
 
 
 def compile_mouth_program(mouth_input: dict, duration: float, fps: float = 30.0) -> dict:
@@ -551,6 +613,12 @@ def compile_mouth_program(mouth_input: dict, duration: float, fps: float = 30.0)
     closure_enabled = mouth_input.get("bilabial_closure", False)
     if not isinstance(closure_enabled, bool):
         raise ValueError("bilabial_closure must be boolean")
+    mode = mouth_input.get("bilabial_closure_mode")
+    if mode not in (None, BILABIAL_CLOSURE_MODE):
+        raise ValueError("unsupported bilabial_closure_mode")
+    local_mode = mode == BILABIAL_CLOSURE_MODE
+    if local_mode and not closure_enabled:
+        raise ValueError("local bilabial mode requires bilabial_closure")
     clips = mouth_input.get("clips")
     if not isinstance(clips, list):
         raise ValueError("mouth input clips must be a list")
@@ -584,6 +652,9 @@ def compile_mouth_program(mouth_input: dict, duration: float, fps: float = 30.0)
         pinyin = clip.get("pinyin")
         if pinyin is not None and not isinstance(pinyin, str):
             raise ValueError(f"clip {position} pinyin must be a string or null")
+        onset = clip.get("initial") or None
+        if local_mode and onset is not None and onset not in INITIALS:
+            raise ValueError(f"clip {position} initial is not a Mandarin initial")
         reason = clip.get("pinyin_confidence")
         if reason not in ("cedict", "polyphone", "fallback"):
             raise ValueError(f"clip {position} pinyin_confidence is invalid")
@@ -600,16 +671,25 @@ def compile_mouth_program(mouth_input: dict, duration: float, fps: float = 30.0)
             "round": round(rounded, 6),
             "spread": round(spread, 6),
         })
-        initial = _bilabial_initial(pinyin) if closure_enabled else None
-        closure = _closure_seconds(end - start) if initial else 0.0
-        if closure:
-            events[-1].update(initial=initial, closure_s=closure)
+        if local_mode:
+            # Use the serialized span: fractional microseconds cannot drift
+            # between compilation and later package validation.
+            events[-1].update(initial=onset,
+                closure_s=_closure_seconds(onset, events[-1]["duration_s"]))
+        else:
+            # Reproduce historical packages byte-for-byte on recompilation.
+            initial = _bilabial_initial(pinyin) if closure_enabled else None
+            closure = _legacy_closure_seconds(end - start) if initial else 0.0
+            if closure:
+                events[-1].update(initial=initial, closure_s=closure)
     result = {"schema_version": SCHEMA, "source": "oralmotion", "fps": fps,
             "duration_s": duration, "channels": channels, "intensity": intensity,
             "events": events}
     # Absent on historical authoring files: their recompilation stays identical.
     if closure_enabled:
         result["bilabial_closure"] = True
+    if local_mode:
+        result["bilabial_closure_mode"] = BILABIAL_CLOSURE_MODE
     return result
 
 
@@ -624,6 +704,12 @@ def validate_mouth_program(data: dict, duration: float, fps: float = 30.0) -> No
     closure_enabled = data.get("bilabial_closure", False)
     if not isinstance(closure_enabled, bool):
         raise ValueError("bilabial_closure must be boolean")
+    mode = data.get("bilabial_closure_mode")
+    if mode not in (None, BILABIAL_CLOSURE_MODE):
+        raise ValueError("unsupported bilabial_closure_mode")
+    local_mode = mode == BILABIAL_CLOSURE_MODE
+    if local_mode and not closure_enabled:
+        raise ValueError("local bilabial mode requires bilabial_closure")
     duration = _finite(duration, "duration")
     fps = _finite(fps, "fps")
     if fps <= 0:
@@ -669,14 +755,22 @@ def validate_mouth_program(data: dict, duration: float, fps: float = 30.0) -> No
         pinyin = event.get("pinyin")
         if pinyin is not None and not isinstance(pinyin, str):
             raise ValueError(f"mouth event {position} pinyin must be a string or null")
-        initial = _bilabial_initial(pinyin) if closure_enabled else None
-        expected_closure = _closure_seconds(span) if initial else 0.0
-        if expected_closure:
-            if event.get("initial") != initial or abs(
-                    _finite(event.get("closure_s"), "closure_s") - expected_closure) > 1e-6:
-                raise ValueError("bilabial closure differs from syllable timing")
-        elif "initial" in event or "closure_s" in event:
-            raise ValueError("closure is only supported for enabled b/p/m syllables")
+        if local_mode:
+            initial = event.get("initial") or None
+            if initial is not None and initial not in INITIALS:
+                raise ValueError(f"mouth event {position} initial is not a Mandarin initial")
+            closure = _finite(event.get("closure_s") or 0.0, f"mouth event {position} closure_s")
+            if not 0 <= closure <= span + .001:
+                raise ValueError(f"mouth event {position} closure_s exceeds its clip")
+        else:
+            initial = _bilabial_initial(pinyin) if closure_enabled else None
+            expected_closure = _legacy_closure_seconds(span) if initial else 0.0
+            if expected_closure:
+                if event.get("initial") != initial or abs(
+                        _finite(event.get("closure_s"), "closure_s") - expected_closure) > 1e-6:
+                    raise ValueError("bilabial closure differs from syllable timing")
+            elif "initial" in event or "closure_s" in event:
+                raise ValueError("closure is only supported for enabled b/p/m syllables")
         for label in ("line_index", "char_index"):
             value = event.get(label)
             if isinstance(value, bool) or not isinstance(value, int) or value < 0:
@@ -728,9 +822,12 @@ def overlay_mouth_frames(frames: list[dict], mouth_program: dict) -> int:
         if last <= first:
             continue
         base = list(frames[first]["positions"])
-        stages = _event_stages(event, base, gain, calibrated)
+        local_mode = mouth_program.get("bilabial_closure_mode") == BILABIAL_CLOSURE_MODE
+        stages = (_stages(event["final"], base, gain, calibrated,
+                          _closure_fraction(event.get("initial"), end - start))
+                  if local_mode else _event_stages(event, base, gain, calibrated))
         for index in range(first, last):
-            if index == first and event.get("closure_s"):
+            if not local_mode and index == first and event.get("closure_s"):
                 # Ensure even a short consonant gets a closed sample at 30fps.
                 # Sub-frame vowels cannot be resolved independently at this fps.
                 value = _target_pose("closed", base, gain, calibrated)

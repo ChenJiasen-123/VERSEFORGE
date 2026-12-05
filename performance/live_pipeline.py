@@ -563,10 +563,11 @@ def find_reusable_program(
 
 
 def _uses_current_mouth(program: dict) -> bool:
-    # Historical programs remain playable explicitly, but a fresh production
-    # request must not silently reuse a pre-bilabial mouth track.
+    from .mouth_program import BILABIAL_CLOSURE_MODE
+    # Historical programs remain explicitly playable. Fresh production uses
+    # the local 60/80 ms closure strategy rather than the earlier 80 ms mode.
     mouth = program.get("mouth")
-    return mouth is None or mouth.get("bilabial_closure") is True
+    return mouth is None or mouth.get("bilabial_closure_mode") == BILABIAL_CLOSURE_MODE
 
 
 def _uses_form_catalog(program: dict, catalog_sha256: str) -> bool:

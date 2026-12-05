@@ -16,6 +16,8 @@ function resetAudioSelector(){
   audioSelection=null;
   $('audio-selector').hidden=true;
   $('audio-options').replaceChildren();
+  $('audio-revision').hidden=true; $('audio-parent-compare').hidden=true;
+  $('audio-parent-player').pause(); $('audio-parent-player').removeAttribute('src');
 }
 function requestPreview(spec,{batch=null,error='',scroll=true}={}){
   if(!job||job.status!=='completed')return;
@@ -36,6 +38,7 @@ function requestPreview(spec,{batch=null,error='',scroll=true}={}){
   $('audio-generate').hidden=false;
   $('audio-generate').disabled=false;
   $('audio-poll-retry').hidden=true;
+  restoreRevisionParent(current);
   if(batch && updateAudioBatch(current,batch))pollAudioBatch(current);
   if(error)$('audio-status').textContent='判断已保存。'+error;
   if(scroll)$('audio-selector').scrollIntoView({block:'nearest'});
@@ -91,7 +94,7 @@ function renderAudioCandidates(current,candidates){
       player.preload='none';
       player.src=url;
       player.setAttribute('aria-label','试听 '+id);
-      player.onplay=()=>{for(const other of root.querySelectorAll('audio'))if(other!==player)other.pause();};
+      player.onplay=()=>{for(const other of $('audio-selector').querySelectorAll('audio'))if(other!==player)other.pause();};
       const use=element('button','使用此音频');
       use.type='button';
       const link=element('a','查看对应时间轴');
@@ -120,7 +123,9 @@ function renderAudioCandidates(current,candidates){
         $('stage-status').textContent='已选择音频 '+id+'，正在生成节目并载入时间轴…';
         startPreview({...current.poemSpec,audio_batch_id:current.batchId,audio_candidate_id:row.endpointId});
       };
-      card.append(element('h3',id),meta,player,use,link);
+      const adjust=element('button','调整此版'); adjust.type='button';
+      adjust.onclick=()=>selectRevisionBase(current,candidate);
+      card.append(element('h3',id),meta,player,use,adjust,link);
       cards.set(id,row);
       root.append(card);
     }else if(url&&url!==row.source){
@@ -130,6 +135,7 @@ function renderAudioCandidates(current,candidates){
       row.pendingSource=null;
     }
     row.endpointId=candidate.id;
+    if(!current.revisionBase)selectRevisionBase(current,candidate);
     const duration=candidate.duration_s!=null&&Number.isFinite(Number(candidate.duration_s))?Number(candidate.duration_s).toFixed(1)+' 秒':'';
     const level=(timelineLabels[candidate.timeline_level]||'时间轴精度未标注')+(candidate.timeline_level==='ctc'?' · 估计字 '+(candidate.estimated_chars||0):'');
     const chosenSettings=candidate.settings;const settingsText=chosenSettings?[(audioSettingsSchema?.voices.find(v=>v.id===chosenSettings.voice)?.label||chosenSettings.voice),chosenSettings.emotion,chosenSettings.speed+'速', '音量 '+Math.round(chosenSettings.gain*100)+'%'].join(' · '):'';const text=[settingsText,duration,level].filter(Boolean).join(' · ');
@@ -146,6 +152,9 @@ function updateAudioBatch(current,batch){
   if(!selectorCurrent(current))return false;
   if(batch.id!=null)current.batchId=batch.id;
   $('audio-poll-retry').hidden=true;
+  current.batch=batch;
+  $('audio-adjust-submit').disabled=batch.status==='running';
+  if(batch.adjustment)$('audio-adjust-status').textContent=batch.adjustment.summary+(batch.adjustment.unsupported.length?'；未落实：'+batch.adjustment.unsupported.join('；'):'');
   const count=renderAudioCandidates(current,Array.isArray(batch.candidates)?batch.candidates:[]);
   if(batch.status==='completed'){
     $('audio-status').textContent=count?'试听并选择一个版本，再制作三维排演。':'本批次没有可试听的音频。';
@@ -183,7 +192,9 @@ function readAudioSettings(){
 }
 function audioSettingsChanged(){
   const voice=audioSettingsSchema?.voices.find(v=>v.id===$('audio-voice').value);
-  $('audio-model-note').textContent=voice?voice.model+'；设置会直接传给 GPU 服务器。':'';
+  $('audio-model-note').textContent=voice?voice.model+(voice.note?'；'+voice.note:'')+'；设置会直接传给 GPU 服务器。':'';
+  const gain=$('audio-gain');
+  if(gain)gain.disabled=!!(voice&&voice.peak_target!=null);
   if(audioSelection&&!audioSelection.submitting){$('audio-generate').hidden=false;$('audio-generate').disabled=false;$('audio-generate').textContent='按当前设置生成试听';}
 }
 function setupAudioSettings(schema){
@@ -217,6 +228,55 @@ $('audio-generate').onclick=async()=>{
     $('audio-status').textContent=e.message;
     $('audio-generate').disabled=false;
   }finally{current.submitting=false;}
+};
+function applyRevisionSettings(settings){
+  if(!settings)return;
+  for(const [id,key] of [['audio-voice','voice'],['audio-emotion','emotion'],['audio-speed','speed'],['audio-count','candidate_count'],['audio-alpha','emo_alpha'],['audio-gain','gain']])$(id).value=settings[key];
+  $('audio-factor').value=settings.duration_factor??'';
+}
+function selectRevisionBase(current,candidate){
+  if(!selectorCurrent(current))return;
+  current.revisionBase={batchId:current.batchId,candidateId:candidate.id};
+  let poem=job.result.poem;
+  if(current.poemSpec.candidate_id!==undefined)poem=job.result.candidates.find(c=>c.id===current.poemSpec.candidate_id)?.poem;
+  if(current.poemSpec.version_index!==undefined)poem=job.result.versions[current.poemSpec.version_index]?.poem;
+  if(!Object.keys(current.poemSpec).length&&job.result.human_review?.poem)poem=job.result.human_review.poem;
+  $('audio-marked-text').value=job.result.audio_revision?.marked_text||poem?.lines.join('\n')||'';
+  $('audio-marked-text').dataset.initial=$('audio-marked-text').value;
+  $('audio-adjustment-note').value='';
+  $('audio-revision-base').textContent='基于 '+candidate.id+' 调整；旧版音频保留。';
+  applyRevisionSettings(candidate.settings||current.batch?.settings);
+  $('audio-revision').hidden=false;
+}
+async function restoreRevisionParent(current){
+  const parent=job.result?.audio_revision;
+  if(!parent)return;
+  try{
+    const batch=await api('/api/audio-batches/'+encodeURIComponent(parent.parent_batch_id));
+    if(!selectorCurrent(current))return;
+    const take=batch.candidates.find(c=>c.id===parent.parent_candidate_id);
+    const url=candidateMediaUrl(take?.audio_url);
+    if(url){$('audio-parent-player').src=url;$('audio-parent-compare').hidden=false;}
+  }catch{}
+}
+$('audio-parent-player').onplay=()=>{for(const a of $('audio-options').querySelectorAll('audio'))a.pause();};
+$('audio-adjust-submit').onclick=async()=>{
+  const current=audioSelection,base=current?.revisionBase;
+  if(!base||!selectorCurrent(current)||current.submitting)return;
+  current.submitting=true;$('audio-adjust-submit').disabled=true;
+  $('audio-adjust-status').textContent='正在保存调整，新版将重新合成并对齐…';
+  try{
+    const result=await api('/api/jobs/'+encodeURIComponent(current.jobId)+'/audio-adjust',{
+      ...current.poemSpec,parent_batch_id:base.batchId,parent_candidate_id:base.candidateId,
+      revision_id:crypto.randomUUID().replaceAll('-',''),adjustment_notes:$('audio-adjustment-note').value,
+      marked_text:$('audio-marked-text').value,script_edited:$('audio-marked-text').value!==$('audio-marked-text').dataset.initial,
+      audio_settings:readAudioSettings()});
+    if(!selectorCurrent(current))return;
+    resetStage();render(result.job);requestPreview({},{batch:result.batch});
+    const url=new URL(location.href);url.searchParams.set('job',result.job.id);window.history.replaceState(null,'',url);
+    await history();
+  }catch(e){if(selectorCurrent(current))$('audio-adjust-status').textContent=e.message;}
+  finally{current.submitting=false;if(selectorCurrent(current))$('audio-adjust-submit').disabled=false;}
 };
 $('audio-poll-retry').onclick=()=>{
   const current=audioSelection;

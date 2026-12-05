@@ -34,7 +34,7 @@ class NativeProgramAudioTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as folder:
             poem = Path(folder) / "poem.json"
             poem.write_text(json.dumps({"title": "新诗", "lines": ["出门犹怯露"]}), encoding="utf-8")
-            with patch.object(audio, "learned_plan", side_effect=lambda path, out: audio.native_plan(audio.source_poem(path))) as planner, patch.object(audio.subprocess, "run", side_effect=RuntimeError("stop before model load")) as run:
+            with patch.object(audio, "learned_plan", side_effect=lambda path, out, voice_id=None: audio.native_plan(audio.source_poem(path), voice_id)) as planner, patch.object(audio.subprocess, "run", side_effect=RuntimeError("stop before model load")) as run:
                 with self.assertRaisesRegex(RuntimeError, "stop before model load"):
                     audio.produce(poem, Path(folder) / "out")
             planner.assert_called_once()
@@ -64,7 +64,7 @@ class NativeProgramAudioTests(unittest.TestCase):
             def exported(command, **kwargs):
                 (out / "robot_16k.wav").touch()
                 (out / "face_timeline.json").write_text("{}")
-            with patch("performance.live_pipeline.subprocess.run", side_effect=exported) as run:
+            with patch("performance.live_pipeline.subprocess.run", side_effect=exported) as run, patch("performance.cangwu_audio.enabled", return_value=False):
                 _ensure_audio(out / "poem.json", out)
             self.assertEqual(Path(run.call_args.args[0][1]).name, "produce_program_audio.py")
 
@@ -75,7 +75,7 @@ class NativeProgramAudioTests(unittest.TestCase):
             (out / "robot_16k.wav").touch()
             (out / "face_timeline.json").write_text("{}")
             (out / "audio_report.json").write_text(json.dumps({"voice": "Microsoft Huihui Desktop"}))
-            with patch("performance.live_pipeline.subprocess.run") as run:
+            with patch("performance.live_pipeline.subprocess.run") as run, patch("performance.cangwu_audio.enabled", return_value=False):
                 with self.assertRaisesRegex(ValueError, "legacy voice"):
                     _ensure_audio(out / "poem.json", out)
             run.assert_not_called()

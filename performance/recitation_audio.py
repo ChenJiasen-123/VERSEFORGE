@@ -17,6 +17,21 @@ module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module)
 request=json.loads(pathlib.Path(request_path).read_text(encoding='utf-8'))
 pathlib.Path(out).mkdir(parents=True,exist_ok=True)
 result=module.generate(request,out)
+# Consume native full.wav: remote full_out may apply pitch/peak processing.
+# Keep CTC and playback on one unchanged clock, with constant gain only.
+source=pathlib.Path(out)/'full.wav'
+if source.exists():
+    import array,wave
+    with wave.open(str(source),'rb') as stream:
+        params=stream.getparams()
+        if params.sampwidth!=2:raise ValueError('Native audio must be PCM16')
+        samples=array.array('h',stream.readframes(params.nframes))
+    gain=float(request['overrides']['gain'])
+    scaled=array.array('h',(max(-32768,min(32767,round(x*gain))) for x in samples))
+    with wave.open(str(pathlib.Path(out)/'full_out.wav'),'wb') as stream:
+        stream.setparams(params);stream.writeframes(scaled.tobytes())
+    result['params']['gain']=gain
+    result['params']['output_processing']='native_constant_gain'
 result['out_dir']=out
 result['segments']=[s['text'] for s in request['overrides']['segments']]
 print(json.dumps(result,ensure_ascii=False))
@@ -53,7 +68,8 @@ def publish_take(dest, lines, options, metadata, *, allow_reline=False):
         raise ValueError('服务器实际生成参数与控制台选择不一致。')
     manifest = json.loads((dest/'source_manifest.json').read_text(encoding='utf-8'))
     source_lines = [s['text'] for s in manifest['segments']]
-    if source_lines != lines and not (allow_reline and ''.join(source_lines) == ''.join(lines)):
+    plain = lambda text: ''.join(c for c in text if c.isalnum())
+    if source_lines != lines and not (allow_reline and plain(''.join(source_lines)) == plain(''.join(lines))):
         raise ValueError('服务器分段与所选诗稿不一致。')
     def pcm(path):
         with wave.open(str(path)) as stream:
@@ -63,16 +79,26 @@ def publish_take(dest, lines, options, metadata, *, allow_reline=False):
     raw_fmt, raw_pcm = pcm(dest/'source_full.wav')
     out_fmt, out_pcm = pcm(dest/'source_full_out.wav')
     if raw_fmt != out_fmt or raw_fmt[:3] != (1, 2, 22050):
-        raise ValueError('增益音频改变了采样格式或时长。')
-    if max(abs(y-options['gain']*x) for x,y in zip(raw_pcm,out_pcm)) > 2:
-        raise ValueError('增益音频不是所选倍率的原始波形。')
+        raise ValueError('后处理音频改变了采样格式或时长。')
+    expected = options['gain']
+    peak = VOICES[options['voice']].get('peak_target')
+    if peak is not None:
+        raw_max = max((abs(x) for x in raw_pcm), default=0)
+        if not raw_max:
+            raise ValueError('原始音频为静音，无法核对峰值归一化。')
+        expected = peak * 32767 / raw_max
+    if max(abs(y-expected*x) for x,y in zip(raw_pcm,out_pcm)) > 3:
+        raise ValueError('后处理音频不是所选音色的原始波形缩放。')
     wav = dest/'robot_16k.wav'
     convert_wav(dest/'source_full_out.wav', wav, gain=1.0, target_rate=16000)
     with wave.open(str(wav)) as stream:duration=stream.getnframes()/stream.getframerate()
     if not 0 < duration <= 180:raise ValueError('音频时长超出排演支持范围。')
     sha=file_hash(wav);source_sha=metadata['files']['full.wav']['sha256']
     raw_ctc=json.loads((dest/'source_timeline_chars.json').read_text(encoding='utf-8'))
-    text,face=adapt_ctc(raw_ctc,lines,duration,source_sha,sha)
+    alignment_sha = raw_ctc.get('check', {}).get('audio_sha256')
+    if alignment_sha not in (source_sha, metadata['files']['full_out.wav']['sha256']):
+        raise ValueError('CTC 未绑定原音或已验证的恒定增益音频。')
+    text,face=adapt_ctc(raw_ctc,lines,duration,alignment_sha,sha)
     report={'audio_sha256':sha,'voice':'xiamu-poetry' if options['voice']=='xiamu' else 'dongqing',
         'engine':'IndexTTS-2.5','model_revision':VOICES[options['voice']]['revision'],
         'pipeline_revision':PIPELINE_REVISION,'execution_backend':'gpu-recitation-ssh-cuda',
@@ -138,7 +164,7 @@ def render_configured_batch(poem, folder, settings):
                     sftp.get(job+'/take/'+name, str(target))
                     if target.stat().st_size != info['bytes'] or file_hash(target) != info['sha256']:
                         raise ValueError('返回文件校验失败。')
-                yield {'id':cid, **publish_take(dest,lines,options,metadata)}
+                yield {'id':cid, **publish_take(dest,lines,options,metadata,allow_reline=options['segments'] is not None)}
     finally:
         if remote:
             try:

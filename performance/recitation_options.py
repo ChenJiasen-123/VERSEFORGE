@@ -5,19 +5,23 @@ Clients cannot submit model paths, reference paths or shell arguments.
 """
 import math
 
-PIPELINE_REVISION = 'gpu-ctc-v3-gain-1'
+PIPELINE_REVISION = 'gpu-ctc-v4-dongqing-lite'
 
 VOICES = {
     'xiamu': {'label': '夏木 · 柔情', 'model': 'IndexTTS-2.5 · e1 微调',
-              'emotion': '温柔', 'speed': '中', 'revision': 'xiamu-e1'},
-    'dongqing': {'label': '董卿 · 大气', 'model': 'IndexTTS-2.5 · 基座零样本',
-                'emotion': '力量', 'speed': '快', 'revision': 'dongqing-base'},
+              'emotion': '温柔', 'speed': '中', 'revision': 'xiamu-e1',
+              'pitch_semitones': 0.0, 'peak_target': None,
+              'note': '原声 ×0.75，不变调，峰值不归一'},
+    'dongqing': {'label': '董卿 · 轻快', 'model': 'IndexTTS-2.5 · 基座零样本',
+                 'emotion': '轻快', 'speed': '快', 'revision': 'dongqing-lite',
+                 'pitch_semitones': 2.0, 'peak_target': 0.99,
+                 'note': '默认 +2 半音重采样、峰值 0.99，语速同比加快'},
 }
 EMOTIONS = {'力量': 'turn', '温柔': 'opening', '舒缓': 'closing',
             '明朗': 'development', '轻快': 'development', '自定': 'self'}
 SPEEDS = {'快': 1.4, '中': 1.65, '慢': 1.9}
 DEFAULTS = {'voice': 'xiamu', 'emotion': '温柔', 'speed': '中', 'candidate_count': 1,
-            'emo_alpha': .8, 'duration_factor': None, 'gain': .75}
+            'emo_alpha': .8, 'duration_factor': None, 'gain': .75, 'segments': None}
 
 
 def public_options():
@@ -31,6 +35,20 @@ def normalize_options(value):
     if not isinstance(value, dict) or set(value) - set(DEFAULTS):
         raise ValueError('朗读设置包含不支持的选项。')
     result = {**DEFAULTS, **value}
+    segments = result['segments']
+    if segments is not None:
+        if not isinstance(segments, list) or not 1 <= len(segments) <= 128:
+            raise ValueError('朗读分段须为1–128段。')
+        cleaned = []
+        for row in segments:
+            if (not isinstance(row, dict) or set(row) != {'text', 'gap'}
+                    or not isinstance(row['text'], str) or not row['text'].strip()
+                    or len(row['text']) > 180 or '\n' in row['text'] or '/' in row['text']
+                    or type(row['gap']) not in (int, float) or not math.isfinite(row['gap'])
+                    or not 0 <= row['gap'] <= 2):
+                raise ValueError('分段文字或停顿无效；每次停顿最多2秒。')
+            cleaned.append({'text': row['text'].strip(), 'gap': float(row['gap'])})
+        result['segments'] = cleaned
     if any(not isinstance(result[key], str) or result[key] not in choices
            for key, choices in [('voice', VOICES), ('emotion', EMOTIONS), ('speed', SPEEDS)]):
         raise ValueError('请选择可用的朗读模型、情绪和语速。')
@@ -50,9 +68,13 @@ def normalize_options(value):
 def request_payload(lines, options):
     options = normalize_options(options)
     gap = .06 if options['emotion'] in ('轻快', '明朗') else .18
+    segments = options['segments'] or [{'text': line, 'gap': gap} for line in lines]
+    plain = lambda text: ''.join(c for c in text if c.isalnum())
+    if plain(''.join(s['text'] for s in segments)) != plain(''.join(lines)):
+        raise ValueError('朗读分段与当前朗读稿文字不一致。')
     return {'voice': options['voice'], 'text': '\n'.join(lines),
             'emotion': options['emotion'], 'speed': options['speed'],
             'overrides': {'emo_alpha': options['emo_alpha'],
                           'duration_factor': options['duration_factor'],
                           'gain': options['gain'],
-                          'segments': [{'text': line, 'gap': gap} for line in lines]}}
+                          'segments': segments}}

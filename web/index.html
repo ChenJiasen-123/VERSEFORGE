@@ -28,10 +28,26 @@
 <label for="audio-alpha">情绪强度<input id="audio-alpha" type="number" min="0" max="1" step="0.05" value="0.8"></label>
 <label for="audio-factor">语速系数（留空跟随语速）<input id="audio-factor" type="number" min="1.4" max="1.9" step="0.05" placeholder="自动"></label>
 <label for="audio-gain">声音幅度（原始音频倍数）<input id="audio-gain" type="number" min="0" max="1" step="0.05" value="0.75"></label>
-</div><p class="small">默认使用 CTC 字级时间轴和原声 ×0.75，不统一 LUFS。语速系数越大，朗读越慢；改变设置后重新生成。</p></details>
+</div><p class="small">默认使用 CTC 字级时间轴：夏木按原声 ×0.75、不变调；董卿默认 +2 半音重采样并归一峰值到 0.99，语速同比加快（此时声音幅度不生效）。语速系数越大，朗读越慢；改变设置后重新生成。</p></details>
 <p id="audio-status" role="status" aria-live="polite"></p>
 <button id="audio-poll-retry" type="button" hidden>重新查询进度</button>
 <div id="audio-options" class="audio-options" aria-label="试听音频候选"></div>
+<aside id="audio-parent-compare" class="audio-option" hidden aria-label="调整前音频对照">
+<h3>调整前 · 保留作对照</h3><audio id="audio-parent-player" controls preload="none" aria-label="调整前音频"></audio>
+</aside>
+<section id="audio-revision" hidden aria-labelledby="audio-revision-heading">
+<h3 id="audio-revision-heading">二次调整朗读</h3>
+<p id="audio-revision-base" class="small"></p>
+<label for="audio-adjustment-note">调整意见</label>
+<textarea id="audio-adjustment-note" rows="3" maxlength="1200" placeholder="例如：整体慢一点，情绪更温柔，第一句后停顿一秒。"></textarea>
+<details><summary>编辑朗读稿与断句</summary>
+<label for="audio-marked-text">新版朗读稿</label>
+<textarea id="audio-marked-text" rows="7" maxlength="5000"></textarea>
+<p class="small">/ 提示断句，// 停顿0.18秒，/// 停顿0.35秒。改字会保存为新的朗读稿，原作品保留。</p></details>
+<p class="small">按意见重新合成并重新做CTC对齐，保留调整前音频。支持音色、全局语速/情绪/音量和分段停顿；逐词精确音高、重音不保证。</p>
+<button id="audio-adjust-submit" type="button">按调整生成新版</button>
+<p id="audio-adjust-status" role="status" class="small"></p>
+</section>
 </section>
 
 <p id="stage-status" role="status">提交后将为当前稿件制作排演；也可以在候选中选择其他稿件。</p>

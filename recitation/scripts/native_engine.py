@@ -55,12 +55,12 @@ def assemble(plan, takes, destination):
 
 
 class NativeReciter:
-    def __init__(self, device='cpu', threads=8, model_dir=None):
+    def __init__(self, device='cpu', threads=8, model_dir=None, voice_id=None):
         import torch
         from indextts.infer_v2_5 import IndexTTS2
         self.torch = torch
         torch.set_num_threads(threads)
-        self.voice = voice_config()
+        self.voice = voice_config(voice_id)
         folder = Path(model_dir).resolve() if model_dir else asset_path(self.voice['model_dir'])
         lock = read_json(ROOT / 'runtime/model.lock.json')
         missing = [row['path'] for row in lock['files'] if not (folder / row['path']).is_file()]
@@ -72,7 +72,7 @@ class NativeReciter:
                                use_torch_compile=False, use_qwen_emo=False)
 
     def render(self, plan, directory, fresh=False):
-        validate_plan(plan)
+        validate_plan(plan, self.voice['id'])
         directory = Path(directory).resolve()
         directory.mkdir(parents=True, exist_ok=True)
         takes, records = [], []

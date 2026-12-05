@@ -2,6 +2,8 @@
 
 默认声线为 **xiamu-poetry**，使用 IndexTTS-2.5。当前基准是用户认可的《江干送人之东瀛》完整原生版，约 31 秒。高、低音区属于同一音色；不同句按诗意选择不同表达参考，不复制一个腔调。
 
+另有 **dongqing** 音色（基座零样本 + 董卿参考），配置见 `configs/voice-dongqing.json`：默认 **+2 半音重采样**升调，并做峰值归一化到 0.99；xiamu-poetry 仍为 0 半音。用 `synthesize.py --voice dongqing` 切换。
+
 完整说明见 **[调用模型与部署教程](docs/tutorial.md)**，包括环境安装、模型调用、起承转合、字内变化、音高核查、Python 调用、完整教学音频与故障排查。
 
 实际测试平台和检查结果见[验证记录](docs/verification.md)。
@@ -32,7 +34,7 @@ python recitation/scripts/synthesize.py --output-dir recitation/work/new-perform
 
 文本 Agent 与朗读各用独立环境。朗读入口自动定位 Python 3.10／3.11 的引擎环境；默认 CPU。`--fresh` 重新生成全部句子，默认示例保留已认可的首句。每次使用新的输出目录。
 
-默认后处理只有恒定增益和句间留白。不再使用旧 CosyVoice 音色、后期变调、逐字拼接或均匀慢放作为表演生成方式。
+默认后处理只有恒定增益和句间留白；`dongqing` 音色按预设另做 +2 半音重采样与峰值归一化。不再使用旧 CosyVoice 音色、逐字拼接或均匀慢放作为表演生成方式。
 
 ## 完整教学音频
 

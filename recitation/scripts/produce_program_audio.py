@@ -46,17 +46,17 @@ def source_poem(path):
     return {"title": title, "display_lines": display, "lines": spoken, "pronunciation_fixes": fixes}
 
 
-def native_plan(poem):
-    voice = voice_config()
+def native_plan(poem, voice_id=None):
+    voice = voice_config(voice_id)
     return validate_plan({"title": poem["title"], "voice": voice["id"], "lines": [
         {"text": text, "spoken": spoken, "register": voice["default_register"],
          "expression": voice["default_expression"], "seed": voice["default_seed"],
          "emo_alpha": voice["default_emo_alpha"], "duration_factor": voice["default_duration_factor"]}
-        for text, spoken in zip(poem["display_lines"], poem["lines"])]})
+        for text, spoken in zip(poem["display_lines"], poem["lines"])]}, voice_id)
 
 
-def inspect_resources():
-    voice = voice_config()
+def inspect_resources(voice_id=None):
+    voice = voice_config(voice_id)
     model = asset_path(voice["model_dir"])
     engine = asset_path(voice["engine_dir"])
     lock = read_json(ROOT / "runtime/model.lock.json")
@@ -67,11 +67,11 @@ def inspect_resources():
     return {"voice": voice["id"], "engine": voice["engine"], "ready": not missing, "missing": missing}
 
 
-def learned_plan(poem_path, out):
+def learned_plan(poem_path, out, voice_id=None):
     from plan_recitation import create_plan
     from poetry_agent.client import DeepSeekClient, load_env
     load_env(REPO / '.env')
-    return create_plan(poem_path, DeepSeekClient(), out / 'delivery-plan.json')
+    return create_plan(poem_path, DeepSeekClient(), out / 'delivery-plan.json', voice_id=voice_id)
 
 
 def speech_bounds(path):
@@ -93,10 +93,10 @@ def speech_bounds(path):
     return active[0] / rate, min(len(samples), active[-1] + hop) / rate, len(samples) / rate, rate
 
 
-def export_program_audio(poem, plan, result, out):
+def export_program_audio(poem, plan, result, out, voice_id=None):
     """Resample once for transport; derive anchors from the exact assembled takes."""
     robot = out / "robot_16k.wav"
-    meta = convert_wav(result["output"], robot, gain=1.0, target_rate=16000)
+    meta = convert_wav(result["output"], robot, gain=0.75, target_rate=16000)
     onsets, ends = [], []
     rate = result["sample_rate"]
     offset = round(float(plan.get("head_seconds", .7)) * rate)
@@ -118,7 +118,7 @@ def export_program_audio(poem, plan, result, out):
                                 "master_sha256": hashlib.sha256(Path(result["output"]).read_bytes()).hexdigest()}}
     dump(out / "poem.json", poem)
     dump(out / "face_timeline.json", timeline)
-    report = {"status": "generated", "voice": voice_config()["id"], "engine": "IndexTTS-2.5",
+    report = {"status": "generated", "voice": voice_config(voice_id)["id"], "engine": "IndexTTS-2.5",
               "title": poem["title"], "audio": robot.name, "duration_s": duration,
               "onsets": onsets, "ends": ends, "audio_sha256": hashlib.sha256(robot.read_bytes()).hexdigest(),
               "native_processing": result["processing"], "transport_processing": "PCM resampling to 16000 Hz",
@@ -127,9 +127,9 @@ def export_program_audio(poem, plan, result, out):
     return report
 
 
-def produce(poem_path, output, *, plan_path=None, replay=False, device="cpu", threads=8):
+def produce(poem_path, output, *, plan_path=None, replay=False, device="cpu", threads=8, voice='xiamu-poetry'):
     if plan_path:
-        plan = validate_plan(read_json(plan_path))
+        plan = validate_plan(read_json(plan_path), voice)
         display = [line.get("text", line.get("spoken")) for line in plan["lines"]]
         poem = {"title": plan["title"], "display_lines": display, "lines": display}
         if poem_path and source_poem(poem_path)["display_lines"] != display:
@@ -146,16 +146,17 @@ def produce(poem_path, output, *, plan_path=None, replay=False, device="cpu", th
         raise ValueError("Audio output directory must be empty; existing recordings are never overwritten")
     out.mkdir(parents=True, exist_ok=True)
     if plan is None:
-        plan = learned_plan(poem_path, out)
+        plan = learned_plan(poem_path, out, voice_id=voice)
     plan_file = out / "native-plan.json"
     dump(plan_file, plan)
     command = [sys.executable, str(ROOT / "scripts/synthesize.py"), "--plan", str(plan_file),
-               "--output-dir", str(out / "native"), "--device", device, "--threads", str(threads)]
+               "--output-dir", str(out / "native"), "--device", device, "--threads", str(threads),
+               "--voice", voice]
     command.append("--replay" if replay else "--fresh")
     subprocess.run(command, check=True)
     result = read_json(out / "native/manifest.json")
     result.setdefault("output", str(out / "native/performance.wav"))
-    return export_program_audio(poem, plan, result, out)
+    return export_program_audio(poem, plan, result, out, voice_id=voice)
 
 
 def main(argv=None):
@@ -163,20 +164,22 @@ def main(argv=None):
     parser.add_argument("--poem", type=Path)
     parser.add_argument("--plan", type=Path, help="Optional native expression plan for the same poem")
     parser.add_argument("--out", type=Path)
-    parser.add_argument("--genre", default="gushi", help="Poem metadata; the voice remains xiamu-poetry")
+    parser.add_argument("--genre", default="gushi", help="Poem metadata")
+    parser.add_argument("--voice", choices=["xiamu-poetry", "dongqing"], default="xiamu-poetry",
+                        help="音色（xiamu-poetry / dongqing）")
     parser.add_argument("--device", default="cpu", choices=["cpu", "cuda"])
     parser.add_argument("--threads", type=int, default=8)
     parser.add_argument("--replay", action="store_true", help="Export explicitly approved takes without loading a model")
     parser.add_argument("--check", action="store_true")
     args = parser.parse_args(argv)
     if args.check:
-        result = inspect_resources()
+        result = inspect_resources(args.voice)
         print(json.dumps(result, ensure_ascii=False, indent=2))
         return 0 if result["ready"] else 2
     if not args.out or not (args.poem or args.plan):
         parser.error("--out and --poem or --plan are required")
     print(json.dumps(produce(args.poem, args.out, plan_path=args.plan, replay=args.replay,
-                             device=args.device, threads=args.threads), ensure_ascii=False, indent=2))
+                             device=args.device, threads=args.threads, voice=args.voice), ensure_ascii=False, indent=2))
     return 0
 
 

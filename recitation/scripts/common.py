@@ -33,17 +33,30 @@ def asset_path(relative):
     return path
 
 
-def voice_config():
-    voice = read_json(ROOT / 'configs/voice.json')
-    if voice['id'] != 'xiamu-poetry' or voice['engine'] != 'IndexTTS-2.5':
-        raise ValueError('Only the approved xiamu-poetry voice is supported')
+VOICE_FILES = {
+    'xiamu-poetry': ROOT / 'configs/voice.json',
+    'dongqing': ROOT / 'configs/voice-dongqing.json',
+}
+DEFAULT_VOICE = 'xiamu-poetry'
+
+
+def voice_config(voice_id=None):
+    voice_id = voice_id or DEFAULT_VOICE
+    if voice_id not in VOICE_FILES:
+        raise ValueError(f'Unknown voice: {voice_id} (supported: {sorted(VOICE_FILES)})')
+    voice = read_json(VOICE_FILES[voice_id])
+    if voice.get('id') != voice_id or voice.get('engine') != 'IndexTTS-2.5':
+        raise ValueError('Voice config id/engine mismatch; only IndexTTS-2.5 voices are supported')
     return voice
 
 
-def validate_plan(plan):
-    voice = voice_config()
-    if plan.get('voice', voice['id']) != voice['id']:
-        raise ValueError('This pipeline has one fixed voice: xiamu-poetry')
+def validate_plan(plan, voice_id=None):
+    voice = voice_config(voice_id)
+    plan_voice = plan.get('voice', voice['id'])
+    if plan_voice not in VOICE_FILES:
+        raise ValueError(f'Unknown plan voice: {plan_voice}')
+    if plan_voice != voice['id']:
+        raise ValueError(f'Plan voice {plan_voice} differs from selected voice {voice["id"]}')
     lines = plan.get('lines', [])
     if not 1 <= len(lines) <= 64:
         raise ValueError('A plan must contain 1–64 lines')

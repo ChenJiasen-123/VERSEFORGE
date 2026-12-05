@@ -6,16 +6,15 @@ import hashlib
 import json
 import re
 import sys
-import unicodedata
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[2]
 if __package__:
-    from .common import ROOT, validate_plan, voice_config
+    from .common import ROOT, read_json, validate_plan, voice_config
     from .produce_program_audio import source_poem
 else:
     sys.path.insert(0, str(REPO))
-    from common import ROOT, validate_plan, voice_config
+    from common import ROOT, read_json, validate_plan, voice_config
     from produce_program_audio import source_poem
 
 SOURCES = ('docs/tutorial.md', 'configs/recitation-lessons.json',
@@ -36,12 +35,12 @@ emo_alpha,duration_factor,level_db,gap_seconds。按语义布局不同句，不�
 
 def plain(text):
     text = re.sub(r'<([^<>|]+)\|[^<>]+>', r'\1', text)
-    return ''.join(ch for ch in text if unicodedata.category(ch)[0] in 'LMN')
+    return ''.join(re.findall(r'[\u3400-\u9fff]', text))
 
 
-def check_plan(plan, poem):
-    validate_plan(plan)
-    if plan.get('title') != poem['title'] or plan.get('voice') != voice_config()['id']:
+def check_plan(plan, poem, voice_id=None):
+    validate_plan(plan, voice_id)
+    if plan.get('title') != poem['title'] or plan.get('voice') != voice_config(voice_id)['id']:
         raise ValueError('Plan title or voice differs from source')
     if len(plan['lines']) != len(poem['display_lines']):
         raise ValueError('Plan changes line count')
@@ -67,10 +66,11 @@ def check_plan(plan, poem):
     return plan
 
 
-def create_plan(poem_path, client, output, attempts=3):
+def create_plan(poem_path, client, output, attempts=3, voice_id=None):
     out = Path(output).resolve()
     if out.exists():
         raise ValueError('Do not overwrite an existing delivery plan')
+    voice = voice_config(voice_id)
     poem = source_poem(poem_path)
     materials = [{'path': name, 'text': (ROOT / name).read_text(encoding='utf-8')}
                  for name in SOURCES]
@@ -81,13 +81,19 @@ def create_plan(poem_path, client, output, attempts=3):
         result = None
         request = {'poem': poem, 'learning_materials': materials, 'draft': draft,
                    'correction': errors, 'stage': 'plan' if draft is None else 'review_and_revise',
-                   'instruction': '逐句检查语义分组、整句连贯和不同联的情绪推进。先理解笔记再输出。'}
+                   'instruction': f'逐句检查语义分组、整句连贯和不同联的情绪推进。先理解笔记再输出。'
+                                  f'本诗固定音色：{voice["id"]}；register 只允许 '
+                                  f'{"/".join(voice["speaker_references"])}。'}
         response = client.complete(SYSTEM, json.dumps(request, ensure_ascii=False),
                                    timeout=120, max_tokens=7000, thinking='disabled')
         try:
             result = json.loads(response['content'])
             draft = result['plan']
-            check_plan(draft, poem)
+            draft['voice'] = voice['id']
+            for row in draft['lines']:
+                if row.get('register') not in voice['speaker_references']:
+                    row['register'] = voice['default_register']
+            check_plan(draft, poem, voice_id)
             if not isinstance(result.get('learning_summary'), list) or not result['learning_summary']:
                 raise ValueError('Missing evidence of applying the notes')
             errors = []

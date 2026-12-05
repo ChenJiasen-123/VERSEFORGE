@@ -85,38 +85,46 @@ class Auditions:
         digest=fingerprint(poem)
         if self.active:
             current=self.get(self.active)
-            if current["job_id"]==job_id and current["poem_sha256"]==digest and (current.get('settings') or normalize_options({}))==settings:
+            if current["job_id"]==job_id and current["poem_sha256"]==digest and normalize_options(current.get('settings') or {})==settings:
                 return current
         paths=list(self.root.glob("*/batch.json"))
         for path in sorted(paths,key=lambda item:item.stat().st_mtime,reverse=True):
             if not ID.fullmatch(path.parent.name):
                 continue
             row=self.get(path.parent.name)
-            if (row["poem_sha256"]==digest and row["status"]=="completed" and row.get("pipeline_revision")==PIPELINE_REVISION and row.get("candidates") and (row.get('settings') or normalize_options({}))==settings):
+            if (row["poem_sha256"]==digest and row["status"]=="completed" and row.get("pipeline_revision")==PIPELINE_REVISION and row.get("candidates") and normalize_options(row.get('settings') or {})==settings):
                 return row
         return None
 
-    def start(self,job_id,poem,settings=None):
+    def start(self,job_id,poem,settings=None,*,revision=None):
         implicit_settings=settings is None
         settings=normalize_options(settings if settings is not None else {})
         with self.guard:
-            existing=self.find(job_id,poem,settings)
+            existing=self.find(job_id,poem,settings) if revision is None else None
             if existing:return existing
             if self.active:
                 existing=self.get(self.active)
                 if (existing["job_id"]==job_id and existing["poem_sha256"]==fingerprint(poem)
-                        and (existing.get('settings') or normalize_options({}))==settings): return existing
+                        and revision is None and normalize_options(existing.get('settings') or {})==settings): return existing
                 raise ValueError("另一批音频正在生成，请等它完成。")
             batch=uuid4().hex
             root=self.root/batch
             root.mkdir(parents=True)
             data={"id":batch,"job_id":job_id,"poem_sha256":fingerprint(poem),"status":"running","candidates":[],"settings":settings,"pipeline_revision":PIPELINE_REVISION}
+            if revision is not None:data['revision']=deepcopy(revision)
             write(root/"batch.json",data)
             self.active=batch
             def worker():
                 current=deepcopy(data)
                 try:
-                    generated=render_batch(poem,root) if implicit_settings else render_configured_batch(poem,root,settings)
+                    effective=settings
+                    if revision is not None:
+                        from .audio_revision import plan_adjustment
+                        current['stage']='planning_adjustment';write(root/'batch.json',current)
+                        effective,summary=plan_adjustment(poem,settings,revision['notes'],model=revision.get('dialogue_model','default'))
+                        current.update(settings=effective,adjustment=summary)
+                    current['stage']='synthesizing';write(root/'batch.json',current)
+                    generated=render_batch(poem,root) if implicit_settings else render_configured_batch(poem,root,effective)
                     for candidate in generated:
                         cid=candidate["id"]
                         candidate["audio_url"]=f"/api/audio-batches/{batch}/{cid}/audio"

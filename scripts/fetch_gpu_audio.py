@@ -45,7 +45,16 @@ def check_timeline(folder):
     """Return findings; never infer precise alignment from structural checks."""
     with wave.open(str(folder/'full.wav')) as audio:
         duration=audio.getnframes()/audio.getframerate()
-    results={'audio_seconds':duration,'timelines':[],
+    raw_duration=duration
+    audio_files={}
+    for audio_name in ['full.wav','full_out.wav','full_lufs.wav']:
+        audio_path=folder/audio_name
+        if audio_path.is_file():
+            with wave.open(str(audio_path)) as audio:
+                audio_files[audio_name]={'duration_s':audio.getnframes()/audio.getframerate(),
+                                        'sha256':hashlib.sha256(audio_path.read_bytes()).hexdigest()}
+    results={'schema':'vf-audio-timeline-check-2','audio_files':audio_files,
+             'audio_seconds':duration,'timelines':[],
              'missing':[n for n in ['manifest.json','timeline_chars.json'] if not (folder/n).is_file()]}
     results['output_audio_files']=[n for n in ['full_out.wav','full_lufs.wav'] if (folder/n).is_file()]
     results['preferred_output']=next(iter(results['output_audio_files']),None)
@@ -57,10 +66,15 @@ def check_timeline(folder):
         data=json.loads(p.read_text(encoding='utf-8-sig'))
         chars=data.get('chars',[]);issues=[];previous=0.0
         bound_hash=data.get('audio_sha256') or data.get('check',{}).get('audio_sha256')
-        if bound_hash and bound_hash!=hashlib.sha256((folder/'full.wav').read_bytes()).hexdigest():
-            issues.append('timeline audio hash differs from full.wav')
+        matches=[n for n,info in audio_files.items() if bound_hash and info['sha256']==bound_hash]
+        bound_file=matches[0] if matches else None
+        duration=audio_files[bound_file]['duration_s'] if bound_file else raw_duration
+        if not bound_hash:
+            issues.append('timeline has no audio hash binding')
+        elif not matches:
+            issues.append('timeline audio hash differs from every retrieved WAV')
         total=data.get('total_s',data.get('duration'))
-        if total is not None and abs(total-duration)>.06:issues.append('timeline duration differs from full.wav')
+        if total is not None and abs(total-duration)>.06:issues.append('timeline duration differs from bound audio')
         for i,row in enumerate(chars):
             start,end=row.get('start_s'),row.get('end_s')
             if not isinstance(start,(float,int)) or not isinstance(end,(float,int)):
@@ -91,6 +105,8 @@ def check_timeline(folder):
                             issues.append(f'character {cursor+1}: outside its generation segment')
                     cursor+=1
         results['timelines'].append({'file':name,'characters':len(chars),'issues':issues,
+                                    'bound_audio':bound_file,'bound_audio_seconds':duration,
+                                    'hash_binding_verified':bool(matches),
                                     'estimated_characters':sum(bool(row.get('estimated')) for row in chars),
                                     'acoustic_accuracy_verified':False})
     return results

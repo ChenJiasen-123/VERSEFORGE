@@ -9,6 +9,7 @@ let payload, program, timeline, duration=0, raf=0, lastFace=null, lastLine=-2, l
 let dragging=false, channelTick=-1, faceButtons=[],bodyButtons=[],bodyBlocks=[],mouthButtons=[],lineButtons=[],mouthTimeline=[], amplitude=1;
 let mode='local',loadedProgramId='',programs=[],loading=false,loadSequence=0,loadController=null,listController=null;
 let listTimer=0,missingProgramId='',missingProgramRetryAt=0;
+let listRefreshFailed=false;
 let pollTimer=0,pollController=null,pollEpoch=0,runtimeCursor=0,runtime=null,runtimeStatus='idle',runtimeFeedback=[],runtimeFrameTime=0,lastRuntimeReceipt=0;
 const terminalEvents=new Set(['finished','failed','stopped','disconnected','interrupted','connection_closed','connection_failed']);
 function svgElement(name,attributes={}) { const e=document.createElementNS('http://www.w3.org/2000/svg',name);for(const [k,v] of Object.entries(attributes))e.setAttribute(k,v);return e; }
@@ -159,6 +160,7 @@ async function refreshPrograms(options={}){
   listController?.abort();const controller=new AbortController();listController=controller;$('refresh-programs').disabled=true;
   try{
     const data=await readJSON('/api/programs',controller.signal);if(listController!==controller)return;
+    if(listRefreshFailed){listRefreshFailed=false;$('load-error').hidden=true;}
     const oldIds=new Set(programs.map(row=>row.id));const hadPrograms=programs.length>0;
     programs=Array.isArray(data.programs)?data.programs:[];const newCount=programs.filter(row=>!oldIds.has(row.id)).length;
     $('program-list-note').textContent=hadPrograms&&newCount?'新增 '+newCount+' 个节目可选':programs.length+' 个节目';
@@ -171,7 +173,13 @@ async function refreshPrograms(options={}){
     else if((options.loadDefault||(!program&&!loading))&&mode==='local'&&wanted)await loadProgram(wanted);
     if(!programs.length&&!program&&mode==='local'){$('program-title').textContent='尚无可预览节目';$('program-subtitle').textContent='校验完成的节目包登记后，会自动出现在这里。';$('playback-state').textContent='等待节目';}
     busyReady(Boolean(program));
-  }catch(error){if(error.name!=='AbortError')showError('节目列表未能刷新：'+error.message);}
+  }catch(error){if(error.name!=='AbortError'){
+    listRefreshFailed=true;
+    if(program){
+      $('program-list-note').textContent='节目列表暂时断连，正在重连；当前节目保留。';
+    }else showError('节目列表未能刷新：'+error.message);
+    if(window.parent!==window)window.parent.postMessage({type:'vf-preview-reconnect',program_id:loadedProgramId},'*');
+  }}
   finally{if(listController===controller){listController=null;$('refresh-programs').disabled=false;}}
 }
 async function loadProgram(id){

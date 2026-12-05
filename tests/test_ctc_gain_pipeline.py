@@ -14,6 +14,33 @@ from performance.recitation_audio import publish_take
 
 
 class CtcGainTests(unittest.TestCase):
+    def test_title_is_requested_and_compiled_into_mouth_without_body_pollution(self):
+        from performance.recitation_options import request_payload
+        from performance.program import build_program
+        options=normalize_options({'voice':'dongqing'})
+        payload=request_payload(['白马','梦'],options,title='春')
+        self.assertEqual(payload['overrides']['segments'][0],{'text':'春','gap':.8})
+        with tempfile.TemporaryDirectory() as tmp:
+            folder=Path(tmp)
+            lines,raw,meta=self.fixture(folder)
+            raw['chars'].insert(0,{'char':'春','start_s':.01,'end_s':.09,'estimated':False,'seg_index':0})
+            (folder/'source_timeline_chars.json').write_text(json.dumps(raw),encoding='utf-8')
+            (folder/'source_manifest.json').write_text(json.dumps({'segments':[{'text':t} for t in ['春',*lines]]}),encoding='utf-8')
+            publish_take(folder,lines,options,meta,title='春')
+            text=json.loads((folder/'text_timeline.json').read_text(encoding='utf-8'))
+            self.assertEqual(''.join(r['char'] for r in text['chars']),'白马梦')
+            self.assertEqual(text['spoken_title']['text'],'春')
+            (folder/'poem.json').write_text(json.dumps({'title':'春','lines':lines}),encoding='utf-8')
+            face=json.loads((folder/'face_timeline.json').read_text(encoding='utf-8'))
+            face['cues']=[{'t':0,'duration':.1,'positions':[.5]*32}]
+            (folder/'face_timeline.json').write_text(json.dumps(face),encoding='utf-8')
+            project={'schema':'vf-program-project-1','poem':'poem.json','audio':'robot_16k.wav',
+                     'face_timeline':'face_timeline.json','text_timeline':'text_timeline.json'}
+            (folder/'project.json').write_text(json.dumps(project),encoding='utf-8')
+            program=build_program(folder/'project.json',folder/'program')
+            self.assertEqual(''.join(e['char'] for e in program['mouth']['events']),'春白马梦')
+            self.assertEqual(''.join(r['char'] for r in program['text']['chars']),'白马梦')
+
     def test_import_can_preserve_poem_lines_with_different_source_segments(self):
         with tempfile.TemporaryDirectory() as tmp:
             folder = Path(tmp)
@@ -28,21 +55,21 @@ class CtcGainTests(unittest.TestCase):
 
     def fixture(self, folder):
         lines = ['白马', '梦']
-        for name, value in [('full.wav', 2000), ('full_out.wav', 1500)]:
+        for name, value in [('full.wav', 2000), ('full_out.wav', 32440)]:
             with wave.open(str(folder/('source_'+name)), 'wb') as w:
                 w.setparams((1, 2, 22050, 0, 'NONE', 'not compressed'))
-                w.writeframes(struct.pack('<h', value)*22050)
-        sha = hashlib.sha256((folder/'source_full.wav').read_bytes()).hexdigest()
-        raw = {'check': {'audio_sha256': sha, 'audio_duration_s': 1, 'out_of_bounds_ok': True},
+                w.writeframes(struct.pack('<h', value)*(22050 if name=='full.wav' else round(22050/2**(2/12))))
+        sha = hashlib.sha256((folder/'source_full_out.wav').read_bytes()).hexdigest()
+        raw = {'check': {'audio_sha256': sha, 'audio_duration_s': round(22050/2**(2/12))/22050, 'out_of_bounds_ok': True},
                'chars': [{'char': c, 'start_s': a, 'end_s': b, 'estimated': i == 2,
                           'seg_index': i//2, 'pause_after_s': .1}
                          for i, (c, a, b) in enumerate([('白', .1, .3), ('马', .3, .6), ('梦', .6, .8)])],
-               'pauses': [{'start_s': .8, 'end_s': 1., 'type': '长断句'}]}
+               'pauses': [{'start_s': .8, 'end_s': .89, 'type': '长断句'}]}
         (folder/'source_timeline_chars.json').write_text(json.dumps(raw), encoding='utf-8')
         (folder/'source_manifest.json').write_text(json.dumps({'segments': [{'text': t} for t in lines]}), encoding='utf-8')
         files = {n: {'sha256': hashlib.sha256((folder/('source_'+n)).read_bytes()).hexdigest()}
                  for n in ['full.wav', 'full_out.wav', 'timeline_chars.json']}
-        metadata = {'actual': {'voice': 'dongqing', 'duration_factor': 1.65, 'emo_alpha': .8, 'gain': .75}, 'files': files}
+        metadata = {'actual': {'voice': 'dongqing', 'duration_factor': 1.65, 'emo_alpha': .8, 'pitch_semitones': 2., 'peak_target': .99}, 'files': files}
         return lines, raw, metadata
 
     def test_gain_take_uses_ctc_for_mouth_and_caption(self):

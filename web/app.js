@@ -186,7 +186,7 @@ async function pollAudioBatch(current){
 }
 let audioSettingsSchema=null;
 function readAudioSettings(){
-  return {voice:$('audio-voice').value,emotion:$('audio-emotion').value,speed:$('audio-speed').value,
+  return {title_pause_s:$('audio-title-pause').value===''?null:Number($('audio-title-pause').value),voice:$('audio-voice').value,emotion:$('audio-emotion').value,speed:$('audio-speed').value,
     candidate_count:Number($('audio-count').value),emo_alpha:Number($('audio-alpha').value),
     duration_factor:$('audio-factor').value===''?null:Number($('audio-factor').value),gain:Number($('audio-gain').value)};
 }
@@ -231,6 +231,7 @@ $('audio-generate').onclick=async()=>{
 };
 function applyRevisionSettings(settings){
   if(!settings)return;
+  $('audio-title-pause').value=settings.title_pause_s??'';
   for(const [id,key] of [['audio-voice','voice'],['audio-emotion','emotion'],['audio-speed','speed'],['audio-count','candidate_count'],['audio-alpha','emo_alpha'],['audio-gain','gain']])$(id).value=settings[key];
   $('audio-factor').value=settings.duration_factor??'';
 }
@@ -256,7 +257,41 @@ async function restoreRevisionParent(current){
     if(!selectorCurrent(current))return;
     const take=batch.candidates.find(c=>c.id===parent.parent_candidate_id);
     const url=candidateMediaUrl(take?.audio_url);
-    if(url){$('audio-parent-player').src=url;$('audio-parent-compare').hidden=false;}
+    if(url){
+      $('audio-parent-player').src=url;$('audio-parent-compare').hidden=false;
+      const button=$('audio-parent-use');button.disabled=false;
+      $('audio-parent-status').textContent='选用时同时恢复对应诗稿、声音与时间轴；新版仍保留在历史记录。';
+      button.onclick=async()=>{
+        if(!selectorCurrent(current))return;
+        button.disabled=true;
+        try{
+          const original=await api('/api/jobs/'+encodeURIComponent(parent.parent_job_id));
+          if(!selectorCurrent(current))return;
+          const r=original.result||{}, target=parent.original_poem;
+          const same=p=>p&&target&&p.title===target.title&&JSON.stringify(p.lines)===JSON.stringify(target.lines);
+          let spec={};
+          if(r.mode==='generation_showcase'){
+            const c=r.candidates.find(c=>same(c.poem));
+            if(!c)throw Error('找不到调整前音频对应的稿件，未替换当前排演。');
+            spec={candidate_id:c.id};
+          }else if(!same(r.human_review?.poem||r.poem)){
+            const index=(r.versions||[]).findIndex(v=>same(v.poem));
+            if(index<0)throw Error('调整前诗稿已变化，未替换当前排演。');
+            spec={version_index:index};
+          }
+          $('audio-parent-player').pause();resetStage();render(original);
+          applyRevisionSettings(take.settings||batch.settings);
+          requestPreview(spec,{batch,scroll:false});
+          const selected=audioSelection;
+          if(selected?.jobId!==original.id||selected.batchId!==batch.id)throw Error('旧音频选择状态已变化，请重试。');
+          const card=selected.cards?.get(String(take.id));
+          if(!card)throw Error('调整前音频不可用。');
+          card.use.click();
+          const page=new URL(location.href);page.searchParams.set('job',original.id);window.history.replaceState(null,'',page);
+        }catch(e){$('audio-parent-status').textContent=e.message;}
+        finally{button.disabled=false;}
+      };
+    }
   }catch{}
 }
 $('audio-parent-player').onplay=()=>{for(const a of $('audio-options').querySelectorAll('audio'))a.pause();};
@@ -286,6 +321,30 @@ $('audio-poll-retry').onclick=()=>{
 };
 
 function resetStage(){resetAudioSelector();previewEpoch++;activePerformance=null;activePreviewProgram=null;autoPreviewKey='';$('stage-frame').removeAttribute('src');$('stage-frame').hidden=true;$('stage-link').hidden=true;$('stage-progress').hidden=true;$('retry-preview').hidden=true;$('play-robot').disabled=true;$('stage-logs').replaceChildren();$('stage-status').textContent='完成创作后可查看当前稿件的声音、面部表情与三维动作。';}
+
+let previewReconnectBusy=false,previewReconnectAt=0;
+window.addEventListener('message',async event=>{
+  const frame=$('stage-frame');
+  if(event.source!==frame.contentWindow||event.data?.type!=='vf-preview-reconnect'||!activePerformance?.id)return;
+  const old=new URL(frame.src,location.href);
+  if(event.origin!==old.origin||previewReconnectBusy||Date.now()-previewReconnectAt<10000)return;
+  const epoch=previewEpoch,identity=activePerformance.id;
+  const selected=activePreviewProgram?.program_id;
+  previewReconnectBusy=true;previewReconnectAt=Date.now();
+  try{
+    const record=await api('/api/performances/'+encodeURIComponent(identity));
+    if(epoch!==previewEpoch||activePerformance?.id!==identity)return;
+    if(!record.preview_url)throw Error('排演预览服务尚未就绪。');
+    const next=new URL(record.preview_url);
+    if(next.protocol!=='http:'||!['127.0.0.1','localhost'].includes(next.hostname))throw Error('展示台地址无效。');
+    if(selected)next.searchParams.set('id',selected);
+    next.searchParams.set('reconnect',String(Date.now()));
+    activePreviewProgram=null;$('play-robot').disabled=true;
+    frame.src=next.href;$('stage-link').href=next.href;
+    $('stage-status').textContent='已重新连接排演展示台，正在恢复所选节目；未重新生成音频或动作。';
+  }catch(e){$('stage-status').textContent='展示台重连失败：'+e.message;$('retry-preview').hidden=false;}
+  finally{previewReconnectBusy=false;}
+});
 function maybeAutoPreview(x){if(audioSelector)return;if(x.id!==autoPreviewJobId||x.status!=='completed'||!x.result?.poem)return;const key=x.id+JSON.stringify(x.result.poem);if(key===autoPreviewKey)return;autoPreviewKey=key;startPreview({});}
 async function startPreview(spec){if(!job||job.status!=='completed')return;const epoch=++previewEpoch;activePreviewSpec=spec;activePerformance=null;activePreviewProgram=null;$('play-robot').disabled=true;$('retry-preview').hidden=true;$('stage-status').textContent=spec.audio_candidate_id?'正在载入已选音频 '+spec.audio_candidate_id+' 的朗读、面部表情与三维动作…':'正在为这份稿件准备朗读、面部表情与三维动作…';$('stage-progress').value=0;$('stage-progress').hidden=false;$('stage-frame').src='about:blank';$('stage-frame').removeAttribute('src');$('stage-frame').hidden=true;$('stage-link').hidden=true;try{const w=await api('/api/jobs/'+job.id+'/preview',spec);if(epoch!==previewEpoch)return;pollPerformance(w.id,epoch);}catch(e){if(epoch===previewEpoch){clearChosenAudio(audioSelection);$('stage-status').textContent=e.message;$('retry-preview').hidden=false;}}}
 async function pollPerformance(id,epoch){try{const w=await api('/api/performances/'+id);if(epoch!==previewEpoch)return;$('stage-heading').textContent='时间轴与三维排演'+(w.candidate_id&&w.candidate_id!=='selected'?' · '+w.candidate_id:'');$('stage-progress').value=w.percent||0;$('stage-status').textContent=w.status==='completed'?'排演已就绪；下方展示台可播放、拖动时间轴并查看面部与动作。':w.status==='failed'?(w.error_report?.summary||'排演制作未完成，请重试。'):'正在制作排演 · '+(w.logs?.at(-1)||w.stage);$('stage-logs').replaceChildren(...(w.logs||[]).map(line=>element('li',line)));if(w.preview_url){const url=new URL(w.preview_url);if(url.protocol!=='http:'||!['127.0.0.1','localhost'].includes(url.hostname))throw Error('展示台地址无效');if($('stage-frame').getAttribute('src')!==url.href)$('stage-frame').src=url.href;$('stage-frame').hidden=false;$('stage-link').href=url.href;$('stage-link').hidden=false;}if(w.status==='completed'){activePerformance=w;$('play-robot').disabled=!activePreviewProgram;$('stage-progress').hidden=true;}else if(w.status==='failed'){clearChosenAudio(audioSelection);$('retry-preview').hidden=false;$('stage-progress').hidden=true;}else setTimeout(()=>pollPerformance(id,epoch),1000);}catch(e){if(epoch===previewEpoch){clearChosenAudio(audioSelection);$('stage-status').textContent=e.message;$('retry-preview').hidden=false;}}}

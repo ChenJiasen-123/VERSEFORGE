@@ -5,7 +5,7 @@ Clients cannot submit model paths, reference paths or shell arguments.
 """
 import math
 
-PIPELINE_REVISION = 'gpu-ctc-v4-dongqing-lite'
+PIPELINE_REVISION = 'gpu-ctc-v7-title-pause'
 
 VOICES = {
     'xiamu': {'label': '夏木 · 柔情', 'model': 'IndexTTS-2.5 · e1 微调',
@@ -21,7 +21,8 @@ EMOTIONS = {'力量': 'turn', '温柔': 'opening', '舒缓': 'closing',
             '明朗': 'development', '轻快': 'development', '自定': 'self'}
 SPEEDS = {'快': 1.4, '中': 1.65, '慢': 1.9}
 DEFAULTS = {'voice': 'xiamu', 'emotion': '温柔', 'speed': '中', 'candidate_count': 1,
-            'emo_alpha': .8, 'duration_factor': None, 'gain': .75, 'segments': None}
+            'emo_alpha': .8, 'duration_factor': None, 'gain': .75, 'segments': None,
+            'title_pause_s': None}
 
 
 def public_options():
@@ -35,6 +36,9 @@ def normalize_options(value):
     if not isinstance(value, dict) or set(value) - set(DEFAULTS):
         raise ValueError('朗读设置包含不支持的选项。')
     result = {**DEFAULTS, **value}
+    pause = result['title_pause_s']
+    if pause is not None and (type(pause) not in (int, float) or not math.isfinite(pause) or not 0 <= pause <= 2):
+        raise ValueError('标题后停顿须为0–2秒。')
     segments = result['segments']
     if segments is not None:
         if not isinstance(segments, list) or not 1 <= len(segments) <= 128:
@@ -65,16 +69,26 @@ def normalize_options(value):
     return result
 
 
-def request_payload(lines, options):
+def request_payload(lines, options, *, title=None):
     options = normalize_options(options)
     gap = .06 if options['emotion'] in ('轻快', '明朗') else .18
     segments = options['segments'] or [{'text': line, 'gap': gap} for line in lines]
     plain = lambda text: ''.join(c for c in text if c.isalnum())
     if plain(''.join(s['text'] for s in segments)) != plain(''.join(lines)):
         raise ValueError('朗读分段与当前朗读稿文字不一致。')
-    return {'voice': options['voice'], 'text': '\n'.join(lines),
+    if title is not None:
+        if not isinstance(title,str) or not title.strip() or len(title)>180 or '\n' in title or not any(c.isalnum() for c in title):
+            raise ValueError('朗读需要有效标题。')
+        # Whole-wave pitch resampling also shortens inserted silence.
+        # Explicit pauses are measured on the delivered audio clock.
+        pause = options['title_pause_s']
+        ratio = 2 ** (VOICES[options['voice']]['pitch_semitones'] / 12)
+        segments=[{'text':title.strip(),'gap':.8 if pause is None else pause * ratio},*segments]
+    return {'voice': options['voice'], 'text': '\n'.join(([title.strip()] if title is not None else [])+lines),
             'emotion': options['emotion'], 'speed': options['speed'],
             'overrides': {'emo_alpha': options['emo_alpha'],
                           'duration_factor': options['duration_factor'],
                           'gain': options['gain'],
+                          'pitch_semitones': VOICES[options['voice']]['pitch_semitones'],
+                          'peak_target': VOICES[options['voice']]['peak_target'] if VOICES[options['voice']]['peak_target'] is not None else 0.99,
                           'segments': segments}}

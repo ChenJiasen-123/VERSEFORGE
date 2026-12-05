@@ -39,6 +39,7 @@ MOUTH_PIPELINE_REVISION = hashlib.sha256(b'\0'.join(
         'performance/recitation_audio.py',
         'performance/ctc_timeline.py',
         'performance/recitation_options.py',
+        'performance/audio_revision.py',
         'performance/cangwu_audio.py',
         'performance/preview_server.py',
         'performance/workbench_server.py',
@@ -757,6 +758,13 @@ class Handler(BaseHTTPRequestHandler):
                 return self.send(200,'\n'.join(json.dumps(x,ensure_ascii=False) for x in output)+('\n' if output else ''),'application/x-ndjson; charset=utf-8')
             if path == '/api/jobs':
                 return self.send(200, self.studio.jobs())
+            if path == '/api/audio-dialogue-models':
+                from performance.audio_revision import dialogue_models
+                return self.send(200, {'models': dialogue_models()})
+            if path.startswith('/api/jobs/') and path.endswith('/audio-dialogue'):
+                from performance.audio_revision import revision_history
+                identity=path.strip('/').split('/')[2]
+                return self.send(200, {'turns': revision_history(self.studio, identity)})
             if path.startswith('/api/jobs/') and path.endswith('/saved-audio'):
                 identity=path.strip('/').split('/')[2]
                 try:
@@ -764,7 +772,11 @@ class Handler(BaseHTTPRequestHandler):
                     imported=result.get('imported_audio_batch_id')
                     if imported:
                         batch=self.studio.auditions.get(imported)
-                        self.studio.auditions.selected(imported,batch['candidates'][0]['id'],identity,poem)
+                        if batch['candidates']:
+                            self.studio.auditions.selected(imported,batch['candidates'][0]['id'],identity,poem)
+                        else:
+                            from performance.audio_auditions import fingerprint
+                            if batch['job_id']!=identity or batch['poem_sha256']!=fingerprint(poem):raise ValueError('音频与稿件不符。')
                     else:
                         batch=self.studio.auditions.find(identity,poem)
                 except (OSError,ValueError):
@@ -853,6 +865,16 @@ class Handler(BaseHTTPRequestHandler):
                 if self.path.endswith('/improve'):return self.send(202,{'id':self.studio.improve_workshop(identity,data)})
                 return self.send(200,self.studio.adopt_workshop_version(identity,data))
             except (ValueError,TypeError,KeyError,OverflowError) as exc:return self.send(400,{'error':str(exc)})
+        if self.path.startswith('/api/jobs/') and self.path.endswith('/audio-adjust'):
+            try:
+                from performance.audio_revision import start_revision
+                from performance.cangwu_audio import enabled
+                if not enabled():raise ValueError('音频服务器还未配置。')
+                data=json.loads(raw_body)
+                if not isinstance(data,dict):raise ValueError('调整请求格式无效。')
+                return self.send(202,start_revision(self.studio,self.path.strip('/').split('/')[2],data))
+            except (ValueError,TypeError,KeyError) as e:
+                return self.send(400,{'error':str(e)})
         if self.path.startswith('/api/jobs/') and self.path.endswith('/audio-batch'):
             try:
                 from performance.cangwu_audio import enabled

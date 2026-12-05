@@ -32,9 +32,9 @@ def review_output(fields):
 
 class WorkflowTests(unittest.TestCase):
     def test_metric_feedback_distinguishes_mismatch_from_unresolved_reading(self):
-        lines = ['雨雷送雨漲春江', '柳岸初晴燕影雙', '石徑微寒花尚濕', '歸舟半掩小篷窗']
+        lines = ['新雨送雨漲春江', '柳岸初晴燕影雙', '石徑微寒花尚濕', '歸舟半掩小篷窗']
         feedback = metrical_revision_feedback({'lines': lines}, Task('雨', genre='qijue', qijue_pattern='ping_rhyme'))
-        first = next(x for x in feedback['findings_to_review'] if x.get('line') == 1 and x.get('character') == 1)
+        first = next(x for x in feedback['findings_to_review'] if x.get('line') == 1 and x.get('character') == 2)
         self.assertEqual((first['status'], first['text'], first['expected_tone']), ('failed', '雨', 'P'))
         self.assertEqual(feedback['line_targets'][0]['current_text'], lines[0])
         self.assertEqual(feedback['line_targets'][0]['required_tones'], 'PPZZZPP')
@@ -45,7 +45,7 @@ class WorkflowTests(unittest.TestCase):
 
     def test_each_metrical_repair_is_rechecked_and_new_rhyme_error_is_sent_back(self):
         original = ['新雷送雨漲春江', '柳岸初晴燕影雙', '石徑微寒花尚濕', '歸舟半掩小篷窗']
-        first = ['雨' + original[0][1:]] + original[1:]
+        first = [original[0][0] + '雨' + original[0][2:]] + original[1:]
         second = original[:-1] + [original[-1][:-1] + '東']
         client = SequenceClient([output(first), output(second), output(original)])
         with patch.object(client, 'complete', wraps=client.complete) as call:

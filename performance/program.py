@@ -23,6 +23,31 @@ BODY_CHANNELS = ["left_1", "left_2", "left_3", "left_4", "neck_yaw", "waist",
                  "right_1", "right_2", "right_3", "right_4"]
 
 
+def defer_body_until_text(body_input, anchors, body_start, duration):
+    """Shift a plan as one unit past the spoken title, clipping only its tail."""
+    from .body_program import resolve_body_time
+    clips = body_input.get('clips', [])
+    if not clips:
+        return body_input
+    starts = [resolve_body_time(clip.get('at', 0), anchors) for clip in clips]
+    delay = max(0.0, body_start - min(starts))
+    if not delay:
+        return body_input
+    revised = copy.deepcopy(body_input)
+    kept = []
+    for clip, at in zip(revised['clips'], starts):
+        start = round(at + delay, 6)
+        remaining = math.floor((duration - start) * 1e6) / 1e6
+        if remaining < .02:
+            continue
+        clip['at'] = start
+        if isinstance(clip.get('duration_s'), (int, float)):
+            clip['duration_s'] = min(clip['duration_s'], remaining)
+        kept.append(clip)
+    revised['clips'] = kept
+    return revised
+
+
 def read_json(path):
     def invalid(value):
         raise ValueError(f"JSON contains a non-finite number: {value}")
@@ -289,10 +314,20 @@ def character_timeline(text, lines, duration, *, audio_sha256=None):
                      "start_s": start, "end_s": end,
                      **{k: row[k] for k in ("estimated", "seg_index", "pause_after_s") if k in row}})
         previous = end
+    spoken_title = text.get("spoken_title")
+    title_data = None
+    if spoken_title is not None:
+        if not isinstance(spoken_title,dict) or not isinstance(spoken_title.get("text"),str):
+            raise ValueError("Invalid spoken title")
+        title_data=character_timeline({"chars":spoken_title.get("chars"),"confidence":text.get("confidence")},
+                                     [spoken_title["text"]],duration)
+        if title_data["chars"][-1]["end_s"] > rows[0]["start_s"]:
+            raise ValueError("Title overlaps poem body")
     level = text.get("confidence") or "estimated"
     if not isinstance(level, str) or not level:
         raise ValueError("Character timeline confidence must be a nonempty string")
     return {"confidence": level, "chars": rows,
+            **({"spoken_title":{"text":spoken_title["text"],"chars":title_data["chars"]},"body_start_s":rows[0]["start_s"]} if title_data else {}),
             **{k: text[k] for k in ("pauses", "estimated_chars", "pipeline_revision", "human_verified") if k in text}}
 
 
@@ -521,6 +556,16 @@ def build_program(project_path, output, *, overwrite=False):
         polyphones=mouth_polyphones,
         calibrated_lips=bool(project.get("mouth_calibrated", False)),
         intensity=number(project.get("mouth_intensity", 1.0), "mouth intensity", 0, 1))
+    if text and text.get("spoken_title"):
+        intro=text["spoken_title"]
+        intro_input=build_mouth_input([intro["text"]],{"line.1.start":intro["chars"][0]["start_s"],"poem.end":intro["chars"][-1]["end_s"]},
+            {"chars":intro["chars"],"confidence":text["confidence"]},duration,
+            line_ends=[intro["chars"][-1]["end_s"]],polyphones=mouth_polyphones,
+            calibrated_lips=bool(project.get("mouth_calibrated",False)),
+            intensity=number(project.get("mouth_intensity",1.0),"mouth intensity",0,1))
+        for clip in intro_input["clips"]:
+            clip["id"]="TITLE-"+clip["id"]
+        mouth_input["clips"]=intro_input["clips"]+mouth_input["clips"]
     for cue in timeline["cues"]:
         at = cue.get("at")
         if at is not None:
@@ -540,6 +585,8 @@ def build_program(project_path, output, *, overwrite=False):
     for cue in timeline["cues"]:
         vector(cue["_vec"], 32, "face cue")
     body_input = read_json(source(project["body_program"])) if project.get("body_program") else {"clips": [], "neck_owner": "face"}
+    if text and text.get("spoken_title"):
+        body_input = defer_body_until_text(body_input, anchors, text['body_start_s'], duration)
     profile = read_json(source(project["body_profile"])) if project.get("body_profile") else None
     head_events: list[dict] = []
     form_catalog_path = source(project["form_catalog"]) if project.get("form_catalog") else os.environ.get("VF_POEM_ACTION_PACKAGE")

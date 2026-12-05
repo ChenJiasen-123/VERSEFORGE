@@ -37,6 +37,22 @@ class AudioBundleCheckTests(unittest.TestCase):
         self.timeline['chars'][0]['seg_index']={'index':0}
         self.assertTrue(any('invalid CTC segment index' in s for s in self.check()['issues']))
 
+    def test_final_output_binding_uses_its_own_shorter_duration(self):
+        output=self.root/'full_out.wav'
+        with wave.open(str(output),'wb') as w:
+            w.setnchannels(1);w.setsampwidth(2);w.setframerate(16000)
+            w.writeframes(b'\1\0'*12000)
+        self.timeline['total_s']=.75
+        self.timeline['check']['audio_sha256']=hashlib.sha256(output.read_bytes()).hexdigest()
+        result=self.check()
+        self.assertEqual(result['bound_audio'],'full_out.wav')
+        self.assertEqual(result['bound_audio_seconds'],.75)
+        self.assertEqual(result['issues'],[])
+        self.assertTrue(result['hash_binding_verified'])
+        self.assertFalse(result['acoustic_accuracy_verified'])
+        self.timeline['chars'][1]['end_s']=.9
+        self.assertTrue(any('out-of-audio bounds' in x for x in self.check()['issues']))
+
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory()
         self.addCleanup(self.temp.cleanup)

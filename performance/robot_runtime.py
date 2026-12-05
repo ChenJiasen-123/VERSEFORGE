@@ -742,7 +742,7 @@ def play_program(program, transport, *, clock=time.monotonic, sleep=time.sleep,
                 fi += 1; sent["face"] += 1
                 face_tick = True
             if native_motion and body_events:
-                if face_tick or not faces:
+                if (face_tick or not faces) and at >= (program.get("text") or {}).get("body_start_s", 0):
                     body_pos = sample_body_positions(body, at)
                     if autonomous_head:
                         transport.publish_body_without_neck(body_pos)

@@ -20,7 +20,7 @@ result=module.generate(request,out)
 # Consume native full.wav: remote full_out may apply pitch/peak processing.
 # Keep CTC and playback on one unchanged clock, with constant gain only.
 source=pathlib.Path(out)/'full.wav'
-if source.exists():
+if source.exists() and request['voice'] != 'dongqing':
     import array,wave
     with wave.open(str(source),'rb') as stream:
         params=stream.getparams()
@@ -41,7 +41,7 @@ print(json.dumps(result,ensure_ascii=False))
 MEASURE = r'''
 import hashlib,json,pathlib,sys,wave
 root=pathlib.Path(sys.argv[1]);take=root/'take'
-with wave.open(str(take/'full.wav')) as w:duration=w.getnframes()/w.getframerate()
+with wave.open(str(take/'full_out.wav')) as w:duration=w.getnframes()/w.getframerate()
 actual=None
 for line in reversed((root/'generation.log').read_text(errors='replace').splitlines()):
     try:
@@ -55,7 +55,7 @@ print(json.dumps({'duration_s':duration,'actual':actual['params'],'files':files}
 '''
 
 
-def publish_take(dest, lines, options, metadata, *, allow_reline=False):
+def publish_take(dest, lines, options, metadata, *, allow_reline=False, title=None):
     """Validate gain, source binding and CTC, then publish a playable take."""
     import array
     from .ctc_timeline import adapt_ctc
@@ -64,10 +64,14 @@ def publish_take(dest, lines, options, metadata, *, allow_reline=False):
     factor = options['duration_factor'] or SPEEDS[options['speed']]
     if (actual.get('voice') != options['voice'] or abs(actual['duration_factor']-factor) > 1e-6
             or abs(actual['emo_alpha']-options['emo_alpha']) > 1e-6
-            or abs(actual['gain']-options['gain']) > 1e-6):
+            or (options['voice'] != 'dongqing' and abs(actual.get('gain',-1)-options['gain']) > 1e-6)):
         raise ValueError('服务器实际生成参数与控制台选择不一致。')
     manifest = json.loads((dest/'source_manifest.json').read_text(encoding='utf-8'))
     source_lines = [s['text'] for s in manifest['segments']]
+    if title is not None:
+        if not source_lines or source_lines[0] != title:
+            raise ValueError('服务器没有朗读所选标题。')
+        source_lines=source_lines[1:]
     plain = lambda text: ''.join(c for c in text if c.isalnum())
     if source_lines != lines and not (allow_reline and plain(''.join(source_lines)) == plain(''.join(lines))):
         raise ValueError('服务器分段与所选诗稿不一致。')
@@ -78,17 +82,24 @@ def publish_take(dest, lines, options, metadata, *, allow_reline=False):
         return fmt, values
     raw_fmt, raw_pcm = pcm(dest/'source_full.wav')
     out_fmt, out_pcm = pcm(dest/'source_full_out.wav')
-    if raw_fmt != out_fmt or raw_fmt[:3] != (1, 2, 22050):
-        raise ValueError('后处理音频改变了采样格式或时长。')
-    expected = options['gain']
-    peak = VOICES[options['voice']].get('peak_target')
-    if peak is not None:
-        raw_max = max((abs(x) for x in raw_pcm), default=0)
-        if not raw_max:
-            raise ValueError('原始音频为静音，无法核对峰值归一化。')
-        expected = peak * 32767 / raw_max
-    if max(abs(y-expected*x) for x,y in zip(raw_pcm,out_pcm)) > 3:
-        raise ValueError('后处理音频不是所选音色的原始波形缩放。')
+    final_processing = options['voice'] == 'dongqing'
+    if raw_fmt[:3] != (1, 2, 22050) or out_fmt[:3] != raw_fmt[:3]:
+        raise ValueError('音频采样格式不符合 PCM16 mono 22050 Hz。')
+    if final_processing:
+        pitch=VOICES['dongqing']['pitch_semitones']
+        peak=VOICES['dongqing']['peak_target']
+        if (abs(actual.get('pitch_semitones',-999)-pitch)>1e-6
+                or abs(actual.get('peak_target',-999)-peak)>1e-6):
+            raise ValueError('服务器未使用所选的升调与峰值参数。')
+        if abs(out_fmt[3]-raw_fmt[3]/(2**(pitch/12)))>2:
+            raise ValueError('成品时长与重采样升调比例不符。')
+        if abs(max((abs(x) for x in out_pcm),default=0)/32768-peak)>.001:
+            raise ValueError('成品峰值与所选参数不符。')
+    else:
+        if raw_fmt != out_fmt:
+            raise ValueError('原声音频的时长被改变。')
+        if max(abs(y-options['gain']*x) for x,y in zip(raw_pcm,out_pcm))>3:
+            raise ValueError('原声音频不是所选恒定增益。')
     wav = dest/'robot_16k.wav'
     convert_wav(dest/'source_full_out.wav', wav, gain=1.0, target_rate=16000)
     with wave.open(str(wav)) as stream:duration=stream.getnframes()/stream.getframerate()
@@ -96,13 +107,25 @@ def publish_take(dest, lines, options, metadata, *, allow_reline=False):
     sha=file_hash(wav);source_sha=metadata['files']['full.wav']['sha256']
     raw_ctc=json.loads((dest/'source_timeline_chars.json').read_text(encoding='utf-8'))
     alignment_sha = raw_ctc.get('check', {}).get('audio_sha256')
-    if alignment_sha not in (source_sha, metadata['files']['full_out.wav']['sha256']):
-        raise ValueError('CTC 未绑定原音或已验证的恒定增益音频。')
-    text,face=adapt_ctc(raw_ctc,lines,duration,alignment_sha,sha)
+    allowed_alignment = (metadata['files']['full_out.wav']['sha256'],) if final_processing else (source_sha, metadata['files']['full_out.wav']['sha256'])
+    if alignment_sha not in allowed_alignment:
+        raise ValueError('CTC 未绑定当前交付音频；拒绝使用变速前的时间轴。')
+    spoken_lines=([title] if title is not None else [])+lines
+    text,face=adapt_ctc(raw_ctc,spoken_lines,duration,alignment_sha,sha)
+    if title is not None:
+        title_chars=[r for r in text['chars'] if r['line_index']==0]
+        text['spoken_title']={'text':title,'chars':title_chars}
+        text['chars']=[{**r,'line_index':r['line_index']-1} for r in text['chars'] if r['line_index']>0]
+        face['spoken_title']={'text':title,'start_s':title_chars[0]['start_s'],'end_s':title_chars[-1]['end_s']}
+        for key in ('lines','onsets','ends'):
+            face[key]=face[key][1:]
+        face['measurement']['lines']=face['measurement']['lines'][1:]
+        text['body_start_s']=face['onsets'][0]
+
     report={'audio_sha256':sha,'voice':'xiamu-poetry' if options['voice']=='xiamu' else 'dongqing',
         'engine':'IndexTTS-2.5','model_revision':VOICES[options['voice']]['revision'],
         'pipeline_revision':PIPELINE_REVISION,'execution_backend':'gpu-recitation-ssh-cuda',
-        'duration_s':duration,'requested_settings':options,'actual_params':actual,
+        'duration_s':duration,'requested_settings':options,'actual_params':actual,'spoken_title':title,
         'source_audio_sha256':source_sha,'gain_audio_sha256':metadata['files']['full_out.wav']['sha256'],
         'alignment_source_sha256':metadata['files']['timeline_chars.json']['sha256'],
         'character_timing_status':'ctc_onset_not_human_verified','estimated_chars':text['estimated_chars']}
@@ -117,6 +140,8 @@ def publish_take(dest, lines, options, metadata, *, allow_reline=False):
 def render_configured_batch(poem, folder, settings):
     import paramiko
     options = normalize_options(settings)
+    if not isinstance(poem.get('title'),str) or not poem['title'].strip():
+        raise ValueError('朗读需要诗歌标题。')
     lines = [line.strip() for line in poem['lines'] if isinstance(line, str) and line.strip()]
     if (not 1 <= len(lines) <= 64 or any('\n' in line or '\r' in line or len(line) > 180 for line in lines)
             or sum(map(len, lines)) > 2400):
@@ -144,7 +169,7 @@ def render_configured_batch(poem, folder, settings):
                 cid = f'cand{i+1:03d}'
                 job = remote+'/'+cid
                 cw._exec(ssh, shlex.join(['mkdir', '--', job]), 10)
-                payload = request_payload(lines, options)
+                payload = request_payload(lines, options, title=poem.get('title'))
                 with sftp.open(job+'/request.json', 'wb') as stream:
                     stream.write(json.dumps(payload, ensure_ascii=False).encode('utf-8'))
                 command = shlex.join(['timeout', '-k', '15s', '600s', 'env', '-u', 'PYTHONPATH', '-u', 'PYTHONHOME',
@@ -164,7 +189,7 @@ def render_configured_batch(poem, folder, settings):
                     sftp.get(job+'/take/'+name, str(target))
                     if target.stat().st_size != info['bytes'] or file_hash(target) != info['sha256']:
                         raise ValueError('返回文件校验失败。')
-                yield {'id':cid, **publish_take(dest,lines,options,metadata,allow_reline=options['segments'] is not None)}
+                yield {'id':cid, **publish_take(dest,lines,options,metadata,allow_reline=options['segments'] is not None,title=poem.get('title'))}
     finally:
         if remote:
             try:

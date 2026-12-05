@@ -76,5 +76,12 @@ def qijue_evidence(lines, profile=None):
         result['basic_target_check'] = validate(normalized, target['tones'],
             [(i - 1, 6) for i in target['rhyme_lines_1based']], lexicon, target['source'])
         result['basic_target_check']['scope'] = 'selected_basic_target_against_web_main_table'
+        from .qijue_forms import REGULAR_LINES,couplet_check
+        result['basic_target_check']['couplet_check'] = couplet_check(result['basic_target_check'])
+        covered = validate(normalized, [REGULAR_LINES[t] for t in target['tones']],
+            [(i - 1, 6) for i in target['rhyme_lines_1based']], lexicon, target['source'])
+        covered['scope'] = 'covered_conventional_target_against_web_main_table'
+        covered['couplet_check'] = couplet_check(covered)
+        result['covered_target_check'] = covered
         result['limitations'][0] = '只核所选基本谱与网页主表；语境音义、异文及其他合法变格未认证'
     return result

@@ -114,16 +114,17 @@ class AllInOneConsoleTests(unittest.TestCase):
             self.assertEqual(single.call_args.kwargs['style_mode'],'g08_original')
             showcase.assert_not_called()
 
-    def test_classical_defaults_keep_one_upstream_polishing_round_and_expansion(self):
-        kwargs={}
-        def workshop(prompt,preference,**options):kwargs.update(options);return {'poem':{'title':'测试','lines':['山高月小']}}
-        with patch('poetry_agent.classical_workshop.run_workshop',side_effect=workshop):
-            status,data,_=self.request('POST','/api/jobs',{'prompt':'写一首古诗','mode':'workshop','style_mode':'g08_classical'})
-            for _ in range(100):
-                _,job,_=self.request('GET','/api/jobs/'+data['id'])
-                if job['status']=='completed':break
-                time.sleep(.01)
-        self.assertTrue(kwargs['expansion_enabled']);self.assertEqual(kwargs['max_rounds'],1)
+    def test_classical_defaults_require_automatic_panel_iteration_and_expansion(self):
+        for polish in (True,False):
+            kwargs={}
+            def workshop(prompt,preference,**options):kwargs.update(options);return {'poem':{'title':'测试','lines':['山高月小']}}
+            with self.subTest(polish=polish),patch('poetry_agent.classical_workshop.run_workshop',side_effect=workshop):
+                status,data,_=self.request('POST','/api/jobs',{'prompt':'写一首古诗','mode':'workshop','style_mode':'g08_classical','polish':polish})
+                for _ in range(100):
+                    _,job,_=self.request('GET','/api/jobs/'+data['id'])
+                    if job['status']=='completed':break
+                    time.sleep(.01)
+                self.assertTrue(kwargs['expansion_enabled']);self.assertEqual(kwargs['max_rounds'],3);self.assertEqual(kwargs['max_calls'],48)
     def test_ssh_credentials_are_transient_and_errors_are_redacted(self):
         secret='fixture-password-only'
         manager=MagicMock();manager.return_value.stdout='VERSEFORGE_SSH_READY'

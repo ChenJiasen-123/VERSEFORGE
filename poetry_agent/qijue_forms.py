@@ -65,6 +65,30 @@ def provisional_forms(poem,lexicon,*,allowed_profiles=None,genre='qijue'):
         'rule_source':SOURCE,'contextual_readings_verified':False}
 
 
+def couplet_check(report):
+    """Explicit 粘对与韵位核验，仅按已定读音；未知读音保持待核。"""
+    rows={(f.get('line'),f.get('character')):f for f in report.get('findings',[]) if f.get('kind')=='tone'}
+    def tone(line,position):
+        row=rows.get((line,position))
+        return row.get('actual_tone') if row and row.get('status')=='pass' else None
+    findings=[];status='pass'
+    for label,left,right in (('对',1,2),('粘',2,3),('对',3,4)):
+        for position in (2,4,6):
+            a,b=tone(left,position),tone(right,position)
+            if a is None or b is None:
+                findings.append({'check':label,'lines':[left,right],'position':position,'status':'unknown'})
+                status='unknown' if status=='pass' else status
+            elif (label=='对' and a==b) or (label=='粘' and a!=b):
+                findings.append({'check':label,'lines':[left,right],'position':position,'status':'failed','tones':[a,b]})
+                status='failed'
+    rhyme=next((f for f in report.get('findings',[]) if f.get('kind')=='rhyme'),None)
+    if rhyme:
+        if rhyme.get('status')=='failed':status='failed'
+        elif rhyme.get('status')=='unknown' and status=='pass':status='unknown'
+        findings.append({'check':'押韵','status':rhyme.get('status'),'groups':rhyme.get('groups')})
+    return {'status':status,'findings':findings,'scope':'粘对与韵位仅按已定读音检查；未知读音保持待核'}
+
+
 def _profiles(allowed,locked):
     names=list(PROFILES) if allowed is None else allowed
     if (not isinstance(names,list) or not names or any(n not in PROFILES for n in names) or

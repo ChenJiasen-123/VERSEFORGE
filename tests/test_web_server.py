@@ -9,6 +9,45 @@ from web_server import make_server
 
 
 class WebTests(unittest.TestCase):
+    def priority_fixture(self):
+        self.session();identity='a'*32
+        poem={'title':'已过验收','lines':['测试固定诗句']}
+        option={'quote':'测试固定诗句','problem':'可提升','suggestion':'所选方向','preserve':'平仄清晰自然'}
+        result={'mode':'workshop','poem':None,'task':{'genre':'modern','topic':'测试'},'iteration_number':1,
+            'versions':[{'poem':poem,'panel_accepted':False},{'poem':poem,'panel_accepted':True,'panel':{'review':{'split_raw':{'craft':{'improvement_suggestions':[option,{**option,'suggestion':'未选方向'}]}}}}}]}
+        with self.server.studio.connect() as db:
+            db.execute('INSERT INTO jobs VALUES(?,?,?,?,?,?,?)',(identity,time.time(),'测试','panel_reviewing',json.dumps(result),None,'{}'))
+        return identity,poem
+
+    def test_each_version_can_be_adopted_without_overwriting_the_running_parent(self):
+        identity,poem=self.priority_fixture()
+        status,body,_=self.request('POST','/api/jobs/'+identity+'/adopt-version',{'version_index':0})
+        selected=json.loads(body);self.assertEqual(status,200)
+        self.assertEqual(selected['result']['poem'],poem);self.assertFalse(selected['result']['panel_accepted'])
+        parent=self.server.studio.jobs(identity);self.assertEqual(parent['status'],'panel_reviewing');self.assertIsNone(parent['result']['poem'])
+        _,_,chosen=self.server.studio.preview_poem(selected['id'],{});self.assertEqual(chosen,poem)
+        conversation=self.server.studio.new_conversation(selected['id']);self.assertEqual(conversation['context']['poem'],poem)
+
+    def test_only_selected_valid_improvements_from_an_accepted_version_are_forwarded(self):
+        from unittest.mock import patch
+        identity,poem=self.priority_fixture()
+        with patch.object(self.server.studio.pool,'submit'):
+            self.assertEqual(self.request('POST','/api/jobs/'+identity+'/improve',{'version_index':0,'suggestion_ids':['craft-improve-0']})[0],400)
+            self.assertEqual(self.request('POST','/api/jobs/'+identity+'/improve',{'version_index':1,'suggestion_ids':['unknown']})[0],400)
+            status,body,_=self.request('POST','/api/jobs/'+identity+'/improve',{'version_index':1,'suggestion_ids':['craft-improve-0']})
+        self.assertEqual(status,202)
+        request=self.server.studio.jobs(json.loads(body)['id'])['request'];previous=request['previous_round']
+        self.assertEqual(previous['poem'],poem);self.assertEqual(len(previous['selected_improvements']),1)
+        self.assertEqual(previous['selected_improvements'][0]['suggestion'],'所选方向')
+
+    def test_history_handles_a_workshop_with_no_accepted_poem(self):
+        self.session()
+        with self.server.studio.connect() as db:
+            db.execute('INSERT INTO jobs VALUES(?,?,?,?,?,?,?)',('f'*32,time.time(),'中秋七绝','panel_reviewing',json.dumps({'mode':'workshop','poem':None}),None,'{}'))
+        status,body,_=self.request('GET','/api/jobs')
+        self.assertEqual(status,200)
+        self.assertIsNone(json.loads(body)[0]['title'])
+
     def setUp(self):
         self.folder = tempfile.TemporaryDirectory()
         def runner(prompt, genre, preference, previous, progress):
@@ -203,7 +242,7 @@ class WebTests(unittest.TestCase):
         self.assertEqual(row['result']['phase'], 'writing')
         self.assertNotIn('private-provider-response', body.decode('utf-8'))
 
-    def test_queue_is_bounded_while_a_job_is_running(self):
+    def test_queue_accepts_additional_jobs_while_one_is_running(self):
         release = threading.Event()
         def blocking(*args, progress, **kwargs):
             release.wait(5)
@@ -211,9 +250,8 @@ class WebTests(unittest.TestCase):
         self.server.studio.runner = blocking
         self.session()
         try:
-            for _ in range(3):
+            for _ in range(4):
                 self.assertEqual(self.request('POST', '/api/jobs', {'prompt': '夜雨'})[0], 202)
-            self.assertEqual(self.request('POST', '/api/jobs', {'prompt': '夜雨'})[0], 429)
         finally:
             release.set()
 

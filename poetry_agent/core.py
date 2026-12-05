@@ -206,7 +206,8 @@ CLASSICAL_AESTHETIC += ALLUSION_COMPRESSION
 def _metrical_target_and_report(poem, task):
     if task.genre == 'qijue' and task.qijue_pattern:
         target = specification(task.qijue_pattern)
-        report = qijue_evidence(poem['lines'], task.qijue_pattern)['basic_target_check']
+        evidence = qijue_evidence(poem['lines'], task.qijue_pattern)
+        report = evidence.get('covered_target_check') or evidence['basic_target_check']
     elif task.genre == 'wujue':
         target = wujue_specification(task.wujue_pattern)
         report = wujue_evidence(poem['lines'], task.wujue_pattern)['basic_target_check']

@@ -48,6 +48,8 @@ MOUTH_PIPELINE_REVISION = hashlib.sha256(b'\0'.join(
         'web/app.js',
         'web/index.html',
         'web/style.css',
+        'poetry_agent/classical_workshop.py',
+        'poetry_agent/data/classical-panel-prompts.json',
         'performance/preview_web/app.js',
     )
 )).hexdigest()
@@ -76,7 +78,10 @@ class Studio:
             db.execute('CREATE TABLE IF NOT EXISTS job_events(job_id TEXT, created REAL, state TEXT)')
             db.execute('CREATE TABLE IF NOT EXISTS showcase_previews(cache_key TEXT PRIMARY KEY, workflow_id TEXT)')
             db.execute("UPDATE conversations SET status='idle', error='服务曾重启，上次对话未完成，可以重新发送。' WHERE status='responding'")
-            db.execute("UPDATE jobs SET status='failed', error='服务曾重启，请重新生成。' WHERE status NOT IN ('completed','failed','awaiting_selection')")
+            for identity,raw in db.execute("SELECT id,result FROM jobs WHERE status NOT IN ('completed','failed','awaiting_selection')").fetchall():
+                # Other console instances may still own a running workshop.
+                if (json.loads(raw or '{}')).get('mode')!='workshop':
+                    db.execute("UPDATE jobs SET status='failed',error='服务曾重启，请重新生成。' WHERE id=?",(identity,))
 
     @contextmanager
     def connect(self):
@@ -97,9 +102,6 @@ class Studio:
 
     def add(self, data):
         with self.lock, self.connect() as db:
-            active = db.execute("SELECT count(*) FROM jobs WHERE status NOT IN ('completed','failed','awaiting_selection')").fetchone()[0]
-            if active >= 3:
-                raise OverflowError('已有任务正在创作，请稍候。')
             identity = uuid4().hex
             db.execute('INSERT INTO jobs VALUES(?,?,?,?,?,?,?)', (identity, time.time(), data['prompt'], 'queued', None, None, json.dumps(data, ensure_ascii=False)))
             db.execute('INSERT INTO job_events VALUES(?,?,?)',(identity,time.time(),'queued'))
@@ -119,7 +121,7 @@ class Studio:
                     expansion_enabled=data.get('expansion_enabled',True),polish=data.get('polish',False))
             elif data.get('mode') == 'workshop':
                 from poetry_agent.classical_workshop import run_workshop
-                result=run_workshop(data['prompt'],data.get('preference',''),progress=progress,human_feedback=self.feedback_examples(),previous_round=data.get('previous_round'),max_rounds=1 if data.get('polish',True) else 0,expansion_enabled=data.get('expansion_enabled',True))
+                result=run_workshop(data['prompt'],data.get('preference',''),progress=progress,human_feedback=self.feedback_examples(),previous_round=data.get('previous_round'),expansion_enabled=data.get('expansion_enabled',True),max_rounds=3,max_calls=48)
             elif data.get('mode') == 'duel':
                 from poetry_agent.duel import run_duel
                 result = run_duel(data['prompt'], data['genre'], data['preference'],
@@ -165,6 +167,10 @@ class Studio:
         if not row or row['status']!='completed' or (row['result'] or {}).get('mode')!='workshop':raise ValueError('本轮尚未完成。')
         r=row['result'];h=r.get('human_review')
         if not h:raise ValueError('请先保存本轮判断和建议，再继续下一轮。')
+        if r.get('acceptance_policy'):
+            index=h.get('selected_index')
+            if type(index) is not int or not 0<=index<len(r.get('versions',[])) or not r['versions'][index].get('panel_accepted'):
+                raise ValueError('优先指标尚未通过，不能进入人工下一代选择。')
         poem=h.get('poem') or r.get('poem') or r['original']
         feedback={k:h.get(k) for k in ('decision','comment','created')}
         previous={'parent_job_id':identity,'iteration_number':r.get('iteration_number',1)+1,'poem':poem,'feedback':feedback}
@@ -172,6 +178,60 @@ class Studio:
             'preference':(row.get('request') or {}).get('preference',''),'previous_round':previous,
             'expansion_enabled':row.get('request',{}).get('expansion_enabled',True),'polish':True}
         return self.add(request)
+
+    def improve_workshop(self, identity, data):
+        from poetry_agent.classical_workshop import optional_improvements
+        row=self.jobs(identity);index=data.get('version_index');ids=data.get('suggestion_ids')
+        versions=((row or {}).get('result') or {}).get('versions',[])
+        if type(index) is not int or not 0<=index<len(versions):raise ValueError('稿件版本不存在。')
+        version=versions[index]
+        if not version.get('panel_accepted'):raise ValueError('优先指标尚未通过，系统仍须自动修订，不能进入人工提升选择。')
+        available={r['id']:r for r in optional_improvements(version)}
+        if not isinstance(ids,list) or not ids or not all(isinstance(i,str) for i in ids) or len(ids)!=len(set(ids)) or any(i not in available for i in ids):raise ValueError('请选择本代有效的提升建议。')
+        selected=[available[i] for i in ids]
+        previous={'parent_job_id':identity,'iteration_number':row['result'].get('iteration_number',1)+1,
+            'poem':version['poem'],'selected_improvements':selected,
+            'feedback':{'decision':'selected_improvements','selected_suggestion_ids':ids}}
+        return self.add({'prompt':row['prompt'],'mode':'workshop','style_mode':'g08_classical','genre':'auto',
+            'preference':row.get('request',{}).get('preference',''),'previous_round':previous,
+            'expansion_enabled':row.get('request',{}).get('expansion_enabled',True),'polish':True})
+
+    def resume_workshop(self, identity):
+        with self.lock:
+            row=self.jobs(identity);result=(row or {}).get('result') or {}
+            if result.get('mode')!='workshop':raise ValueError('不是古诗工作坊任务。')
+            if row['status'] not in ('completed','failed'):return identity
+            if result.get('status')=='completed':raise ValueError('该任务已通过验收。')
+            self.update(identity,'queued',result)
+            self.pool.submit(self.resume_workshop_work,identity,row,result)
+        return identity
+
+    def resume_workshop_work(self, identity, row, result):
+        from poetry_agent.classical_workshop import run_workshop
+        request=row.get('request') or {}
+        try:
+            final=run_workshop(row['prompt'],request.get('preference',''),resume_record=result,
+                previous_round=request.get('previous_round'),directory=result.get('audit_directory'),
+                progress=lambda phase,partial:self.update(identity,phase,partial),
+                human_feedback=self.feedback_examples(),expansion_enabled=request.get('expansion_enabled',True))
+            self.update(identity,'completed',final)
+        except Exception as exc:self.update(identity,'failed',error=str(exc)[:350])
+
+    def adopt_workshop_version(self, identity, data):
+        row=self.jobs(identity);index=data.get('version_index')
+        r=(row or {}).get('result') or {};versions=r.get('versions',[])
+        if r.get('mode')!='workshop' or type(index) is not int or not 0<=index<len(versions):raise ValueError('稿件版本不存在。')
+        version=versions[index]
+        # A separate completed selection snapshot survives concurrent generation.
+        selected_id=hashlib.sha256((identity+':'+str(index)+json.dumps(version['poem'],sort_keys=True)).encode()).hexdigest()[:32]
+        result={'mode':'workshop_selection','source':'user_selection','poem':version['poem'],
+            'task':r.get('task'),'brief':r.get('brief'),'source_job_id':identity,'source_version_index':index,
+            'panel_accepted':version.get('panel_accepted',False),'selected_version_review':version.get('panel'),
+            'quality_verified':False,'message':'用户选择此代；评审状态与原版本一致。'}
+        with self.lock,self.connect() as db:
+            db.execute('INSERT OR IGNORE INTO jobs VALUES(?,?,?,?,?,?,?)',(selected_id,time.time(),row['prompt'],'completed',json.dumps(result,ensure_ascii=False),None,
+                json.dumps({'mode':'workshop_selection','style_mode':'g08_classical'},ensure_ascii=False)))
+        return self.jobs(selected_id)
 
     def select_candidate(self, identity, candidate_id):
         with self.lock:
@@ -412,7 +472,7 @@ class Studio:
         with self.lock:
             row=self.jobs(identity)
             if not row or row['status']!='completed' or (row['result'] or {}).get('mode')!='workshop':raise ValueError('尚无可审稿件。')
-            r=row['result'];versions=r['versions'];index=data.get('selected_index',r.get('recommended_index',0));poem=None
+            r=row['result'];versions=r['versions'];index=data.get('selected_index',r.get('recommended_index') or 0);poem=None
             if decision in ('original','candidate','revise'):
                 if decision=='original':index=0
                 if type(index) is not int or not 0<=index<len(versions):raise ValueError('稿件版本不存在。')
@@ -554,7 +614,7 @@ class Studio:
                     row['result']['delivery_status']='ready' if row['result']['rhythm_verification']['complete'] else 'pending_rhythm'
 
                 if not identity:
-                    row['title'] = (row['result'] or {}).get('poem', {}).get('title')
+                    row['title'] = ((row['result'] or {}).get('poem') or {}).get('title')
                     del row['result']
             if 'request' in row:
                 row['request'] = json.loads(row['request']) if row['request'] else {}
@@ -784,6 +844,15 @@ class Handler(BaseHTTPRequestHandler):
                 return self.send(202,{'id':self.studio.next_workshop(self.path.split('/')[3])})
             except (ValueError,TypeError,KeyError,AttributeError,OverflowError) as exc:
                 return self.send(400,{'error':str(exc) or '下一轮未启动。'})
+        if self.path.startswith('/api/jobs/') and self.path.rsplit('/',1)[-1] in ('improve','adopt-version','resume'):
+            try:
+                data=json.loads(raw_body)
+                if not isinstance(data,dict):raise ValueError('请求格式无效。')
+                identity=self.path.split('/')[3]
+                if self.path.endswith('/resume'):return self.send(202,{'id':self.studio.resume_workshop(identity)})
+                if self.path.endswith('/improve'):return self.send(202,{'id':self.studio.improve_workshop(identity,data)})
+                return self.send(200,self.studio.adopt_workshop_version(identity,data))
+            except (ValueError,TypeError,KeyError,OverflowError) as exc:return self.send(400,{'error':str(exc)})
         if self.path.startswith('/api/jobs/') and self.path.endswith('/audio-batch'):
             try:
                 from performance.cangwu_audio import enabled

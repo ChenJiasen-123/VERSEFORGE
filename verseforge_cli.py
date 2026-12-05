@@ -227,7 +227,7 @@ def _cmd_studio(args: argparse.Namespace, cfg: dict, console: ConsoleProgressRep
         cache_path.write_text(json.dumps({'port':server.server_port,'pid':os.getpid()}),encoding='utf-8')
     url = f"http://127.0.0.1:{server.server_port}/"+studio_query
     allow_gui = bool(cfg.get("auto_open", True)) and os.environ.get("VF_NO_GUI") != "1"
-    console.banner("Gen08 创作与排演控制台已启动", [url, "现代诗七代各三首；古诗逐轮评审。按 Ctrl+C 停止服务。"])
+    console.banner("Gen08 创作与排演控制台已启动", [url, "现代诗七代各三首；古诗按双席意见自动修订至三首接受。按 Ctrl+C 停止服务。"])
     try:
         if allow_gui and cfg.get("window_mode") != "none":
             open_app_window(url, title="VERSEFORGE · 创作与排演控制台", window_mode=cfg.get("window_mode", "app"))

@@ -86,11 +86,10 @@ def main():
         wav = torchaudio.functional.resample(wav, sr, 16000)
     sr16 = 16000
 
-    # 2) 逐字 token（OOV → None）
-    char_list = [(c, (None if c in PUNCT else (lambda t: None if t == UNK else t)
-                       (proc.tokenizer.convert_tokens_to_ids(c))))
-                 for c in full_text]
-    char_list = [(c, t) for c, t in char_list if c not in PUNCT]
+    # 2) 逐字 token（只保留字母/数字；标点不参与对齐，OOV → None）
+    char_list = [(c, (lambda t: None if t == UNK else t)
+                  (proc.tokenizer.convert_tokens_to_ids(c)))
+                 for c in full_text if c.isalnum()]
     in_vocab = [(c, t) for c, t in char_list if t is not None]
     targets = torch.tensor([[t for _, t in in_vocab]], dtype=torch.long)
 
@@ -163,18 +162,20 @@ def main():
     diffs = [onsets[k + 1] - onsets[k] for k in range(len(onsets) - 1) if onsets[k + 1] > onsets[k]]
     med = statistics.median(diffs) if diffs else 0.4
     audio_dur = wav_duration(full_wav)
+    audio_dur_rounded = round(audio_dur, 3)
     chars = []
     for ci, (ch, tok) in enumerate(char_list):
         s0 = onsets[ci]
         e0 = onsets[ci + 1] if ci + 1 < len(onsets) else s0 + med
-        chars.append({"char": ch, "start_s": round(s0, 3), "end_s": round(min(e0, audio_dur), 3),
+        chars.append({"char": ch, "start_s": min(round(s0, 3), audio_dur_rounded),
+                      "end_s": min(round(e0, 3), audio_dur_rounded),
                       "estimated": tok is None})
 
     # 8) 段归属
     pos = 0
     seg_entries = []
     for si, s in enumerate(segs):
-        n = len([c for c in s["text"] if c not in PUNCT])
+        n = len([c for c in s["text"] if c.isalnum()])
         sub = chars[pos: pos + n]
         s0 = sub[0]["start_s"] if sub else None
         s1 = sub[-1]["end_s"] if sub else None
@@ -196,11 +197,11 @@ def main():
 
     # 10) 检查
     max_end = max((c["end_s"] for c in chars), default=0.0)
-    oob = [c for c in chars if c["end_s"] > audio_dur]
+    oob = [c for c in chars if c["end_s"] > audio_dur_rounded]
     n_est = sum(1 for c in chars if c["estimated"])
-    check = {"audio_sha256": sha256(full_wav), "audio_duration_s": round(audio_dur, 3),
+    check = {"audio_sha256": sha256(full_wav), "audio_duration_s": audio_dur_rounded,
              "timeline_last_end_s": round(float(max_end), 3), "out_of_bounds_chars": len(oob),
-             "out_of_bounds_ok": bool(len(oob) == 0 and float(max_end) <= audio_dur),
+             "out_of_bounds_ok": bool(len(oob) == 0 and float(max_end) <= audio_dur_rounded),
              "long_pauses": len([p for p in pauses if p["type"] == "长断句"]),
              "estimated_chars": n_est}
 

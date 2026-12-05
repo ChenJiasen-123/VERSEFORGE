@@ -10,7 +10,13 @@ def adapt_ctc(raw, lines, duration, source_sha, audio_sha):
         raise ValueError('CTC 时间轴不属于当前音频或越界检查未通过。')
     expected = [(i, j, c) for i, line in enumerate(lines)
                 for j, c in enumerate(c for c in line if c.isalnum())]
-    rows = raw.get('chars')
+    raw_rows = raw.get('chars')
+    # The server keeps a few punctuation rows (for example the middle dot in
+    # "浣溪沙·过客") because its punctuation list is not exhaustive. The client
+    # only counts alphanumeric characters, so drop those rows before comparing.
+    rows = ([row for row in raw_rows
+             if isinstance(row, dict) and isinstance(row.get('char'), str) and row['char'].isalnum()]
+            if isinstance(raw_rows, list) else None)
     if not isinstance(rows, list) or len(rows) != len(expected) or not expected:
         raise ValueError('CTC 字数与所选诗稿不符。')
     mapped = []

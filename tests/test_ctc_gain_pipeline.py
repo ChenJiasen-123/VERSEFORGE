@@ -98,6 +98,16 @@ class CtcGainTests(unittest.TestCase):
             self.assertEqual(sidecar['chars'][2]['estimated'], True)
             self.assertEqual(program['provenance']['audio_pipeline_revision'], PIPELINE_REVISION)
 
+    def test_server_punctuation_rows_are_ignored(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            lines, raw, meta = self.fixture(Path(tmp))
+            sha = raw['check']['audio_sha256']
+            raw['chars'].insert(0, {'char': '·', 'start_s': .05, 'end_s': .1,
+                                    'estimated': False, 'seg_index': 0, 'pause_after_s': 0.0})
+            text, face = adapt_ctc(raw, lines, raw['check']['audio_duration_s'], sha, 'robot-hash')
+            self.assertEqual([row['char'] for row in text['chars']], ['白', '马', '梦'])
+            self.assertEqual(len(face['onsets']), 2)
+
     def test_wrong_audio_wrong_text_or_bad_timing_never_falls_back(self):
         with tempfile.TemporaryDirectory() as tmp:
             lines, raw, meta = self.fixture(Path(tmp))

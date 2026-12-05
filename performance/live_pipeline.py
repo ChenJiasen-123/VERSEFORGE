@@ -480,6 +480,7 @@ def _build_project_file(
         "sdk_root": str(sdk_root.resolve()),
         "body_profile": str(body_profile_path.resolve()),
         "gaze": {"yaw": 0.0, "pitch": 0.0},
+        "head_control_mode": "autonomous_mouth_v1",
         "hardware": {
             "reviewed_for_hardware": bool(reviewed_for_hardware),
             "note": (
@@ -555,7 +556,7 @@ def find_reusable_program(
             continue
         if loaded.get("body_sha256") not in candidate_hashes:
             continue
-        if not _uses_current_audio_pipeline(loaded) or not _uses_current_mouth(loaded):
+        if not _uses_current_audio_pipeline(loaded) or not _uses_current_mouth(loaded) or not _uses_default_head(loaded):
             continue
         if form_catalog_sha256 and not _uses_form_catalog(loaded, form_catalog_sha256):
             continue
@@ -579,6 +580,10 @@ def _uses_current_mouth(program: dict) -> bool:
     # the local 60/80 ms closure strategy rather than the earlier 80 ms mode.
     mouth = program.get("mouth")
     return mouth is None or mouth.get("bilabial_closure_mode") == BILABIAL_CLOSURE_MODE
+
+
+def _uses_default_head(program: dict) -> bool:
+    return program.get("head_control_mode") == "autonomous_mouth_v1"
 
 
 def _uses_form_catalog(program: dict, catalog_sha256: str) -> bool:
@@ -734,6 +739,7 @@ def run_live_pipeline(
                 cached_program = load_program(program_out)
                 if (_uses_form_catalog(cached_program, catalog_sha256)
                         and _uses_current_mouth(cached_program)
+                        and _uses_default_head(cached_program)
                         and _uses_current_audio_pipeline(cached_program)):
                     break
                 suffix += 1
@@ -831,7 +837,7 @@ def run_live_pipeline(
                         candidate_existing = load_program(program_out)
                         audio_matches = (candidate_existing.get("provenance") or {}).get("source_audio_sha256") == wav_sha
                         catalog_matches = catalog_sha256 is None or _uses_form_catalog(candidate_existing, catalog_sha256)
-                        if audio_matches and catalog_matches and _uses_current_audio_pipeline(candidate_existing) and _uses_current_mouth(candidate_existing):
+                        if audio_matches and catalog_matches and _uses_current_audio_pipeline(candidate_existing) and _uses_current_mouth(candidate_existing) and _uses_default_head(candidate_existing):
                             reusable_existing = candidate_existing
                     except (OSError, ValueError, KeyError, TypeError):
                         reusable_existing = None

@@ -44,6 +44,7 @@ MOUTH_PIPELINE_REVISION = hashlib.sha256(b'\0'.join(
         'performance/workbench_server.py',
         'performance/robot_connection.py',
         'performance/robot_runtime.py',
+        'performance/robot_mouth_overlay.py',
         'web/app.js',
         'web/index.html',
         'web/style.css',

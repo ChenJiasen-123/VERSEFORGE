@@ -103,6 +103,7 @@ class PreviewSnapshot:
             raise ValueError('Preview PCM differs from program')
         public_program = {name: copy.deepcopy(program[name]) for name in
                           ('schema', 'title', 'duration_s', 'fps', 'body_sha256', 'face', 'body', 'hardware')}
+        public_program["head_control_mode"] = program.get("head_control_mode", "legacy_scripted")
         motion = (program.get('provenance') or {}).get('motion_reference')
         if motion is not None:
             # Expose amplitude metadata, never server filesystem provenance.

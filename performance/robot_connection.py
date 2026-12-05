@@ -241,7 +241,7 @@ def build_deployment(program_dir: Path | None = None, *, source_root: Path | Non
     """Only runtime code and a previously validated program enter the transfer."""
     source_root = Path(source_root or Path(__file__).resolve().parents[1])
     files: dict[str, bytes] = {'performance/__init__.py': b''}
-    for name in ('program.py', 'robot_runtime.py', 'body_program.py', 'mouth_program.py', 'form_catalog.py'):
+    for name in ('program.py', 'robot_runtime.py', 'body_program.py', 'mouth_program.py', 'form_catalog.py', 'robot_mouth_overlay.py'):
         files['performance/' + name] = (source_root / 'performance' / name).read_bytes()
     if program_dir is not None:
         from .program import load_program
@@ -293,7 +293,7 @@ for row in payload['files']:
     if path.parts[0] == 'performance' and name not in (
         'performance/__init__.py', 'performance/program.py', 'performance/robot_runtime.py',
         'performance/body_program.py', 'performance/mouth_program.py',
-        'performance/form_catalog.py'):
+        'performance/form_catalog.py', 'performance/robot_mouth_overlay.py'):
         raise ValueError('unexpected runtime file')
     if path.parts[0] == 'package' and (any(p.startswith('.') for p in path.parts)
         or path.suffix.lower() not in ('.json', '.wav', '.mp3', '.csv')):

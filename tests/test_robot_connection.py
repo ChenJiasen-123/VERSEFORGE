@@ -114,14 +114,14 @@ class RobotConnectionTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
             (root / 'performance').mkdir()
-            for name in ('program.py', 'robot_runtime.py', 'body_program.py', 'mouth_program.py', 'form_catalog.py'):
+            for name in ('program.py', 'robot_runtime.py', 'body_program.py', 'mouth_program.py', 'form_catalog.py', 'robot_mouth_overlay.py'):
                 (root / 'performance' / name).write_text('# runtime')
             (root / '.env').write_text('SECRET')
             data = build_deployment(source_root=root)
             self.assertEqual({row['path'] for row in data['files']},
                              {'performance/__init__.py', 'performance/program.py', 'performance/robot_runtime.py',
                               'performance/body_program.py', 'performance/mouth_program.py',
-                              'performance/form_catalog.py'})
+                              'performance/form_catalog.py', 'performance/robot_mouth_overlay.py'})
             self.assertNotIn('SECRET', json.dumps(data))
 
     def test_play_passes_failure_and_stop_marker_is_not_motor_stop_claim(self):
@@ -284,7 +284,8 @@ class RobotConnectionTests(unittest.TestCase):
             def readline(self):
                 raise AssertionError('dry-run read a password')
         with patch.object(sys, 'stdin', ForbiddenInput()), patch('run_robot.ParamikoRunner') as runner:
-            with patch('sys.stdout', io.StringIO()):
+            # Credential handling is independent of a developer's SDK install.
+            with patch('sys.stdout', io.StringIO()), patch('run_robot.inspect_local_sdk', return_value={'ready': True}):
                 code = run_robot.main(['check', '--host', '192.0.2.1', '--dry-run', '--password-stdin'])
             self.assertEqual(code, 0)
             runner.assert_not_called()

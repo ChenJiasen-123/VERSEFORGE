@@ -31,6 +31,7 @@ function seek(t){
 }
 async function togglePlay(){if(!program||mode!=='local'||loading)return;if(!audio.paused){audio.pause();return;}if(audio.ended||audio.currentTime>=duration-.01)seek(loopRange?.start||0);try{await audio.play();}catch(error){showError('音频无法播放：'+error.message+'。可重新载入后再试。');}}
 function renderBody(sample){
+  if(program?.head_control_mode==='autonomous_mouth_v1'){sample={...sample,positions:[...sample.positions]};sample.positions[4]=program.body.profile?.neutral?.[4]??0.5;}
   window.VFBody.draw($('body-model'),sample.positions,amplitude);
   window.VFRobotBody?.draw(sample.positions,amplitude);
   window.VFRobot3D?.draw(sample.positions);
@@ -184,7 +185,8 @@ async function loadProgram(id){
     lastFace=null;lastLine=-2;channelTick=-1;runtimeFrameTime=mode==='robot'?clamp(runtime?.elapsed_s||0,0,duration):0;
     bodyBlocks=groupBodyBlocks(program.body.events);
     $('program-title').textContent=program.title||payload.poem.title;$('program-subtitle').textContent=duration.toFixed(1)+'s · '+program.face.frames.length+' 帧 · '+bodyBlocks.length+' 动作';
-    const motion=program.provenance?.motion_reference;$('motion-reference').textContent=motion?motion.catalog_forms+' 式参考集 · 身体 '+motion.body_gain+'× · 头部 '+motion.head_gain+'×'+(motion.amplitude_limited?' · 限幅配置':' · 专用幅度配置'):'本节目未记录参考动作幅度';
+    const defaultHead=program.head_control_mode==='autonomous_mouth_v1';
+    const motion=program.provenance?.motion_reference;$('motion-reference').textContent=defaultHead?('眼神、眨眼与头颈沿用机器人默认 · 仅接管嘴型 · 预览不模拟现场跟随 · 身体22式（跳过颈部）'): motion?motion.catalog_forms+' 式参考集 · 身体 '+motion.body_gain+'× · 头部 '+motion.head_gain+'×'+(motion.amplitude_limited?' · 限幅配置':' · 专用幅度配置'):'本节目未记录参考动作幅度';
     $('time-total').textContent=core.formatTime(duration);$('seek').max=duration;window.VFFace.setNeutral(payload.face_presets.neutral);
     buildPoem();buildChannels();buildTimeline();updateChannels(program.face.frames[0].positions,program.body.profile.neutral);
     audio.src=payload.audio_url;audio.playbackRate=+$('speed').value;audio.load();$('verification-note').textContent='节目包校验通过 · 画面为目标示意';

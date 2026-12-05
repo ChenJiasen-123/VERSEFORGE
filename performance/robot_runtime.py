@@ -24,6 +24,10 @@ import wave
 CMD_TOPIC = "/hal/unified/cmd"
 EVENT_TOPIC = "/hal/unified/event"
 CALL_SERVICE = "/hal/unified/call"
+AUTONOMOUS_HEAD_MODE = "autonomous_mouth_v1"
+MOUTH_CHANNEL_INDICES = (12, 13, 14, 15, 16, 17, 18, 19, 21, 23, 24, 25)
+BODY_WITHOUT_NECK = (0, 1, 2, 3, 5, 6, 7, 8, 9)
+
 BODY_CHANNELS = ["left_1", "left_2", "left_3", "left_4", "neck_yaw", "waist",
                  "right_1", "right_2", "right_3", "right_4"]
 
@@ -332,8 +336,41 @@ class NativeRosHalTransport(RosHalTransport):
         self.head_control_pub = self.node.create_publisher(HeadControl, "/head_node/head_command", 5)
         self.face_pub = self.node.create_publisher(ServoControl, "/head_node/servo_command", 1)
         self.body_pub = self.node.create_publisher(MotorAction, "/body_action", 1)
+        from std_msgs.msg import Float64MultiArray
+        self._overlay_type = Float64MultiArray
+        self.autonomous_mouth = True
+        self._default_head_seen_at = 0.0
+        self.default_head_sub = self.node.create_subscription(
+            MotorAction, "/head_action", self._on_default_head_frame, 1)
+        self.mouth_only_pub = self.node.create_publisher(Float64MultiArray, "/verseforge/mouth_only_v1", 1)
+        self.body_only_pub = self.node.create_publisher(Float64MultiArray, "/verseforge/body_without_neck_v1", 1)
+
+    def _on_default_head_frame(self, message):
+        if len(message.data) == 32 and all(math.isfinite(v) and 0 <= v <= 1 for v in message.data):
+            self._default_head_seen_at = time.monotonic()
 
     def preflight(self, timeout=5.0):
+        if getattr(self, "autonomous_mouth", False):
+            # These paths use neither named SDK actions nor HAL head commands.
+            # Verify the actual mouth/body receivers and fresh default head frames.
+            since = time.monotonic()
+            deadline = since + timeout
+            pubs = {"mouth_only": self.mouth_only_pub, "body_without_neck": self.body_only_pub}
+            while time.monotonic() < deadline:
+                self.poll(.05)
+                if (all(p.get_subscription_count() > 0 for p in pubs.values())
+                        and self._default_head_seen_at >= since):
+                    break
+            receivers = {k: p.get_subscription_count() for k, p in pubs.items()}
+            nodes = self.node.get_node_names()
+            simulator = any("simulator" in n.lower() or "mock" in n.lower() for n in nodes)
+            fresh_head = self._default_head_seen_at >= since
+            ready = all(receivers.values()) and fresh_head and not simulator
+            return {"ready": ready, "transport": "native_ros2", "native_receivers": receivers,
+                    "fresh_default_head": fresh_head, "simulator_discovered": simulator,
+                    "actions": [], "expressions": [], "hal_catalog_required": False,
+                    "reason": "native mouth/body + default head ready" if ready else
+                              "missing mouth/body receiver or fresh default head frames"}
         base = super().preflight(timeout=timeout)
         deadline = time.monotonic() + timeout
         pubs = [
@@ -342,6 +379,8 @@ class NativeRosHalTransport(RosHalTransport):
             ("body", self.body_pub),
             ("audio_gateway", self.publisher),
         ]
+        if getattr(self, "autonomous_mouth", False):
+            pubs = [("mouth_only", self.mouth_only_pub), ("body_without_neck", self.body_only_pub)]
         while time.monotonic() < deadline and not all(p.get_subscription_count() > 0 for _, p in pubs):
             self.poll(0.05)
         receivers = {name: p.get_subscription_count() for name, p in pubs}
@@ -370,6 +409,21 @@ class NativeRosHalTransport(RosHalTransport):
         self.poll(0.15)
         return {"success": True, "activate_control": msg.activate_control, "transport": "native_ros2"}
 
+    def publish_mouth_only(self, positions):
+        msg = self._overlay_type()
+        msg.data = [float(positions[i]) for i in MOUTH_CHANNEL_INDICES]
+        self.mouth_only_pub.publish(msg)
+
+    def publish_body_without_neck(self, positions):
+        msg = self._overlay_type()
+        msg.data = [float(positions[i]) for i in BODY_WITHOUT_NECK]
+        self.body_only_pub.publish(msg)
+
+    def release_mouth_body(self):
+        for pub in (self.mouth_only_pub, self.body_only_pub):
+            pub.publish(self._overlay_type())
+        self.poll(.05)
+
     def publish_face(self, positions):
         msg = self._servo_control_type()
         msg.positions = [float(x) for x in positions]
@@ -383,7 +437,7 @@ class NativeRosHalTransport(RosHalTransport):
 
     def flush(self, timeout=1.0):
         from rclpy.duration import Duration
-        for pub in (self.publisher, self.face_pub, self.body_pub):
+        for pub in (self.publisher, self.face_pub, self.body_pub, self.mouth_only_pub, self.body_only_pub):
             wait_for_acks = getattr(pub, "wait_for_all_acked", None)
             if wait_for_acks:
                 wait_for_acks(Duration(seconds=timeout))
@@ -519,6 +573,11 @@ def play_program(program, transport, *, clock=time.monotonic, sleep=time.sleep,
     body = program.get("body") or {"events": []}
     faces = program.get("face", {}).get("frames", [])
     body_events = body.get("events", [])
+    autonomous_head = (program.get("head_control_mode") == AUTONOMOUS_HEAD_MODE
+                       or bool(getattr(transport, "autonomous_mouth", False)))
+    native_motion = bool(getattr(transport, "uses_native_motion", False))
+    if autonomous_head and not native_motion:
+        raise RuntimeError("mouth-only playback requires the dedicated native overlay receivers; full-head fallback is disabled")
     session_id = "vf-" + uuid4().hex
     program_id = program_identity(program)
     mode = "live_ros2" if transport.is_live else "dry_run"
@@ -561,7 +620,7 @@ def play_program(program, transport, *, clock=time.monotonic, sleep=time.sleep,
         unknown = {e["action_name"] for e in body_events if e["kind"] == "action"} - set(preflight.get("actions", []))
         if unknown:
             raise ValueError("SDK actions not present on robot: " + ", ".join(sorted(unknown)))
-        if faces:
+        if faces and not autonomous_head:
             # Neither HAL command supports a per-frame neck mask. Even a fixed
             # face yaw still writes a motor position, so body must agree with it.
             # With a form head track the face gimbals move by design; body keeps
@@ -593,6 +652,7 @@ def play_program(program, transport, *, clock=time.monotonic, sleep=time.sleep,
     sent = {"face": 0, "body": 0, "body_frames": 0, "audio_chunks": 0, "audio_files": 0}
     report = {"status": "failed", "mode": "live_ros2" if transport.is_live else "dry_run",
               "transport": "native_ros2" if native_motion else ("hal_gateway" if transport.is_live else "dry_run"),
+              "head_control_mode": AUTONOMOUS_HEAD_MODE if autonomous_head else "legacy_scripted",
               "hardware_review_mode": hardware_review_mode,
               "physical_execution_verified": False, "session_id": session_id, "duration_s": duration,
               "program_id": program_id, "program_manifest_sha256": program_id,
@@ -616,7 +676,7 @@ def play_program(program, transport, *, clock=time.monotonic, sleep=time.sleep,
     try:
         if stop_requested():
             raise InterruptedError("playback stop requested")
-        if faces:
+        if faces and not autonomous_head:
             head_attempted = True
             if native_motion:
                 result = transport.set_head_control(False)
@@ -668,17 +728,26 @@ def play_program(program, transport, *, clock=time.monotonic, sleep=time.sleep,
             face_tick = False
             while fi < len(faces) and faces[fi]["t"] <= at + 1e-6:
                 positions = list(faces[fi]["positions"])
-                if native_motion:
+                if autonomous_head:
+                    transport.publish_mouth_only(positions)
+                elif native_motion:
                     transport.publish_face(positions)
                 else:
                     transport.publish({"msg_type": "servo_command", "positions": positions})
-                targets["face_positions"] = positions
+                if autonomous_head:
+                    targets["mouth_positions"] = [positions[i] for i in MOUTH_CHANNEL_INDICES]
+                    targets["head_control_mode"] = AUTONOMOUS_HEAD_MODE
+                else:
+                    targets["face_positions"] = positions
                 fi += 1; sent["face"] += 1
                 face_tick = True
             if native_motion and body_events:
                 if face_tick or not faces:
                     body_pos = sample_body_positions(body, at)
-                    transport.publish_body_frame(body_pos)
+                    if autonomous_head:
+                        transport.publish_body_without_neck(body_pos)
+                    else:
+                        transport.publish_body_frame(body_pos)
                     targets["body_positions"] = body_pos
                     sent["body_frames"] += 1
                 while bi < len(body_events) and body_events[bi]["t"] <= at + 1e-6:
@@ -751,6 +820,11 @@ def play_program(program, transport, *, clock=time.monotonic, sleep=time.sleep,
                 transport.call("servo_action", int_args=[2], str_args=[session_id, ""])
             except Exception as error:
                 cleanup_errors.append("body stop: " + str(error))
+        if autonomous_head:
+            try:
+                transport.release_mouth_body()
+            except Exception as error:
+                cleanup_errors.append("mouth/body release: " + str(error))
         if head_attempted:
             try:
                 if native_motion:
@@ -838,6 +912,9 @@ def main(argv=None):
         if args.program:
             from .program import load_program
             program = load_program(args.program)
+            if not args.dry_run:
+                # Even historical packages must not regain full-head ownership.
+                program["head_control_mode"] = AUTONOMOUS_HEAD_MODE
             validate_runtime_program(program)
         if args.sdk_root and not args.sdk_root.is_dir():
             raise ValueError("SDK root does not exist")

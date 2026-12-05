@@ -588,6 +588,13 @@ def build_program(project_path, output, *, overwrite=False):
     elif body["events"] and body["neck_owner"] == "body":
         for row in frames:
             row["positions"][26:29] = cfg["neutral"][26:29]
+    autonomous_head = project.get("head_control_mode") == "autonomous_mouth_v1"
+    if autonomous_head:
+        from .robot_mouth_overlay import MOUTH_CHANNELS as mouth_channels
+        for row in frames:
+            for index in range(32):
+                if index not in mouth_channels:
+                    row["positions"][index] = cfg["neutral"][index]
     hardware = dict(project.get("hardware", {}))
     hardware["head_profile"] = head_profile
     hardware["body_enabled"] = bool(body["events"])
@@ -595,6 +602,8 @@ def build_program(project_path, output, *, overwrite=False):
               "body_sha256": hashlib.sha256(json.dumps(lines, ensure_ascii=False).encode()).hexdigest(),
               "audio": {"path": "audio/robot.wav", **meta}, "face": {"frames": frames}, "body": body,
               "mouth": mouth, "hardware": hardware}
+    if autonomous_head:
+        result["head_control_mode"] = "autonomous_mouth_v1"
     validate_tracks(result)
     (out / "audio").mkdir(parents=True, exist_ok=True)
     (out / "tracks").mkdir(exist_ok=True)

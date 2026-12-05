@@ -20,13 +20,17 @@ def read_robot_wav(path, *, max_seconds=180):
                   'pcm_sha256': hashlib.sha256(data).hexdigest()}
 
 
-def convert_wav(source, destination, *, gain=0.7, target_rate=16000):
+def convert_wav(source, destination, *, gain=0.7, target_rate=16000, pitch_semitones=0.0, peak_target=None):
     # audioop is available in this project's Windows Python 3.12 and robot Python 3.10.
     import audioop
     if not 0 < gain <= 4:
         raise ValueError('输出增益须大于0且不超过4')
     if type(target_rate) is not int or target_rate not in (16000, 24000):
         raise ValueError('目标采样率须为16000或24000Hz')
+    if not -24 <= pitch_semitones <= 24:
+        raise ValueError('pitch_semitones 须在 -24..24')
+    if peak_target is not None and not 0 < peak_target < 1:
+        raise ValueError('peak_target 须在 (0,1)')
     with wave.open(str(source), 'rb') as wav:
         rate, channels, width = wav.getframerate(), wav.getnchannels(), wav.getsampwidth()
         if wav.getcomptype() != 'NONE' or channels not in (1, 2) or width not in (1, 2, 3, 4):
@@ -38,11 +42,15 @@ def convert_wav(source, destination, *, gain=0.7, target_rate=16000):
         pcm = audioop.lin2lin(pcm, width, 2)
     if channels == 2:
         pcm = audioop.tomono(pcm, 2, 0.5, 0.5)
-    if rate != target_rate:
-        pcm, _ = audioop.ratecv(pcm, 2, 1, rate, target_rate, None)
+    f = 2 ** (pitch_semitones / 12)
+    resample_to = target_rate / f
+    if abs(rate - resample_to) > 1:
+        pcm, _ = audioop.ratecv(pcm, 2, 1, rate, int(round(resample_to)), None)
     requested_gain = gain
     input_peak = audioop.max(pcm, 2)
-    if input_peak:
+    if peak_target is not None:
+        gain = (peak_target * 32767 / input_peak) if input_peak else gain
+    elif input_peak:
         gain = min(gain, 0.9 * 32767 / input_peak)
     pcm = audioop.mul(pcm, 2, gain)
     destination = Path(destination)

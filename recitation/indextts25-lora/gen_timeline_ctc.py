@@ -75,7 +75,7 @@ def main():
     manifest = json.load(open(os.path.join(d, "manifest.json")))
     segs = manifest["segments"]
     full_text = "".join(s["text"] for s in segs)
-    full_wav = os.path.join(d, "full_out.wav")  # 对齐最终交付音频（已重采样+峰值）
+    full_wav = os.path.join(d, "full_out.wav")  # 对齐最终交付音频
 
     # 1) 模型 + 音频（16k）
     proc = Wav2Vec2Processor.from_pretrained(MODEL_DIR)

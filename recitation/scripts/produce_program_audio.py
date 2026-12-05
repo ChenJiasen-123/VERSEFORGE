@@ -95,8 +95,13 @@ def speech_bounds(path):
 
 def export_program_audio(poem, plan, result, out, voice_id=None):
     """Resample once for transport; derive anchors from the exact assembled takes."""
+    voice = voice_config(voice_id)
     robot = out / "robot_16k.wav"
-    meta = convert_wav(result["output"], robot, gain=0.75, target_rate=16000)
+    pitch = float(voice.get("default_pitch_semitones", 0.0))
+    peak = voice.get("default_peak_target")
+    meta = convert_wav(result["output"], robot, gain=0.75, target_rate=16000,
+                       pitch_semitones=pitch, peak_target=peak)
+    f = 2 ** (pitch / 12)
     onsets, ends = [], []
     rate = result["sample_rate"]
     offset = round(float(plan.get("head_seconds", .7)) * rate)
@@ -106,22 +111,24 @@ def export_program_audio(poem, plan, result, out, voice_id=None):
         start, end, seconds, take_rate = speech_bounds(row["take"])
         if take_rate != rate:
             raise ValueError("Native take rate differs from assembled master")
-        onsets.append(round(offset / rate + start, 6))
-        ends.append(round(offset / rate + end, 6))
+        onsets.append(round((offset / rate + start) / f, 6))
+        ends.append(round((offset / rate + end) / f, 6))
         offset += round(seconds * rate) + round(float(line.get("gap_seconds", 1.5)) * rate)
     duration = meta["duration_seconds"]
-    if abs(offset / rate - duration) > 1 / 16000 or ends[-1] > duration:
+    if abs(offset / rate / f - duration) > 1 / 16000 or ends[-1] > duration:
         raise ValueError("Native take timing differs from resampled audio")
     timeline = {"audio": robot.name, "duration": duration, "onsets": onsets, "ends": ends,
                 "lines": poem["lines"], "line_end": ends[-1], "cues": [],
                 "measurement": {"method": "native take PCM speech bounds (-45 dB, 20 ms); exact assembly offsets",
-                                "master_sha256": hashlib.sha256(Path(result["output"]).read_bytes()).hexdigest()}}
+                                "master_sha256": hashlib.sha256(Path(result["output"]).read_bytes()).hexdigest(),
+                                "pitch_semitones": pitch, "peak_target": peak}}
     dump(out / "poem.json", poem)
     dump(out / "face_timeline.json", timeline)
-    report = {"status": "generated", "voice": voice_config(voice_id)["id"], "engine": "IndexTTS-2.5",
+    report = {"status": "generated", "voice": voice["id"], "engine": "IndexTTS-2.5",
               "title": poem["title"], "audio": robot.name, "duration_s": duration,
               "onsets": onsets, "ends": ends, "audio_sha256": hashlib.sha256(robot.read_bytes()).hexdigest(),
-              "native_processing": result["processing"], "transport_processing": "PCM resampling to 16000 Hz",
+              "native_processing": result["processing"],
+              "transport_processing": f"PCM resampling to 16000 Hz; pitch +{pitch}半音; peak {peak}",
               "face_cues_status": "needs_poem_specific_planning", "physical_sync_verified": False}
     dump(out / "audio_report.json", report)
     return report

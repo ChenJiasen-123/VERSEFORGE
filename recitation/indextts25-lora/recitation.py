@@ -33,15 +33,15 @@ PRESETS = {
         "spk": os.path.join(REFS, "speaker-low.wav"),
         "emo": os.path.join(REFS, "expression-opening.wav"),
         "df": 1.65,
-        "pitch_semitones": 0.0,   # 夏木不升调
-        "peak_target": 0.99,       # 峰值到最大
+        "pitch_semitones": 0.0,   # 夏木不变
+        "gain": 0.75,
     },
     "dongqing": {
         "model_dir": "/home/cwadmin/verseforge-gpu/recitation/models/IndexTTS-2.5",
         "spk": os.path.join(ROOT, "voices/dongqing/reference.wav"),
         "emo": os.path.join(REFS, "expression-turn.wav"),
         "df": 1.4,
-        "pitch_semitones": 2.0,   # 董卿默认 +2 半音（重采样法）
+        "pitch_semitones": 2.0,   # 董卿默认 +2 半音（更轻快，重采样法）
         "peak_target": 0.99,       # 峰值到最大
     },
 }
@@ -155,8 +155,9 @@ def generate(req, outdir):
     emo_alpha = float(ov.get("emo_alpha", 0.8))
     df = ov.get("duration_factor") or SPEED_MAP.get(req.get("speed"), preset["df"])
     fade_ms = int(ov.get("boundary_fade_ms", 20))
-    pitch_st = float(ov.get("pitch_semitones", preset.get("pitch_semitones", 0.0)))  # 每音色默认，董卿+2
-    peak_target = float(ov.get("peak_target", preset.get("peak_target", 0.99)))       # 每音色默认，峰值到最大
+    pitch_st = float(ov.get("pitch_semitones", preset.get("pitch_semitones", 0.0)))
+    peak_target = ov.get("peak_target", preset.get("peak_target"))
+    gain = float(ov.get("gain", preset.get("gain", 0.75)))
 
     # 分段：segments 覆盖优先，否则按 / 标记或自动分词
     light = req.get("emotion") in LIGHT_EMOTIONS
@@ -190,13 +191,17 @@ def generate(req, outdir):
             parts.append(np.zeros(int(sr * gap), dtype=np.float32))
     full = np.concatenate(parts)
     sf.write(os.path.join(outdir, "full.wav"), full, sr)
-    # 后处理：重采样法升调（音调+语速+音色一起升，纯插值无机械感）→ 峰值归一化到最大
-    factor = 2 ** (pitch_st / 12)
-    full_p = librosa.resample(full, orig_sr=sr, target_sr=sr / factor)
-    peak = float(np.max(np.abs(full_p)))
-    if peak > 1e-6:
-        full_p = full_p * (peak_target / peak)
-    sf.write(os.path.join(outdir, "full_out.wav"), full_p, sr)
+    out = full
+    if pitch_st:
+        f = 2 ** (pitch_st / 12)
+        out = librosa.resample(out, orig_sr=sr, target_sr=sr / f)  # 重采样法升调，无机械感
+    if peak_target is not None:
+        m = float(np.max(np.abs(out)))
+        if m > 1e-6:
+            out = out * (float(peak_target) / m)
+    else:
+        out = out * gain
+    sf.write(os.path.join(outdir, "full_out.wav"), out, sr)
     # 保存 manifest（含每段文字与停顿，供时间轴/复现用）
     json.dump({"voice": voice, "text": req.get("text"),
                "segments": [{"text": s, "gap": g} for s, g in segs],
@@ -204,9 +209,10 @@ def generate(req, outdir):
               open(os.path.join(outdir, "manifest.json"), "w"), ensure_ascii=False, indent=2)
     return {"audio": os.path.join(outdir, "full.wav"),
             "out": os.path.join(outdir, "full_out.wav"),
-            "duration_s": round(len(full_p) / sr, 1),
+            "duration_s": round(len(out) / sr, 1),
             "params": {"voice": voice, "spk": spk, "emo": emo, "emo_alpha": emo_alpha,
-                       "duration_factor": df, "pitch_semitones": pitch_st, "peak_target": peak_target}}
+                       "duration_factor": df, "pitch_semitones": pitch_st,
+                       "peak_target": peak_target, "gain": gain}}
 
 
 def main():

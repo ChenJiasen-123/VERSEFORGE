@@ -9,7 +9,7 @@ import wave
 from unittest.mock import patch
 
 from performance.ctc_timeline import adapt_ctc
-from performance.recitation_options import normalize_options, PIPELINE_REVISION
+from performance.recitation_options import normalize_options, request_payload, PIPELINE_REVISION
 from performance.recitation_audio import publish_take
 
 
@@ -97,6 +97,23 @@ class CtcGainTests(unittest.TestCase):
             sidecar = json.loads((folder/'text_timeline.json').read_text(encoding='utf-8'))
             self.assertEqual(sidecar['chars'][2]['estimated'], True)
             self.assertEqual(program['provenance']['audio_pipeline_revision'], PIPELINE_REVISION)
+
+    def test_pronunciation_annotation_is_sent_but_display_text_is_kept(self):
+        options = normalize_options({'pronunciations': [{'from': '还无', 'to': '<还|HUAN2>无'}]})
+        payload = request_payload(['还无'], options)
+        self.assertEqual(payload['text'], '<还|HUAN2>无')
+        self.assertEqual(payload['overrides']['segments'][0]['text'], '<还|HUAN2>无')
+
+    def test_annotated_manifest_still_matches_display_poem(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = Path(tmp)
+            lines, raw, meta = self.fixture(folder)
+            (folder/'source_manifest.json').write_text(
+                json.dumps({'segments': [{'text': '<白|BAI2>马'}, {'text': '梦'}]}), encoding='utf-8')
+            row = publish_take(folder, lines, normalize_options({'voice': 'dongqing'}), meta)
+            self.assertEqual(row['timeline_level'], 'ctc')
+            text = json.loads((folder/'text_timeline.json').read_text(encoding='utf-8'))
+            self.assertEqual([r['char'] for r in text['chars']], ['白', '马', '梦'])
 
     def test_server_punctuation_rows_are_ignored(self):
         with tempfile.TemporaryDirectory() as tmp:

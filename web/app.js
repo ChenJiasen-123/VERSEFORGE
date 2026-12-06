@@ -91,7 +91,7 @@ function renderAudioCandidates(current,candidates){
       const meta=element('p','','small');
       const player=element('audio');
       player.controls=true;
-      player.preload='none';
+      player.preload='metadata';
       player.src=url;
       player.setAttribute('aria-label','试听 '+id);
       player.onplay=()=>{for(const other of $('audio-selector').querySelectorAll('audio'))if(other!==player)other.pause();};

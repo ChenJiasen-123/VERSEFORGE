@@ -78,6 +78,8 @@ class Studio:
             db.execute('CREATE TABLE IF NOT EXISTS conversations(id TEXT PRIMARY KEY, created REAL, job_id TEXT, context TEXT, messages TEXT, versions TEXT, status TEXT, error TEXT)')
             db.execute('CREATE TABLE IF NOT EXISTS job_events(job_id TEXT, created REAL, state TEXT)')
             db.execute('CREATE TABLE IF NOT EXISTS showcase_previews(cache_key TEXT PRIMARY KEY, workflow_id TEXT)')
+            db.execute('CREATE TABLE IF NOT EXISTS sessions(identity TEXT PRIMARY KEY, created REAL)')
+            self.tokens = {row[0]: secrets.token_urlsafe(32) for row in db.execute('SELECT identity FROM sessions')}
             db.execute("UPDATE conversations SET status='idle', error='服务曾重启，上次对话未完成，可以重新发送。' WHERE status='responding'")
             for identity,raw in db.execute("SELECT id,result FROM jobs WHERE status NOT IN ('completed','failed','awaiting_selection')").fetchall():
                 # Other console instances may still own a running workshop.
@@ -729,7 +731,11 @@ class Handler(BaseHTTPRequestHandler):
             with self.studio.lock:
                 if len(self.studio.tokens) >= 128 and identity not in self.studio.tokens:
                     return self.send(429, {'error': '会话数量已满，请重启本地服务。'})
-                self.studio.tokens.setdefault(identity, secrets.token_urlsafe(32))
+                if identity not in self.studio.tokens:
+                    self.studio.tokens[identity] = secrets.token_urlsafe(32)
+                    with self.studio.connect() as db:
+                        db.execute('INSERT OR REPLACE INTO sessions(identity, created) VALUES(?,?)',
+                                   (identity, time.time()))
             try:
                 DeepSeekClient()
                 configured = True

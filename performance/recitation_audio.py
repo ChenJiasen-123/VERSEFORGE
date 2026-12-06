@@ -7,7 +7,8 @@ import wave
 from poetry_agent.audio_pcm import convert_wav
 from . import cangwu_audio as cw
 from .program import file_hash
-from .recitation_options import normalize_options, request_payload, VOICES, SPEEDS
+from .recitation_options import (normalize_options, request_payload, strip_annotations,
+                                 VOICES, SPEEDS)
 
 GENERATE = r'''
 import importlib.util,json,pathlib,sys
@@ -67,7 +68,7 @@ def publish_take(dest, lines, options, metadata, *, allow_reline=False, title=No
             or (options['voice'] != 'dongqing' and abs(actual.get('gain',-1)-options['gain']) > 1e-6)):
         raise ValueError('服务器实际生成参数与控制台选择不一致。')
     manifest = json.loads((dest/'source_manifest.json').read_text(encoding='utf-8'))
-    source_lines = [s['text'] for s in manifest['segments']]
+    source_lines = [strip_annotations(s['text']) for s in manifest['segments']]
     if title is not None:
         if not source_lines or source_lines[0] != title:
             raise ValueError('服务器没有朗读所选标题。')

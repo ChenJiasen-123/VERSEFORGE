@@ -12,6 +12,7 @@ import argparse
 import hashlib
 import json
 import os
+import re
 import statistics
 import wave
 
@@ -25,6 +26,12 @@ MODEL_DIR = "/home/cwadmin/verseforge-gpu/recitation/work/asr_models/wav2vec2-zh
 BLANK = 0
 UNK = 3
 PUNCT = "，。！？；：、,.!?;:/《》〈〉【】…—~「」『』（）()“”‘’ "
+ANNOTATION = re.compile(r'<([^|>\n]+)\|[^>\n]+>')
+
+
+def display_text(text):
+    """Drop IndexTTS <字|PINYIN> annotations but keep the displayed character."""
+    return ANNOTATION.sub(r'\1', text)
 
 
 def sha256(path):
@@ -74,7 +81,7 @@ def main():
 
     manifest = json.load(open(os.path.join(d, "manifest.json")))
     segs = manifest["segments"]
-    full_text = "".join(s["text"] for s in segs)
+    full_text = "".join(display_text(s["text"]) for s in segs)
     full_wav = os.path.join(d, "full_out.wav")  # 对齐最终交付音频
 
     # 1) 模型 + 音频（16k）
@@ -175,7 +182,7 @@ def main():
     pos = 0
     seg_entries = []
     for si, s in enumerate(segs):
-        n = len([c for c in s["text"] if c.isalnum()])
+        n = len([c for c in display_text(s["text"]) if c.isalnum()])
         sub = chars[pos: pos + n]
         s0 = sub[0]["start_s"] if sub else None
         s1 = sub[-1]["end_s"] if sub else None

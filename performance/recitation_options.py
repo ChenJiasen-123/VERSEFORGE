@@ -4,8 +4,9 @@ Only named presets and bounded scalar overrides cross the SSH boundary.
 Clients cannot submit model paths, reference paths or shell arguments.
 """
 import math
+import re
 
-PIPELINE_REVISION = 'gpu-ctc-v7-title-pause'
+PIPELINE_REVISION = 'gpu-ctc-v8-pronunciation'
 
 VOICES = {
     'xiamu': {'label': '夏木 · 柔情', 'model': 'IndexTTS-2.5 · e1 微调',
@@ -22,7 +23,24 @@ EMOTIONS = {'力量': 'turn', '温柔': 'opening', '舒缓': 'closing',
 SPEEDS = {'快': 1.4, '中': 1.65, '慢': 1.9}
 DEFAULTS = {'voice': 'xiamu', 'emotion': '温柔', 'speed': '中', 'candidate_count': 1,
             'emo_alpha': .8, 'duration_factor': None, 'gain': .75, 'segments': None,
-            'title_pause_s': None}
+            'title_pause_s': None, 'pronunciations': []}
+
+ANNOTATION = re.compile(r'<([^|>\n]+)\|([^>\n]+)>')
+
+
+def strip_annotations(text):
+    """Return the display text of an IndexTTS pronunciation annotation."""
+    return ANNOTATION.sub(r'\1', text)
+
+
+def plain(text):
+    return ''.join(c for c in text if c.isalnum())
+
+
+def apply_pronunciations(text, fixes):
+    for row in fixes:
+        text = text.replace(row['from'], row['to'])
+    return text
 
 
 def public_options():
@@ -56,6 +74,19 @@ def normalize_options(value):
     if any(not isinstance(result[key], str) or result[key] not in choices
            for key, choices in [('voice', VOICES), ('emotion', EMOTIONS), ('speed', SPEEDS)]):
         raise ValueError('请选择可用的朗读模型、情绪和语速。')
+    pronunciations = result['pronunciations']
+    if not isinstance(pronunciations, list) or len(pronunciations) > 20:
+        raise ValueError('多音字读音覆盖须为列表，最多20项。')
+    for row in pronunciations:
+        if (not isinstance(row, dict) or set(row) != {'from', 'to'}
+                or not isinstance(row['from'], str) or not row['from'].strip()
+                or not isinstance(row['to'], str) or not row['to'].strip()
+                or len(row['from']) > 120 or len(row['to']) > 200
+                or '<' not in row['to'] or '|' not in row['to']
+                or plain(strip_annotations(row['to'])) != plain(row['from'])):
+            raise ValueError('多音字读音覆盖无效；去掉标注后须与原字一致。')
+    result['pronunciations'] = [{'from': row['from'].strip(), 'to': row['to'].strip()}
+                                for row in pronunciations]
     if type(result['candidate_count']) is not int or not 1 <= result['candidate_count'] <= 3:
         raise ValueError('试听数量只能是 1–3 条。')
     for key, low, high in [('emo_alpha', 0, 1), ('duration_factor', 1.4, 1.9),
@@ -71,10 +102,20 @@ def normalize_options(value):
 
 def request_payload(lines, options, *, title=None):
     options = normalize_options(options)
+    display_lines = list(lines)
+    fixes = options['pronunciations']
+    joined = '\n'.join(display_lines)
+    for row in fixes:
+        if row['from'] not in joined:
+            raise ValueError('朗读稿中找不到要改读音的“' + row['from'] + '”。')
+    spoken_lines = [apply_pronunciations(line, fixes) for line in display_lines]
     gap = .06 if options['emotion'] in ('轻快', '明朗') else .18
-    segments = options['segments'] or [{'text': line, 'gap': gap} for line in lines]
-    plain = lambda text: ''.join(c for c in text if c.isalnum())
-    if plain(''.join(s['text'] for s in segments)) != plain(''.join(lines)):
+    if options['segments']:
+        segments = [{**row, 'text': apply_pronunciations(row['text'], fixes)}
+                    for row in options['segments']]
+    else:
+        segments = [{'text': line, 'gap': gap} for line in spoken_lines]
+    if plain(''.join(strip_annotations(row['text']) for row in segments)) != plain(''.join(display_lines)):
         raise ValueError('朗读分段与当前朗读稿文字不一致。')
     if title is not None:
         if not isinstance(title,str) or not title.strip() or len(title)>180 or '\n' in title or not any(c.isalnum() for c in title):
@@ -84,7 +125,7 @@ def request_payload(lines, options, *, title=None):
         pause = options['title_pause_s']
         ratio = 2 ** (VOICES[options['voice']]['pitch_semitones'] / 12)
         segments=[{'text':title.strip(),'gap':.8 if pause is None else pause * ratio},*segments]
-    return {'voice': options['voice'], 'text': '\n'.join(([title.strip()] if title is not None else [])+lines),
+    return {'voice': options['voice'], 'text': '\n'.join(([title.strip()] if title is not None else [])+spoken_lines),
             'emotion': options['emotion'], 'speed': options['speed'],
             'overrides': {'emo_alpha': options['emo_alpha'],
                           'duration_factor': options['duration_factor'],
